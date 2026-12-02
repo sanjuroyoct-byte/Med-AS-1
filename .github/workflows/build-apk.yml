@@ -39,13 +39,9 @@ jobs:
 
       - name: Set up Android SDK & Accept Licenses
         uses: android-actions/setup-android@v4
-
-      - name: Accept Android SDK Licenses
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          fi
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
