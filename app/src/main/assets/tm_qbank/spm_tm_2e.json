@@ -1,0 +1,457 @@
+{
+  "batchId": "tm_spm_2e",
+  "subjectId": "subj_psm",
+  "sourceTitle": "Times Medico Question Bank – SPM (Community Medicine)",
+  "edition": "2nd Edition",
+  "chapters": [
+    {
+      "title": "Concept of Health & Diseases",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Describe CONCEPT OF NATURAL HISTORY OF DISEASE with the help of diagram & a suitable example.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "LAQ", "stars": "*****", "text": "Describe various LEVELS OF PREVENTION & various modes of intervention by giving suitable examples.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "LAQ", "stars": "***", "text": "Describe INDICATORS OF HEALTH. How to assess PQLI?", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "LAQ", "stars": "*****", "text": "A) Define HEALTH\nB) Write in detail about CHANGING CONCEPTS OF HEALTH\nC)Write in detail about different DIMENSIONS OF HEALTH.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DALY & PQLI", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Classify & describe characteristics of health indicators.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HUMAN DEVELOPMENT INDEX(HDI)", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RESERVOIR & SOURCES OF INFECTION.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Iceberg phenomenon.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Quality of life", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "STANDARD OF LIVING.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Socioeconomic classification.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SPECTRUM OF HEALTH", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "CFR ( case fatality rate)", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DETERMINANTS OF HEALTH.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about impairment, disability & handicap with suitable example.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Explain MULTIFACTORIAL CAUSATION.Give examples with focus on Life style Diseases.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write briefly about ECOLOGY OF HEALTH", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write briefly about REHABILITATION.(types)", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Web of causation of diseases.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MORBIDITY INDICATORS.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Lifestyle & health", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Monitoring & surveillance.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Elimination v/s eradication", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SENTINEL SURVEILLANCE", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Concept of essential medicine.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Principles of Epidemiology & Epidemiological Methods",
+      "questions": [
+        {"type": "LAQ", "stars": "***", "text": "A) Define the terms EPIDEMIC, ENDEMIC, PANDEMIC & SPORADIC.\nB) Outline steps involved in investigation of an EPIDEMIC.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "LAQ", "stars": "*****", "text": "Enumerate different types of RANDOMISED CONTROL TRAILS(RCT). Explain STEPS involved in conducting RCT.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "LAQ", "stars": "*******", "text": "A) Define EPIDEMIOLOGY\nB) Classify epidemiological studies.\nC) Describe in detail about CASE CONTROL STUDY – steps, advantages, disadvantages and examples\nD) Describe in detail about COHORT STUDY- steps, advantages, disadvantages and examples.", "marksHint": null, "remarks": "7 stars in source PDF", "page": 3},
+        {"type": "LAQ", "stars": "***", "text": "Describe different MODES OF TRANSMISSION OF DISEASES with suitable examples. Discuss appropriate preventive measures with reference to modes of transmission.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define confounding factors. Describe how confounders can affect epidemiology study results", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RANDOMISATION", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Berksonian bias with an example.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Difference between CASE CONTROL & COHORT STUDY.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Difference between QUARANTINE & ISOLATION for disease control.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about cold chain system.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OPEN VIAL POLICY & NATIONAL IMMUNISATION SCHEDULE", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NOSOCOMIAL INFECTIONS. Steps that could be taken for control of nosocomial infection.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define carrier, describe different types of carriers", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about BIAS in epidemiological studies", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about TOOLS OF MEASUREMENT IN EPIDEMIOLOGY (rate , ratio & proportion)", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Difference between INCIDENCE & PREVALENCE.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about LIVE ATTENUATED VACCINES & KILLED VACCINES.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "USES OF EPIDEMIOLOGY", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SECONDARY ATTACK RATE.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Types of EPIDEMICS & write about epidemic curves.(Short term fluctuations)", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MIGRATION STUDIES.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SPOT MAP", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Importance of Incubation period in epidemiological studies.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "EMPORIATRICS & Travellers health", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on AEFI(adverse events following immunisation)", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on correlation coefficient & regression coefficient.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HERD immunity & VACCINE VIAL MONITOR", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "List 3 methods of random sampling", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Demography and Family Planning",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Define POPULATION EXPLOSION. What are demographic trends in India. What measures measures do you suggest for the control of population explosion.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about EMERGENCY CONTRACEPTION.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about DEMOGRAPHIC CYCLE with special emphasis on our country.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "AGE SEX PYRAMID.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Application of DEMOGRAPHIC GAP.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "FERTILITY RELATED STATISTICS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about FERTILITY RATES. Write in detail about TOTAL FERTILITY RATE(TFR) & NET REPRODUCTION RATE (NRR)", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Eligible couples & couple protection rate", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Unmet need of family planning", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SEX RATIO", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Classify contraceptive methods. Write in detail about HORMONAL CONTRACEPTIVES", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "OCP’s", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BARRIER METHODS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about IUD’s. Mention about IDEAL IUD CANDIDATE.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Merits & demerits of Conventional contraceptives.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Enumerate post conceptional method of family planning.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MTP & enumerate its indications. ( MTP act,2021)", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "National socio demographic goals.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Post operative advise after vasectomy", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Copper T (3M) & Pearl index (3M) & MALA-N , MALA-D(3M)00", "marksHint": "3M", "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SOCIAL MARKETING SCHEME.", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Nutrition and Health",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Define MALNUTRITION. & classify PEM\nb) Describe CAUSES & CLINICAL FEATURES of severe form of Malnutrition. List indicators of malnutrition.\nc) Explain PREVENTIVE measures to reduce PEM in India.\nd) Discuss in detail the prevention & social measures against malnutrition at family & community level.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*****", "text": "Classify Nutrients by their chemical composition. Define balanced diet & describe the role of fats for humans in detail.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*****", "text": "Describe common nutritional problems in the community and identify the different health programs directed to solve the problem.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*****", "text": "a) Enumerate NUTRITIONAL DEFICIENCY DISORDERS in India.\nb) Define BALANCED DIET.\nc)Write in detail about NUTRITIONAL ANAEMIA.\nd) Add a note on ANAEMIA MUKTH BHARAT.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*****", "text": "a) what are the components of nutritional assessment\nb)Discuss in detail how you will conduct nutritional assessment in a community\nc) Enumerate dietary goals recommended by WHO expert committee.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*", "text": "Enumerate methods of assessing nutritional status of a community. How will you assess the nutritional status of preschool children by using anthropometric measurements", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "List community Nutrition programmes & describe any 2 of the programmes.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MIDDAY MEAL PROGRAM.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Proximate principles in nutrition.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PASTEURISATION OF MILK & MILK BORNE INFECTIONS", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about FLUOROSIS.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Fats and diseases- discuss in brief. Add a note on PUFA.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about XEROPHTHALMIA.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about IODINE DEFICIENCY DISORDERS. Add a note on iodised salt.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Assessment of dietary intake & methods of diet survey.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write about FOOD ADULTERATION and preventive measures.( food adulteration act)", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Food standards", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about NEUROLATHYRISM. Mention preventive measures.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ASSESSMENT OF NUTRITIONAL STATUS.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FOOD FORTIFICATION.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Fat soluble vitamins", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Role of DIETARY FIBRE", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "characteristic features of INDIAN REFERENCE MAN & WOMEN.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "EPIDEMIC DROPSY", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Difference between KWASHIORKOR & MARASMUS", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Aflatoxins", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Reference protein", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Food additives", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FOOD BORNE DISEASES.", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Screening of Diseases",
+      "questions": [
+        {"type": "LAQ", "stars": "***", "text": "a) Define SCREENING.\nb) Describe briefly criteria for disease to be screened and the screening test.\nc) Describe measures used to evaluate a screening test.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "LAQ", "stars": "*****", "text": "Define the term SCREENING FOR DISEASES.What are the characteristics of a disease which make it suitable for screening. Describe the attributes of a good screening test suitable for screening for diabetes mellitus in an urban underprivileged area.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "****", "text": "a) Name different types of screening tests\nb) DIFFERENTIATE between screening and diagnostic test.", "marksHint": null, "remarks": "4 stars in source PDF", "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on LEAD TIME.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Validity of screening test.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "USES of screening test.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SPECIFICITY & SENSITIVITY", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Disaster Management",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Define DISASTER\nb) types of disasters\nc) disaster management cycle\nd) add a note on Man made disaster\ne) write about management of disasters\nf) add a note on disaster preparedness and TRIAGE", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Environment and Health",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a)Define SAFE, WHOLESOME WATER & POTABLE WATER\nb) Enumerate standards of drinking water\nc) Describe various methods of purification of water on large scale.\nd) Describe various household methods of drinking water purification.\ne) ***MICROBIOLOGICAL INDICATORS of water.\nf)Add a note on surveillance of drinking water quality", "marksHint": null, "remarks": "Subpart e marked ***", "page": 7},
+        {"type": "LAQ", "stars": "***", "text": "Describe Modern Sewage Treatment plant.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "LAQ", "stars": "*****", "text": "a)causes & Sources of AIR POLLUTION. Define air pollution.\nb)effects of air pollution\nc)Add a note on monitoring, prevention and control of air pollution.\nd) Add a note on Indoor air pollution\ne)What are the indicators of air pollution", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "LAQ", "stars": "****", "text": "Explain in detail about NEUROLATHYRISM and interventions to prevent it.", "marksHint": null, "remarks": "4 stars in source PDF", "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RAPID SAND FILTER & SLOW SAND FILTER", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DIFFERENCES between slow and rapid sand filters", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OXIDATION POND", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SUPER CHLORINATION, RESIDUAL CHLORINE, BREAK POINT CHLORINATION", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RURAL HOUSING STANDARDS.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "THERMAL COMFORT.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Indoor air pollution & its prevention.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes & effects of GLOBAL WARMING.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Methods of DISPOSAL OF SOLID WASTE.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Biological effects of radiation.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "INTEGRATED VECTOR CONTROL MANAGEMENT ( IVCM)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Criteria for overcrowding.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Ionising radiation – sources , biological effects & preventive measures.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "DISPOSAL OF SEWAGE.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on NOISE POLLUTION – effects , sources , prevention and control measures.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Classification of LATRINES. Features of SANITARY TOILET ( RCA) and its role in disease prevention. Water seal latrine", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SEPTIC TANK.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "COMPOSTING.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "swimming pool sanitation.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Disinfection of wells during epidemics.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HORROCKS TEST.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SANITATION BARRIER", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SANITARY AWAKENING", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Health Information & Basic Medical Statistics",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Measures of central tendency", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Measures of Dispersion.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "****", "text": "Normal distribution curve", "marksHint": null, "remarks": "4 stars in source PDF", "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Sampling methods & sampling errors", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define\na) Health information\nb) Biostatistics\nc) Vital statistics", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about( methods of presentation of statistical data)\na) Bar chart\nb) Pie chart\nc) Bar diagram\nd) Spot map\ne) Histogram\nf) Chi- square test", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Sources and uses of health information.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CENSUS in India", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cancer registries – difference between population based and hospital based cancer registries", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Sentinel surveillance", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Sample registration system ( SRS)", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Civil registration system ( CRS)", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Registration of vital events", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CORRELATION & REGRESSION", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Epidemiology of Communicable Diseases",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "LEPROSY\na) Epidemiology\nb) Classification ( Ridley jopling, Indian & clinical )\nc) Clinical features\nd) Prevention and Control measures\ne) Add a note on LEPROMIN TEST.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "PULMONARY TUBERCULOSIS\na) Epidemiology\nb) Clinical features\nc) Diagnostic modalities & Diagnostic algorithm\nd) Prevention and Control measures\ne) Add a note on MANTOUX test.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "Describe epidemiological factors contributing to ACUTE DIARRHOEA DISEASE. Discuss briefly its prevention and control measures.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "RABIES\na) Epidemiology\nb) Clinical features\nc) Prevention and control measures\nd) ***Vaccination", "marksHint": null, "remarks": "Subpart d marked ***", "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "A)Enlist VECTOR BORNE DISEASES(classification basing on type of vector)\nB) MALARIA\na) Epidemiology\nb)***** malarial indices\nc) life cycle\nd) Prevention and control measures\ne) Add a note on MOSQUIRIX.", "marksHint": null, "remarks": "Subpart b marked *****", "page": 9},
+        {"type": "LAQ", "stars": "***", "text": "LEPTOSPIROSIS ( Weil’s disease)\na) Epidemiology\nb) Clinical features\nc) Prevention and Control measures", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "A) Classify SEXUALLY TRANSMITTED INFECTIONS (STI)\nB) syndromic management of STI/ RTI ( kits)\nC) AIDS\na) Epidemiology\nb) WHO staging\nc) prevention and control measures\nd) HIV-TB co infection", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "TETANUS\na) Epidemiology\nb) Clinical features\nc) Prevention and Control measures", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "*****", "text": "DENGUE FEVER\na) Epidemiology\nb) Clinical features\nc) Treatment of dengue haemorrhagic fever\nd) Prevention and control measures\ne) DENGVAXIA.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "INFLUENZA – avian influenza & swine flu.\na) Epidemiology\nb) Clinical features\nc) Prevention and Control measures", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "*****", "text": "Describe types of FOOD POISONING. Discuss how to investigate food poisoning. Describe prevention and control of food poisoning.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "*****", "text": "CHOLERA\na) Epidemiology\nb) Clinical features\nc) Outline strategy adopted for control of cholera outbreak in a village.\nd) Prevention and control measures", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "POLIOMYELITIS\na) Epidemiology\nb) Mention causes for acute flaccid paralysis\nc) Clinical features\nd) Vaccines ( IPV OPV)\ne) Add a note on PULSE POLIO PROGRAMME.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "JAPANESE ENCEPHALITIS\na) Epidemiology\nb) Clinical features\nc) Prevention and Control measures ( vaccines)", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "HEPATITIS B\na) Epidemiology\nb) Clinical features\nc) Prevention and Control measures\nd) ***Vaccination", "marksHint": null, "remarks": "Subpart d marked ***", "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "LYMPHATIC FILARIASIS\na) Epidemiology\nb) *****Filarial indices\nc) Prevention and Control measures", "marksHint": null, "remarks": "Subpart b marked *****", "page": 10},
+        {"type": "LAQ", "stars": "*", "text": "TYPHOID\na) Epidemiology\nb) Diagnostic methods\nc) Carrier states\nd) Prevention and Control", "marksHint": null, "remarks": "Continued across p.10–p.11", "page": 10},
+        {"type": "LAQ", "stars": "*****", "text": "a) Mention various types of SURFACE INFECTIONS\nb) Briefly describe prevention and control of surface infectious diseases in India with suitable examples", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "DOTS", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Filarial indices", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MEASLES – epidemiology, clinical features, prevention and complications. Add a note on MR/MMR vaccine.(15/5M)", "marksHint": "15/5M", "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CONGENITAL RUBELLA SYNDROME", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Small pox v/s chicken pox", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "CHICKENPOX – epidemiology, clinical features, prevention and control measures", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Prevention and Control of HOOK WORM INFESTATIONS. Add a note on CHANDLER’s index.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BLOCKED FLEA", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "NOSOCOMIAL INFECTIONS.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ORAL REHYDRATION THERAPY", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Categories of zoonoses with examples.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Epidemiology features of CHIKUNGUNYA.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "classify arboviral disease. Write epidemiology features of KFD.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SAFE strategy", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Prevention of hospital acquired infections.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Prevention of NEONATAL TETANUS.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "List 3 internationally notifiable diseases (3M)", "marksHint": "3M", "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on JOHN SNOW contributions and his role in cholera epidemic.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on\na) BCG Vaccine\nb) OPV vaccine\nc) IPV vaccine\nd) DPT vaccine", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MONDAY MORNING FEVER.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Epidemiology of Non Communicable Diseases",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "DIABETES MELLITUS\na) Classify\nb) Epidemiological determinants\nc) Diagnostic criteria\nd) Screening & preventive measures", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "LAQ", "stars": "*****", "text": "CORONARY HEART DISEASE\na) Epidemiology\nb) Risk factors\nc) Prevention and control\nd) Discuss national programme for its prevention and control.", "marksHint": null, "remarks": "Continued across p.11–p.12", "page": 11},
+        {"type": "LAQ", "stars": "***", "text": "CANCER\na) Danger signs of cancer / early warning signs of cancer.\nb) Name different types of cancer and related screening tests.\nc) *****CANCER REGISTRY (5M)\nd) Preventive measures of oral cancer\ne) Preventive measures of cervical cancer", "marksHint": "5M (subpart c)", "remarks": "Subpart c marked ***** (5M)", "page": 12},
+        {"type": "LAQ", "stars": "*****", "text": "BLINDNESS\na) Define blindness\nb) Classify categories of visual impairment\nc) Enumerate causes of blindness\nd) Add a note on VISION 2020\ne) *****Write in detail about PREVENTABLE BLINDNESS.(3M)", "marksHint": "3M (subpart e)", "remarks": "Subpart e marked ***** (3M)", "page": 12},
+        {"type": "LAQ", "stars": "*****", "text": "RHEUMATIC HEART DISEASE\na) Epidemiology\nb) Diagnosis\nc) Prevention\nd) Add a note on JAI VIGYAN MISSION", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "LAQ", "stars": "*****", "text": "ACCIDENTS\na) What is meant by accident\nb) Classify accidents\nc) Causes of accidents\nd) Describe inter-sectorial approach for prevention and care of the injured.\ne) Prevention of ROAD TRAFFIC ACCIDENTS (RTA)", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "LAQ", "stars": "***", "text": "HYPERTENSION\na) Epidemiology\nb) AHA classification\nc) *****Risk factors ( modifiable & non modifiable)\nd) *****Rule of halves (3M)\ne) *****Tracking of blood pressure\nf) Prevention and Control measures", "marksHint": "3M (subpart d)", "remarks": "Subparts c, d, e marked *****", "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes and preventive measures of INDUSTRIAL ACCIDENTS.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Hazards of obesity and their prevention & control.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Assessment of obesity", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Early warning signs of cancers", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Screening for cancer cervix", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Prevention & treatment of alcoholism", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Screening of Breast cancer & oral cancer.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Health Programmes in India",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "NVBDCP (malaria)\na) Mention diseases covered in it.\nb) Strategies & targets\nc) Indicators\nd) Organisation", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "*****", "text": "NTEP\na) Objectives\nb) Strategies & targets\nc) Components\nd) Organisation- laboratory network\ne) Newer initiatives\nf) Add a note on NIKSHAY POSHAN YOJANA", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "*****", "text": "Add a note on RCH ( reproductive and child health) program in India.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "***", "text": "Describe national acquired immune deficiency syndrome control programme ( NACP)", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "***", "text": "Add a note on NATIONAL RURAL HEALTH MISSION.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "***", "text": "Add a note on NATIONAL LEPROSY ERADICATION PROGRAMME. Write about Sparsh leprosy awareness campaign.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "LAQ", "stars": "*****", "text": "Describe in detail about National program for prevention and control of non-communicable diseases.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VISION 2020", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NATIONAL CANCER CONTROL PROGRAMME ( NPCDCS)", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "IODINE DEFICIENCY DISORDERS ( IDD) programme.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mission indradanush", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FIRST REFERRAL UNIT", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "JANANI SURAKSHA YOJNA", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RASHTRIYA BAL SWASTHYA KARYAKRAM", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Suraksha clinic", "marksHint": null, "remarks": null, "page": 13}
+      ]
+    },
+    {
+      "title": "Medicine and Social Sciences",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "FAMILY\na) Define\nb) Types\nc) Cycle\nd) Functions\ne) Role of family in health\nf) Role of family in health and disease", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "LAQ", "stars": "*****", "text": "A) what is Gross Domestic Product and gross net product\nB) Mention briefly the SOCIO-ECONOMIC CLASSIFICATION in India.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cultural factors affecting health and disease.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Doctor- patient relationship", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SOCIAL SECURITY", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Types of learning", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ACCULTURATION", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Medical sociology", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SOCIAL CONTROL MECHANISM.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "INTELLIGENCE TESTS.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "ADD A NOTE ON\na) CULTURE\nb) Juvenile homes\nc) Health seeking behaviour\nd) ***MEDICO SOCIAL WORKER", "marksHint": null, "remarks": "Subpart d marked ***", "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Role of social factors in health and disease", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Role of emotions in health and disease", "marksHint": null, "remarks": null, "page": 14}
+      ]
+    },
+    {
+      "title": "Occupational Health",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Classify OCCUPATIONAL HEALTH HAZARDS\nb) Define PNEUMOCONIOSIS\nc) What is ergonomics\nd) Describe prevention and control measures of occupational health hazards.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on ASBESTOSIS.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on BAGASSOSIS.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on SILICOSIS.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on ANTHRACOSIS.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on FARMERS LUNG.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ESI ACT – benefits", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Occupational cancer", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ERGONOMICS", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SICKNESS ABSENTEEISM.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Occupational health hazards of agricultural workers", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Measures to prevent accidents in industries", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Clinical features diagnosis and prevention of lead poisoning in industry", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FACTORIES ACT,1948", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "OCCUPATIONAL DERMATITIS", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PRE-PLACEMENT EXAMINATION", "marksHint": null, "remarks": null, "page": 15}
+      ]
+    },
+    {
+      "title": "Genetics and Health",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Early diagnosis and treatment of genetic disorders.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GENETIC COUNSELLING.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on EUGENICS ( positive and negative eugenics) & EUTHENICS", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Enumerate genetic diseases. What are preventive measures?", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on POPULATION GENETICS.", "marksHint": null, "remarks": null, "page": 15}
+      ]
+    },
+    {
+      "title": "Mental Health",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Warning sings of poor mental health", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "National mental health program(NMHP)", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Role of mental health in current world", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DRUG DEPENDENCE. Approaches for prevention of drug dependence.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Drug addiction.", "marksHint": null, "remarks": null, "page": 15},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Community mental health problems", "marksHint": null, "remarks": null, "page": 15}
+      ]
+    },
+    {
+      "title": "Communication in Health Education",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Define HEALTH EDUCATION\nb) PRINCIPLES of health education ( 5M)\nc) Aims & objectives of health education\nd) APPROACHES to health education (5M)\ne) MODELS of health education (5M)\nf) Contents of health education\ng) various methods of health education", "marksHint": "5M (subparts b,d,e)", "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "COMMUNICATION PROCESS", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BARRIERS OF HEALTH COMMUNICATION.", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PANEL DISCUSSION", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GROUP DISCUSSION", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ROLE PLAY", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Information education and communication (IEC) in health education.", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "AUDIOVISUAL AIDS in health education", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SEMINAR & SYMPOSIUM", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MASS APPROACH in health education", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GROUP APPROACH in health education", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mass media of communication", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Types of communication", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Health education v/s health propaganda", "marksHint": null, "remarks": null, "page": 16}
+      ]
+    },
+    {
+      "title": "Health Planning and Management",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PLANNING CYCLE", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cost benefit analysis v/s cost effective analysis.", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "NETWORK ANALYSIS : PERT & CPM", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "BHORE COMMITTEE", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SHRIVASTAV COMMITTEE", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "KARTAR SINGH COMMITTEE", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MUDALIAR COMMITTEE", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Enumerate MILLENNIUM DEVELOPMENT GOALS", "marksHint": null, "remarks": null, "page": 16},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "NITI AAYOG", "marksHint": null, "remarks": null, "page": 16}
+      ]
+    },
+    {
+      "title": "Health Care of Community",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Define the term PRIMARY HEALTH CARE\nb) Discuss PRINCIPLES of primary health care with examples\nc) Enumerate COMPONENTS of primary health care\nd) Functions of PRIMARY HEALTH CENTRE\ne) Minimum requirements at PHC under IPHS", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "LAQ", "stars": "*****", "text": "Describe the health care delivery system of India & role of female health worker in health system.", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Functions of Medical officer of primary health centres.", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SECONDARY & TERTIARY HEALTH CARE", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Job responsibilities of an ANGANWADI WORKER", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ELEMENTS of primary health care", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ASHA(accredited social health activist)", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Job responsibilities of Multipurpose Health assistant female ( MPHAF)", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Job responsibilities of health worker male", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Job responsibilities of health worker female", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Job responsibilities of Male health assistant", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SUBCENTER", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PUBLIC PRIVATE PARTNERSHIP", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VILLAGE HEALTH GUIDES", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Functions of voluntary health agencies", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Functions of a PHYSICIAN.", "marksHint": null, "remarks": null, "page": 17},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Health for all (HFA) goals", "marksHint": null, "remarks": null, "page": 17}
+      ]
+    },
+    {
+      "title": "Biomedical Waste Management",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Describe various categories of Biomedical waste, mention colour coding for biomedical waste management & its sequential management.", "marksHint": null, "remarks": null, "page": 17}
+      ]
+    },
+    {
+      "title": "Preventive Medicine in Obs, Paeds & Geriatrics",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "a) Define LOW BIRTH WEIGHT ( LBW) & classify\nb) list risk factors\nc) list problems experienced by premature babies\nd) what are the steps to be taken to prevent low birth weight", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "LAQ", "stars": "*****", "text": "ICDS\na) List all beneficiaries & components of ICDS\nb) Describe benefits for all beneficiaries", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "LAQ", "stars": "*****", "text": "a) Define various CHILDHOOD MORTALITY RATES ( eg IMR, PNMR, NNMR, U5MR, MMR etc)\nb)Causes of NEONATAL MORTALITY & measures taken by government of India to address the problem\nc) Causes of INFANT MORTALITY & preventive measures for reducing infant mortality rate in India.\nd) Causes of PERINATAL MORTALITY & describe preventive measures", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "LAQ", "stars": "*****", "text": "MATERNAL MORTALITY RATE ( MMR)\na) Define\nb) Causes of maternal mortality in India\nc) Suggest preventive and control measures for reduction of MMR.\nd) National programmes implemented to reduce MMR in India", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "LAQ", "stars": "*", "text": "What is risk approach in maternal and child health (MCH) services? How to evaluate MCH services in your district in light of NRHM", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GROWTH CHARTS", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define & Classify LBW & it’s prevention.", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "POSTPARTUM HAEMORRHAGE", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ANTENATAL CARE", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Prevention of geriatric disorders", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "JUVENILE DELINQUENCY", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SCHOOL HEALTH PROGRAM & Objectives of school health services.", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "UNDER-5 clinic", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HEALTH PROBLEMS OF AGED", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "INFANT FEEDING", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mentally handicapped children", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Immediate care of new born", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FIRST REFERRAL UNIT", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HIGH RISK PREGNANCIES & AT RISK INFANTS", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Recent trends in MCH care . Indicators of MCH care", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Child labour", "marksHint": null, "remarks": null, "page": 18},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "KANGAROO MOTHER CARE", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HIGH RISK PREGNANCY.", "marksHint": null, "remarks": null, "page": 19}
+      ]
+    },
+    {
+      "title": "International Health",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "WHO", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "UNICEF ( GOBIFFF*)", "marksHint": null, "remarks": "GOBIFFF*", "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indian Red Cross society", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CARE", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FAO", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ILO", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "a) red ribbon\nb) pink ribbon\nc) white ribbon", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Ford & Rock Feller foundation", "marksHint": null, "remarks": null, "page": 19}
+      ]
+    },
+    {
+      "title": "Miscellaneous",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "What are the common problems of elderly in India. Write about the social security & welfare measures for the elderly in India", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SUSTAINABLE DEVELOPMENTAL GOALS.", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ADOLESCENT HEALTH PROBLEMS.", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Growth monitoring in children", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TRANSOVARIAN & Transstadial transmission with suitable examples", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Role of health education in prevention of hepatitis among hospital staff", "marksHint": null, "remarks": null, "page": 19},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Minus desk in community medicine", "marksHint": null, "remarks": null, "page": 19}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+package com.example.ui.settings
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.model.ExamMarksOption
+import com.example.domain.model.ExplanationLevel
+import com.example.domain.model.ThemeMode
+import com.example.domain.model.UiState
+import com.example.ui.components.ErrorStateView
+import com.example.ui.components.LoadingStateView
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onReopenOnboarding: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(statusMessage) {
+        statusMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearStatusMessage()
+        }
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        when (val uiState = state) {
+            is UiState.Loading -> LoadingStateView(modifier = Modifier.align(Alignment.Center))
+            is UiState.Error -> ErrorStateView(
+                message = uiState.message,
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .padding(20.dp)
+            )
+
+            is UiState.Success -> {
+                val data = uiState.data
+                val prefs = data.preferences
+
+                var nameInput by remember(prefs.studentName) { mutableStateOf(prefs.studentName) }
+                var uniInput by remember(prefs.universityName) { mutableStateOf(prefs.universityName) }
+                var examLabelInput by remember(prefs.examCountdownLabel) {
+                    mutableStateOf(prefs.examCountdownLabel)
+                }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .widthIn(max = 840.dp)
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Study Preferences & Settings",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+
+                    // Profile Editor Card
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    text = "Student Profile",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                OutlinedTextField(
+                                    value = nameInput,
+                                    onValueChange = { nameInput = it },
+                                    label = { Text("Student Name") },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("settings_name_input")
+                                )
+                                OutlinedTextField(
+                                    value = uniInput,
+                                    onValueChange = { uniInput = it },
+                                    label = { Text("University / College") },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("settings_university_input")
+                                )
+                                OutlinedTextField(
+                                    value = examLabelInput,
+                                    onValueChange = { examLabelInput = it },
+                                    label = { Text("Upcoming Exam Target (e.g. Prof III - Jan)") },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("settings_exam_input")
+                                )
+                                Button(
+                                    onClick = {
+                                        viewModel.saveProfile(nameInput, uniInput, examLabelInput)
+                                    },
+                                    modifier = Modifier.testTag("settings_save_profile_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Save,
+                                        contentDescription = null
+                                    )
+                                    Spacer(modifier = Modifier.padding(4.dp))
+                                    Text("Save Profile")
+                                }
+                            }
+                        }
+                    }
+
+                    // Academic Year & Study Targets
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                Text(
+                                    text = "Academic Year & Exam Defaults",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+
+                                Text(
+                                    text = "Active MBBS Year",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    data.years.forEach { year ->
+                                        FilterChip(
+                                            selected = year.id == prefs.activeYearId,
+                                            onClick = { viewModel.selectActiveYear(year.id) },
+                                            label = { Text(year.shortLabel) },
+                                            modifier = Modifier.testTag("settings_year_${year.id}")
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Daily Study Target",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        text = "${prefs.dailyTargetHours} hrs/day",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Slider(
+                                    value = prefs.dailyTargetHours.toFloat(),
+                                    onValueChange = { viewModel.updateDailyTarget(it.toInt()) },
+                                    valueRange = 1f..12f,
+                                    steps = 10
+                                )
+
+                                Text(
+                                    text = "Default Answer Length",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    ExamMarksOption.entries.forEach { option ->
+                                        FilterChip(
+                                            selected = prefs.defaultMarks == option,
+                                            onClick = { viewModel.selectDefaultMarks(option) },
+                                            label = { Text(option.label) },
+                                            modifier = Modifier.testTag("settings_marks_${option.marks}")
+                                        )
+                                    }
+                                }
+
+                                Text(
+                                    text = "Default Smart Notes Level",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    ExplanationLevel.entries.forEach { level ->
+                                        FilterChip(
+                                            selected = prefs.preferredLevel == level,
+                                            onClick = { viewModel.selectPreferredLevel(level) },
+                                            label = {
+                                                Text("${level.title} — ${level.subtitle}")
+                                            },
+                                            modifier = Modifier.testTag("settings_level_${level.level}")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Theme Appearance
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "Reading Theme",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    ThemeMode.entries.forEach { mode ->
+                                        FilterChip(
+                                            selected = prefs.themeMode == mode,
+                                            onClick = { viewModel.selectThemeMode(mode) },
+                                            label = { Text(mode.label) },
+                                            modifier = Modifier.testTag("settings_theme_${mode.name}")
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Local Database & Safety Summary
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Security,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "Offline Storage & Data Safety",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                                Text(
+                                    text = "Room SQLite + Jetpack DataStore active offline. Non-destructive schema enabled (${data.totalSubjects} subjects, ${data.coverage.totalChapters} chapters, ${data.coverage.totalTopics} topics stored locally).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.reopenOnboarding()
+                                        onReopenOnboarding()
+                                    },
+                                    modifier = Modifier.testTag("settings_reopen_onboarding_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.RestartAlt,
+                                        contentDescription = null
+                                    )
+                                    Spacer(modifier = Modifier.padding(4.dp))
+                                    Text("Revisit Onboarding Wizard")
+                                }
+                            }
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
+                }
+            }
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        )
+    }
+}

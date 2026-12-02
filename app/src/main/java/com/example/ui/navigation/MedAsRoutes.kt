@@ -1,0 +1,40 @@
+package com.example.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object OnboardingRoute
+
+@Serializable
+data object HomeRoute
+
+@Serializable
+data object SyllabusRoute
+
+@Serializable
+data object CoverageRoute
+
+@Serializable
+data class SubjectDetailRoute(val subjectId: String)
+
+@Serializable
+data class ChapterDetailRoute(val chapterId: String)
+
+@Serializable
+data class QuestionBankRoute(
+    val subjectId: String? = null,
+    val initialHighYieldOnly: Boolean = false,
+    val initialSourceTab: String = "TM_ORIGINAL"
+)
+
+@Serializable
+data class QuestionDetailRoute(val questionId: String)
+
+@Serializable
+data class SmartExamNoteRoute(
+    val questionId: String,
+    val initialMarks: Int = 5
+)
+
+@Serializable
+data object SettingsRoute

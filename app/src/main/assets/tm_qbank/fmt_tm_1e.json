@@ -1,0 +1,282 @@
+{
+  "batchId": "tm_fmt_1e",
+  "subjectId": "subj_fmt_y3",
+  "sourceTitle": "Times Medico Question Bank – FMT",
+  "edition": "1st Edition",
+  "chapters": [
+    {
+      "title": "Legal Procedures",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A) Define INQUEST\nB) Write in detail about Police inquest (174 CrPC)\nC) Write in detail about Magistrate inquest (176 CrPC)\nD) Mention other types of inquests", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about DYING DECLARATION & DYING DEPOSITION.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about SUMMONS & laws related to it, Mention about CONDUCT MONEY.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Explain the procedure of RECORDING EVIDENCE in court of law.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define EVIDENCE (section 3 of IEA) & mention types of medical evidences.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Classify criminal offences. Differentiate between Cognizable Offences and Non- cognizable Offences. Mention about Bailable and Non bailable offences.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about WITNESS & mention about HOSTILE WITNESS.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write a short note on\na) Definition of Forensic medicine\nb) Perjury\nc) Leading questions (141,142,143 IEA)", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Medical Jurisprudence",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Functions of NATIONAL MEDICAL COMMISSION.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about PROFESSIONAL MISCONDUCT.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about EUTHANASIA.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about PRIVILEGE COMMUNICATION. Mention atleast 3 examples.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on MEDICAL NEGLIGENCE.(types & examples)", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on\na) DICHOTOMY\nb) PENAL ERASER\nc) RES IPSA LOQUITUR\nd) THERAPEUTIC MISADVENTURE\ne) DOCTRINE OF RESPONDENT SUPERIOR", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define CONSENT. Add a note on INFORMED CONSENT.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Mention laws related to criminal negligence", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Postmortem Examination",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention types of INCISIONS used for autopsy & mention about autopsy techniques.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define EXHUMATION & procedure related to it.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on\na) PSYCHOLOGICAL AUTOPSY\nb) NEGATIVE AUTOPSY\nc) OBSCURE AUTOPSY\nd) VIRTUAL AUTOPSY", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mention objectives of medicolegal PM examination.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Differences between forensic autopsy & clinical autopsy", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on POSTMORTEM ARTEFACTS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on VISCERA PRESERVATION.", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Death & Changes After Death",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Write in detail about CHANGES AFTER DEATH.(immediate, early and late changes after death)", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define DEATH(section 46 IPC). Add a note on types of death.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on\na) SUSPENDED ANIMATION\nb) ATRIA MORTIS/ TRIPOD OF LIFE\nc) Causes of sudden death\nd) SYNCOPE\ne) Tache norie sclerotiques", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write briefly about BRAIN DEATH (cortical, brainstem & whole brain)", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "MCCD", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about ALGOR MORTIS & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about LIVOR MORTIS & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about RIGOR MORTIS & mention about rule of Nystena rule & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about putrefaction & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about MUMMIFICATION & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about ADIPOCERE & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Differentiate between cadaveric spasm and rigor mortis.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on POSTMORTEM CALORICITY.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on cadaveric spasm & MLI", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write about MARBLING OF SKIN.", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Identification & Forensic Osteology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about CORPUS DELICTI.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MLI of AGE", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on Barr body & MLI.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about HERMAPHRODITISM.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about age of eruption of permanent teeth & mention about MIXED DENTITION.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about GUSTAFSON’s method of changes in teeth (APSRTC)", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about TATTOO MARKS & MLI.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about DACTYLOGRAPHY & MLI.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about POROSCOPY.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on Computer aided video skull superimposition.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about CEPHALIC INDEX & mention it’s types with examples.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on DNA PROFILING & its APPLICATION.", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Forensic Traumatology – Mechanical Injuries",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A) Define INJURY.(IPC 44)\nB) Classify mechanical injuries.\nC) Write in brief about ABRASIONS- Mechanism, Types & its MLI.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "LAQ", "stars": "*****", "text": "A) Write in detail about STAB INJURY.\nB) Write in brief about CONTUSION – Types, MLI & Ageing of bruise.\nC)write in brief about LACERATIONS- Types & its MLI", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "LAQ", "stars": "***", "text": "A)Describe features of CHOP WOUND.\nB) Distinguish between chop wound and lacerated wound.\nC) Distinguish between SUICIDAL & HOMICIDAL CUT THROAT.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Incised looking lacerated wounds (SPLIT LACERATION)", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Fabricated wounds", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Incised wounds.", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "HARA-KIRI", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "*****", "text": "Defence wounds", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Brush burn", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Hesitation cuts", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6},
+        {"type": "VSAQ", "stars": "***", "text": "Patterned bruise.", "marksHint": null, "remarks": "Listed under VSAQ's:-", "page": 6}
+      ]
+    },
+    {
+      "title": "Firearm Injuries and Bomb Blast Injuries",
+      "questions": [
+        {"type": "LAQ", "stars": "***", "text": "A) Classify FIREARMS\nB) Describe features of wound of entry caused by short gun missile at different ranges of firing.\nC) Differentiate between ENTRY AND EXIT WOUNDS of a bullet.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Bore of a firearm", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "a) Ricochet bullet\nb) Tandem bullet( piggy back bullet)\nc) Dum Dum bullet", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Choking of a firearm.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ABRASION COLLAR", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Regional Injuries",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "A) Discuss Different TYPES OF SKULL FRACTURES.\nB) Add a note on Coup and contrecoup injuries.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about INTRACRANIAL HAEMORRHAGES.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "WHIPLASH INJURIES.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PUPPE’s rule", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Road Traffic Accidents",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PEDESTRIAN injuries in a road traffic accident.( waddles triad)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Motorcyclist injuries.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Thermal Injuries",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RULE OF 9", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PUGILISTIC ATTITUDE", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "JOULE BURNS (endogenous burns)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FILIGREE BURNS (arborescent burns)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Causes of death due to burns", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Frost bite", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Classification of burns.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Injury: Medicolegal Consideration",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DIFFERENTIATE between ANTEMORTEM WOUND & POSTMORTEM WOUND", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about GREVIOUS HURT (IPC 320)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "DOWRY DEATH", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Starvation",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Signs of starvation, PM findings and MLI of death due to starvation", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Mechanical Asphyxia",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A) Define asphyxia & Define HANGING.\nB) Classify MECHANICAL ASPHYXIA.\nC) Types of hanging.\nD) Causes of death due to hanging.\nE) POSTMORTEM changes in a case of hanging.\nF) Add a note on judicial hanging.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "LAQ", "stars": "*****", "text": "A) Define DROWNING.\nB) Types of drowning.\nC) Mechanism of freshwater drowning & seawater drowning.\nD) Postmortem appearances in a case of drowning.\nE) What are the lung findings in this case.\nF) What are the probable tests that can be done to conform in a case of drowning.\n*****G) Add a note on DIATOMS.", "marksHint": null, "remarks": "Subpart G highlighted ***** (DIATOMS)", "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "DIFFERENTIAITE death due to hanging & strangulation.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Post mortem findings in a case of LIGATURE STRANGULATION.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on MANUAL STRANGULATION & its MLI.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "GARROTING.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SEXUAL ASPHYXIA.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CHOKING, SMOTHERING, GAGGING, BURKING, OVERLYING.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HYOID BONE FRACTURES.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CAFÉ CORONARY SYNDROME.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on TRAUMATIC ASPHXIA.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about different types of strangulation.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on JUDICIAL HANGING.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PARTIAL HANGING.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Signs of antemortem hanging.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "A) Lynching\nB) LA FACIAE SYMPATHIQUE\nC) PALTAUFs HAEMORRHAGE & MASQUE ECCHYMOTIQUE.\nD) Bansdola", "marksHint": null, "remarks": "Continued across p.8–p.9", "page": 8}
+      ]
+    },
+    {
+      "title": "Sexual Jurisprudence",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A) Define and classify ABORTION. Define CRIMINAL ABORTION.\nB) Write in detail about diagnosis & evidence of criminal abortion in dead.\nC) What are METHODS used for inducing criminal abortion.\nD) Add a note on MLI of criminal abortion. Add a note on legal sections related to it.\nE) Enumerate various COMPLICATIONS following criminal abortion.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "A) Define RAPE (section 375)\nB) Classify sexual offences.\nC) Describe procedure of examination of a victim of rape.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "A 12-year-old boy was brought for examination alleged to be victim of Sodomy.\na) What are the legal points related to homosexualism.\nb) What are the sections charged in this case. (IPC 377, Section 13 of Hindu marriage act)\nc) What are the findings of habitual & non-habitual agent of sodomy.\nd) What are the materials to be collected to prove the case.", "marksHint": null, "remarks": "Case scenario", "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "ARTIFICAL INSEMINATION- Indications & MLI of it.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define IMPOTENCE, STERILITY & FRIGIDITY. Causes of impotence and sterility & related MLI of it.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SURROGATE MOTHER.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SIGNS OF PREGNANCY (POSITIVE, PROBABLE, PRESENTIVE)", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DEFLORATION. How it differs from virginity.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MLI of pregnancy.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Signs of recent delivery in living & dead.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "What is HYMEN. Types of hymen. MLI of hymen.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Signs of virginity.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SUPER FOETATION & SUPER FOECUNDATION.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "LOCHIA & its types (3M)", "marksHint": "3M", "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "ATAVISIM, SUPPOSITIOUS CHILDREN, POSTHUMOUS CHILD & their MLI.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TRUE VIRGIN V/S FALSE VIRGIN.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "PHANTOM PREGNANCY.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "QUOD DE HANC.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PRECIPITATE LABOUR.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ABORTION STICK.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Salient features of MTP act, 2021 – Rules and MLI.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "SIDS (Sudden infant death syndrome/ Cot death)", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Battered baby syndrome.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "a) Tribadism\nb) buggery\nc) frotteurism\nd) bestiality\ne) sadism\nf) masochism\ng) necrophilia & necrophagia\nh) exhibitionism\ni) transvestism\nj) Voyeurism\nk) catamite & pedarastry.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "POCSO Act, 2012.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "statutory rape", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "indecent assault.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Incest.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define INFANTICIDE & MLI. Acts of commission & acts of omission (infanticide).", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HYDROSTATIC TEST.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MACERATION.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VIABILITY, LIVE BIRTH, STILL BIRTH.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Signs of LIVE BIRTH & DEAD BORN FOETUS.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Spalding’s sign (3M).", "marksHint": "3M", "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Shaking baby syndrome (3M)", "marksHint": "3M", "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Munchausen syndrome(3M).", "marksHint": "3M", "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Trace Evidence",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LOCARD’S PRINCIPLE OF EXCHANGE.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TESTS FOR BLOOD STAINS (can be asked for mcqs)", "marksHint": null, "remarks": "can be asked for mcqs", "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TESTS FOR EXAMINATION OF SEMINAL FLUIDS. (asked in mcqs)", "marksHint": null, "remarks": "asked in mcqs", "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NARCOANALYSIS.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Applications of DNA profiling.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "POLYGRAPH", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Forensic Psychiatry",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define INSANITY. Explain medico legal classification of insanity. Describe civil & criminal responsibilities of an insane person.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LUCID INTERVAL & MLI of it.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define DELUSION & add a note on its types.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Differentiate between Mc Naughtons test and Durham’s test.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Differentiate between TRUE & FEIGNED INSANITY.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TESTAMENTARY CAPACITY of an insane.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "HALLUCINATIONS & its types.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "IMPULSE & its types.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on Mc Naughtons & IPC 84.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on DELIRIUM.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on Obsessive compulsive disorder.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on ILLUSION.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on somnambulism.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on Holograph and psychopath.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Toxicology",
+      "questions": [
+        {"type": "LAQ", "stars": "***", "text": "A) Define & classify POISONS.\nB) Add a note on duties of Registered medical practitioner in a suspected case of poisoning.\nC) criteria for ideal homicidal poison and ideal suicidal poisons and write examples for it.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "LAQ", "stars": "*****", "text": "A) Classify Agricultural poisons.\nB) ORGANOPHOSPHORUS POISONING- Mechanism of action, signs & symptoms, management and PM findings.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "LAQ", "stars": "*****", "text": "A) what is VITRIOLAGE?\nB) Classify corrosive poisons\nC) Add a note on signs, symptoms, complications, management & PM findings in a case of SULPHURIC ACID POISONING.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "LAQ", "stars": "*****", "text": "A) Describe signs, symptoms, management, PM findings & MLI of ACUTE ARSENIC POISONING.\nB) Differentiate between arsenic poisoning and cholera.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "LAQ", "stars": "*****", "text": "Describe signs, symptoms, MOA, treatment, PM findings & MLI of CHRONIC LEAD POSIONING/ PLUMBISIM.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "LAQ", "stars": "*****", "text": "A) Define DRUNKENESS.\nB) Describe signs, symptoms, fatal dose, treatment & PM findings in a case of METHYL ALCOHOL POISONING.\nC) Stages of alcohol intoxication.\nD) Delirium tremors.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "CHELATING AGENTS", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "UNIVERSAL ANTIDOTE (3M)", "marksHint": "3M", "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "GASTRIC LAVAGE. (method, indications & contraindications)", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "ACTIVATED CHARCOAL & BAL.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "KLEPTOMANIA & MUTILOMANIA.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ENDRIN. (Plant penicillin)", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "signs, symptoms, treatment and PM findings of OXALIC ACID POISONING.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on CARBOLURIA.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on XANTHOPROTECTIC REACTION & its MLI.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PHOSSY JAW.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Define OPHITOXEMIA. Write in detail about signs, symptoms, treatment & MLI of VIPER. Name poisonous snakes in India.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "TOXALBUMIN.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PSEUDO BRUISE (Semecarpus Anacardium).", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "MICKEY FINN.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mc EWAN SIGN.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "LSD", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Define stupefying agents. Add a note on CANNABIS preparations, signs & symptoms & MLI (RUN AMOK).", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DATURA POISONING", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "COCAINE BUGS/ MAGNAN’s sign / formication.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "BODY PACKERS SYNDROME.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on DRUG DEPENDENCE & DRUG TOLERANCE.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "STRYCHINE POISONING- MOA, SIGNS, SYMPTOMS & MLI.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Name few cardiac poisons.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Write about ACONITE POISONING.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about CARBON MONOXIDE POISONING – MOA, signs, symptoms, treatment & PM findings.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about CYANIDE POISONING – MOA, signs, symptoms, treatment & PM findings.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on a) WAR GASES b) hydrargyrism c) rectified spirit\ne) love philter", "marksHint": null, "remarks": "Continued across p.12–p.13", "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "BARBITURATE POISONING.", "marksHint": null, "remarks": null, "page": 13}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "batchId": "tm_ent_1e",
+  "subjectId": "subj_ent",
+  "sourceTitle": "Times Medico Question Bank – Otorhinolaryngology (ENT)",
+  "edition": "1st Edition",
+  "chapters": [
+    {
+      "title": "Diseases of Ear – Anatomy of Ear",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Anatomy of Middle Ear.(Probably LAQ)(*****Medial wall of middle ear).(*****Muscles of ME & their nerve supply)", "marksHint": "Probably LAQ", "remarks": "Sub-highlights: Medial wall of middle ear (*****), Muscles of ME & their nerve supply (*****)", "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Anatomy of Tympanic membrane & draw a neat labelled diagram of the Tympanic membrane.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on Anatomy of membranous labyrinth.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Macewen’s triangle & Aditus Ad Antrum.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss about nerve supply of pinna. Intratympanic muscles & their functions.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Physiology of Auditory & Vestibular System",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Physiology of hearing.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Theories of hearing.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Middle ear transformer mechanism/ Impedance matching mechanism.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about a) Organ of corti b) Cristae & Maculae", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Assessment of Hearing",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Otoacoustic emissions.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Pure Tone audiometry & Tymphanometry curves.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Tuning Fork tests.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on (3M)\na) Absolute bone conduction test\nb) Rinne’s test.\nc) Webers test.\nd) Gelles test\ne) Bings test", "marksHint": "3M", "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Impedance Audiometry.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Hearing Loss",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A) Classification of Hearing Loss.\nB)Write in detail about CONDUCTIVE HEARING LOSS, causes, audiological tests & its management.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "LAQ", "stars": "*****", "text": "Write in detail about SENSORINEURAL HEARING LOSS, causes, audiological tests & its management.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Noise induced hearing loss.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Presbycusis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Tympanoplasty.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention about Ototoxic drugs.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on Malingering.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Assessment of Vestibular Functions",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Caloric test & its significance.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Fistula test & its significance.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Dix Hallpike Maneuver & Henneberts sign.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Disorders of Vestibular System",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BPPV (Benign Paroxysmal Positional Vertigo)- aetiology, clinical features & treatment.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Electronystagmography.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Describe EPLEY’s manoeuver for BPPV.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Diseases of External Ear",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OTOMYCOSIS & its management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Hematoma auris.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Malignant otitis externa.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Keratosis obturans.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Maggots in ear and its management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Furunculosis of the ear.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Traumatic perforation of tympanic membrane.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Foreign body in the ear & its management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cerumen(Wax)- management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Tympanosclerosis.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Eustachian Tube & Its Disorders",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Anatomy of Eustachian tube & its function.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Disorders of Middle Ear",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "ACUTE SUPPURATIVE OTITIS MEDIA(ASOM)\nA) ETIOPATHOGENESIS – Routes of infection & Predisposing factors\nB) Clinical features\nC) Management.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "*****", "text": "SECRETORY OTITIS MEDIA\nA) Etiology\nB) Clinical features\nC) Management", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "GLUE EAR", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MYRINGOTOMY", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Types of perforation of tympanic membrane & clinical significance.", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Cholesteatoma & Chronic Otitis Media",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "CSOM- Atticoantral type\nA) ETIOPATHOGENESIS\nB) Clinical features\nC) Investigations\nD) Management", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "*****", "text": "CSOM- Tubotympanic type\nA) Aetiology\nB) Clinical features\nC) Investigations\nD) Management", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "***", "text": "Describe ETIOPATHOGENESIS, clinical features, investigations & treatment of Acute Coalescent Mastoiditis.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss ETIOPATHOGENESIS, clinical features and management of CHOLESTEATOMA.(*****THEORIES)", "marksHint": null, "remarks": "THEORIES (*****)", "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about TUBERCULAR OTITIS MEDIA", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Complications of Otitis Media",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "List the complications of otitis media.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LATERAL SINUS THROMBOSIS- clinical features and treatment.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BEZOLD’s abscess", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PETROSITIS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Etiology, clinical features & management of MASKED MASTOIDITIS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology, clinical features and management of ACUTE MASTOIDITIS & mention indications for cortical mastoidectomy.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GRADENIGO’s syndrome", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Otosclerosis",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "OTOSCLEROSIS\nA) ETIOPATHOGENESIS\nB) Clinical features\nC) Types\nD) Differential diagnosis\nE) Investigations\nF) Treatment.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Stapedial otosclerosis", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Carhatt’s Notch", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Schwartze’s sign.", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Facial Nerve & Its Disorders",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Course of facial nerve (***Intratemporal)", "marksHint": null, "remarks": "Intratemporal (***)", "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BELL’s PALSY", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ELECTRO DIAGNOSTIC TESTS for facial nerve palsy.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RAMSAY HUNT SYNDROME", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FREY’s SYNDROME.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Crocodile tears.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "TOPODIAGNOSTIC Tests for facial nerve.", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Ménière's Disease",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "MENIERE’s disease\nA) ETIOPATHOGENESIS\nB) Clinical features\nC) Investigations\nD) Treatment*****", "marksHint": null, "remarks": "Treatment (*****)", "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Treatment of acute attack of Ménière’s disease", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Lermoyez’s syndrome", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Tumors of EE, ME, Acoustic Neuroma",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "ACOUSTIC NEUROMA\nA)Site of origin of this condition\nB)Clinical features\nC)Investigations\nD)Different diagnosis\nE) Management.\nF)Write differences between retrocochlear and cochlear hearing loss", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ACOUSTIC NEUROMA", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "GLOMUS TUMOR.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Vestibular Schwannoma", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "The Deaf Child",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on NATIONAL PROGRAM FOR PREVENTION & CONTROL OF DEAFNESS(NPPCD).", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Hearing evaluation for a deaf mutism", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Universal neonatal hearing screening", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Rehabilitation of Hearing Impaired",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "COCHLEAR IMPLANTS", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BAHA", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "HEARING AIDS", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Otalgia and Tinnitus",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OTALGIA – causes", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TINNITUS- Define, causes, investigations & management", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Diseases of Nose & PNS – Anatomy of Nose",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Anatomy of lateral wall of nasal cavity.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about Blood supply of Nose.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write briefly about osteomeatal complex.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Physiology of Nose",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Physiology of olfaction & Add a note on Nasal cycle.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mucociliary transport mechanism of Nose.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Diseases of External Nose & Nasal Vestibule",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RHINOPHYMA/Potato tumor", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on saddle, crooked and hump nose.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on rodent ulcer.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on BOIL.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Nasal Septum and Its Diseases",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A)Describe the anatomy of Nasal septum.(Little’s area***)\nB)DEVIATED NASAL SEPTUM(DNS)-Etiology, types, clinical features and treatment.", "marksHint": null, "remarks": "Little's area (***)", "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SEPTAL HEMATOMA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SEPTAL ABSCESS.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Perforation of nasal septum.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Jarjaway & chevallet fractures and management.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Acute and Chronic Rhinitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ATROPHIC RHINITIS (OZAENA)- Primary and secondary.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on simple chronic rhinitis", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on Rhinitis sicca and Rhinitis caseosa.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Granulomatous Diseases of Nose",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RHINOSPORIDIOSIS.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RHINOSCLEROMA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MUCROMYCOSIS.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NASAL SYPHILIS", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Miscellaneous Disorders of Nasal Cavity",
+      "questions": [
+        {"type": "LAQ", "stars": "******", "text": "CSF RHINORRHEA -signs & symptoms, investigations & treatment.", "marksHint": null, "remarks": "6 stars in source PDF", "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RHINOLITH.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Foreign body in nose.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Maggots in nose.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CHOANAL ATRESIA.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Allergic Rhinitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ALLERGIC RHINITIS – etiology, clinical features & treatment.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Tests to screen nasal allergy.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Vasomotor & Other Forms of Nonallergic Rhinitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VASOMOTOR RHINITIS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Rhinitis medicamentosa.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Nasal Polyp",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A)Enumerate the causes of bilateral nasal obstruction & D/d for unilateral nasal mass.\nB)Describe the etiology, clinical features, management of bilateral ETHMOIDAL POLYPI.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Sinonasal polyposis.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Antro-choanal polyp.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Differentiate between Ethmoidal and Antro-choanal polyp.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Epistaxis",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "EPISTAXIS\nA)Classify and enumerate causes and sites of epistaxis.\nB) ETIOPATHOGENESIS\nC)Clinical features\nD)Investigations and management.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LITTLE’s area", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Anterior and posterior nasal packing.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Trauma to the Face",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Describe the clinical features, types and management of nasal bone fractures.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Le Fort fractures of maxilla.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Oroantral fistula.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Anatomy & Physiology of Paranasal Sinuses",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Surgical anatomy and functions of Paranasal sinuses.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Acute & Chronic Rhinosinusitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology, clinical features and surgical management of acute frontal sinusitis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Medical management of Acute sinusitis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Clinical features of Fungal Rhinosinusitis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss ETIOPATHOGENESIS, clinical features & management of chronic frontal and maxillary sinusitis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FESS- indications & complications.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Complications of Sinusitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Enumerate complications of sinusitis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cavernous sinus thrombosis.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Frontal mucocele.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Orbital cellulitis.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Benign & Malignant Neoplasms of Nasal Cavity",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "INVERTED PAPILLOMA", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Enumerate ENT causes of proptosis.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Diseases of Oral Cavity",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ORAL SUBMUCOUS FIBROSIS.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RANULA.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Premalignant conditions of oral cavity- Leukoplakia.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "D/d for ulcer in mouth.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Salivary calculus & treatment.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Pleomorphic adenoma.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Diseases of Pharynx – Anatomy & Physiology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Waldeyer’s ring", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Killian’s dehiscence.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Fossa of Rosenmuller & Pyriform fossa.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Adenoids",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A)Describe Adenoid facies\nB)Write anatomy of nasopharyngeal tonsils (Adenoids) & Etiology, clinical features, Diagnosis & treatment of adenoids.\nC)Surgical procedure and complications of adenoidectomy.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Tumors of Nasopharynx",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Describe ETIOPATHOGENESIS, clinical features, Diagnosis and management of JUVENILE NASOPHARYNGEAL ANGIOFIBROMA.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology, Spread, clinical features, diagnosis & management of carcinoma nasopharynx.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Acute & Chronic Pharyngitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Causes, clinical features & management of acute pharyngitis.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Chronic pharyngitis.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Keratosis pharyngis.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Acute & Chronic Tonsillitis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Differential diagnosis of membrane over tonsils.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "FAUCIAL DIPHTHERIA.( Probably LAQ)", "marksHint": "Probably LAQ", "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ETIOPATHOGENESIS, clinical features, management and complications of ACUTE TONSILLITIS.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Anatomy of palatine tonsil.(blood supply***)", "marksHint": null, "remarks": "blood supply (***)", "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TONSILLOLITH.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Signs of chronic tonsillitis.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Head and Neck Space Infections",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "PERITONSILLAR ABSCESS (QUINCY)\nA)Etiology\nB)Clinical features\nC)Management\nD)Complications.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "LAQ", "stars": "***", "text": "Discuss etiology, signs , symptoms & treatment of a case of retropharyngeal abscess.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about LUDWIG’s angina.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Anatomy of SPACE OF GILLETTE", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Parapharyngeal abscess.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Acute retropharyngeal abscess.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Tumors of Oropharynx",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "STYALGIA. (Eagle syndrome)", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Carcinoma of posterior 1/3rd or base of tongue.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Tumors of Hypopharynx & Pharyngeal Pouch",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Pharyngeal pouch.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Diseases of Larynx & Trachea – Anatomy & Physiology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Describe intrinsic muscles of larynx.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Functions of larynx & Difference between adult and infants larynx.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Acute & Chronic Inflammation of Larynx",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss ETIOPATHOGENESIS, clinical features, Diagnosis and management of REINKE’s edema.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Clinical features and treatment of ACUTE EPIGLOTTIS.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TUBERCULOUS LARYNGITIS.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology, clinical features & treatment of CHRONIC LARYNGITIS", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology ,clinical features & treatment of ACUTE LARYNGITIS.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Acute laryngotracheobronchitis", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Steeple & thumb sign.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Congenital Lesions of Larynx & Stridor",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Define STRIDOR. Enumerate causes of stridor. Discuss the evaluation & management of stridor (stridor in 50 years old male, stridor in 7year old boy)", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LARYNGOMALACIA.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "LARYNGOCELE.", "marksHint": null, "remarks": null, "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Laryngeal web.", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    },
+    {
+      "title": "Laryngeal Paralysis",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Enumerate causes for recurrent laryngeal nerve palsy & its management", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "What are the various causes of unilateral vocal cord palsy? How do you manage it.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Nerve supply of larynx.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Benign Tumors of Larynx",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Multiple juvenile papillomatosis", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SINGER’s NODULES.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VOCAL POLYP.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LARYNGOCELE.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Cancer Larynx",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CARCINOMA LARYNX – etiology, clinical features, staging & treatment", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Esophageal voice/speech.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Etiology, clinical features & treatment of Early glottis Ca.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Voice & Speech Disorders",
+      "questions": [
+        {"type": "LAQ", "stars": "***", "text": "Discuss the clinical assessment, investigations & treatment of a 65 year old man, smoker with HOARSENESS OF VOICE for 2 months", "marksHint": null, "remarks": "Case scenario", "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SEMON’s law", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes for hoarseness of voice.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Puberphonia", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Rhinolalia aperta & Clausa.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Functional aphonia.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Tracheostomy",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Discuss indications, types, surgical procedure, post operative care & complications, decannulation of tracheostomy.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Foreign Bodies of Air Passages",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Clinical features and management of foreign bodies in air passages. ( TRACHEO- BRONCHIAL Foreign body)", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Radiological findings in bronchial foreign body.", "marksHint": null, "remarks": null, "page": 12},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Heimlich’s maneuver.", "marksHint": null, "remarks": null, "page": 12}
+      ]
+    },
+    {
+      "title": "Diseases of Esophagus",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mechanism of deglutition & esophageal sphincters", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "3 constrictions of esophagus.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "How do you manage a patient with foreign body in esophagus. Add a note on indication, contraindications and procedure of esophagoscopy.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Achalasia cardia.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Plummer Vinson syndrome.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Globus pharyngesus.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes for dysphagia & management.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Dysphagia lusoria.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Management of ingested fish bone.", "marksHint": null, "remarks": null, "page": 13}
+      ]
+    },
+    {
+      "title": "Recent Advances in ENT",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ENT Manifestations of AIDS", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Laser- types and clinical applications in ENT", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Hyperbaric oxygen therapy in ENT", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Uses of cryotherapy in ENT.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on palliative chemotherapy.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss chemotherapy of head and neck cancers.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on commonly used anti cancer drug’s & side effects.", "marksHint": null, "remarks": null, "page": 13}
+      ]
+    },
+    {
+      "title": "Clinical Methods in ENT & Neck Masses",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Symptomatology of ear, nasal & laryngeal diseases.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Draw and label Indirect laryngoscopy picture.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Structures seen in posterior rhinoscopy.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Dd for midline and lateral neck swellings.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Branchial cyst.", "marksHint": null, "remarks": null, "page": 13},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Thyroglossal cyst.", "marksHint": null, "remarks": null, "page": 13}
+      ]
+    },
+    {
+      "title": "Operative Surgery & Miscellaneous",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CORTICAL MASTOIDECTOMY.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MODIFIED RADICAL MASTOIDECTOMY.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MYRINGOTOMY", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "MYRINGOPLASTY & Grommet.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Antral lavage.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CALDWELL-Luc surgery.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Discuss differences between Septoplasty & submucous resection of nasal septum.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on SEPTOPLASTY.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Diagnostic nasal endoscopy.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Contraindications for rigid endoscopy.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on endoscopic anatomy of nose. FUNCTIONAL ENDOSCOPIC SINUS SURGERY – indications & complications.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indications & complications of rigid esophagoscopy.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indications & complications of TONSILLECTOMY.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Secondary and reactionary hemorrhage following tonsillectomy and their management.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indications & complications of ADENOIDECTOMY.", "marksHint": null, "remarks": null, "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Topographical classification of CERVICAL LYMPHADENOPATHY", "marksHint": null, "remarks": "Miscellaneous questions", "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on Cricoarytenoid unit.", "marksHint": null, "remarks": "Miscellaneous questions", "page": 14},
+        {"type": "LAQ", "stars": "*****", "text": "LAQ- clinical features, investigations & management of HIV in ENT.", "marksHint": "LAQ", "remarks": "Listed under Miscellaneous questions as LAQ", "page": 14},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "What is VIBRANT SOUND BRIDGE? Add a note on it’s mechanism of action, indication, advantages and disadvantages.", "marksHint": null, "remarks": "Miscellaneous questions", "page": 14}
+      ]
+    }
+  ]
+}

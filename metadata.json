@@ -1,0 +1,6 @@
+{
+  "name": "Med AS",
+  "description": "Complete MBBS Theory Preparation Application for structured exam notes, labelled medical diagrams, TM question banks, and focused revision.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

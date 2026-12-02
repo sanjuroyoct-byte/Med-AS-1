@@ -1,0 +1,1048 @@
+{
+  "contentVersion": 1,
+  "notes": [
+    {
+      "questionId": "tm_ophth_1e_q_25",
+      "marks": 10,
+      "subjectName": "Ophthalmology",
+      "chapterTitle": "Diseases of Conjunctiva",
+      "originalQuestion": "TRACHOMA- Define, WHO classification,C/F, complications, management- SAFE strategy.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Trachoma is a chronic, contagious eye infection caused by Chlamydia trachomatis (serotypes A, B, Ba, C). Think of it as repeated eyelid inflammation that heals with tiny scars on the inside of the upper eyelid. Over years, those scars shrink and pull the eyelashes inward so the lashes scratch the clear cornea every time the patient blinks, causing scarring and preventable blindness.",
+      "level2Learn": "Chlamydia trachomatis causes chronic follicular keratoconjunctivitis spread by fingers, flies (Musca sorbens), and fomites ('4 Fs' context). Active inflammation produces lymphoid follicles on the upper tarsal conjunctiva and superior limbus; when limbal follicles resolve they leave pathognomonic depressions called Herbert's pits. Subepithelial fibrosis produces Arlt's line in the tarsal sulcus, leading to cicatricial entropion, trichiasis, xerosis, and corneal opacity. WHO grades trachoma via the FISTO system and eliminates blinding trachoma via the SAFE strategy.",
+      "examSections": [
+        {
+          "heading": "Definition & Etiology",
+          "summary": "Trachoma is a chronic contagious keratoconjunctivitis primarily involving the conjunctiva and cornea, caused by Chlamydia trachomatis.",
+          "bulletPoints": [
+            "Causative agent: Chlamydia trachomatis serotypes A, B, Ba, and C (obligate intracellular bacterium forming Halberstaedter–Prowazek inclusion bodies).",
+            "Transmission: Direct contact, fingers, flies (Musca sorbens), and contaminated fomites in overcrowded, poor-hygiene settings."
+          ],
+          "keyTerms": ["Chlamydia trachomatis A, B, Ba, C", "HP inclusion bodies"]
+        },
+        {
+          "heading": "WHO Simplified Grading (FISTO Classification)",
+          "summary": "Standardized field grading system used globally to stage active infection and cicatricial sequelae.",
+          "bulletPoints": [
+            "TF (Trachomatous Inflammation – Follicular): Presence of 5 or more follicles (>= 0.5 mm diameter) in the upper tarsal conjunctiva.",
+            "TI (Trachomatous Inflammation – Intense): Pronounced inflammatory thickening of upper tarsal conjunctiva obscuring > 50% of normal deep tarsal vessels.",
+            "TS (Trachomatous Scarring): Presence of easily visible white fibrous bands/scars in the tarsal conjunctiva (Arlt's line).",
+            "TT (Trachomatous Trichiasis): At least one eyelash rubs the eyeball, or evidence of recent eyelash epilation.",
+            "CO (Corneal Opacity): Easily visible corneal opacity over the pupil blurring the pupillary margin."
+          ],
+          "keyTerms": ["FISTO", "Arlt's line", "Herbert's pits"]
+        },
+        {
+          "heading": "Clinical Features",
+          "summary": "Divided into Stage of Active Trachoma (symptoms of irritation) and Stage of Sequelae.",
+          "bulletPoints": [
+            "Symptoms: Mild foreign body sensation, lacrimation, mucoid/mucopurulent discharge (worse with secondary bacterial infection), and photophobia when pannus develops.",
+            "Conjunctival signs: Velvety papillary hypertrophy, boiled-sago grain follicles on upper tarsal plate, and Arlt's line (linear scar 2 mm from lid margin).",
+            "Corneal signs: Superficial keratitis, trachomatous pannus (superior fibrovascular ingrowth with follicles at limbus), and pathognomonic Herbert's pits (healed limbal follicles)."
+          ],
+          "keyTerms": ["Sago-grain follicles", "Trachomatous pannus", "Herbert's pits"]
+        },
+        {
+          "heading": "Complications & Sequelae",
+          "summary": "Result mainly from conjunctival cicatrization and chronic tear film instability.",
+          "bulletPoints": [
+            "Lid sequelae: Trichiasis, cicatricial entropion, tylosis (thickened lid margin), madarosis, and ptosis.",
+            "Conjunctival & lacrimal sequelae: Symblepharon, pseudocyst, and xerosis due to goblet-cell loss.",
+            "Corneal sequelae: Corneal ulceration, dense corneal opacity, corneal ectasia/staphyloma, and irreversible blindness."
+          ],
+          "keyTerms": ["Cicatricial entropion", "Trichiasis", "Corneal blindness"]
+        },
+        {
+          "heading": "Management – WHO SAFE Strategy",
+          "summary": "Comprehensive public health and surgical control package recommended by WHO.",
+          "bulletPoints": [
+            "S – Surgery: Bilamellar tarsal rotation procedure (or Trabut procedure) for TT/entropion to prevent lash-induced corneal trauma.",
+            "A – Antibiotics: Single oral dose Azithromycin (adult 1 g; child 20 mg/kg) or topical 1% Tetracycline eye ointment twice daily for 6 weeks.",
+            "F – Facial cleanliness: Regular face washing in children to reduce ocular/nasal secretions attracting flies.",
+            "E – Environmental improvement: Safe water supply, fly control, and improved sanitation."
+          ],
+          "keyTerms": ["SAFE strategy", "Azithromycin 20 mg/kg", "Bilamellar tarsal rotation"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "WHO FISTO Classification Summary",
+          "columns": ["Grade", "Defining Criterion", "Primary Action"],
+          "rows": [
+            ["TF", ">= 5 upper tarsal follicles (>= 0.5 mm)", "Mass antibiotic + F & E"],
+            ["TI", "Thickening obscuring > 50% deep tarsal vessels", "Antibiotic + urgent F & E"],
+            ["TS", "Visible tarsal conjunctival scarring (Arlt's line)", "Monitor for lid distortion"],
+            ["TT", ">= 1 eyelash rubbing eyeball", "Surgery (Tarsal rotation)"],
+            ["CO", "Corneal opacity blurring pupil margin", "Visual rehabilitation / keratoplasty"]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Trachoma Pathogenesis to SAFE Intervention",
+        "steps": [
+          {"label": "Chlamydia Infection", "detail": "Serotypes A, B, Ba, C via flies/fingers", "role": "PATHOLOGY"},
+          {"label": "TF / TI Follicular Stage", "detail": "Upper tarsal follicles & superior pannus", "role": "CLINICAL"},
+          {"label": "TS / TT Cicatrization", "detail": "Arlt's line -> entropion & trichiasis", "role": "CLINICAL"},
+          {"label": "CO Blindness Risk", "detail": "Recurrent corneal abrasion & opacity", "role": "PATHOLOGY"},
+          {"label": "SAFE Strategy", "detail": "Surgery + Azithromycin + Hygiene + Environment", "role": "TREATMENT"}
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "WHO FISTO Progression & Anatomical Sites in Trachoma",
+          "category": "Pathophysiology",
+          "caption": "Shows tarsal involvement (TF/TI/TS), limbal Herbert's pits, superior pannus, and trichiasis.",
+          "diagramType": "PATHOPHYSIOLOGY_CYCLE",
+          "nodes": [
+            {"id": "t1", "label": "Upper Tarsal Plate", "sublabel": "Follicles (TF) & Arlt's line (TS)", "groupOrLayer": "Eyelid Conjunctiva", "role": "ANATOMY"},
+            {"id": "t2", "label": "Superior Limbus", "sublabel": "Herbert's pits & active pannus", "groupOrLayer": "Limbal Zone", "role": "PATHOLOGY"},
+            {"id": "t3", "label": "Lid Margin Rotation", "sublabel": "Entropion & Trichiasis (TT)", "groupOrLayer": "Cicatricial Phase", "role": "CLINICAL"},
+            {"id": "t4", "label": "Pupillary Cornea", "sublabel": "Corneal Opacity (CO)", "groupOrLayer": "Visual Axis", "role": "PATHOLOGY"},
+            {"id": "t5", "label": "SAFE Control", "sublabel": "Tarsal rotation + Azithromycin", "groupOrLayer": "Management", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "t1", "toId": "t2", "arrowLabel": "Extension"},
+            {"fromId": "t1", "toId": "t3", "arrowLabel": "Subepithelial fibrosis"},
+            {"fromId": "t3", "toId": "t4", "arrowLabel": "Mechanical lash trauma"},
+            {"fromId": "t5", "toId": "t3", "arrowLabel": "Surgical correction"}
+          ],
+          "legendItems": ["Teal: Anatomical landmark", "Red: Active pathology", "Blue: Clinical sequela", "Purple: SAFE intervention"]
+        }
+      ],
+      "vivaPearls": [
+        "Herbert's pits and Arlt's line are diagnostic scars of trachoma.",
+        "Trachoma pannus is classically superior and progressive (infiltrates ahead of vessels), unlike regressive pannus.",
+        "Single-dose oral Azithromycin (20 mg/kg up to 1 g) is the drug of choice under GET2020."
+      ]
+    },
+    {
+      "questionId": "tm_ophth_1e_q_2",
+      "marks": 5,
+      "subjectName": "Ophthalmology",
+      "chapterTitle": "Anatomy & Physiology of Eye",
+      "originalQuestion": "Write in detail about VISUAL PATHWAY & Visual field defects. Add a note on macular sparing in visual cortex lesions.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Think of the visual pathway as two crossed and uncrossed fiber highways from both eyes to the back of the brain (occipital cortex). Fibers from the nasal half of each retina cross at the optic chiasma, while temporal fibers stay on the same side. Where a lesion cuts this highway predicts the exact visual field defect.",
+      "level2Learn": "Retinal ganglion cell axons form the optic nerve, meet at the optic chiasma (where nasal macular and peripheral fibers decussate), continue as the optic tract to the lateral geniculate body (LGB), fan out as optic radiations (Meyer's loop carries inferior retinal fibers -> superior field via temporal lobe; Baum's loop carries superior retinal fibers -> inferior field via parietal lobe), and terminate at the primary visual cortex (Area 17, calcarine sulcus).",
+      "examSections": [
+        {
+          "heading": "Anatomical Components of Visual Pathway",
+          "summary": "Six sequential neural structures transmit visual impulses from retina to striate cortex.",
+          "bulletPoints": [
+            "1. Optic Nerve: Axons of retinal ganglion cells from optic disc to optic chiasma.",
+            "2. Optic Chiasma: Nasal retinal fibers (carrying temporal visual fields) decussate; temporal retinal fibers remain uncrossed.",
+            "3. Optic Tract -> Lateral Geniculate Body (LGB): Carries ipsilateral temporal + contralateral nasal retinal fibers (opposite visual field).",
+            "4. Optic Radiations (Geniculocalcarine tract) -> Visual Cortex (Area 17): Terminates along banks of calcarine sulcus in occipital lobe."
+          ],
+          "keyTerms": ["Optic chiasma", "Lateral geniculate body", "Meyer's loop", "Area 17"]
+        },
+        {
+          "heading": "Visual Field Defects by Lesion Site",
+          "summary": "Localization depends on whether the defect is monocular, heteronymous, or homonymous.",
+          "bulletPoints": [
+            "Optic nerve lesion: Total ipsilateral blindness (anopia) with loss of direct pupillary light reflex.",
+            "Central optic chiasma lesion (e.g., pituitary adenoma): Bitemporal hemianopia (damage to crossing nasal fibers).",
+            "Lateral chiasmal compression: Ipsilateral nasal hemianopia.",
+            "Optic tract / LGB lesion: Incongruous contralateral homonymous hemianopia (optic tract lesions also show Wernicke's hemianopic pupil).",
+            "Temporal lobe (Meyer's loop): Contralateral superior homonymous quadrantanopia ('Pie in the sky').",
+            "Parietal lobe (Baum's loop): Contralateral inferior homonymous quadrantanopia ('Pie on the floor').",
+            "Occipital cortex: Congruous contralateral homonymous hemianopia WITH macular sparing."
+          ],
+          "keyTerms": ["Bitemporal hemianopia", "Pie in the sky", "Congruous homonymous hemianopia"]
+        },
+        {
+          "heading": "Macular Sparing in Visual Cortex Lesions",
+          "summary": "Central 5–10 degrees of vision remain intact despite occipital pole vascular occlusion.",
+          "bulletPoints": [
+            "Dual blood supply: The macular representation at the occipital pole receives collateral supply from both the Posterior Cerebral Artery (PCA) and Middle Cerebral Artery (MCA), so PCA thrombosis spares the macula.",
+            "Large cortical magnification: Almost 50% of primary visual cortex is dedicated to the macula."
+          ],
+          "keyTerms": ["PCA + MCA dual blood supply", "Occipital pole"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Lesion Localization vs Visual Field Defect",
+          "columns": ["Site of Lesion", "Visual Field Defect", "Key Clinical Clue"],
+          "rows": [
+            ["Optic Nerve", "Ipsilateral total blindness", "RAPD / absent direct light reflex"],
+            ["Central Chiasma", "Bitemporal hemianopia", "Pituitary tumor / craniopharyngioma"],
+            ["Optic Tract", "Incongruous homonymous hemianopia", "Wernicke's hemianopic pupil"],
+            ["Temporal Lobe", "Superior quadrantanopia", "Meyer's loop ('Pie in the sky')"],
+            ["Occipital Cortex", "Congruous hemianopia + Macular sparing", "PCA stroke; normal pupillary reflex"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Visual Pathway & Lesion Localization Map",
+          "category": "Anatomy",
+          "caption": "Trace retinal fibers through chiasmal crossing to area 17 and note field defects at each level.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {"id": "v1", "label": "Retina & Optic Nerve", "sublabel": "Lesion -> Ipsilateral blindness", "groupOrLayer": "Anterior Pathway", "role": "NEURAL"},
+            {"id": "v2", "label": "Optic Chiasma", "sublabel": "Nasal fibers cross -> Bitemporal hemianopia", "groupOrLayer": "Chiasmal Junction", "role": "PATHOLOGY"},
+            {"id": "v3", "label": "Optic Tract & LGB", "sublabel": "Incongruous homonymous hemianopia", "groupOrLayer": "Retrochiasmal", "role": "NEURAL"},
+            {"id": "v4", "label": "Optic Radiations", "sublabel": "Meyer's (sup) / Baum's (inf) quadrantanopia", "groupOrLayer": "Temporal/Parietal", "role": "CLINICAL"},
+            {"id": "v5", "label": "Occipital Cortex (Area 17)", "sublabel": "Congruous hemianopia + Macular sparing", "groupOrLayer": "PCA/MCA Dual Supply", "role": "VASCULAR"}
+          ],
+          "edges": [
+            {"fromId": "v1", "toId": "v2", "arrowLabel": "Optic nerve"},
+            {"fromId": "v2", "toId": "v3", "arrowLabel": "Optic tract"},
+            {"fromId": "v3", "toId": "v4", "arrowLabel": "LGB synapse"},
+            {"fromId": "v4", "toId": "v5", "arrowLabel": "Calcarine cortex"}
+          ],
+          "legendItems": ["Amber: Neural tracts", "Red: Vascular supply (PCA/MCA)", "Blue: Field defect pattern"]
+        }
+      ],
+      "vivaPearls": [
+        "Lesions posterior to LGB show intact pupillary light reflexes because pupillomotor fibers leave before LGB to reach pretectal nucleus.",
+        "Incongruous field defects localize anteriorly (optic tract); highly congruous defects localize posteriorly (occipital cortex)."
+      ]
+    },
+    {
+      "questionId": "tm_ophth_1e_q_10",
+      "marks": 10,
+      "subjectName": "Ophthalmology",
+      "chapterTitle": "Errors of Refraction & Accommodation",
+      "originalQuestion": "Define Emmetropia & MYOPIA. What are aetiology, types, clinical features & management of Myopia.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "In a normal eye (emmetropia), distant parallel light rays focus sharply right on the retina without straining. In myopia (nearsightedness), the eye has too much focusing power or an elongated eyeball, so distant light rays focus IN FRONT of the retina—making distant objects blurry while near objects stay clear.",
+      "level2Learn": "Emmetropia is an optically normal state where parallel rays from infinity focus on the photosensitive layer of the retina with accommodation at rest. Myopia arises from axial elongation (most common; every 1 mm increase adds ~3D myopia), steep corneal/lenticular curvature, or increased refractive index (e.g., nuclear sclerosis). Clinical spectrum spans simple school-age myopia to progressive pathological (degenerative) myopia (> -6D) with posterior staphyloma, Foster-Fuchs spots, and retinal detachment risk.",
+      "examSections": [
+        {
+          "heading": "Definitions",
+          "summary": "Fundamental optical states of the eye with accommodation at rest.",
+          "bulletPoints": [
+            "Emmetropia: State of refraction wherein parallel rays of light coming from infinity are focused exactly on the retina with accommodation at rest.",
+            "Myopia (Short-sightedness): Error of refraction wherein parallel rays of light coming from infinity are focused in front of the retina when accommodation is at rest."
+          ],
+          "keyTerms": ["Emmetropia", "Parallel rays", "Accommodation at rest"]
+        },
+        {
+          "heading": "Etiology & Types of Myopia",
+          "summary": "Categorized by optical mechanism and clinical course.",
+          "bulletPoints": [
+            "Etiological types: Axial myopia (increased anteroposterior length > 24 mm — commonest), Curvatural myopia (steep cornea e.g. keratoconus), Index myopia (nuclear cataract, diabetes), Positional myopia (anterior lens displacement).",
+            "Clinical types: Congenital myopia, Simple (developmental) myopia (stabilizes around 20–21 yrs, usually < -6D), Pathological/Degenerative myopia (rapidly progressive, > -6D with chorioretinal degeneration), Secondary/Acquired myopia."
+          ],
+          "keyTerms": ["Axial myopia", "Simple myopia", "Pathological myopia"]
+        },
+        {
+          "heading": "Clinical Features & Fundus Signs",
+          "summary": "Blurred distant vision is universal; degenerative changes appear in pathological myopia.",
+          "bulletPoints": [
+            "Symptoms: Painless defective distant vision, squint/narrowing palpebral fissure (stenopaeic effect), asthenopia, floaters (vitreous degeneration), and night blindness in high myopia.",
+            "Anterior signs: Deep anterior chamber, large prominent eyeball (pseudoproptosis), dilated sluggish pupil, divergent squint (exotropia).",
+            "Posterior/Fundus signs (Pathological myopia): Temporal myopic crescent, tilted optic disc, lacquer cracks (Bruch's membrane breaks), Foster-Fuchs spot (macular hemorrhage/pigment), posterior staphyloma, and peripheral lattice degeneration."
+          ],
+          "keyTerms": ["Myopic crescent", "Foster-Fuchs spot", "Lacquer cracks", "Lattice degeneration"]
+        },
+        {
+          "heading": "Management",
+          "summary": "Optical divergence, refractive surgery, and prophylaxis of retinal complications.",
+          "bulletPoints": [
+            "Optical correction: Concave (minus, diverging) spherical spectacles — prescribe the weakest concave lens giving best visual acuity (avoid overcorrection); or soft/rigid contact lenses (especially useful in high/anisometropic myopia).",
+            "Refractive surgery (stable myopia > 21 yrs): LASIK, PRK, SMILE, or Phakic IOL (ICL) / Clear lens extraction for very high myopia.",
+            "General measures & prophylaxis: Good illumination, outdoor daylight exposure in children, low-dose Atropine (0.01%) to slow progression, and prophylactic laser photocoagulation for retinal tears/lattice degeneration."
+          ],
+          "keyTerms": ["Concave lens", "LASIK / SMILE", "Phakic IOL"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Simple Myopia vs Pathological Myopia",
+          "columns": ["Feature", "Simple Myopia", "Pathological Myopia"],
+          "rows": [
+            ["Age & Course", "School age; stabilizes ~21 yrs", "Early childhood; progressive into adulthood"],
+            ["Refractive Error", "Usually < -6.0 D", "Usually > -6.0 D (up to -20 D or more)"],
+            ["Fundus Changes", "Normal or small temporal crescent", "Lacquer cracks, Foster-Fuchs spot, staphyloma"],
+            ["Retinal Detachment Risk", "Low", "High (lattice degeneration & tears)"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Optical Focus in Emmetropia, Myopia & Concave Correction",
+          "category": "Anatomy",
+          "caption": "Parallel rays focus at retina in emmetropia, anterior to retina in myopia, and diverge onto retina with concave lens.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {"id": "m1", "label": "Emmetropic Eye", "sublabel": "Focuses parallel rays directly on fovea", "groupOrLayer": "Normal Optics", "role": "ANATOMY"},
+            {"id": "m2", "label": "Uncorrected Myopia", "sublabel": "Focus falls in vitreous (in front of retina)", "groupOrLayer": "Refractive Error", "role": "PATHOLOGY"},
+            {"id": "m3", "label": "Concave (-) Lens", "sublabel": "Diverges incoming rays backward onto retina", "groupOrLayer": "Optical Correction", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "m2", "toId": "m3", "arrowLabel": "Prescribe weakest minus lens"}
+          ],
+          "legendItems": ["Teal: Normal focus", "Red: Pre-retinal focus", "Purple: Diverging concave correction"]
+        }
+      ],
+      "vivaPearls": [
+        "Always prescribe the minimum minus (concave) lens that gives 6/6 vision to prevent accommodative asthenopia.",
+        "Foster-Fuchs spot is a dark raised macular lesion from subretinal neovascular hemorrhage in pathological myopia."
+      ]
+    },
+    {
+      "questionId": "tm_ophth_1e_q_24",
+      "marks": 10,
+      "subjectName": "Ophthalmology",
+      "chapterTitle": "Diseases of Conjunctiva",
+      "originalQuestion": "OPHTHALMIA NEONATORUM- Etiology, clinical features, complications & management.",
+      "generationStatus": "BASIC_PREPARED",
+      "isVerified": false,
+      "level1Understand": "Ophthalmia neonatorum is an acute eye infection in a newborn baby occurring within the first 28 days of life, usually picked up during passage through an infected birth canal or from chemical irritation.",
+      "level2Learn": "Basic prepared overview: Etiology includes Neisseria gonorrhoeae (hyperacute, day 1–3, risk of corneal perforation), Chlamydia trachomatis (day 5–14, commonest infectious cause), Staphylococcus/Streptococcus, HSV, and silver nitrate chemical conjunctivitis (day 1). Full clinical staging and dosing regimen will complete automatically via AI.",
+      "examSections": [
+        {
+          "heading": "Definition & Etiology",
+          "summary": "Bilateral or unilateral conjunctival inflammation presenting within the first 28 days (4 weeks) of life.",
+          "bulletPoints": [
+            "Onset within 24–48 hrs: Chemical conjunctivitis or Neisseria gonorrhoeae (hyperacute purulent).",
+            "Onset 5–14 days: Chlamydia trachomatis (inclusion blennorrhea).",
+            "Onset 1–2 weeks: Herpes simplex virus or other bacteria."
+          ],
+          "keyTerms": ["First 28 days of life", "Neisseria gonorrhoeae", "Chlamydia trachomatis"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Onset-Based Differential Etiology of Ophthalmia Neonatorum",
+          "columns": ["Onset After Birth", "Common Cause", "Key Clinical Feature"],
+          "rows": [
+            ["Within 24 hours", "Chemical (Silver nitrate drops)", "Mild watery discharge, self-limiting"],
+            ["24 – 48 hours", "Neisseria gonorrhoeae", "Hyperacute profuse pus, lid edema, high corneal perforation risk"],
+            ["5 – 14 days", "Chlamydia trachomatis", "Commonest infectious cause; mucopurulent discharge, pseudomembrane"],
+            ["7 – 14 days", "Herpes Simplex Virus (HSV-2)", "Vesicles on lids, dendritic/geographic keratitis"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Ophthalmia Neonatorum: Timeline by Etiology & Corneal Risk",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Draw a timeline bar (Day 1 to Day 14) highlighting hyperacute Gonococcal perforation risk vs Day 5–14 Chlamydial peak.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "on1", "label": "Day 1 (<24 hrs): Chemical", "sublabel": "Silver nitrate irritation; self-resolving", "groupOrLayer": "Day 0–1", "role": "ANATOMY"},
+            {"id": "on2", "label": "Day 1–3: Gonococcal", "sublabel": "Profuse pus -> penetrates intact cornea", "groupOrLayer": "Emergency", "role": "PATHOLOGY"},
+            {"id": "on3", "label": "Day 5–14: Chlamydial", "sublabel": "Inclusion blennorrhea + systemic pneumonitis risk", "groupOrLayer": "Subacute", "role": "CLINICAL"},
+            {"id": "on4", "label": "Urgent Treatment", "sublabel": "Inj. Ceftriaxone (Gonococcus) / Oral Erythromycin (Chlamydia)", "groupOrLayer": "Management", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "on1", "toId": "on2", "arrowLabel": "24–48 hrs"},
+            {"fromId": "on2", "toId": "on3", "arrowLabel": "5–14 days"},
+            {"fromId": "on2", "toId": "on4", "arrowLabel": "Immediate IV/IM"}
+          ],
+          "legendItems": ["Teal: Benign chemical", "Red: Perforation emergency", "Blue: Subacute chlamydial", "Purple: Targeted antimicrobial"]
+        }
+      ],
+      "vivaPearls": [
+        "Gonococcal ophthalmia neonatorum can penetrate an intact corneal epithelium within 24–48 hours."
+      ]
+    },
+    {
+      "questionId": "tm_ent_1e_q_1",
+      "marks": 10,
+      "subjectName": "Otorhinolaryngology (ENT)",
+      "chapterTitle": "Diseases of Ear – Anatomy of Ear",
+      "originalQuestion": "Anatomy of Middle Ear.(Probably LAQ)(*****Medial wall of middle ear).(*****Muscles of ME & their nerve supply)",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Think of the middle ear cleft (tympanic cavity) as a tiny air-filled 6-sided box tucked inside the temporal bone between the eardrum outside and the inner ear inside. Three tiny bones (ossicles) and two small protective muscles cross this box to amplify sound without letting loud noises damage the inner ear.",
+      "level2Learn": "The tympanic cavity is divided clinically into epitympanum (attic), mesotympanum, and hypotympanum. Its six walls establish critical surgical landmarks—especially the medial (labyrinthine) wall containing the promontory, oval and round windows, facial nerve canal, and lateral semicircular canal. Two intratympanic muscles (tensor tympani supplied by V3; stapedius supplied by VII) dampen intense sound via the acoustic reflex.",
+      "examSections": [
+        {
+          "heading": "Introduction & Six Walls of Middle Ear",
+          "summary": "Air-filled cavity within the petrous temporal bone lined by mucous membrane, shaped like a biconcave disc with 6 walls.",
+          "bulletPoints": [
+            "Roof (Tegmen wall): Tegmen tympani separates middle ear from middle cranial fossa (temporal lobe).",
+            "Floor (Jugular wall): Thin bone separating cavity from internal jugular bulb.",
+            "Anterior (Carotid wall): Separates from internal carotid artery; contains Eustachian tube opening & tensor tympani canal.",
+            "Posterior (Mastoid wall): Aditus ad antrum, pyramid (housing stapedius tendon), and facial recess.",
+            "Lateral (Membranous wall): Formed largely by the tympanic membrane and outer attic wall (scutum).",
+            "Medial (Labyrinthine wall): Separates middle ear from the inner ear."
+          ],
+          "keyTerms": ["Tegmen tympani", "Aditus ad antrum", "Epitympanum / Mesotympanum"]
+        },
+        {
+          "heading": "Medial (Labyrinthine) Wall – High-Yield Details",
+          "summary": "Most important surgical wall containing inner ear windows and the horizontal facial nerve canal.",
+          "bulletPoints": [
+            "Promontory: Central bulge produced by basal turn of cochlea; grooved by tympanic plexus (Jacobson's nerve – CN IX).",
+            "Oval window (Fenestra vestibuli): Posterosuperior to promontory; closed by footplate of stapes.",
+            "Round window (Fenestra cochleae): Posteroinferior to promontory; closed by secondary tympanic membrane.",
+            "Horizontal (tympanic) segment of Facial nerve canal (Fallopian canal): Lies just above the oval window.",
+            "Processus cochleariformis: Pulley around which tensor tympani tendon turns laterally.",
+            "Lateral semicircular canal prominence: Lies superior and posterior to the facial nerve canal."
+          ],
+          "keyTerms": ["Promontory", "Oval & Round windows", "Processus cochleariformis", "Facial canal"]
+        },
+        {
+          "heading": "Contents & Intratympanic Muscles",
+          "summary": "Ossicular chain, two muscles, two nerves, and ligaments.",
+          "bulletPoints": [
+            "Ossicles: Malleus, Incus, and Stapes (transmit & amplify vibration).",
+            "Tensor Tympani muscle: Arises from cartilaginous Eustachian tube wall, inserts on handle of malleus; supplied by mandibular division of Trigeminal nerve (CN V3) via nerve to medial pterygoid.",
+            "Stapedius muscle: Arises from pyramid on posterior wall, inserts on neck of stapes; supplied by Facial nerve (CN VII). Dampens loud sounds (acoustic reflex).",
+            "Nerves: Chorda tympani (branch of CN VII) and Tympanic plexus (CN IX)."
+          ],
+          "keyTerms": ["Tensor tympani – CN V3", "Stapedius – CN VII", "Chorda tympani"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Intratympanic Muscles of Middle Ear",
+          "columns": ["Muscle", "Origin & Insertion", "Nerve Supply", "Function"],
+          "rows": [
+            ["Tensor Tympani", "Eustachian tube -> Handle of malleus", "Mandibular nerve (CN V3)", "Tenses tympanic membrane"],
+            ["Stapedius", "Pyramidal eminence -> Neck of stapes", "Facial nerve (CN VII)", "Dampens high-intensity sound (acoustic reflex)"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Medial (Labyrinthine) Wall & Six Boundaries of Middle Ear",
+          "category": "Anatomy",
+          "caption": "Orientation of promontory, oval/round windows, facial canal, and middle ear muscles.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {"id": "e1", "label": "Roof (Tegmen Tympani)", "sublabel": "Separates from middle cranial fossa", "groupOrLayer": "Superior Boundary", "role": "ANATOMY"},
+            {"id": "e2", "label": "Promontory (Medial)", "sublabel": "Basal cochlear turn + CN IX plexus", "groupOrLayer": "Medial Wall", "role": "ANATOMY"},
+            {"id": "e3", "label": "Facial Canal & Oval Window", "sublabel": "Horizontal CN VII above stapes footplate", "groupOrLayer": "Medial Wall", "role": "NEURAL"},
+            {"id": "e4", "label": "Stapedius (CN VII)", "sublabel": "From posterior pyramid to stapes neck", "groupOrLayer": "Intratympanic Muscle", "role": "CLINICAL"},
+            {"id": "e5", "label": "Tensor Tympani (CN V3)", "sublabel": "Around processus cochleariformis to malleus", "groupOrLayer": "Intratympanic Muscle", "role": "CLINICAL"}
+          ],
+          "edges": [
+            {"fromId": "e1", "toId": "e2", "arrowLabel": "Medial wall relation"},
+            {"fromId": "e3", "toId": "e4", "arrowLabel": "Nerve to stapedius"}
+          ],
+          "legendItems": ["Teal: Bony landmarks", "Amber: CN VII / V3 innervation", "Blue: Protective reflex muscles"]
+        }
+      ],
+      "vivaPearls": [
+        "Hyperacusis in Bell's palsy occurs due to paralysis of the stapedius muscle (supplied by CN VII).",
+        "Processus cochleariformis is an important surgical landmark indicating the level of the geniculate ganglion."
+      ]
+    },
+    {
+      "questionId": "tm_ent_1e_q_2",
+      "marks": 5,
+      "subjectName": "Otorhinolaryngology (ENT)",
+      "chapterTitle": "Diseases of Ear – Anatomy of Ear",
+      "originalQuestion": "Anatomy of Tympanic membrane & draw a neat labelled diagram of the Tympanic membrane.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "The tympanic membrane (eardrum) is a thin, pearly-grey oval window set at an angle at the end of the ear canal. Its larger lower stretched area (pars tensa) vibrates to carry sound, while a tiny slack upper triangle (pars flaccida) lacks the strong fibrous middle layer and is prone to cholesteatoma pockets.",
+      "level2Learn": "Measuring ~9–10 mm vertically and 8–9 mm horizontally, the tympanic membrane sits at ~55° to the ear canal floor. It has 3 histological layers (outer cuticular squamous epithelium, middle fibrous layer—absent in pars flaccida—and inner mucosal layer). External sensory innervation arises from auriculotemporal nerve (CN V3) and Arnold's nerve (CN X); medial surface is supplied by Jacobson's nerve (CN IX).",
+      "examSections": [
+        {
+          "heading": "Dimensions & Parts",
+          "summary": "Oblique, semi-transparent, pearly-grey partition between external and middle ear.",
+          "bulletPoints": [
+            "Size & Orientation: 9–10 mm x 8–9 mm, ~0.1 mm thick; faces downwards, forwards, and laterally at ~55° to canal floor.",
+            "Pars Tensa: Forms most of membrane; anchored at periphery by thickened fibrocartilaginous annulus tympanicus in the tympanic sulcus. Divided clinically into 4 quadrants centered at the umbo.",
+            "Pars Flaccida (Shrapnell's membrane): Small triangular zone above lateral process of malleus between anterior and posterior malleolar folds; lacks fibrous layer (prone to retraction pockets)."
+          ],
+          "keyTerms": ["Pars tensa", "Pars flaccida (Shrapnell's)", "Umbo & Cone of light"]
+        },
+        {
+          "heading": "Three Layers & Nerve Supply",
+          "summary": "Trilaminar structure with dual sensory innervation.",
+          "bulletPoints": [
+            "3 Layers: Outer epithelial (stratified squamous), Middle fibrous (outer radiating & inner circular fibers — absent in pars flaccida), Inner mucosal (cuboidal epithelium).",
+            "Lateral surface nerves: Anterior half by Auriculotemporal nerve (V3); posterior half by Auricular branch of Vagus (Arnold's nerve, CN X).",
+            "Medial surface nerve: Tympanic branch of Glossopharyngeal (Jacobson's nerve, CN IX)."
+          ],
+          "keyTerms": ["Arnold's nerve (CN X)", "Jacobson's nerve (CN IX)", "Auriculotemporal (V3)"]
+        }
+      ],
+      "comparisonTables": [],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Right Tympanic Membrane – Otoscopic Landmarks",
+          "category": "Anatomy",
+          "caption": "Shows pars flaccida, malleolar folds, handle of malleus, umbo, and anteroinferior cone of light.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {"id": "tm1", "label": "Pars Flaccida", "sublabel": "Superior triangle above lateral process", "groupOrLayer": "Attic Region", "role": "PATHOLOGY"},
+            {"id": "tm2", "label": "Handle of Malleus", "sublabel": "Runs downward & backward to umbo", "groupOrLayer": "Central Axis", "role": "ANATOMY"},
+            {"id": "tm3", "label": "Umbo", "sublabel": "Tip of malleus handle; point of max indrawing", "groupOrLayer": "Center", "role": "ANATOMY"},
+            {"id": "tm4", "label": "Cone of Light", "sublabel": "Anteroinferior quadrant (5 o'clock Right)", "groupOrLayer": "Anteroinferior", "role": "CLINICAL"},
+            {"id": "tm5", "label": "Posterosuperior Quadrant", "sublabel": "Hides incudostapedial joint & chorda tympani", "groupOrLayer": "Safe/Unsafe landmarks", "role": "NEURAL"}
+          ],
+          "edges": [
+            {"fromId": "tm1", "toId": "tm2", "arrowLabel": "Malleolar folds"},
+            {"fromId": "tm2", "toId": "tm3", "arrowLabel": "Terminates at"},
+            {"fromId": "tm3", "toId": "tm4", "arrowLabel": "Anteroinferior reflection"}
+          ],
+          "legendItems": ["Teal: Structural landmark", "Red: Retraction-prone pars flaccida", "Blue: Cone of light / myringotomy site"]
+        }
+      ],
+      "vivaPearls": [
+        "Cone of light sits at 5 o'clock in the right ear and 7 o'clock in the left ear.",
+        "Myringotomy is safely performed in the posteroinferior or anteroinferior quadrant to avoid the incudostapedial joint."
+      ]
+    },
+    {
+      "questionId": "tm_ent_1e_q_12",
+      "marks": 5,
+      "subjectName": "Otorhinolaryngology (ENT)",
+      "chapterTitle": "Assessment of Hearing",
+      "originalQuestion": "Tuning Fork tests.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Tuning fork tests are simple bedside checks (most commonly using a 512 Hz fork) that tell us whether hearing loss comes from a blockage in the ear canal/middle ear (Conductive) or nerve/cochlear damage (Sensorineural) by comparing air conduction through the ear canal against bone conduction through the skull.",
+      "level2Learn": "Standard clinical testing uses a 512 Hz tuning fork because it minimizes overtones and tactile vibration. Rinne's test compares AC vs BC in one ear; Weber's test detects lateralization between both ears; Absolute Bone Conduction (ABC) compares patient's BC (meatus occluded) against examiner's normal BC; Schwabach and Bing/Gellé tests refine stapes fixation and conductive deficits.",
+      "examSections": [
+        {
+          "heading": "Why 512 Hz Tuning Fork?",
+          "summary": "Preferred standard frequency for bedside clinical audiology.",
+          "bulletPoints": [
+            "Produces clear tone with minimal tactile bone vibration (unlike 128 Hz/256 Hz).",
+            "Moderate decay time (~30–40 seconds) within the human speech frequency range (unlike 1024 Hz+)."
+          ],
+          "keyTerms": ["512 Hz frequency", "Speech range"]
+        },
+        {
+          "heading": "Rinne's, Weber's & ABC Tests",
+          "summary": "Core triad performed in every ENT hearing evaluation.",
+          "bulletPoints": [
+            "Rinne's Test (AC vs BC in same ear): Rinne positive (AC > BC) = Normal or Sensorineural hearing loss. Rinne negative (BC > AC) = Conductive hearing loss (>= 15–20 dB air-bone gap). 'False Rinne negative' occurs in severe unilateral SNHL via transcranial bone transmission.",
+            "Weber's Test (Midline forehead/vertex): Central = Normal or symmetrical bilateral loss. Lateralizes to WORSE ear in Conductive loss; lateralizes to BETTER ear in Sensorineural loss.",
+            "Absolute Bone Conduction (ABC) Test: Both patient and examiner meatus occluded; Normal in conductive loss, Reduced in SNHL."
+          ],
+          "keyTerms": ["Rinne negative = CHL", "Weber lateralizes", "False Rinne negative"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Bedside Interpretation of Tuning Fork Tests",
+          "columns": ["Test", "Normal", "Conductive Loss (CHL)", "Sensorineural Loss (SNHL)"],
+          "rows": [
+            ["Rinne's Test", "Positive (AC > BC)", "Negative (BC >= AC)", "Positive (AC > BC)"],
+            ["Weber's Test", "Central (No lateralization)", "Lateralizes to WORSE ear", "Lateralizes to BETTER ear"],
+            ["ABC Test", "Equal to examiner", "Equal to examiner (Normal)", "Reduced compared to examiner"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Clinical Decision Flow of Tuning Fork Tests",
+          "category": "Clinical Process",
+          "caption": "Stepwise bedside differentiation of Conductive vs Sensorineural hearing loss.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "tf1", "label": "512 Hz Tuning Fork", "sublabel": "Strike gently against elbow/thenar eminence", "groupOrLayer": "Step 1", "role": "CLINICAL"},
+            {"id": "tf2", "label": "Rinne's Test (AC vs BC)", "sublabel": "Negative if BC > AC -> Conductive loss", "groupOrLayer": "Step 2", "role": "PATHOLOGY"},
+            {"id": "tf3", "label": "Weber's Test (Midline)", "sublabel": "To diseased ear (CHL) / Better ear (SNHL)", "groupOrLayer": "Step 3", "role": "CLINICAL"},
+            {"id": "tf4", "label": "ABC Confirmation", "sublabel": "Reduced confirms SNHL / rules out false Rinne -ve", "groupOrLayer": "Step 4", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "tf1", "toId": "tf2", "arrowLabel": "Each ear"},
+            {"fromId": "tf2", "toId": "tf3", "arrowLabel": "Binaural check"},
+            {"fromId": "tf3", "toId": "tf4", "arrowLabel": "Verify cochlear reserve"}
+          ],
+          "legendItems": ["Blue: Bedside manoeuvre", "Red: Conductive / abnormality clue", "Purple: Confirmatory step"]
+        }
+      ],
+      "vivaPearls": [
+        "Gellé test is negative (no change in BC loudness on raising ear canal pressure) in otosclerosis due to stapes fixation.",
+        "Always check Weber + ABC whenever Rinne is negative to avoid missing a 'False Rinne Negative' dead ear."
+      ]
+    },
+    {
+      "questionId": "tm_ent_1e_q_39",
+      "marks": 10,
+      "subjectName": "Otorhinolaryngology (ENT)",
+      "chapterTitle": "Disorders of Middle Ear",
+      "originalQuestion": "ACUTE SUPPURATIVE OTITIS MEDIA(ASOM)\nA) ETIOPATHOGENESIS – Routes of infection & Predisposing factors\nB) Clinical features\nC) Management.",
+      "generationStatus": "BASIC_PREPARED",
+      "isVerified": false,
+      "level1Understand": "ASOM is an acute bacterial infection of the middle ear space, most common in young children because their Eustachian tube is shorter, wider, and more horizontal, allowing throat bacteria to travel quickly into the ear.",
+      "level2Learn": "Basic prepared outline: Common pathogens include Streptococcus pneumoniae, Haemophilus influenzae, and Moraxella catarrhalis. Classical pathology progresses through 5 stages: Tubal occlusion, Pre-suppuration, Suppuration, Resolution (or perforation), and Complication. Full clinical differentiation & myringotomy criteria will complete via AI.",
+      "examSections": [
+        {
+          "heading": "Etiopathogenesis & Routes of Infection",
+          "summary": "Acute pyogenic inflammation of middle ear cleft, commonest in infants and children.",
+          "bulletPoints": [
+            "Routes: Eustachian tube (commonest — short, wide, horizontal in children), External ear (pre-existing TM perforation), Hematogenous (rare).",
+            "Pathogens: Strep. pneumoniae (most common), H. influenzae, Moraxella catarrhalis."
+          ],
+          "keyTerms": ["Eustachian tube route", "Strep. pneumoniae"]
+        }
+      ],
+      "comparisonTables": [],
+      "flowchart": {
+        "title": "Five Pathological Stages of ASOM",
+        "steps": [
+          {"label": "1. Stage of Tubal Occlusion", "detail": "Eustachian edema -> negative middle ear pressure, retracted TM", "role": "ANATOMY"},
+          {"label": "2. Stage of Pre-suppuration", "detail": "Pyogenic exudate -> 'Cartwheel' radial TM congestion, severe earache", "role": "CLINICAL"},
+          {"label": "3. Stage of Suppuration", "detail": "Pus under tension -> bulging red TM, 'Lighthouse sign'", "role": "PATHOLOGY"},
+          {"label": "4. Stage of Resolution / Perforation", "detail": "TM ruptures -> pain drops, otorrhea -> healing or CSOM", "role": "TREATMENT"}
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Routes of Infection & Otoscopic Progression in ASOM",
+          "category": "Pathology",
+          "caption": "Draw in Exam: Sketch (a) horizontal pediatric Eustachian tube entry from nasopharynx and (b) TM stages from cartwheel congestion to central bulging perforation.",
+          "diagramType": "PATHOPHYSIOLOGY_CYCLE",
+          "nodes": [
+            {"id": "as1", "label": "Nasopharynx -> Eustachian Tube", "sublabel": "Short, wide, horizontal tube in infants", "groupOrLayer": "Primary Route", "role": "ANATOMY"},
+            {"id": "as2", "label": "Pre-suppuration TM", "sublabel": "Cartwheel vessels along malleus & periphery", "groupOrLayer": "Stage 2", "role": "CLINICAL"},
+            {"id": "as3", "label": "Suppuration & Bulging TM", "sublabel": "Pus under pressure; Lighthouse sign perforation", "groupOrLayer": "Stage 3", "role": "PATHOLOGY"},
+            {"id": "as4", "label": "Antibiotics + Myringotomy", "sublabel": "Amoxicillin-Clavulanate + posteroinferior incision if bulging", "groupOrLayer": "Stage 4 Care", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "as1", "toId": "as2", "arrowLabel": "Ascending infection"},
+            {"fromId": "as2", "toId": "as3", "arrowLabel": "Pus accumulation"},
+            {"fromId": "as3", "toId": "as4", "arrowLabel": "Drainage & resolution"}
+          ],
+          "legendItems": ["Teal: Pediatric Eustachian anatomy", "Blue: Early congestion", "Red: Suppurative bulging", "Purple: Medical/Surgical relief"]
+        }
+      ],
+      "vivaPearls": [
+        "In stage of suppuration, TM shows a 'lighthouse sign' (pulsatile mucopurulent discharge through a pinpoint perforation)."
+      ]
+    },
+    {
+      "questionId": "tm_fmt_1e_q_1",
+      "marks": 10,
+      "subjectName": "Forensic Medicine & Toxicology (TM)",
+      "chapterTitle": "Legal Procedures",
+      "originalQuestion": "A) Define INQUEST\nB) Write in detail about Police inquest (174 CrPC)\nC) Write in detail about Magistrate inquest (176 CrPC)\nD) Mention other types of inquests",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "An inquest is an official legal inquiry carried out after a sudden, unnatural, or suspicious death to establish the cause and manner of death. In India, routine unnatural deaths are investigated by the police under Section 174 CrPC (now BNSS Sec 194), whereas sensitive deaths such as custodial or dowry deaths require an Executive/Judicial Magistrate under Section 176 CrPC (BNSS Sec 196).",
+      "level2Learn": "An inquest determines identity of the deceased, time, place, and manner/cause of death. Police inquest (S. 174 CrPC) is conducted by an Investigating Officer (minimum head constable / SI rank) accompanied by two respectable local witnesses (panchas) who prepare a panchnama (inquest report). Magistrate inquest (S. 176 CrPC) is mandatory for custodial death, police firing death, dowry death (<7 years of marriage), and exhumation.",
+      "examSections": [
+        {
+          "heading": "Definition of Inquest",
+          "summary": "A legal inquiry or investigation into the cause and circumstances of sudden, unnatural, or suspicious death.",
+          "bulletPoints": [
+            "Purpose: Determine identity of the deceased, time and place of death, weapon/substance used, and whether death is natural, accidental, suicidal, or homicidal."
+          ],
+          "keyTerms": ["Unnatural/suspicious death", "Cause & manner of death"]
+        },
+        {
+          "heading": "Police Inquest (Section 174 CrPC / BNSS Sec 194)",
+          "summary": "Most common inquest held in India by an authorized Police Investigating Officer (IO).",
+          "bulletPoints": [
+            "Initiation: On receiving information of suicide, homicide, accidental, or suspicious death, the officer in charge of a police station informs the nearest Executive Magistrate and proceeds to the scene.",
+            "Panchnama: In the presence of two or more respectable inhabitants of the neighborhood (Panchas), the IO examines the body, describes wounds/marks, and prepares an Inquest Report (Panchnama) signed by IO and panchas.",
+            "Postmortem requisition: If cause of death remains doubtful or unnatural, the IO forwards the body along with inquest papers and requisition to the nearest Government Medical Officer for medicolegal autopsy."
+          ],
+          "keyTerms": ["174 CrPC", "Panchnama", "Panchas"]
+        },
+        {
+          "heading": "Magistrate Inquest (Section 176 CrPC / BNSS Sec 196)",
+          "summary": "Higher-authority inquest held by an Executive or Judicial Magistrate (DM, SDM, Tahsildar) in sensitive cases.",
+          "bulletPoints": [
+            "Mandatory indications: (1) Death in police custody or prison/lockup (Judicial Magistrate mandatory under 176(1A) CrPC), (2) Death due to police firing, (3) Dowry death — death of a woman within 7 years of marriage under suspicious/burn circumstances (S. 304B IPC / 498A), (4) Exhumation of buried body, (5) Death in psychiatric hospital/borstal.",
+            "Power: Magistrate has wider powers than police, including ordering exhumation and taking over an ongoing police inquest."
+          ],
+          "keyTerms": ["176 CrPC", "Custodial death", "Dowry death <7 years", "Exhumation"]
+        },
+        {
+          "heading": "Other Types of Inquests",
+          "summary": "Historical or non-Indian systems asked for completeness.",
+          "bulletPoints": [
+            "Coroner's Inquest: Held in UK and previously in Mumbai (abolished in India in 1999); conducted by a judicial officer (Coroner) of high legal standing.",
+            "Medical Examiner's System: Prevalent in several US states; conducted by a qualified Forensic Pathologist who personally visits the scene and performs autopsy (most scientific medical inquest, not practised in India)."
+          ],
+          "keyTerms": ["Coroner's inquest", "Medical Examiner's system"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Police Inquest vs Magistrate Inquest",
+          "columns": ["Feature", "Police Inquest (174 CrPC)", "Magistrate Inquest (176 CrPC)"],
+          "rows": [
+            ["Conducted by", "Police IO (SI / Head Constable)", "Executive or Judicial Magistrate"],
+            ["Indications", "Routine suicide, accident, homicide, suspicious death", "Custodial death, police firing, dowry death (<7 yrs), exhumation"],
+            ["Exhumation Power", "Cannot order exhumation", "Can order exhumation"],
+            ["Legal Authority", "Subordinate to Magistrate", "Superior; can supersede police inquest"]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Inquest Workflow in India",
+        "steps": [
+          {"label": "Sudden / Unnatural Death", "detail": "Reported to nearest Police Station", "role": "CLINICAL"},
+          {"label": "Check 176 CrPC Criteria", "detail": "Custodial, dowry <7 yrs, firing, exhumation?", "role": "INVESTIGATION"},
+          {"label": "Magistrate Inquest (176 CrPC)", "detail": "Mandatory if sensitive criteria met", "role": "PATHOLOGY"},
+          {"label": "Police Inquest (174 CrPC)", "detail": "IO + 2 Panchas prepare Panchnama", "role": "CLINICAL"},
+          {"label": "Medicolegal Autopsy", "detail": "Body sent with inquest report to Forensic Dept", "role": "TREATMENT"}
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Decision Tree: Police vs Magistrate Inquest",
+          "category": "Clinical Process",
+          "caption": "Criteria routing suspicious deaths to Section 174 CrPC vs Section 176 CrPC.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {"id": "iq1", "label": "Unnatural / Suspicious Death", "sublabel": "Legal inquiry required", "groupOrLayer": "Trigger", "role": "CLINICAL"},
+            {"id": "iq2", "label": "Police Inquest (174 CrPC)", "sublabel": "IO + Panchas -> Panchnama", "groupOrLayer": "Routine Cases", "role": "ANATOMY"},
+            {"id": "iq3", "label": "Magistrate Inquest (176 CrPC)", "sublabel": "Custody / Dowry / Firing / Exhumation", "groupOrLayer": "Mandatory Sensitive Cases", "role": "PATHOLOGY"},
+            {"id": "iq4", "label": "Other Global Systems", "sublabel": "Coroner (UK) & Medical Examiner (USA)", "groupOrLayer": "Comparative Law", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "iq1", "toId": "iq2", "arrowLabel": "Standard cases"},
+            {"fromId": "iq1", "toId": "iq3", "arrowLabel": "Custodial / Dowry / Exhumation"},
+            {"fromId": "iq1", "toId": "iq4", "arrowLabel": "Historical / Foreign"}
+          ],
+          "legendItems": ["Teal: Routine 174 CrPC", "Red: Mandatory 176 CrPC", "Purple: Foreign systems"]
+        }
+      ],
+      "vivaPearls": [
+        "Judicial Magistrate inquest (176(1A) CrPC) is mandatory whenever a person dies or disappears in police custody.",
+        "The Medical Examiner's system (USA) is considered the most scientific globally because a forensic pathologist investigates directly."
+      ]
+    },
+    {
+      "questionId": "tm_fmt_1e_q_2",
+      "marks": 5,
+      "subjectName": "Forensic Medicine & Toxicology (TM)",
+      "chapterTitle": "Legal Procedures",
+      "originalQuestion": "Write in detail about DYING DECLARATION & DYING DEPOSITION.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "A dying declaration is the spoken or written statement of a person who believes they are about to die, explaining how they got injured or who hurt them. Because people on their deathbed are presumed not to lie ('Nemo moriturus praesumitur mentire'), courts accept it even without an oath or cross-examination. A dying deposition is the formal courtroom-style version recorded on oath before a Magistrate in the presence of the accused.",
+      "level2Learn": "Governed by Section 32(1) of the Indian Evidence Act (BSA Sec 26), a dying declaration is valid in both civil and criminal proceedings when the declarant is mentally sound (compos mentis) and subsequently dies. Ideally recorded by a Magistrate; if time does not permit, a doctor records it in exact verbatim words with two witnesses and certifies mental fitness before and after. Dying deposition (now largely obsolete in India) carries higher evidentiary value because the accused or counsel can cross-examine.",
+      "examSections": [
+        {
+          "heading": "Dying Declaration (Section 32(1) IEA)",
+          "summary": "Written or oral statement made by a dying person regarding the cause or circumstances leading to their death.",
+          "bulletPoints": [
+            "Legal principle: 'Leterm mortem' (words said before death) & 'Nemo moriturus praesumitur mentire' (a dying person is not presumed to tell a lie).",
+            "Doctor's Role: Inform Magistrate immediately. Before recording, doctor must certify 'Compos mentis' (patient is conscious, oriented, mentally fit to give statement).",
+            "Recording Rules: Record verbatim in first-person language of the patient without leading questions; sign by patient (or thumb impression), doctor, and two witnesses. Keep continuous fitness certificate.",
+            "Validity: Becomes invalid as a dying declaration if the patient SURVIVES (instead treated as corroborative evidence under Sec 157 IEA)."
+          ],
+          "keyTerms": ["Section 32(1) IEA", "Compos mentis", "Verbatim recording"]
+        },
+        {
+          "heading": "Dying Deposition",
+          "summary": "Formal statement of a dying person recorded on oath by a Magistrate in the presence of the accused.",
+          "bulletPoints": [
+            "Features: Oath is administered and the accused/counsel gets full opportunity to cross-examine.",
+            "Status in India: Not routinely practised in India (recorded only rarely under special provisions), though superior in evidentiary value."
+          ],
+          "keyTerms": ["Oath administered", "Cross-examination allowed"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Dying Declaration vs Dying Deposition",
+          "columns": ["Feature", "Dying Declaration", "Dying Deposition"],
+          "rows": [
+            ["Recorded by", "Magistrate (best), Doctor, or Police/any person", "Always by a Magistrate"],
+            ["Oath & Presence of Accused", "Not required", "Always on oath; accused present"],
+            ["Cross-examination", "Not possible", "Allowed by accused / advocate"],
+            ["If patient survives", "No longer dying declaration (corroborative only)", "Remains admissible as judicial evidence"],
+            ["Practice in India", "Routinely followed (Sec 32 IEA)", "Not in routine practice"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Protocol for Recording a Dying Declaration",
+          "category": "Clinical Process",
+          "caption": "Medico-legal sequence ensuring admissibility under Section 32(1) IEA.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "dd1", "label": "Certify Compos Mentis", "sublabel": "Doctor confirms mental alertness & orientation", "groupOrLayer": "Step 1", "role": "CLINICAL"},
+            {"id": "dd2", "label": "Summon Magistrate", "sublabel": "Preferred recorder; doctor records if critical", "groupOrLayer": "Step 2", "role": "ANATOMY"},
+            {"id": "dd3", "label": "Verbatim Recording", "sublabel": "Exact words, no leading questions, 2 witnesses", "groupOrLayer": "Step 3", "role": "PATHOLOGY"},
+            {"id": "dd4", "label": "Signatures & Seal", "sublabel": "Thumb/sign + post-statement fitness -> Police/Court", "groupOrLayer": "Step 4", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "dd1", "toId": "dd2", "arrowLabel": "Fit to depose"},
+            {"fromId": "dd2", "toId": "dd3", "arrowLabel": "Exact questions & answers"},
+            {"fromId": "dd3", "toId": "dd4", "arrowLabel": "Preserve & seal"}
+          ],
+          "legendItems": ["Blue: Medical certification", "Teal: Legal authority", "Red: Exact verbatim capture"]
+        }
+      ],
+      "vivaPearls": [
+        "In India, even gestures (e.g., nodding or writing when tracheostomized) are accepted in a dying declaration if witnessed and certified.",
+        "Always record in the patient's own spoken language without translating or prompting."
+      ]
+    },
+    {
+      "questionId": "tm_spm_2e_q_1",
+      "marks": 10,
+      "subjectName": "Community Medicine / PSM",
+      "chapterTitle": "Concept of Health & Diseases",
+      "originalQuestion": "Describe CONCEPT OF NATURAL HISTORY OF DISEASE with the help of diagram & a suitable example.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "The natural history of disease is the full timeline of how an illness starts and plays out if no doctor intervenes. It has two main acts: Act 1 (Prepathogenesis) happens BEFORE the disease enters the body, when Agent, Host, and Environment interact; Act 2 (Pathogenesis) happens INSIDE the human body from initial entry, through early tissue changes and obvious symptoms, ending in recovery, disability, or death.",
+      "level2Learn": "Established by Leavell and Clark's epidemiological model, the Natural History of Disease distinguishes Prepathogenesis (interaction of Epidemiological Triad — Agent, Host, Environment — in the environment prior to human infection/insult) from Pathogenesis (entry/trigger in host -> subclinical tissue changes crossing the 'Clinical Horizon' -> early/advanced clinical disease -> outcome). Mapping every stage guides Primordial, Primary, Secondary, and Tertiary prevention.",
+      "examSections": [
+        {
+          "heading": "Definition & Overview",
+          "summary": "Natural history of disease signifies the uninterrupted evolution of a disease process over time in the absence of medical intervention.",
+          "bulletPoints": [
+            "Developed along epidemiological lines to understand disease causation and align preventive interventions at each stage.",
+            "Consists of two distinct phases: (1) Prepathogenesis Phase and (2) Pathogenesis Phase."
+          ],
+          "keyTerms": ["Prepathogenesis", "Pathogenesis", "Clinical horizon"]
+        },
+        {
+          "heading": "Phase 1: Prepathogenesis Phase",
+          "summary": "Process in the environment BEFORE man is involved; characterized by interaction of the Epidemiological Triad.",
+          "bulletPoints": [
+            "Agent factors: Biological (bacteria/viruses), physical, chemical, nutritional, or mechanical factors.",
+            "Host factors: Age, sex, genetic makeup, immunity, occupation, habits.",
+            "Environmental factors: Physical (climate, water), biological (vectors, reservoirs), psychosocial (poverty, sanitation).",
+            "Disease initiates only when disequilibrium tilts in favor of the agent. Preventive target: Primordial & Primary prevention."
+          ],
+          "keyTerms": ["Epidemiological triad", "Agent-Host-Environment interaction"]
+        },
+        {
+          "heading": "Phase 2: Pathogenesis Phase",
+          "summary": "Begins with entry of the disease agent (or causal stimulus) into a susceptible human host.",
+          "bulletPoints": [
+            "Subclinical / Latent period: Agent multiplies or initiates cellular injury below the 'Clinical Horizon' (asymptomatic; detected by screening).",
+            "Clinical Horizon: Point where pathological changes cross into recognizable signs and symptoms.",
+            "Early & Advanced Disease: Classical clinical syndrome manifests (opportune moment for early diagnosis & treatment).",
+            "Termination: Leads to Complete Recovery, Chronicity/Carrier state, Disability/Defect, or Death (Tertiary prevention mitigates disability)."
+          ],
+          "keyTerms": ["Incubation/Latent period", "Clinical horizon", "Disability or recovery"]
+        },
+        {
+          "heading": "Suitable Example: Pulmonary Tuberculosis (or Coronary Heart Disease)",
+          "summary": "Illustrates every step from community exposure to clinical outcome.",
+          "bulletPoints": [
+            "Prepathogenesis: Mycobacterium tuberculosis (Agent) + Malnourished/immunocompromised individual (Host) + Overcrowded poorly ventilated housing (Environment).",
+            "Pathogenesis: Inhalation of droplet nuclei -> primary Ghon focus (subclinical, tuberculin positive) -> crosses clinical horizon with >2 weeks cough, evening fever, weight loss, hemoptysis -> without ATT leads to cavitation, fibrosis, respiratory failure, or death."
+          ],
+          "keyTerms": ["Ghon focus", "Droplet nuclei", "2-week cough"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Phases of Natural History vs Levels of Prevention",
+          "columns": ["Natural History Phase", "Key Events", "Corresponding Level of Prevention"],
+          "rows": [
+            ["Prepathogenesis (Risk factors absent)", "Socio-economic/lifestyle environment", "Primordial Prevention"],
+            ["Prepathogenesis (Triad present)", "Exposure before infection/disease", "Primary Prevention (Health promotion + Immunization)"],
+            ["Early Pathogenesis", "Subclinical changes / just above clinical horizon", "Secondary Prevention (Screening & Early treatment)"],
+            ["Late Pathogenesis", "Established complications / disability", "Tertiary Prevention (Disability limitation & Rehab)"]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Timeline of Natural History of Disease",
+        "steps": [
+          {"label": "Prepathogenesis", "detail": "Agent + Host + Environment disequilibrium", "role": "ANATOMY"},
+          {"label": "Pathogenesis Entry", "detail": "Exposure & silent tissue injury", "role": "PATHOLOGY"},
+          {"label": "Clinical Horizon", "detail": "First recognizable signs & symptoms", "role": "CLINICAL"},
+          {"label": "Clinical Course", "detail": "Recovery / Chronicity / Disability / Death", "role": "TREATMENT"}
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Natural History of Disease (Prepathogenesis -> Pathogenesis -> Outcome)",
+          "category": "Pathophysiology",
+          "caption": "Shows Epidemiological Triad preceding host entry, subclinical zone below clinical horizon, and outcome pathways.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "nh1", "label": "Epidemiological Triad", "sublabel": "Agent + Host + Environment in Prepathogenesis", "groupOrLayer": "Before Host Entry", "role": "ANATOMY"},
+            {"id": "nh2", "label": "Subclinical Pathogenesis", "sublabel": "Tissue change below Clinical Horizon", "groupOrLayer": "Asymptomatic Stage", "role": "PATHOLOGY"},
+            {"id": "nh3", "label": "Clinical Horizon Crossed", "sublabel": "Early signs & classical symptoms appear", "groupOrLayer": "Symptomatic Stage", "role": "CLINICAL"},
+            {"id": "nh4", "label": "Final Outcomes", "sublabel": "Recovery / Defect / Disability / Death", "groupOrLayer": "Terminal Stage", "role": "TREATMENT"}
+          ],
+          "edges": [
+            {"fromId": "nh1", "toId": "nh2", "arrowLabel": "Disequilibrium / Entry"},
+            {"fromId": "nh2", "toId": "nh3", "arrowLabel": "Crosses clinical horizon"},
+            {"fromId": "nh3", "toId": "nh4", "arrowLabel": "Untreated progression"}
+          ],
+          "legendItems": ["Teal: Prepathogenesis triad", "Red: Subclinical pathology", "Blue: Clinical manifestation", "Purple: Outcome"]
+        }
+      ],
+      "vivaPearls": [
+        "Prepathogenesis takes place in the environment; Pathogenesis takes place inside the human host.",
+        "Clinical horizon separates the silent presymptomatic stage from overt clinical disease."
+      ]
+    },
+    {
+      "questionId": "tm_spm_2e_q_2",
+      "marks": 10,
+      "subjectName": "Community Medicine / PSM",
+      "chapterTitle": "Concept of Health & Diseases",
+      "originalQuestion": "Describe various LEVELS OF PREVENTION & various modes of intervention by giving suitable examples.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Prevention means intercepting disease at four checkpoints: (1) Primordial stops risk habits like smoking from ever starting; (2) Primary stops disease in healthy people via vaccines or safe water; (3) Secondary catches disease early by screening and treats it promptly; (4) Tertiary minimizes disability and rehabilitates patients when damage already happened.",
+      "level2Learn": "Leavell & Clark defined Primary, Secondary, and Tertiary prevention; Strasser later added Primordial prevention for chronic non-communicable diseases. Five classic Modes of Intervention span these 4 levels: Health Promotion & Specific Protection (Primary), Early Diagnosis & Adequate Treatment (Secondary), and Disability Limitation & Rehabilitation (Tertiary).",
+      "examSections": [
+        {
+          "heading": "1. Primordial Prevention",
+          "summary": "Prevention of the emergence or development of risk factors in countries or population groups in which they have not yet appeared.",
+          "bulletPoints": [
+            "Mode of intervention: Individual and mass health education discouraging adoption of harmful lifestyles.",
+            "Examples: Educating schoolchildren against tobacco smoking, junk-food obesity, and sedentary habits to prevent future CAD/hypertension."
+          ],
+          "keyTerms": ["Risk factor prevention", "Mass health education"]
+        },
+        {
+          "heading": "2. Primary Prevention",
+          "summary": "Action taken prior to the onset of disease, removing the possibility that a disease will ever occur.",
+          "bulletPoints": [
+            "Mode 1 — Health Promotion: Environmental sanitation, safe drinking water, nutrition supplementation, health education.",
+            "Mode 2 — Specific Protection: Immunization (BCG, Pentavalent, OPV), chemoprophylaxis (chloroquine/doxycycline), Vitamin A prophylaxis, helmets/seatbelts, iodized salt."
+          ],
+          "keyTerms": ["Health promotion", "Specific protection", "Prepathogenesis"]
+        },
+        {
+          "heading": "3. Secondary Prevention",
+          "summary": "Halts the progress of a disease at its incipient stage and prevents complications.",
+          "bulletPoints": [
+            "Mode 3 — Early Diagnosis & Prompt Treatment: Pap smear for cervical cancer, sputum microscopy/CBNAAT for TB, blood pressure screening, MDT for leprosy, ATT/ORS.",
+            "Reduces prevalence by shortening disease duration and cuts transmission in communicable diseases."
+          ],
+          "keyTerms": ["Early diagnosis", "Prompt treatment", "Screening"]
+        },
+        {
+          "heading": "4. Tertiary Prevention",
+          "summary": "All measures available to reduce or limit impairments and disabilities and promote patient adjustment to irremediable conditions.",
+          "bulletPoints": [
+            "Mode 4 — Disability Limitation: Prevents transition from Impairment -> Disability -> Handicap (e.g., resting splints in leprosy, cataract surgery).",
+            "Mode 5 — Rehabilitation: Medical (physiotherapy/prosthesis), Vocational (job retraining), Social (community integration), Psychological."
+          ],
+          "keyTerms": ["Disability limitation", "Medical & Vocational rehabilitation"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "4 Levels of Prevention & 5 Modes of Intervention",
+          "columns": ["Level", "Target Phase", "Mode(s) of Intervention", "MBBS Exam Examples"],
+          "rows": [
+            ["Primordial", "Before risk factors emerge", "Individual & mass education", "Preventing smoking initiation in teens"],
+            ["Primary", "Prepathogenesis", "1. Health Promotion\n2. Specific Protection", "Clean water, Immunization, Condoms, Helmets"],
+            ["Secondary", "Early Pathogenesis", "3. Early Diagnosis & Prompt Treatment", "Pap smear, Sputum AFB + DOTS, Screening"],
+            ["Tertiary", "Late Pathogenesis", "4. Disability Limitation\n5. Rehabilitation", "Physiotherapy post-stroke, MCR footwear in leprosy"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Levels of Prevention Across Disease Evolution",
+          "category": "Clinical Process",
+          "caption": "Alignment of Primordial, Primary, Secondary, and Tertiary prevention with the five intervention modes.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "lp1", "label": "Primordial", "sublabel": "Stop risk factors emerging", "groupOrLayer": "Healthy Population", "role": "ANATOMY"},
+            {"id": "lp2", "label": "Primary", "sublabel": "Health Promotion & Specific Protection", "groupOrLayer": "Prepathogenesis", "role": "TREATMENT"},
+            {"id": "lp3", "label": "Secondary", "sublabel": "Early Diagnosis & Prompt Treatment", "groupOrLayer": "Early Pathogenesis", "role": "CLINICAL"},
+            {"id": "lp4", "label": "Tertiary", "sublabel": "Disability Limitation & Rehabilitation", "groupOrLayer": "Late Pathogenesis", "role": "PATHOLOGY"}
+          ],
+          "edges": [
+            {"fromId": "lp1", "toId": "lp2", "arrowLabel": "Risk exposed"},
+            {"fromId": "lp2", "toId": "lp3", "arrowLabel": "Host infected"},
+            {"fromId": "lp3", "toId": "lp4", "arrowLabel": "Late sequelae"}
+          ],
+          "legendItems": ["Teal: Primordial", "Purple: Primary", "Blue: Secondary", "Red: Tertiary"]
+        }
+      ],
+      "vivaPearls": [
+        "There are 4 Levels of Prevention (including Primordial) and 5 classic Modes of Intervention.",
+        "Treatment is a mode of Secondary Prevention for the patient, yet acts as Primary Prevention for contacts in infectious diseases."
+      ]
+    },
+    {
+      "questionId": "tm_spm_2e_q_29",
+      "marks": 10,
+      "subjectName": "Community Medicine / PSM",
+      "chapterTitle": "Principles of Epidemiology & Epidemiological Methods",
+      "originalQuestion": "A) Define EPIDEMIOLOGY\nB) Classify epidemiological studies.\nC) Describe in detail about CASE CONTROL STUDY – steps, advantages, disadvantages and examples\nD) Describe in detail about COHORT STUDY- steps, advantages, disadvantages and examples.",
+      "generationStatus": "READY_COMPLETE",
+      "isVerified": true,
+      "level1Understand": "Epidemiology studies who gets diseases, when, where, and why in populations. Case-Control and Cohort studies are the two big observational ways to prove what causes a disease: Case-Control starts backward from sick patients ('Cases') vs healthy people ('Controls') and looks back for past exposures; Cohort starts forward with Exposed vs Unexposed healthy people and watches who develops disease over time.",
+      "level2Learn": "Defined by John M. Last (1988), epidemiology underpins descriptive, analytical, and experimental designs. Case-Control studies proceed from Effect to Cause, yielding Odds Ratio (OR), ideal for rare diseases with long latency. Cohort studies proceed from Cause to Effect (prospective, retrospective, or combined), measuring Relative Risk (RR), Attributable Risk (AR), and Population Attributable Risk (PAR).",
+      "examSections": [
+        {
+          "heading": "Definition & Classification of Studies",
+          "summary": "John M. Last definition & systematic classification.",
+          "bulletPoints": [
+            "Definition (John M. Last): The study of the distribution and determinants of health-related states or events in specified populations, and the application of this study to the control of health problems.",
+            "Observational Studies: (a) Descriptive (case series, cross-sectional/longitudinal); (b) Analytical — Ecological, Cross-sectional, Case-Control, Cohort.",
+            "Experimental / Intervention Studies: Randomized Controlled Trials (RCTs), Field trials, Community trials."
+          ],
+          "keyTerms": ["Distribution & Determinants", "Observational vs Experimental"]
+        },
+        {
+          "heading": "Case-Control Study (Effect -> Cause)",
+          "summary": "Retrospective analytical design comparing diseased cases with matched non-diseased controls.",
+          "bulletPoints": [
+            "4 Basic Steps: (1) Selection of Cases (diagnostic & eligibility criteria) & Controls (hospital/neighborhood/relatives), (2) Matching (group/pair matching to eliminate confounders — never overmatch!), (3) Measurement of past exposure (interviews, records, blind assessment), (4) Analysis: Exposure rates & Odds Ratio (OR = ad/bc).",
+            "Advantages: Rapid, inexpensive, requires small sample, suitable for rare diseases & multiple etiologies.",
+            "Disadvantages: Prone to recall bias & Berksonian (selection) bias, cannot calculate Incidence or Relative Risk directly.",
+            "Classic Example: Doll & Hill study linking Smoking to Lung Cancer; Thalidomide & phocomelia."
+          ],
+          "keyTerms": ["Odds Ratio = ad/bc", "Recall bias", "Berksonian bias", "Matching"]
+        },
+        {
+          "heading": "Cohort Study (Cause -> Effect)",
+          "summary": "Forward-looking study following defined exposed and unexposed cohorts free of outcome at baseline.",
+          "bulletPoints": [
+            "Steps: (1) Selection of study subjects & exposed/comparison cohorts, (2) Obtaining baseline data, (3) Follow-up (periodic exams, death records), (4) Analysis: Calculate Incidence in exposed (Ie) vs non-exposed (Io), Relative Risk (RR = Ie/Io), Attributable Risk (AR).",
+            "Types: Prospective cohort, Retrospective (historical) cohort, Combined.",
+            "Advantages: Directly measures Incidence & RR, minimizes recall bias, studies multiple outcomes of single exposure, proves temporality.",
+            "Disadvantages: Expensive, long duration, attrition (loss to follow-up), unsuitable for rare diseases.",
+            "Classic Example: Framingham Heart Study; Doll & Hill British Doctors Cohort."
+          ],
+          "keyTerms": ["Relative Risk = Ie/Io", "Attributable Risk", "Framingham Heart Study"]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Case-Control Study vs Cohort Study (Ultra High-Yield 7★)",
+          "columns": ["Parameter", "Case-Control Study", "Cohort Study"],
+          "rows": [
+            ["Direction", "Effect -> Cause (Backward)", "Cause -> Effect (Forward)"],
+            ["Starting Group", "Cases (Disease +) vs Controls (Disease -)", "Exposed vs Unexposed (Both Disease -)"],
+            ["Primary Measure", "Odds Ratio (OR = ad/bc)", "Incidence, Relative Risk (RR), AR, PAR"],
+            ["Best For", "Rare diseases / Long latency", "Rare exposures / Multiple outcomes"],
+            ["Major Biases", "Recall bias, Berksonian bias", "Attrition / Loss to follow-up, Hawthorne"],
+            ["Cost & Time", "Inexpensive & quick", "Expensive & time-consuming"]
+          ]
+        }
+      ],
+      "flowchart": null,
+      "diagrams": [
+        {
+          "title": "Case-Control vs Cohort Study Direction",
+          "category": "Comparison Chart",
+          "caption": "Contrasts retrospective Effect->Cause vs prospective Cause->Effect epidemiological timelines.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {"id": "ep1", "label": "Case-Control (Effect -> Cause)", "sublabel": "Start with Cases & Controls -> Look back for exposure", "groupOrLayer": "Odds Ratio (ad/bc)", "role": "CLINICAL"},
+            {"id": "ep2", "label": "Cohort (Cause -> Effect)", "sublabel": "Start with Exposed & Unexposed -> Follow forward for disease", "groupOrLayer": "Relative Risk (Ie/Io)", "role": "TREATMENT"}
+          ],
+          "edges": [],
+          "legendItems": ["Blue: Retrospective Odds Ratio", "Purple: Prospective Relative Risk"]
+        }
+      ],
+      "vivaPearls": [
+        "Odds Ratio approximates Relative Risk when the disease is rare (Rare Disease Assumption).",
+        "Never match on the exposure variable under investigation (overmatching) or an intermediate step in the causal pathway."
+      ]
+    }
+  ]
+}

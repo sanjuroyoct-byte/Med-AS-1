@@ -1,0 +1,337 @@
+{
+  "batchId": "tm_ophth_1e",
+  "subjectId": "subj_ophth",
+  "sourceTitle": "Times Medico Question Bank – Ophthalmology",
+  "edition": "1st Edition",
+  "chapters": [
+    {
+      "title": "Anatomy & Physiology of Eye",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write in detail about CILIARY GANGLION.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about VISUAL PATHWAY & Visual field defects. Add a note on macular sparing in visual cortex lesions.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "RODS & CONES.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write a short note on colour vision & colour blindness.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Layers of cornea.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Structure of retina.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write a short note on Extra ocular muscles.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "A)Mention 3 uses of prisms in ophthalmology.\nB) Mention uses, advantages & disadvantages of contact lens\nC) Mention uses of convex lens in ophthalmology.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Visual acuity.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Errors of Refraction & Accommodation",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Define Emmetropia & MYOPIA. What are aetiology, types, clinical features & management of Myopia.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "LAQ", "stars": "*****", "text": "Define Ametropia & HYPERMETROPIA. What are aetiology, types, clinical features, complications & management of hypermetropia.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "APHAKIA- define ,signs, symptoms & management.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ASTIGMATISM – define, types, etiology & management.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PRESBYOPIA.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on PSEUDOPHAKIA.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about pathological myopia.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Optical diagrams of Emmetropia, myopia & hypermetropia.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on LASIK & Radial keratotomy.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Diseases of Sclera",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "STAPHYLOMA- define, types & management.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about SCLERITIS.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about EPISCLERITIS.(Mention 2 associated systemic conditions)", "marksHint": null, "remarks": "Mention 2 associated systemic conditions", "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Differentiate between Scleritis and Episcleritis.", "marksHint": null, "remarks": null, "page": 2},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Scleromalacia perforans.", "marksHint": null, "remarks": null, "page": 2}
+      ]
+    },
+    {
+      "title": "Diseases of Conjunctiva",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "OPHTHALMIA NEONATORUM- Etiology, clinical features, complications & management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "LAQ", "stars": "*****", "text": "TRACHOMA- Define, WHO classification,C/F, complications, management- SAFE strategy.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VERNAL KERATO-CONJUNCTIVITIS (Spring catarrh)", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Subconjunctival hemorrhage.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Pterygium. (Treatment of Recurrent pterygium)", "marksHint": null, "remarks": "Treatment of Recurrent pterygium", "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Angular conjunctivitis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PANNUS- Define, causes and its management.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PHLYCTENULAR CONJUNCTIVITIS.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Differences between pseudo membranous & membranous conjunctivitis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Pseudo pterygium", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "ALLERGIC CONJUNCTIVITIS–etiology, c/f & management.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Diseases of Uveal Tract",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A)D/d for Acute red eye & painful diminution of vision.\nB)Classify uveitis & discuss ETIOPATHOGENESIS, clinical features, sequela, complications & management of ANTERIOR UVEITIS/ IRIDOCYCLITIS. Clinical features of granulomatous iridocyclitis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Enumerate the causes & discuss clinical features and treatment of Granulomatous & Non granulomatous iridocyclitis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PARS PLANITIS.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "IRIS BOMBE.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ENDOPHTHALMITIS.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "PANOPHTHALMITIS.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes & complications of Rubeosis Iridis.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Phthisis bulbi.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Occlusive,Seclusio Pupillae & Festooned pupil.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "What are keratic precipitates & mention different types of it.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Evisceration – define and mention indications, mention how it is different from enucleation.", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Coloboma of iris", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Aqueous flare", "marksHint": null, "remarks": null, "page": 3},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "VKH Syndrome.", "marksHint": null, "remarks": null, "page": 3}
+      ]
+    },
+    {
+      "title": "Diseases of Cornea",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Discuss ETIOPATHOGENESIS, clinical picture, complications, investigations and management of HYPOPYON CORNEAL ULCER.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "*****", "text": "Discuss aetiology, clinical features, Investigations and management of FUNGAL CORNEAL ULCER.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "*****", "text": "BACTERIAL CORNEAL ULCER- ETIOPATHOGENESIS, clinical features, diagnosis, complications & management.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "LAQ", "stars": "***", "text": "Discuss symptoms, signs & treatment of herpes simplex keratitis.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Bullous keratopathy.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DENDRITIC ULCER.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HERPES ZOSTER OPHTHALMICUS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Types, indications and contraindications of KERATOPLASTY.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "KERATOCONUS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Clinical features & management of perforated corneal ulcer.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention various causes of loss of corneal transparency. Write a note on Vascularisation of Cornea.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on CORNEAL EDEMA.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "****", "text": "Complications of corneal ulcer & discuss about ULCUS SERPENS", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "INTERSTITIAL KERATITIS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "EXPOSURE KERATITIS.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CORNEAL OPACITY – 3 grades and management", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BAND SHAPED KERATOPATHY.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention causes of superficial punctate keratitis(SPK).", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ADHERENT LEUCOMA.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indications of Lamellar keratoplasty", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Keratic precipitates.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Acanthamoeba keratitis", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Rationale behind use of atropine sulphate 1% in corneal ulcer", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mention organisms which can penetrate intact corneal epithelium.", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Diseases of Vitreous",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VITREOUS HAEMORRHAGE–causes, clinical features & management.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Indications for paracentesis.", "marksHint": null, "remarks": null, "page": 4},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Asteroid Hyalosis.", "marksHint": null, "remarks": null, "page": 4}
+      ]
+    },
+    {
+      "title": "Diseases of Lens",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "SENILE CORTICAL CATARACT\nA)Define cataract and classify cataract\nB)Etiology\nC)stages\nD)Symptoms\nE)Management\nF)List macular function tests in a patient with mature cortical cataract\nG)List complications of cataract surgery", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "LAQ", "stars": "*****", "text": "CONGENITAL CATARACT\nA)classification\nB)Etiology\nC)Clinical features\nD)Diagnosis and treatment", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "COMPLICATED CATARACT- causes, clinical features & management.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ZONULAR CATARACT.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Morgagnian hypermature cataract", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TRAUMATIC CATARACT", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about intraocular lens & IOL POWER CALCULATION.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HYPHEMA -define, causes, complications & management.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on After cataract", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Nuclear cataract", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Crystalline lens parts with diagram", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on second vision.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on capsulotomy", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LENTICONUS", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Metabolic cataract", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on Phacoemulsification.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Subluxation of lens", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on senile immature cataract", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Advantages of phacoemulsification over conventional extracapsular cataract extraction.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Difference between small incision cataract surgery and phacoemulsification.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Steroid- induced sub capsular cataract.", "marksHint": null, "remarks": null, "page": 5},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Late complications of Small incision cataract surgery.", "marksHint": null, "remarks": null, "page": 5}
+      ]
+    },
+    {
+      "title": "Glaucoma",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "Enumerate causes of red eye\nACUTE CONGESTIVE GLAUCOMA\nA)Etiology\nB)Clinical features\nC)Complications\nD)Management", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "LAQ", "stars": "*****", "text": "PRIMARY OPEN ANGLE GLAUCOMA\nA)Define\nB)ETIOPATHOGENESIS\nC)Clinical features\nD)Investigations\nE)Management", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Field changes & optic nerve head changes in open angle glaucoma.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Write mechanism of primary and secondary angle closure glaucoma.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention causes of shallow, deep & irregular anterior chamber depth. What is the risk associated with shallow anterior chamber? Mention one method to check depth of anterior chamber.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about BUPHTHALMOS", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TRABECULECTOMY & IRIDECTOMY", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PHACOMORPHIC GLAUCOMA & PHACOLYTIC GLAUCOMA", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NEOVASCULAR GLAUCOMA", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write in detail about Anti-glaucoma drug’s", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention uses of mitomycin in Eye.", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Disorders of Ocular Motility",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Write about extra ocular muscles & cardinal positions of gaze.", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PARALYTIC SQUINT", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CONCOMITANT SQUINT", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "A)Orthophoria\nB)Heterophoria\nC)Heterotropia", "marksHint": null, "remarks": null, "page": 6},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cover test , hirshberg test", "marksHint": null, "remarks": null, "page": 6}
+      ]
+    },
+    {
+      "title": "Diseases of Retina",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "DIABETIC RETINOPATHY\na)Define\nb)Risk factors\nc)classification\nd)ocular fundus signs & fundus picture\ne)Management", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RETINITIS PIGMENTOSA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CENTRAL RETINAL ARTERY OCCLUSION.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CENTRAL RETINAL VEIN OCCLUSION.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Fundus pictures of CRAO & CRVO.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HYPERTENSIVE RETINOPATHY.(Keith & Wagner grading*****)", "marksHint": null, "remarks": "Keith & Wagner grading (*****)", "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Soft & hard exudates in retina.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Proliferative diabetic retinopathy", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RETINAL DETACHMENT – classification, predisposing factors , clinical features & management.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Dd for cat eye.RETINOBLASTOMA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Prerequisites for retinoscopy", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Dot and blot haemorrhages", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Retinal haemorrhage.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Enucleation – indications, c/I", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Layers of retina.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Photoretinitis.", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Neuro-Ophthalmology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OPTIC NEURITIS", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OPTIC ATROPHY (primary, secondary & consecutive)", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "AMBLYOPIA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TOXIC AMBLYOPIA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "RETROBULBAR NEURITIS.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PAPILLEDEMA.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Papillitis", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Visual pathway with diagram.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "A)Marcus Gunn pupil\nB)Argyll Robertson pupil\nC)Adie’s pupil", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Trichromatic theory of colour vision & mention any 4 tests commonly employed colour vision tests.", "marksHint": null, "remarks": null, "page": 7},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Nyctalopia – define and mention causes", "marksHint": null, "remarks": null, "page": 7}
+      ]
+    },
+    {
+      "title": "Disorders of Eyelids",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "A 40 year old female presented with bilateral asymmetrical axial proptosis. Enlist differential diagnosis.What clinical signs you will look for in diagnosis? Enlist causes of proptosis & surgical procedures for its correction.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "LAGOPHTHALMOS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PTOSIS.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Classify ptosis and mention surgical correction of congenital ptosis.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ECTROPION", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CHALAZION", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BLEPHARITIS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ENTROPION", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HORDEOLUM INTERNUM", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HORDEOLUM EXTERNUM", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SYMBLEPHARON", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TRICHIASIS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PROPTOSIS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "HORNER SYNDROME", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Indications of tarrsorrhaphy.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Explain structure of upper eyelid with neat labelled diagram.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Diseases of Orbit",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PROPTOSIS", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BLOW OUT FRACTURE", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "ORBITAL CELLULITIS.Discuss differences between preseptal and orbital cellulitis.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CAVERNOUS SINUS THROMBOSIS.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Causes of Enophthalmos & exophthalmos", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Mention eye signs seen in thyroid disorders.", "marksHint": null, "remarks": null, "page": 8}
+      ]
+    },
+    {
+      "title": "Ocular Injuries",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BLUNT OCULAR INJURY – mechanical effects & management.", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "OPEN GLOBE INJURIES -iris,retinal changes & lenticular changes", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Cherry red spot", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Chemical injury of eye – grading, complications, management", "marksHint": null, "remarks": null, "page": 8},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CLOSED GLOBE INJURY", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "SYMPATHETIC OPHTHALMITIS.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Berlin’s oedema & Vossius ring", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Siderosis bulbi", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Corneal foreign body removal", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Chalcosis", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Diseases of Lacrimal Apparatus",
+      "questions": [
+        {"type": "LAQ", "stars": "*****", "text": "CHRONIC DACROCYSTITIS\nA)Define\nB)Etiology\nC)Clinical features\nD)Complications\nE)Management", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "LAQ", "stars": "*****", "text": "ACUTE DACROCYSTITIS\nA)define\nB)Etiology\nC)Clinical features\nD)Complications\nE)Management", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "DRY EYE- etiology, clinical features and treatment.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Tear film layers and function of each layer", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Epiphora- causes", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Indications for Dacryocystorhinostomy(DCR) & dacryocystectomy.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on Schirmers test", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Congenital Dacrocystitis", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Lacrimal abscess", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Dacryoadenitis.", "marksHint": null, "remarks": null, "page": 9}
+      ]
+    },
+    {
+      "title": "Ocular Pharmacology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "CYCLOPENTOLATE(cycloplegic drugs)", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TIMOLOL MALEATE", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Use & side effects of atropine eye drops in ophthalmology", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Anti glaucoma drug’s", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "PILOCARPINE.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Use of steroids in ophthalmology.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Use of acetazolamide in ophthalmology.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Action and adverse effects of beta blockers", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Methods of administration of drug’s in ophthalmic diseases.", "marksHint": null, "remarks": null, "page": 9},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mydriatics & Miotics used in ophthalmology.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Laser & Cryotherapy in Ophthalmology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Nd YAG laser", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Uses of laser in ophthalmology", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Uses of cryotherapy in ophthalmology", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Systemic Ophthalmology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VITAMIN A deficiency –food sources, WHO classification, ocular manifestations & management.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "List common causes for blindness in India.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "BITOT’s spots & Preventable blindness.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "AIDS ocular manifestations.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Various viral infections of eye & it’s complications.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Community Ophthalmology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "EYE BANKING.Describe activities & methods of corneal preservation.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Add a note on EYE DONATION.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Role of PHC in National program for control of blindness(NPCB)", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Legal, Economic & social blindness – Define", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "VISION 2020", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "NPCB & District blindness control society (DBCS)", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Mobile Eye camp", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Clinical Methods in Ophthalmology",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "A)Dd of gradual loss of vision\nB)Dd of sudden loss of vision.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Fundus fluorescein angiography (FFA) – indications, technique & complications.", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "TONOMETRY", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "***", "text": "Add a note on leukocoria & its DD’s", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Imbert-fick principle", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Causes for coloured halos & Diplopia", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "A scan & B scan", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "IRIS NODULES", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Add a note on Gonioscopy", "marksHint": null, "remarks": null, "page": 10},
+        {"type": "SAQ_VSAQ", "stars": "*", "text": "Write about pinhole test.", "marksHint": null, "remarks": null, "page": 10}
+      ]
+    },
+    {
+      "title": "Miscellaneous Questions",
+      "questions": [
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "A 20 year old boy was brought with history of penetrating injury with Globe rupture. Discuss the role of ophthalmologist in administering the informed consent and counseling of the parents", "marksHint": null, "remarks": "Case scenario / counselling", "page": 11},
+        {"type": "SAQ_VSAQ", "stars": "*****", "text": "Describe the pupillary pathway with a neat diagram & mention its abnormalities. Enumerate any 2 causes for relative afferent pupillary defect(RAPD).", "marksHint": null, "remarks": null, "page": 11}
+      ]
+    }
+  ]
+}
