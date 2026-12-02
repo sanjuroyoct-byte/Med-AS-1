@@ -2,7 +2,6 @@ name: Build Med AS Debug APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -54,6 +53,5 @@ jobs:
         with:
           tag_name: latest-apk
           name: Med AS Android APK (Latest)
-          prerelease: true
-          make_latest: true
+          make_latest: 'true'
           files: MedAS-debug.apk
