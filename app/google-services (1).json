@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "410625060438",
+    "project_id": "project-12bbad7f-64c3-4c76-bbe",
+    "storage_bucket": "project-12bbad7f-64c3-4c76-bbe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:410625060438:android:a4db4fe49c8bde351d55f7",
+        "android_client_info": {
+          "package_name": "com.aistudio.medas.qrmkpt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjHxKzaDHcrNREW2JmXUV4Yfg-VMwvaUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
