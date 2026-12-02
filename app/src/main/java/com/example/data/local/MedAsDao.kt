@@ -499,4 +499,151 @@ interface MedAsDao {
         """
     )
     suspend fun resetStuckInProgressQueueItems(updatedAtEpochMs: Long)
+
+    // --- Stage 4: Study Planner ---
+    @Query("SELECT * FROM study_plan_tasks ORDER BY is_completed ASC, scheduled_date_epoch_day ASC, created_at_epoch_ms DESC")
+    fun observeStudyPlanTasks(): Flow<List<StudyPlanTaskEntity>>
+
+    @Query("SELECT * FROM study_plan_tasks")
+    suspend fun getAllStudyPlanTasksSync(): List<StudyPlanTaskEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertStudyPlanTask(task: StudyPlanTaskEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertStudyPlanTasksIgnore(tasks: List<StudyPlanTaskEntity>)
+
+    @Query("UPDATE study_plan_tasks SET is_completed = :isCompleted, completed_at_epoch_ms = :completedAtEpochMs WHERE id = :taskId")
+    suspend fun updateStudyPlanTaskCompleted(taskId: String, isCompleted: Boolean, completedAtEpochMs: Long?)
+
+    @Query("DELETE FROM study_plan_tasks WHERE id = :taskId")
+    suspend fun deleteStudyPlanTask(taskId: String)
+
+    // --- Stage 4: Flashcards & Spaced Repetition ---
+    @Query("SELECT * FROM flashcards ORDER BY next_review_at_epoch_ms ASC, created_at_epoch_ms DESC")
+    fun observeFlashcards(): Flow<List<FlashcardEntity>>
+
+    @Query("SELECT * FROM flashcards")
+    suspend fun getAllFlashcardsSync(): List<FlashcardEntity>
+
+    @Query("SELECT * FROM flashcards WHERE id = :cardId LIMIT 1")
+    suspend fun getFlashcardByIdSync(cardId: String): FlashcardEntity?
+
+    @Query("SELECT * FROM flashcards WHERE question_id = :questionId LIMIT 1")
+    suspend fun getFlashcardByQuestionIdSync(questionId: String): FlashcardEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertFlashcard(card: FlashcardEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertFlashcardsIgnore(cards: List<FlashcardEntity>)
+
+    @Query("UPDATE flashcards SET is_difficult = :isDifficult WHERE id = :cardId")
+    suspend fun updateFlashcardDifficult(cardId: String, isDifficult: Boolean)
+
+    @Query("DELETE FROM flashcards WHERE id = :cardId")
+    suspend fun deleteFlashcard(cardId: String)
+
+    // --- Stage 4: Revision Book ---
+    @Query(
+        """
+        SELECT r.*,
+            q.star_count,
+            q.original_star_mark,
+            q.is_bookmarked,
+            EXISTS(
+                SELECT 1 FROM smart_exam_notes n
+                WHERE n.question_id = r.question_id
+                AND n.generation_status IN ('READY_COMPLETE', 'BASIC_PREPARED')
+            ) AS has_cached_note,
+            EXISTS(
+                SELECT 1 FROM smart_exam_notes n
+                WHERE n.question_id = r.question_id
+                AND n.diagrams_json != '[]'
+            ) AS has_diagrams
+        FROM revision_book_entries r
+        INNER JOIN questions q ON q.id = r.question_id
+        ORDER BY r.updated_at_epoch_ms DESC
+        """
+    )
+    fun observeRevisionBookEntries(): Flow<List<RevisionBookEntryRow>>
+
+    @Query("SELECT * FROM revision_book_entries")
+    suspend fun getAllRevisionBookEntriesSync(): List<RevisionBookEntryEntity>
+
+    @Query("SELECT * FROM revision_book_entries WHERE question_id = :questionId LIMIT 1")
+    suspend fun getRevisionBookEntryByQuestionIdSync(questionId: String): RevisionBookEntryEntity?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM revision_book_entries WHERE question_id = :questionId)")
+    fun observeIsInRevisionBook(questionId: String): Flow<Boolean>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRevisionBookEntry(entry: RevisionBookEntryEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRevisionBookEntriesIgnore(entries: List<RevisionBookEntryEntity>)
+
+    @Query("UPDATE revision_book_entries SET personal_notes = :notes, updated_at_epoch_ms = :updatedAtEpochMs WHERE question_id = :questionId")
+    suspend fun updateRevisionPersonalNotes(questionId: String, notes: String, updatedAtEpochMs: Long)
+
+    @Query("DELETE FROM revision_book_entries WHERE question_id = :questionId")
+    suspend fun deleteRevisionBookEntryByQuestionId(questionId: String)
+
+    @Query("SELECT * FROM smart_exam_notes")
+    suspend fun getAllSmartNotesSync(): List<SmartExamNoteEntity>
+
+    @Query("SELECT * FROM chapters")
+    suspend fun getAllChaptersSync(): List<ChapterEntity>
+
+    @Query("SELECT * FROM topics")
+    suspend fun getAllTopicsSync(): List<TopicEntity>
+
+    // --- Stage 5: Practical, Viva & Timed Mock Exam ---
+    @Query("SELECT * FROM practical_viva_stations ORDER BY is_mastered ASC, is_custom_or_ai DESC, created_at_epoch_ms DESC")
+    fun observePracticalVivaStations(): Flow<List<PracticalVivaStationEntity>>
+
+    @Query("SELECT * FROM practical_viva_stations")
+    suspend fun getAllPracticalVivaStationsSync(): List<PracticalVivaStationEntity>
+
+    @Query("SELECT COUNT(*) FROM practical_viva_stations")
+    suspend fun countPracticalVivaStationsSync(): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPracticalVivaStationsIgnore(stations: List<PracticalVivaStationEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPracticalVivaStation(station: PracticalVivaStationEntity)
+
+    @Query("UPDATE practical_viva_stations SET is_mastered = :isMastered WHERE id = :stationId")
+    suspend fun updatePracticalVivaMastered(stationId: String, isMastered: Boolean)
+
+    @Query("SELECT * FROM timed_exam_attempts ORDER BY completed_at_epoch_ms DESC")
+    fun observeTimedExamAttempts(): Flow<List<TimedExamAttemptEntity>>
+
+    @Query("SELECT * FROM timed_exam_attempts")
+    suspend fun getAllTimedExamAttemptsSync(): List<TimedExamAttemptEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTimedExamAttempt(attempt: TimedExamAttemptEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTimedExamAttemptsIgnore(attempts: List<TimedExamAttemptEntity>)
 }
+
+data class RevisionBookEntryRow(
+    val id: String,
+    @ColumnInfo(name = "question_id") val questionId: String,
+    @ColumnInfo(name = "subject_id") val subjectId: String,
+    @ColumnInfo(name = "subject_name") val subjectName: String,
+    @ColumnInfo(name = "chapter_title") val chapterTitle: String,
+    @ColumnInfo(name = "original_question") val originalQuestion: String,
+    val marks: Int,
+    @ColumnInfo(name = "personal_notes") val personalNotes: String,
+    @ColumnInfo(name = "saved_at_epoch_ms") val savedAtEpochMs: Long,
+    @ColumnInfo(name = "updated_at_epoch_ms") val updatedAtEpochMs: Long,
+    @ColumnInfo(name = "star_count") val starCount: Int,
+    @ColumnInfo(name = "original_star_mark") val originalStarMark: String,
+    @ColumnInfo(name = "is_bookmarked") val isBookmarked: Boolean,
+    @ColumnInfo(name = "has_cached_note") val hasCachedNote: Boolean,
+    @ColumnInfo(name = "has_diagrams") val hasDiagrams: Boolean
+)

@@ -241,3 +241,124 @@ data class NotePrepQueueEntity(
     @ColumnInfo(name = "last_error") val lastError: String? = null,
     @ColumnInfo(name = "updated_at_epoch_ms") val updatedAtEpochMs: Long
 )
+
+@Entity(
+    tableName = "study_plan_tasks",
+    indices = [
+        Index("scheduled_date_epoch_day"),
+        Index("subject_id"),
+        Index("question_id")
+    ]
+)
+data class StudyPlanTaskEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    @ColumnInfo(name = "subject_id") val subjectId: String? = null,
+    @ColumnInfo(name = "subject_name") val subjectName: String = "",
+    @ColumnInfo(name = "question_id") val questionId: String? = null,
+    @ColumnInfo(name = "plan_period") val planPeriod: String = "DAILY",
+    @ColumnInfo(name = "scheduled_date_epoch_day") val scheduledDateEpochDay: Long,
+    @ColumnInfo(name = "target_minutes") val targetMinutes: Int = 30,
+    @ColumnInfo(name = "is_completed") val isCompleted: Boolean = false,
+    @ColumnInfo(name = "reminder_enabled") val reminderEnabled: Boolean = false,
+    @ColumnInfo(name = "reminder_hour") val reminderHour: Int = 19,
+    @ColumnInfo(name = "reminder_minute") val reminderMinute: Int = 0,
+    val notes: String = "",
+    @ColumnInfo(name = "created_at_epoch_ms") val createdAtEpochMs: Long,
+    @ColumnInfo(name = "completed_at_epoch_ms") val completedAtEpochMs: Long? = null
+)
+
+@Entity(
+    tableName = "flashcards",
+    indices = [
+        Index("next_review_at_epoch_ms"),
+        Index("subject_id"),
+        Index("question_id")
+    ]
+)
+data class FlashcardEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "question_id") val questionId: String? = null,
+    @ColumnInfo(name = "subject_id") val subjectId: String? = null,
+    @ColumnInfo(name = "subject_name") val subjectName: String = "",
+    @ColumnInfo(name = "chapter_title") val chapterTitle: String = "",
+    @ColumnInfo(name = "front_prompt") val frontPrompt: String,
+    @ColumnInfo(name = "back_answer") val backAnswer: String,
+    @ColumnInfo(name = "diagram_json") val diagramJson: String? = null,
+    @ColumnInfo(name = "is_difficult") val isDifficult: Boolean = false,
+    val repetitions: Int = 0,
+    @ColumnInfo(name = "interval_days") val intervalDays: Int = 0,
+    @ColumnInfo(name = "ease_factor") val easeFactor: Float = 2.5f,
+    @ColumnInfo(name = "next_review_at_epoch_ms") val nextReviewAtEpochMs: Long,
+    @ColumnInfo(name = "last_reviewed_at_epoch_ms") val lastReviewedAtEpochMs: Long? = null,
+    @ColumnInfo(name = "created_at_epoch_ms") val createdAtEpochMs: Long
+)
+
+@Entity(
+    tableName = "revision_book_entries",
+    foreignKeys = [
+        ForeignKey(
+            entity = QuestionEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["question_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        Index(value = ["question_id"], unique = true),
+        Index("subject_id")
+    ]
+)
+data class RevisionBookEntryEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "question_id") val questionId: String,
+    @ColumnInfo(name = "subject_id") val subjectId: String,
+    @ColumnInfo(name = "subject_name") val subjectName: String,
+    @ColumnInfo(name = "chapter_title") val chapterTitle: String,
+    @ColumnInfo(name = "original_question") val originalQuestion: String,
+    val marks: Int = 5,
+    @ColumnInfo(name = "personal_notes") val personalNotes: String = "",
+    @ColumnInfo(name = "saved_at_epoch_ms") val savedAtEpochMs: Long,
+    @ColumnInfo(name = "updated_at_epoch_ms") val updatedAtEpochMs: Long
+)
+
+@Entity(
+    tableName = "practical_viva_stations",
+    indices = [
+        Index("subject_id"),
+        Index("category")
+    ]
+)
+data class PracticalVivaStationEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "subject_id") val subjectId: String,
+    @ColumnInfo(name = "subject_name") val subjectName: String,
+    val category: String,
+    val title: String,
+    @ColumnInfo(name = "scenario_summary") val scenarioSummary: String,
+    @ColumnInfo(name = "identification_clues_json") val identificationCluesJson: String,
+    @ColumnInfo(name = "questions_json") val questionsJson: String,
+    @ColumnInfo(name = "diagram_json") val diagramJson: String? = null,
+    @ColumnInfo(name = "is_mastered") val isMastered: Boolean = false,
+    @ColumnInfo(name = "is_custom_or_ai") val isCustomOrAi: Boolean = false,
+    @ColumnInfo(name = "created_at_epoch_ms") val createdAtEpochMs: Long
+)
+
+@Entity(
+    tableName = "timed_exam_attempts",
+    indices = [
+        Index("subject_id"),
+        Index("completed_at_epoch_ms")
+    ]
+)
+data class TimedExamAttemptEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    @ColumnInfo(name = "subject_id") val subjectId: String? = null,
+    @ColumnInfo(name = "subject_name") val subjectName: String,
+    @ColumnInfo(name = "total_marks") val totalMarks: Int,
+    @ColumnInfo(name = "duration_minutes") val durationMinutes: Int,
+    @ColumnInfo(name = "scored_marks") val scoredMarks: Int,
+    @ColumnInfo(name = "completed_at_epoch_ms") val completedAtEpochMs: Long,
+    @ColumnInfo(name = "items_json") val itemsJson: String
+)

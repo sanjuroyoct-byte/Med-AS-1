@@ -297,6 +297,59 @@ class SmartExamNoteGenerator(
         }
     }
 
+    suspend fun generateSmartExamNoteFromPdfPages(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        pageBitmaps: List<Bitmap>,
+        pageRangeLabel: String
+    ): Result<GeneratedSmartNotePayload> {
+        if (pageBitmaps.isEmpty()) {
+            return Result.failure(IllegalArgumentException("No PDF pages were selected for extraction."))
+        }
+        return try {
+            val prompt = buildPdfStudyNotePrompt(
+                question = question,
+                subjectName = subjectName,
+                chapterTitle = chapterTitle,
+                marksOption = marksOption
+            ) + "\nSelected Study PDF Pages: $pageRangeLabel"
+
+            val multimodalInput = content(role = "user") {
+                pageBitmaps.forEach { page -> image(page) }
+                text(prompt)
+            }
+            val response = withTimeout(60_000L) {
+                textNoteModel.generateContent(multimodalInput)
+            }
+            val rawJson = response.text
+                ?: return Result.failure(IllegalStateException("Gemini returned an empty response for the selected PDF pages."))
+
+            val payload = parseSmartNotePayload(rawJson)
+            if (payload.examSections.isEmpty()) {
+                return Result.failure(
+                    IllegalStateException("Could not extract relevant exam sections from pages $pageRangeLabel for this question.")
+                )
+            }
+            Result.success(payload)
+        } catch (e: TimeoutCancellationException) {
+            Log.e(TAG, "Large PDF page synthesis timed out", e)
+            Result.failure(
+                IllegalStateException("Page synthesis timed out after 60 seconds. Try selecting fewer pages (e.g. 3–6 pages).")
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Large PDF page synthesis failed", e)
+            Result.failure(
+                IllegalStateException(
+                    e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the selected PDF pages."
+                )
+            )
+        }
+    }
+
     suspend fun generateDiagramIllustration(
         diagramSpec: MedicalDiagramSpec,
         questionText: String,

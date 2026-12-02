@@ -1,5 +1,7 @@
 package com.example.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,9 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Security
@@ -59,6 +65,18 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) viewModel.exportBackup(uri)
+    }
+
+    val restoreBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) viewModel.restoreBackup(uri)
+    }
 
     LaunchedEffect(statusMessage) {
         statusMessage?.let { msg ->
@@ -337,6 +355,44 @@ fun SettingsScreen(
                                 }
                                 Text(
                                     text = "Room SQLite + Jetpack DataStore active offline. Non-destructive schema enabled (${data.totalSubjects} subjects, ${data.coverage.totalChapters} chapters, ${data.coverage.totalTopics} topics stored locally).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            exportBackupLauncher.launch("MedAS_Backup_${System.currentTimeMillis() / 1000}.json")
+                                        },
+                                        modifier = Modifier.testTag("settings_export_backup_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudDownload,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Export Backup (.json)")
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            restoreBackupLauncher.launch(arrayOf("application/json", "*/*"))
+                                        },
+                                        modifier = Modifier.testTag("settings_restore_backup_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudUpload,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Restore Backup")
+                                    }
+                                }
+                                Text(
+                                    text = "Backup exports your cached Smart Exam Notes, Revision Book, personal notes, Flashcards, Study Plan, custom chapters/topics, and bookmarks without overwriting verified notes on restore.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

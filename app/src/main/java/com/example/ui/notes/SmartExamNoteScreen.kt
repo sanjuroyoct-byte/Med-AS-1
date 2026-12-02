@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,19 +25,27 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.OfflinePin
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -46,6 +57,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -56,14 +68,21 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.pdf.LargePdfPageExtractor
 import com.example.domain.model.ExamMarksOption
 import com.example.domain.model.ExamNoteSection
 import com.example.domain.model.ExplanationLevel
@@ -102,7 +121,7 @@ fun SmartExamNoteScreen(
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
             }
-            viewModel.generateSmartNoteFromPdf(uri)
+            viewModel.onPdfSelected(uri)
         }
     }
 
@@ -232,6 +251,55 @@ fun SmartExamNoteScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        AssistChip(
+                                            onClick = viewModel::toggleRevisionBook,
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = if (data.isInRevisionBook) {
+                                                        Icons.Filled.CheckCircle
+                                                    } else {
+                                                        Icons.Filled.BookmarkAdd
+                                                    },
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    if (data.isInRevisionBook) "In Revision Book" else "Save to Revision Book"
+                                                )
+                                            },
+                                            modifier = Modifier.testTag("smart_note_revision_book_chip")
+                                        )
+                                        AssistChip(
+                                            onClick = viewModel::createFlashcard,
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Style,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = { Text("Create Flashcard") },
+                                            modifier = Modifier.testTag("smart_note_flashcard_chip")
+                                        )
+                                        AssistChip(
+                                            onClick = viewModel::addToTodayStudyPlan,
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Filled.CalendarToday,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = { Text("Add to Plan") },
+                                            modifier = Modifier.testTag("smart_note_add_plan_chip")
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -268,6 +336,13 @@ fun SmartExamNoteScreen(
                         }
 
                         // Non-blocking Status Banner (never blanks or replaces cached content!)
+                        if (data.isInspectingPdf) {
+                            item {
+                                NonBlockingBackgroundBanner(
+                                    message = "Inspecting PDF pages locally (zero memory overload even for 500 MB notes)..."
+                                )
+                            }
+                        }
                         if (data.isGeneratingNote) {
                             item {
                                 NonBlockingBackgroundBanner(
@@ -421,7 +496,7 @@ fun SmartExamNoteScreen(
                                             Text("Import from Study PDF (Marrow / Notes)")
                                         }
                                         Text(
-                                            text = "Tip: Upload a chapter/topic PDF (up to 15 MB) to synthesize an original MBBS University Model answer & labelled diagrams saved offline.",
+                                            text = "Supports both compact PDFs (<= 15 MB) and large 500 MB coaching/Marrow textbooks via topic page-range extraction (up to 10 pages per question).",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -479,7 +554,8 @@ fun SmartExamNoteScreen(
                             // Quick-jump banner when labelled exam diagrams are available
                             if (activeNote.diagrams.isNotEmpty()) {
                                 val topExtraCount =
-                                    (if (data.isGeneratingNote) 1 else 0) +
+                                    (if (data.isInspectingPdf) 1 else 0) +
+                                        (if (data.isGeneratingNote) 1 else 0) +
                                         (if (data.statusNotice != null) 1 else 0) +
                                         (if (data.noteError != null && !data.isGeneratingNote) 1 else 0)
                                 val levelTextCount = when (data.selectedLevel) {
@@ -625,10 +701,167 @@ fun SmartExamNoteScreen(
                             }
                         }
                     }
+                    data.largePdfSelection?.let { pdfSel ->
+                        LargePdfPageRangeDialog(
+                            selection = pdfSel,
+                            onRangeChanged = viewModel::updateLargePdfRange,
+                            onPreviewPage = viewModel::previewLargePdfPage,
+                            onConfirm = viewModel::confirmLargePdfExtraction,
+                            onDismiss = viewModel::dismissLargePdfDialog
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun LargePdfPageRangeDialog(
+    selection: LargePdfSelectionState,
+    onRangeChanged: (Int, Int) -> Unit,
+    onPreviewPage: (Int) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var startText by remember(selection.metadata.uri) { mutableStateOf(selection.startPage.toString()) }
+    var endText by remember(selection.metadata.uri) { mutableStateOf(selection.endPage.toString()) }
+    var previewInput by remember(selection.previewPageNumber) { mutableStateOf(selection.previewPageNumber.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Large Study PDF • Select Topic Pages") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "${selection.metadata.displayName}\n${selection.metadata.sizeMbLabel} • ${selection.metadata.pageCount} pages",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "To handle large 500 MB notes smoothly offline, pick the topic's page range (up to ${LargePdfPageExtractor.MAX_PAGES_PER_EXTRACTION} pages at once). Only those pages are rendered.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = startText,
+                        onValueChange = { raw ->
+                            startText = raw.filter { it.isDigit() }
+                            val s = startText.toIntOrNull()
+                            val e = endText.toIntOrNull()
+                            if (s != null && e != null) onRangeChanged(s, e)
+                        },
+                        label = { Text("Start Page") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("large_pdf_start_page_input")
+                    )
+                    OutlinedTextField(
+                        value = endText,
+                        onValueChange = { raw ->
+                            endText = raw.filter { it.isDigit() }
+                            val s = startText.toIntOrNull()
+                            val e = endText.toIntOrNull()
+                            if (s != null && e != null) onRangeChanged(s, e)
+                        },
+                        label = { Text("End Page") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("large_pdf_end_page_input")
+                    )
+                }
+
+                selection.rangeError?.let { err ->
+                    Text(
+                        text = err,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                // Live Page Preview Controls
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = previewInput,
+                        onValueChange = { previewInput = it.filter { ch -> ch.isDigit() } },
+                        label = { Text("Preview Pg") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val p = previewInput.toIntOrNull() ?: selection.startPage
+                            onPreviewPage(p)
+                        },
+                        modifier = Modifier.testTag("large_pdf_preview_button")
+                    ) {
+                        Text("Load Page")
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 140.dp, max = 220.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selection.isLoadingPreview) {
+                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                    } else if (selection.previewBitmap != null) {
+                        Image(
+                            bitmap = selection.previewBitmap.asImageBitmap(),
+                            contentDescription = "Preview of PDF page ${selection.previewPageNumber}",
+                            modifier = Modifier.fillMaxWidth(),
+                            contentScale = ContentScale.Fit
+                        )
+                    } else {
+                        Text(
+                            text = "Tap Load Page to preview before extracting",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                enabled = selection.rangeError == null &&
+                    startText.toIntOrNull() != null &&
+                    endText.toIntOrNull() != null,
+                modifier = Modifier.testTag("large_pdf_extract_confirm_button")
+            ) {
+                Text("Extract & Synthesize")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 @Composable

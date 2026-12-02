@@ -23,10 +23,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.UploadFile
@@ -261,7 +261,7 @@ fun CoverageScreen(
                                         modifier = Modifier.testTag("coverage_browse_all_button")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Filled.LibraryBooks,
+                                            imageVector = Icons.AutoMirrored.Filled.LibraryBooks,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )

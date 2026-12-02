@@ -192,14 +192,15 @@ fun MedicalDiagramCard(
                 }
             }
 
-            if (showRasterTab && hasRasterImage) {
+            val localPath = diagram.localImagePath
+            if (showRasterTab && localPath != null && File(localPath).exists()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = Color.White,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     AsyncImage(
-                        model = File(diagram.localImagePath!!),
+                        model = File(localPath),
                         contentDescription = diagram.title,
                         modifier = Modifier
                             .fillMaxWidth()

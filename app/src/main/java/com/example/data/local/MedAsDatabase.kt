@@ -21,9 +21,14 @@ import kotlinx.coroutines.launch
         QuestionEntity::class,
         QuestionLinkEntity::class,
         SmartExamNoteEntity::class,
-        NotePrepQueueEntity::class
+        NotePrepQueueEntity::class,
+        StudyPlanTaskEntity::class,
+        FlashcardEntity::class,
+        RevisionBookEntryEntity::class,
+        PracticalVivaStationEntity::class,
+        TimedExamAttemptEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -179,6 +184,128 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `study_plan_tasks` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subject_id` TEXT,
+                        `subject_name` TEXT NOT NULL DEFAULT '',
+                        `question_id` TEXT,
+                        `plan_period` TEXT NOT NULL DEFAULT 'DAILY',
+                        `scheduled_date_epoch_day` INTEGER NOT NULL,
+                        `target_minutes` INTEGER NOT NULL DEFAULT 30,
+                        `is_completed` INTEGER NOT NULL DEFAULT 0,
+                        `reminder_enabled` INTEGER NOT NULL DEFAULT 0,
+                        `reminder_hour` INTEGER NOT NULL DEFAULT 19,
+                        `reminder_minute` INTEGER NOT NULL DEFAULT 0,
+                        `notes` TEXT NOT NULL DEFAULT '',
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `completed_at_epoch_ms` INTEGER,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_plan_tasks_scheduled_date_epoch_day` ON `study_plan_tasks` (`scheduled_date_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_plan_tasks_subject_id` ON `study_plan_tasks` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_plan_tasks_question_id` ON `study_plan_tasks` (`question_id`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `flashcards` (
+                        `id` TEXT NOT NULL,
+                        `question_id` TEXT,
+                        `subject_id` TEXT,
+                        `subject_name` TEXT NOT NULL DEFAULT '',
+                        `chapter_title` TEXT NOT NULL DEFAULT '',
+                        `front_prompt` TEXT NOT NULL,
+                        `back_answer` TEXT NOT NULL,
+                        `diagram_json` TEXT,
+                        `is_difficult` INTEGER NOT NULL DEFAULT 0,
+                        `repetitions` INTEGER NOT NULL DEFAULT 0,
+                        `interval_days` INTEGER NOT NULL DEFAULT 0,
+                        `ease_factor` REAL NOT NULL DEFAULT 2.5,
+                        `next_review_at_epoch_ms` INTEGER NOT NULL,
+                        `last_reviewed_at_epoch_ms` INTEGER,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_next_review_at_epoch_ms` ON `flashcards` (`next_review_at_epoch_ms`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_subject_id` ON `flashcards` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_flashcards_question_id` ON `flashcards` (`question_id`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `revision_book_entries` (
+                        `id` TEXT NOT NULL,
+                        `question_id` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `chapter_title` TEXT NOT NULL,
+                        `original_question` TEXT NOT NULL,
+                        `marks` INTEGER NOT NULL DEFAULT 5,
+                        `personal_notes` TEXT NOT NULL DEFAULT '',
+                        `saved_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`),
+                        FOREIGN KEY(`question_id`) REFERENCES `questions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_revision_book_entries_question_id` ON `revision_book_entries` (`question_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_revision_book_entries_subject_id` ON `revision_book_entries` (`subject_id`)")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `practical_viva_stations` (
+                        `id` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `scenario_summary` TEXT NOT NULL,
+                        `identification_clues_json` TEXT NOT NULL,
+                        `questions_json` TEXT NOT NULL,
+                        `diagram_json` TEXT,
+                        `is_mastered` INTEGER NOT NULL DEFAULT 0,
+                        `is_custom_or_ai` INTEGER NOT NULL DEFAULT 0,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_practical_viva_stations_subject_id` ON `practical_viva_stations` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_practical_viva_stations_category` ON `practical_viva_stations` (`category`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `timed_exam_attempts` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subject_id` TEXT,
+                        `subject_name` TEXT NOT NULL,
+                        `total_marks` INTEGER NOT NULL,
+                        `duration_minutes` INTEGER NOT NULL,
+                        `scored_marks` INTEGER NOT NULL,
+                        `completed_at_epoch_ms` INTEGER NOT NULL,
+                        `items_json` TEXT NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_timed_exam_attempts_subject_id` ON `timed_exam_attempts` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_timed_exam_attempts_completed_at_epoch_ms` ON `timed_exam_attempts` (`completed_at_epoch_ms`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -192,7 +319,7 @@ abstract class MedAsDatabase : RoomDatabase() {
                 MedAsDatabase::class.java,
                 "med_as_database.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

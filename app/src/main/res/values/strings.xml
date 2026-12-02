@@ -4,6 +4,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_syllabus">Syllabus</string>
     <string name="nav_coverage">Q-Bank</string>
+    <string name="nav_study">Study</string>
     <string name="nav_settings">Settings</string>
     <string name="onboarding_title">Welcome to Med AS</string>
     <string name="onboarding_subtitle">Structured MBBS theory notes, accurate labelled diagrams, and complete question-bank coverage built for calm, focused study.</string>

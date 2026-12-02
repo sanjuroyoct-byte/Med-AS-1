@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.repository.SyllabusRepository
 import com.example.domain.model.AcademicYear
 import com.example.domain.model.CoverageOverview
+import com.example.domain.model.Stage4StudySummary
 import com.example.domain.model.StudentPreferences
 import com.example.domain.model.Subject
 import com.example.domain.model.ThemeMode
@@ -25,7 +26,8 @@ data class HomeDashboardData(
     val academicYears: List<AcademicYear>,
     val activeYear: AcademicYear?,
     val activeSubjects: List<Subject>,
-    val coverage: CoverageOverview
+    val coverage: CoverageOverview,
+    val stage4Summary: Stage4StudySummary
 )
 
 class HomeViewModel(
@@ -43,17 +45,19 @@ class HomeViewModel(
         repository.studentPreferences,
         repository.academicYears,
         repository.coverageOverview,
+        repository.stage4StudySummary,
         repository.studentPreferences.flatMapLatest { prefs ->
             repository.observeSubjectsByYear(prefs.activeYearId)
         }
-    ) { prefs, years, coverage, subjects ->
+    ) { prefs, years, coverage, stage4Summary, subjects ->
         val activeYear = years.firstOrNull { it.id == prefs.activeYearId } ?: years.firstOrNull()
         HomeDashboardData(
             preferences = prefs,
             academicYears = years,
             activeYear = activeYear,
             activeSubjects = subjects,
-            coverage = coverage
+            coverage = coverage,
+            stage4Summary = stage4Summary
         )
     }
         .map<HomeDashboardData, UiState<HomeDashboardData>> { UiState.Success(it) }

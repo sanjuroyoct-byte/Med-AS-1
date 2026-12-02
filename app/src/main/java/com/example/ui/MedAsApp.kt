@@ -12,13 +12,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +62,7 @@ import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
 import com.example.ui.navigation.SmartExamNoteRoute
+import com.example.ui.navigation.StudyHubRoute
 import com.example.ui.navigation.SubjectDetailRoute
 import com.example.ui.navigation.SyllabusRoute
 import com.example.ui.notes.SmartExamNoteScreen
@@ -72,6 +75,8 @@ import com.example.ui.questions.QuestionDetailScreen
 import com.example.ui.questions.QuestionDetailViewModel
 import com.example.ui.settings.SettingsScreen
 import com.example.ui.settings.SettingsViewModel
+import com.example.ui.study.StudyHubScreen
+import com.example.ui.study.StudyHubViewModel
 import com.example.ui.syllabus.ChapterDetailScreen
 import com.example.ui.syllabus.ChapterDetailViewModel
 import com.example.ui.syllabus.SubjectDetailScreen
@@ -125,8 +130,8 @@ fun MedAsApp(repository: SyllabusRepository) {
             ),
             TopLevelDestination(
                 labelRes = R.string.nav_syllabus,
-                selectedIcon = Icons.Filled.MenuBook,
-                unselectedIcon = Icons.Outlined.MenuBook,
+                selectedIcon = Icons.AutoMirrored.Filled.MenuBook,
+                unselectedIcon = Icons.AutoMirrored.Outlined.MenuBook,
                 route = SyllabusRoute,
                 testTag = "nav_syllabus"
             ),
@@ -136,6 +141,13 @@ fun MedAsApp(repository: SyllabusRepository) {
                 unselectedIcon = Icons.Outlined.Analytics,
                 route = CoverageRoute,
                 testTag = "nav_coverage"
+            ),
+            TopLevelDestination(
+                labelRes = R.string.nav_study,
+                selectedIcon = Icons.Filled.AutoStories,
+                unselectedIcon = Icons.Outlined.AutoStories,
+                route = StudyHubRoute(),
+                testTag = "nav_study"
             ),
             TopLevelDestination(
                 labelRes = R.string.nav_settings,
@@ -150,6 +162,7 @@ fun MedAsApp(repository: SyllabusRepository) {
             dest.hasRoute<HomeRoute>() ||
                 dest.hasRoute<SyllabusRoute>() ||
                 dest.hasRoute<CoverageRoute>() ||
+                dest.hasRoute<StudyHubRoute>() ||
                 dest.hasRoute<SettingsRoute>()
         } ?: false
 
@@ -183,10 +196,11 @@ fun MedAsApp(repository: SyllabusRepository) {
                         ) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
-                                    is HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
-                                    is SyllabusRoute -> currentDestination?.hasRoute<SyllabusRoute>() == true
-                                    is CoverageRoute -> currentDestination?.hasRoute<CoverageRoute>() == true
-                                    is SettingsRoute -> currentDestination?.hasRoute<SettingsRoute>() == true
+                                    is HomeRoute -> currentDestination.hasRoute<HomeRoute>()
+                                    is SyllabusRoute -> currentDestination.hasRoute<SyllabusRoute>()
+                                    is CoverageRoute -> currentDestination.hasRoute<CoverageRoute>()
+                                    is StudyHubRoute -> currentDestination.hasRoute<StudyHubRoute>()
+                                    is SettingsRoute -> currentDestination.hasRoute<SettingsRoute>()
                                     else -> false
                                 }
                                 NavigationBarItem(
@@ -222,10 +236,11 @@ fun MedAsApp(repository: SyllabusRepository) {
                         ) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
-                                    is HomeRoute -> currentDestination?.hasRoute<HomeRoute>() == true
-                                    is SyllabusRoute -> currentDestination?.hasRoute<SyllabusRoute>() == true
-                                    is CoverageRoute -> currentDestination?.hasRoute<CoverageRoute>() == true
-                                    is SettingsRoute -> currentDestination?.hasRoute<SettingsRoute>() == true
+                                    is HomeRoute -> currentDestination.hasRoute<HomeRoute>()
+                                    is SyllabusRoute -> currentDestination.hasRoute<SyllabusRoute>()
+                                    is CoverageRoute -> currentDestination.hasRoute<CoverageRoute>()
+                                    is StudyHubRoute -> currentDestination.hasRoute<StudyHubRoute>()
+                                    is SettingsRoute -> currentDestination.hasRoute<SettingsRoute>()
                                     else -> false
                                 }
                                 NavigationRailItem(
@@ -286,6 +301,9 @@ fun MedAsApp(repository: SyllabusRepository) {
                                             initialHighYieldOnly = highYieldOnly
                                         )
                                     )
+                                },
+                                onOpenStudyHub = { tabName ->
+                                    navController.navigate(StudyHubRoute(initialTab = tabName))
                                 },
                                 onNavigateToSettings = { navigateTopLevel(SettingsRoute) }
                             )
@@ -416,6 +434,30 @@ fun MedAsApp(repository: SyllabusRepository) {
                             SmartExamNoteScreen(
                                 viewModel = vm,
                                 onNavigateBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable<StudyHubRoute> { backStackEntry ->
+                            val route: StudyHubRoute = backStackEntry.toRoute()
+                            val vm: StudyHubViewModel = viewModel(
+                                factory = StudyHubViewModel.Factory(
+                                    initialTabName = route.initialTab,
+                                    repository = repository
+                                )
+                            )
+                            StudyHubScreen(
+                                viewModel = vm,
+                                onOpenQuestion = { qId ->
+                                    navController.navigate(QuestionDetailRoute(qId))
+                                },
+                                onOpenSmartNote = { qId, marks ->
+                                    navController.navigate(
+                                        SmartExamNoteRoute(
+                                            questionId = qId,
+                                            initialMarks = marks
+                                        )
+                                    )
+                                }
                             )
                         }
 

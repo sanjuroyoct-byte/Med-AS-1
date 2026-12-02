@@ -1,5 +1,6 @@
 package com.example.ui.settings
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -100,6 +101,32 @@ class SettingsViewModel(
     fun reopenOnboarding() {
         viewModelScope.launch {
             repository.reopenOnboarding()
+        }
+    }
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            repository.exportBackupToUri(uri)
+                .onSuccess { payload ->
+                    _statusMessage.value =
+                        "Backup saved (${payload.smartNotes.size} notes, ${payload.flashcards.size} cards, ${payload.revisionBookEntries.size} revision items, ${payload.timedExamAttempts.size} mock exams)."
+                }
+                .onFailure { err ->
+                    _statusMessage.value = err.message ?: "Backup export failed."
+                }
+        }
+    }
+
+    fun restoreBackup(uri: Uri) {
+        viewModelScope.launch {
+            repository.restoreBackupFromUri(uri)
+                .onSuccess { summary ->
+                    _statusMessage.value =
+                        "Backup restored (${summary.restoredNotesCount} notes, ${summary.restoredTasksCount} tasks, ${summary.restoredFlashcardsCount} cards, ${summary.restoredRevisionEntriesCount} revision items, ${summary.restoredMockAttemptsCount} mock exams)."
+                }
+                .onFailure { err ->
+                    _statusMessage.value = err.message ?: "Backup restore failed."
+                }
         }
     }
 

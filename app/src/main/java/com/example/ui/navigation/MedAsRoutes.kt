@@ -37,4 +37,9 @@ data class SmartExamNoteRoute(
 )
 
 @Serializable
+data class StudyHubRoute(
+    val initialTab: String = "PLANNER"
+)
+
+@Serializable
 data object SettingsRoute

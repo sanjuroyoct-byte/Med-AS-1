@@ -21,7 +21,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -33,12 +37,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,8 +75,18 @@ fun QuestionDetailScreen(
     onOpenSmartNote: (questionId: String, initialMarks: Int) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val actionNotice by viewModel.actionNotice.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(actionNotice) {
+        actionNotice?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearActionNotice()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -311,6 +329,55 @@ fun QuestionDetailScreen(
                                                 modifier = Modifier.testTag("qdetail_status_${statusOption.name}")
                                             )
                                         }
+                                    }
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        AssistChip(
+                                            onClick = { viewModel.toggleRevisionBook(data, suggestedMarks) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = if (data.isInRevisionBook) {
+                                                        Icons.Filled.CheckCircle
+                                                    } else {
+                                                        Icons.Filled.BookmarkAdd
+                                                    },
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    if (data.isInRevisionBook) "In Revision Book" else "Save to Revision Book"
+                                                )
+                                            },
+                                            modifier = Modifier.testTag("qdetail_revision_book_chip")
+                                        )
+                                        AssistChip(
+                                            onClick = { viewModel.createFlashcard(data) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Style,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = { Text("Create Flashcard") },
+                                            modifier = Modifier.testTag("qdetail_flashcard_chip")
+                                        )
+                                        AssistChip(
+                                            onClick = { viewModel.addToTodayPlan(data) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Filled.CalendarToday,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = { Text("Add to Plan") },
+                                            modifier = Modifier.testTag("qdetail_add_plan_chip")
+                                        )
                                     }
                                 }
                             }

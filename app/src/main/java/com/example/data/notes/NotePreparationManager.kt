@@ -1,5 +1,6 @@
 package com.example.data.notes
 
+import android.graphics.Bitmap
 import com.example.data.ai.GeneratedSmartNotePayload
 import com.example.data.ai.SmartExamNoteGenerator
 import com.example.data.local.MedAsDao
@@ -53,6 +54,16 @@ interface NoteAiBackend {
     ): Result<GeneratedSmartNotePayload> =
         Result.failure(UnsupportedOperationException("PDF study note import is not enabled on this backend."))
 
+    suspend fun generateNoteFromPdfPages(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        pageBitmaps: List<Bitmap>,
+        pageRangeLabel: String
+    ): Result<GeneratedSmartNotePayload> =
+        Result.failure(UnsupportedOperationException("Large PDF page synthesis is not enabled on this backend."))
+
     suspend fun generateDiagramImage(
         diagramSpec: MedicalDiagramSpec,
         questionText: String,
@@ -87,6 +98,22 @@ class FirebaseNoteAiBackend(
         chapterTitle = chapterTitle,
         marksOption = marksOption,
         pdfBytes = pdfBytes
+    )
+
+    override suspend fun generateNoteFromPdfPages(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        pageBitmaps: List<Bitmap>,
+        pageRangeLabel: String
+    ): Result<GeneratedSmartNotePayload> = generator.generateSmartExamNoteFromPdfPages(
+        question = question,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        marksOption = marksOption,
+        pageBitmaps = pageBitmaps,
+        pageRangeLabel = pageRangeLabel
     )
 
     override suspend fun generateDiagramImage(
@@ -202,7 +229,7 @@ class NotePreparationManager(
         if (pdfBytes.size > SmartExamNoteGenerator.MAX_PDF_BYTES) {
             return Result.failure(
                 IllegalArgumentException(
-                    "PDF exceeds the 15 MB upload limit. Please select a single chapter or topic PDF."
+                    "PDF exceeds the 15 MB direct upload limit. Please select a topic page range instead."
                 )
             )
         }
@@ -219,6 +246,35 @@ class NotePreparationManager(
                 chapterTitle = chapterTitle,
                 marksOption = marksOption,
                 pdfBytes = pdfBytes
+            )
+        }
+    }
+
+    suspend fun generateOrUpdateNoteFromPdfPages(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        pageBitmaps: List<Bitmap>,
+        pageRangeLabel: String
+    ): Result<SmartExamNote> {
+        if (pageBitmaps.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Please select at least 1 PDF page."))
+        }
+        return executeNoteGeneration(
+            question = question,
+            subjectName = subjectName,
+            chapterTitle = chapterTitle,
+            marksOption = marksOption,
+            isExplicitUpdate = true
+        ) {
+            aiBackend.generateNoteFromPdfPages(
+                question = question,
+                subjectName = subjectName,
+                chapterTitle = chapterTitle,
+                marksOption = marksOption,
+                pageBitmaps = pageBitmaps,
+                pageRangeLabel = pageRangeLabel
             )
         }
     }

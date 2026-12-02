@@ -20,9 +20,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,6 +69,7 @@ fun HomeScreen(
     onNavigateToSyllabus: () -> Unit,
     onNavigateToCoverage: () -> Unit,
     onOpenQuestionBank: (subjectId: String?, highYieldOnly: Boolean) -> Unit,
+    onOpenStudyHub: (tabName: String) -> Unit,
     onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -319,6 +326,83 @@ fun HomeScreen(
                         }
                     }
 
+                    // Stage 4 Study Hub Quick Access (Planner • Flashcards • Revision Book)
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.AutoStories,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "Study Hub: Planner, Flashcards, Viva & Mock Exam",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { onOpenStudyHub("PLANNER") },
+                                        modifier = Modifier.testTag("home_open_planner_button")
+                                    ) {
+                                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("Planner (${data.stage4Summary.todayPendingTasks} due)")
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onOpenStudyHub("FLASHCARDS") },
+                                        modifier = Modifier.testTag("home_open_flashcards_button")
+                                    ) {
+                                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("Flashcards (${data.stage4Summary.dueFlashcards} due)")
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onOpenStudyHub("REVISION_BOOK") },
+                                        modifier = Modifier.testTag("home_open_revision_book_button")
+                                    ) {
+                                        Icon(Icons.Filled.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("Revision Book (${data.stage4Summary.revisionBookCount})")
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onOpenStudyHub("VIVA") },
+                                        modifier = Modifier.testTag("home_open_viva_button")
+                                    ) {
+                                        Icon(Icons.Filled.MedicalServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("Viva & OSCE (${data.stage4Summary.masteredVivaStations}/${data.stage4Summary.totalVivaStations})")
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onOpenStudyHub("MOCK_EXAM") },
+                                        modifier = Modifier.testTag("home_open_mock_exam_button")
+                                    ) {
+                                        Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("Mock Exam (${data.stage4Summary.completedMockExams})")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // Active Academic Year Subjects Header
                     item {
                         Row(
@@ -336,7 +420,7 @@ fun HomeScreen(
                                 modifier = Modifier.testTag("home_browse_syllabus_button")
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.MenuBook,
+                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )

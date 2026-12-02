@@ -8,17 +8,23 @@ import com.example.data.local.AcademicYearEntity
 import com.example.data.local.ChapterEntity
 import com.example.data.local.ChapterWithCountsRow
 import com.example.data.local.CoverageStatsRow
+import com.example.data.local.FlashcardEntity
 import com.example.data.local.LinkedQuestionRow
 import com.example.data.local.MedAsDao
 import com.example.data.local.MedAsDatabase
 import com.example.data.local.NotePrepQueueEntity
 import com.example.data.local.NotePrepQueueSummaryRow
+import com.example.data.local.PracticalVivaStationEntity
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuestionLinkEntity
 import com.example.data.local.QuestionWithLinkCountRow
+import com.example.data.local.RevisionBookEntryEntity
+import com.example.data.local.RevisionBookEntryRow
 import com.example.data.local.SmartExamNoteEntity
+import com.example.data.local.StudyPlanTaskEntity
 import com.example.data.local.SubjectEntity
 import com.example.data.local.SubjectWithCountsRow
+import com.example.data.local.TimedExamAttemptEntity
 import com.example.data.local.TmImportBatchEntity
 import com.example.data.local.TopicEntity
 import com.example.data.notes.NoteAiBackend
@@ -617,6 +623,94 @@ class Stage4InstantNotesTest {
             queue.values.filter { it.status == PrepQueueStatus.IN_PROGRESS.name }.forEach {
                 queue[it.id] = it.copy(status = PrepQueueStatus.QUEUED.name, updatedAtEpochMs = updatedAtEpochMs)
             }
+        }
+
+        private val studyPlanTasks = linkedMapOf<String, StudyPlanTaskEntity>()
+        private val flashcards = linkedMapOf<String, FlashcardEntity>()
+        private val revisionEntries = linkedMapOf<String, RevisionBookEntryEntity>()
+
+        override fun observeStudyPlanTasks(): Flow<List<StudyPlanTaskEntity>> = flowOf(studyPlanTasks.values.toList())
+        override suspend fun getAllStudyPlanTasksSync(): List<StudyPlanTaskEntity> = studyPlanTasks.values.toList()
+        override suspend fun upsertStudyPlanTask(task: StudyPlanTaskEntity) {
+            studyPlanTasks[task.id] = task
+        }
+        override suspend fun insertStudyPlanTasksIgnore(tasks: List<StudyPlanTaskEntity>) {
+            tasks.forEach { studyPlanTasks.putIfAbsent(it.id, it) }
+        }
+        override suspend fun updateStudyPlanTaskCompleted(taskId: String, isCompleted: Boolean, completedAtEpochMs: Long?) {
+            studyPlanTasks[taskId]?.let { studyPlanTasks[taskId] = it.copy(isCompleted = isCompleted, completedAtEpochMs = completedAtEpochMs) }
+        }
+        override suspend fun deleteStudyPlanTask(taskId: String) {
+            studyPlanTasks.remove(taskId)
+        }
+        override fun observeFlashcards(): Flow<List<FlashcardEntity>> = flowOf(flashcards.values.toList())
+        override suspend fun getAllFlashcardsSync(): List<FlashcardEntity> = flashcards.values.toList()
+        override suspend fun getFlashcardByIdSync(cardId: String): FlashcardEntity? = flashcards[cardId]
+        override suspend fun getFlashcardByQuestionIdSync(questionId: String): FlashcardEntity? =
+            flashcards.values.firstOrNull { it.questionId == questionId }
+        override suspend fun upsertFlashcard(card: FlashcardEntity) {
+            flashcards[card.id] = card
+        }
+        override suspend fun insertFlashcardsIgnore(cards: List<FlashcardEntity>) {
+            cards.forEach { flashcards.putIfAbsent(it.id, it) }
+        }
+        override suspend fun updateFlashcardDifficult(cardId: String, isDifficult: Boolean) {
+            flashcards[cardId]?.let { flashcards[cardId] = it.copy(isDifficult = isDifficult) }
+        }
+        override suspend fun deleteFlashcard(cardId: String) {
+            flashcards.remove(cardId)
+        }
+        override fun observeRevisionBookEntries(): Flow<List<RevisionBookEntryRow>> = flowOf(emptyList())
+        override suspend fun getAllRevisionBookEntriesSync(): List<RevisionBookEntryEntity> = revisionEntries.values.toList()
+        override suspend fun getRevisionBookEntryByQuestionIdSync(questionId: String): RevisionBookEntryEntity? =
+            revisionEntries.values.firstOrNull { it.questionId == questionId }
+        override fun observeIsInRevisionBook(questionId: String): Flow<Boolean> =
+            flowOf(revisionEntries.values.any { it.questionId == questionId })
+        override suspend fun upsertRevisionBookEntry(entry: RevisionBookEntryEntity) {
+            revisionEntries[entry.id] = entry
+        }
+        override suspend fun insertRevisionBookEntriesIgnore(entries: List<RevisionBookEntryEntity>) {
+            entries.forEach { revisionEntries.putIfAbsent(it.id, it) }
+        }
+        override suspend fun updateRevisionPersonalNotes(questionId: String, notes: String, updatedAtEpochMs: Long) {
+            revisionEntries.values.firstOrNull { it.questionId == questionId }?.let {
+                revisionEntries[it.id] = it.copy(personalNotes = notes, updatedAtEpochMs = updatedAtEpochMs)
+            }
+        }
+        override suspend fun deleteRevisionBookEntryByQuestionId(questionId: String) {
+            val target = revisionEntries.values.firstOrNull { it.questionId == questionId } ?: return
+            revisionEntries.remove(target.id)
+        }
+        override suspend fun getAllSmartNotesSync(): List<SmartExamNoteEntity> = smartNotes.values.toList()
+        override suspend fun getAllChaptersSync(): List<ChapterEntity> = emptyList()
+        override suspend fun getAllTopicsSync(): List<TopicEntity> = emptyList()
+
+        private val vivaStations = linkedMapOf<String, PracticalVivaStationEntity>()
+        private val examAttempts = linkedMapOf<String, TimedExamAttemptEntity>()
+
+        override fun observePracticalVivaStations(): Flow<List<PracticalVivaStationEntity>> =
+            flowOf(vivaStations.values.toList())
+        override suspend fun getAllPracticalVivaStationsSync(): List<PracticalVivaStationEntity> =
+            vivaStations.values.toList()
+        override suspend fun countPracticalVivaStationsSync(): Int = vivaStations.size
+        override suspend fun insertPracticalVivaStationsIgnore(stations: List<PracticalVivaStationEntity>) {
+            stations.forEach { vivaStations.putIfAbsent(it.id, it) }
+        }
+        override suspend fun upsertPracticalVivaStation(station: PracticalVivaStationEntity) {
+            vivaStations[station.id] = station
+        }
+        override suspend fun updatePracticalVivaMastered(stationId: String, isMastered: Boolean) {
+            vivaStations[stationId]?.let { vivaStations[stationId] = it.copy(isMastered = isMastered) }
+        }
+        override fun observeTimedExamAttempts(): Flow<List<TimedExamAttemptEntity>> =
+            flowOf(examAttempts.values.toList())
+        override suspend fun getAllTimedExamAttemptsSync(): List<TimedExamAttemptEntity> =
+            examAttempts.values.toList()
+        override suspend fun insertTimedExamAttempt(attempt: TimedExamAttemptEntity) {
+            examAttempts[attempt.id] = attempt
+        }
+        override suspend fun insertTimedExamAttemptsIgnore(attempts: List<TimedExamAttemptEntity>) {
+            attempts.forEach { examAttempts.putIfAbsent(it.id, it) }
         }
     }
 }
