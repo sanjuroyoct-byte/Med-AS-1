@@ -13,9 +13,9 @@ class MainActivity : ComponentActivity() {
         // Configure App Check with launch intent before any UI or Firebase operations
         configureAppCheck(this, intent)
         enableEdgeToEdge()
-        val repository = (application as MedAsApplication).container.syllabusRepository
+        val container = (application as MedAsApplication).container
         setContent {
-            MedAsApp(repository = repository)
+            MedAsApp(container = container)
         }
     }
 }

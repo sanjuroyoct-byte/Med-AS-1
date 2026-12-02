@@ -127,4 +127,29 @@ class StudentPreferencesDataStore(private val context: Context) {
             prefs[Keys.ONBOARDING_COMPLETED] = completed
         }
     }
+
+    suspend fun restoreFromCloud(
+        studentName: String,
+        universityName: String,
+        activeYearId: String,
+        dailyTargetHours: Int,
+        defaultMarks: Int,
+        preferredLevel: Int,
+        themeMode: String,
+        examCountdownLabel: String,
+        onboardingCompleted: Boolean
+    ) {
+        context.studentPrefsDataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_COMPLETED] = onboardingCompleted
+            prefs[Keys.STUDENT_NAME] = studentName.trim()
+            prefs[Keys.UNIVERSITY_NAME] = universityName.trim()
+            prefs[Keys.ACTIVE_YEAR_ID] = activeYearId
+            prefs[Keys.DAILY_TARGET_HOURS] = dailyTargetHours.coerceIn(1, 16)
+            prefs[Keys.DEFAULT_MARKS] = defaultMarks
+            prefs[Keys.PREFERRED_LEVEL] = preferredLevel.coerceIn(1, 3)
+            prefs[Keys.THEME_MODE] = ThemeMode.entries.firstOrNull { it.name == themeMode }?.name
+                ?: ThemeMode.SYSTEM.name
+            prefs[Keys.EXAM_COUNTDOWN_LABEL] = examCountdownLabel.trim()
+        }
+    }
 }

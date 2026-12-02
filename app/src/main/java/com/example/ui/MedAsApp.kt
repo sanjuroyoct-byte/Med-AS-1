@@ -31,14 +31,25 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -47,8 +58,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.R
-import com.example.data.repository.SyllabusRepository
+import com.example.data.firebase.CloudSyncRepository
+import com.example.data.firebase.attemptAutoSignIn
+import com.example.data.firebase.authStateFlow
+import com.example.di.AppContainer
 import com.example.domain.model.ThemeMode
+import com.example.ui.auth.AuthScreen
+import com.example.ui.auth.CloudSyncViewModel
 import com.example.ui.components.LoadingStateView
 import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
@@ -84,6 +100,9 @@ import com.example.ui.syllabus.SubjectDetailViewModel
 import com.example.ui.syllabus.SyllabusScreen
 import com.example.ui.syllabus.SyllabusViewModel
 import com.example.ui.theme.MedASTheme
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestore
 
 private data class TopLevelDestination(
     val labelRes: Int,
@@ -94,8 +113,11 @@ private data class TopLevelDestination(
 )
 
 @Composable
-fun MedAsApp(repository: SyllabusRepository) {
+fun MedAsApp(container: AppContainer) {
+    val repository = container.syllabusRepository
     val prefsState by repository.studentPreferences.collectAsStateWithLifecycle(initialValue = null)
+    val auth = remember { Firebase.auth }
+    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
 
     val currentPrefs = prefsState
     val darkTheme = when (currentPrefs?.themeMode ?: ThemeMode.SYSTEM) {
@@ -105,6 +127,36 @@ fun MedAsApp(repository: SyllabusRepository) {
     }
 
     MedASTheme(darkTheme = darkTheme) {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val credentialManager = remember(context) { CredentialManager.create(context) }
+        var isAutoSigningIn by remember { mutableStateOf(false) }
+        var manualSignOutRequested by remember { mutableStateOf(false) }
+
+        LaunchedEffect(currentUser?.uid, manualSignOutRequested) {
+            if (currentUser == null && !manualSignOutRequested) {
+                isAutoSigningIn = true
+                attemptAutoSignIn(
+                    context = context,
+                    credentialManager = credentialManager,
+                    onAuthSuccess = { isAutoSigningIn = false },
+                    onUnauthenticated = { isAutoSigningIn = false },
+                    scope = scope
+                )
+            } else {
+                isAutoSigningIn = false
+            }
+        }
+
+        val activeUser = currentUser
+        if (activeUser == null) {
+            AuthScreen(
+                isAutoSigningIn = isAutoSigningIn,
+                onAuthSuccess = { manualSignOutRequested = false }
+            )
+            return@MedASTheme
+        }
+
         if (currentPrefs == null) {
             Box(
                 modifier = Modifier
@@ -116,7 +168,28 @@ fun MedAsApp(repository: SyllabusRepository) {
             return@MedASTheme
         }
 
-        val navController = rememberNavController()
+        key(activeUser.uid) {
+            val cloudSyncViewModel: CloudSyncViewModel = viewModel(
+                key = activeUser.uid,
+                factory = viewModelFactory {
+                    initializer {
+                        val app = checkNotNull(this[APPLICATION_KEY]) {
+                            "APPLICATION_KEY missing from CreationExtras"
+                        }
+                        val databaseId = app.getString(R.string.firestore_database_id)
+                        val db = FirebaseFirestore.getInstance(databaseId)
+                        CloudSyncViewModel(
+                            cloudRepository = CloudSyncRepository(db),
+                            syllabusRepository = repository,
+                            dao = container.database.medAsDao(),
+                            prefsStore = container.preferencesDataStore,
+                            currentUserId = activeUser.uid
+                        )
+                    }
+                }
+            )
+
+            val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
 
@@ -467,6 +540,13 @@ fun MedAsApp(repository: SyllabusRepository) {
                             )
                             SettingsScreen(
                                 viewModel = vm,
+                                cloudSyncViewModel = cloudSyncViewModel,
+                                signedInEmail = activeUser.email,
+                                signedInDisplayName = activeUser.displayName,
+                                onSignOut = {
+                                    manualSignOutRequested = true
+                                    cloudSyncViewModel.signOut(credentialManager = credentialManager)
+                                },
                                 onReopenOnboarding = {
                                     navController.navigate(OnboardingRoute) {
                                         popUpTo<HomeRoute> { inclusive = true }
@@ -478,6 +558,7 @@ fun MedAsApp(repository: SyllabusRepository) {
                     }
                 }
             }
+        }
         }
     }
 }

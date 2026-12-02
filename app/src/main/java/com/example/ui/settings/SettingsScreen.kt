@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +40,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +57,7 @@ import com.example.domain.model.ExamMarksOption
 import com.example.domain.model.ExplanationLevel
 import com.example.domain.model.ThemeMode
 import com.example.domain.model.UiState
+import com.example.ui.auth.CloudSyncViewModel
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
 
@@ -59,11 +65,17 @@ import com.example.ui.components.LoadingStateView
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    cloudSyncViewModel: CloudSyncViewModel? = null,
+    signedInEmail: String? = null,
+    signedInDisplayName: String? = null,
+    onSignOut: () -> Unit = {},
     onReopenOnboarding: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
+    val cloudProfileState = cloudSyncViewModel?.cloudProfileState?.collectAsStateWithLifecycle()?.value
+    val cloudSyncSummary = cloudSyncViewModel?.syncSummary?.collectAsStateWithLifecycle()?.value
     val snackbarHostState = remember { SnackbarHostState() }
 
     val exportBackupLauncher = rememberLauncherForActivityResult(
@@ -82,6 +94,14 @@ fun SettingsScreen(
         statusMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
             viewModel.clearStatusMessage()
+        }
+    }
+
+    LaunchedEffect(cloudSyncSummary?.statusMessage, cloudSyncSummary?.errorMessage) {
+        val cloudMsg = cloudSyncSummary?.errorMessage ?: cloudSyncSummary?.statusMessage
+        if (!cloudMsg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(cloudMsg)
+            cloudSyncViewModel?.clearSyncStatus()
         }
     }
 
@@ -121,6 +141,133 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
+                    }
+
+                    if (cloudSyncViewModel != null) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CloudDone,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = "Google Account & Cloud Sync",
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                    }
+                                    val accountLine = listOfNotNull(
+                                        signedInDisplayName?.takeIf { it.isNotBlank() },
+                                        signedInEmail?.takeIf { it.isNotBlank() }
+                                    ).joinToString(" • ").ifBlank { "Google Account Connected" }
+                                    Text(
+                                        text = accountLine,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    val cloudStatusText = when (cloudProfileState) {
+                                        is UiState.Loading -> "Connecting to Cloud Firestore..."
+                                        is UiState.Error -> "Cloud status: ${cloudProfileState.message}"
+                                        is UiState.Success -> {
+                                            val syncedItems = cloudProfileState.data?.lastSyncedCount ?: 0L
+                                            "Cloud Firestore active ($syncedItems synced study records in your account)."
+                                        }
+                                        null -> "Cloud sync ready."
+                                    }
+                                    Text(
+                                        text = cloudStatusText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (cloudSyncSummary?.errorMessage != null) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.errorContainer,
+                                            shape = MaterialTheme.shapes.small,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                text = cloudSyncSummary.errorMessage,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                modifier = Modifier.padding(10.dp)
+                                            )
+                                        }
+                                    }
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                cloudSyncViewModel.syncNow(preferCloudProfileIfPresent = false)
+                                            },
+                                            enabled = cloudSyncSummary?.isSyncing != true,
+                                            modifier = Modifier.testTag("settings_cloud_sync_button")
+                                        ) {
+                                            if (cloudSyncSummary?.isSyncing == true) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(16.dp),
+                                                    color = MaterialTheme.colorScheme.onPrimary,
+                                                    strokeWidth = 2.dp
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Filled.CloudSync,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(if (cloudSyncSummary?.isSyncing == true) "Syncing..." else "Sync Now")
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                cloudSyncViewModel.syncNow(preferCloudProfileIfPresent = true)
+                                            },
+                                            enabled = cloudSyncSummary?.isSyncing != true,
+                                            modifier = Modifier.testTag("settings_cloud_restore_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.CloudDownload,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Restore from Cloud")
+                                        }
+                                        OutlinedButton(
+                                            onClick = onSignOut,
+                                            modifier = Modifier.testTag("settings_sign_out_button")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.Logout,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Sign Out")
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     // Profile Editor Card

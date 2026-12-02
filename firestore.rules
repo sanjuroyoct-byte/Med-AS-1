@@ -1,0 +1,328 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unaddressed paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCreateTimestamps(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUpdateTimestamps(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) ||
+             data[key] == null ||
+             (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.studentName is string && data.studentName.size() <= 100 &&
+             isOptionalString(data, 'universityName', 120) &&
+             data.activeYearId is string && data.activeYearId.size() >= 1 && data.activeYearId.size() <= 40 &&
+             data.dailyTargetHours is int && data.dailyTargetHours >= 1 && data.dailyTargetHours <= 16 &&
+             data.defaultMarks is int && data.defaultMarks in [2, 3, 5, 10, 15] &&
+             data.preferredLevel is int && data.preferredLevel >= 1 && data.preferredLevel <= 3 &&
+             data.themeMode is string && data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             isOptionalString(data, 'examCountdownLabel', 100) &&
+             data.onboardingCompleted is bool &&
+             data.lastSyncedCount is int && data.lastSyncedCount >= 0 && data.lastSyncedCount <= 100000;
+    }
+
+    function isValidCloudStudyTask(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             isOptionalString(data, 'subjectId', 64) &&
+             data.subjectName is string && data.subjectName.size() <= 80 &&
+             isOptionalString(data, 'questionId', 80) &&
+             data.planPeriod is string && data.planPeriod in ['DAILY', 'WEEKLY'] &&
+             data.scheduledDateEpochDay is int && data.scheduledDateEpochDay >= 0 &&
+             data.targetMinutes is int && data.targetMinutes >= 1 && data.targetMinutes <= 600 &&
+             data.completed is bool &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.notes is string && data.notes.size() <= 2000 &&
+             data.clientCreatedAtMs is int && data.clientCreatedAtMs >= 0;
+    }
+
+    function isValidCloudFlashcard(data) {
+      return isOptionalString(data, 'questionId', 80) &&
+             isOptionalString(data, 'subjectId', 64) &&
+             data.subjectName is string && data.subjectName.size() <= 80 &&
+             data.chapterTitle is string && data.chapterTitle.size() <= 160 &&
+             data.frontPrompt is string && data.frontPrompt.size() >= 1 && data.frontPrompt.size() <= 1000 &&
+             data.backAnswer is string && data.backAnswer.size() >= 1 && data.backAnswer.size() <= 8000 &&
+             data.difficult is bool &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 1000 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+             (data.easeFactor is float || data.easeFactor is int) && data.easeFactor >= 1.0 && data.easeFactor <= 5.0 &&
+             data.nextReviewAtEpochMs is int && data.nextReviewAtEpochMs >= 0 &&
+             (!('lastReviewedAtEpochMs' in data) || data.lastReviewedAtEpochMs == null || (data.lastReviewedAtEpochMs is int && data.lastReviewedAtEpochMs >= 0));
+    }
+
+    function isValidCloudRevisionEntry(data) {
+      return data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 80 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+             data.subjectName is string && data.subjectName.size() <= 80 &&
+             data.chapterTitle is string && data.chapterTitle.size() <= 160 &&
+             data.originalQuestion is string && data.originalQuestion.size() >= 1 && data.originalQuestion.size() <= 2000 &&
+             data.marks is int && data.marks in [2, 3, 5, 10, 15] &&
+             data.personalNotes is string && data.personalNotes.size() <= 20000;
+    }
+
+    function isValidCloudQuestionState(data, questionId) {
+      return data.questionId is string &&
+             data.questionId == questionId &&
+             data.questionId.size() >= 1 && data.questionId.size() <= 80 &&
+             data.answerStatus is string && data.answerStatus in ['PENDING', 'AWAITING_VERIFICATION', 'COMPLETED'] &&
+             data.bookmarked is bool &&
+             data.asramFirstInternal is bool;
+    }
+
+    function isValidCloudExamAttempt(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             isOptionalString(data, 'subjectId', 64) &&
+             data.subjectName is string && data.subjectName.size() <= 80 &&
+             data.totalMarks is int && data.totalMarks >= 1 && data.totalMarks <= 500 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
+             data.scoredMarks is int && data.scoredMarks >= 0 && data.scoredMarks <= data.totalMarks &&
+             data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 100 &&
+             data.completedAtEpochMs is int && data.completedAtEpochMs >= 0;
+    }
+
+    // --- COLLECTION RULES ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'studentName', 'activeYearId', 'dailyTargetHours',
+                         'defaultMarks', 'preferredLevel', 'themeMode', 'onboardingCompleted',
+                         'lastSyncedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'studentName', 'universityName', 'activeYearId', 'dailyTargetHours',
+                         'defaultMarks', 'preferredLevel', 'themeMode', 'examCountdownLabel',
+                         'onboardingCompleted', 'lastSyncedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'studentName', 'universityName', 'activeYearId', 'dailyTargetHours',
+                         'defaultMarks', 'preferredLevel', 'themeMode', 'examCountdownLabel',
+                         'onboardingCompleted', 'lastSyncedCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 1. User Study Tasks
+      match /studyTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll([
+                           'title', 'subjectName', 'planPeriod', 'scheduledDateEpochDay',
+                           'targetMinutes', 'completed', 'reminderEnabled', 'reminderHour',
+                           'reminderMinute', 'notes', 'clientCreatedAtMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'subjectId', 'subjectName', 'questionId', 'planPeriod',
+                           'scheduledDateEpochDay', 'targetMinutes', 'completed', 'reminderEnabled',
+                           'reminderHour', 'reminderMinute', 'notes', 'clientCreatedAtMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudStudyTask(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidCloudStudyTask(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().clientCreatedAtMs == existing().clientCreatedAtMs &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subjectId', 'subjectName', 'questionId', 'planPeriod',
+                           'scheduledDateEpochDay', 'targetMinutes', 'completed', 'reminderEnabled',
+                           'reminderHour', 'reminderMinute', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      // 2. User Flashcards
+      match /flashcards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll([
+                           'subjectName', 'chapterTitle', 'frontPrompt', 'backAnswer',
+                           'difficult', 'repetitions', 'intervalDays', 'easeFactor',
+                           'nextReviewAtEpochMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'questionId', 'subjectId', 'subjectName', 'chapterTitle',
+                           'frontPrompt', 'backAnswer', 'difficult', 'repetitions',
+                           'intervalDays', 'easeFactor', 'nextReviewAtEpochMs',
+                           'lastReviewedAtEpochMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudFlashcard(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidCloudFlashcard(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'questionId', 'subjectId', 'subjectName', 'chapterTitle',
+                           'frontPrompt', 'backAnswer', 'difficult', 'repetitions',
+                           'intervalDays', 'easeFactor', 'nextReviewAtEpochMs',
+                           'lastReviewedAtEpochMs', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      // 3. User Revision Book Entries
+      match /revisionEntries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'questionId', 'subjectId', 'subjectName', 'chapterTitle',
+                           'originalQuestion', 'marks', 'personalNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'questionId', 'subjectId', 'subjectName', 'chapterTitle',
+                           'originalQuestion', 'marks', 'personalNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudRevisionEntry(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidCloudRevisionEntry(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().questionId == existing().questionId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'subjectName', 'chapterTitle', 'originalQuestion', 'marks',
+                           'personalNotes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      // 4. User Question States (bookmarks, ASRAM tag, completion status)
+      match /questionStates/{questionId} {
+        allow get: if isOwner(userId) && isValidId(questionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(questionId) &&
+                         incoming().keys().hasAll([
+                           'questionId', 'answerStatus', 'bookmarked',
+                           'asramFirstInternal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'questionId', 'answerStatus', 'bookmarked',
+                           'asramFirstInternal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudQuestionState(incoming(), questionId) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(questionId) &&
+                         isValidCloudQuestionState(incoming(), questionId) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().questionId == existing().questionId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'answerStatus', 'bookmarked', 'asramFirstInternal', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(questionId);
+      }
+
+      // 5. User Timed Mock Exam Attempts
+      match /examAttempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll([
+                           'title', 'subjectName', 'totalMarks', 'durationMinutes',
+                           'scoredMarks', 'questionCount', 'completedAtEpochMs',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'subjectId', 'subjectName', 'totalMarks',
+                           'durationMinutes', 'scoredMarks', 'questionCount',
+                           'completedAtEpochMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudExamAttempt(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         isValidCloudExamAttempt(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().completedAtEpochMs == existing().completedAtEpochMs &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'subjectId', 'subjectName', 'totalMarks',
+                           'durationMinutes', 'scoredMarks', 'questionCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+    }
+  }
+}

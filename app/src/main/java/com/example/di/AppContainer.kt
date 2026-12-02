@@ -15,8 +15,8 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val database: MedAsDatabase by lazy { MedAsDatabase.getInstance(appContext) }
-    private val preferencesDataStore: StudentPreferencesDataStore by lazy {
+    val database: MedAsDatabase by lazy { MedAsDatabase.getInstance(appContext) }
+    val preferencesDataStore: StudentPreferencesDataStore by lazy {
         StudentPreferencesDataStore(appContext)
     }
     private val importer: TmQuestionBankImporter by lazy {

@@ -1,0 +1,426 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student's Med AS academic profile, reading preferences, and cloud sync metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student display name for study dashboard and PDF exports."
+        },
+        "universityName": {
+          "type": "string",
+          "description": "Medical university or college name."
+        },
+        "activeYearId": {
+          "type": "string",
+          "description": "Active MBBS academic year identifier."
+        },
+        "dailyTargetHours": {
+          "type": "integer",
+          "description": "Daily MBBS study target in hours (1 to 16)."
+        },
+        "defaultMarks": {
+          "type": "integer",
+          "description": "Default exam answer length in marks (2, 3, 5, 10, or 15)."
+        },
+        "preferredLevel": {
+          "type": "integer",
+          "description": "Preferred Smart Exam Note explanation level (1, 2, or 3)."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "Preferred reading theme mode."
+        },
+        "examCountdownLabel": {
+          "type": "string",
+          "description": "Upcoming MBBS examination label."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether initial onboarding has been completed."
+        },
+        "lastSyncedCount": {
+          "type": "integer",
+          "description": "Count of synced study items in the latest cloud sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "studentName",
+        "activeYearId",
+        "dailyTargetHours",
+        "defaultMarks",
+        "preferredLevel",
+        "themeMode",
+        "onboardingCompleted",
+        "lastSyncedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudStudyTask": {
+      "title": "CloudStudyTask",
+      "description": "User's daily or weekly MBBS study plan task synced to Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of the planned study task."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Optional associated MBBS subject ID."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Display name of the associated subject."
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Optional linked question ID."
+        },
+        "planPeriod": {
+          "type": "string",
+          "enum": ["DAILY", "WEEKLY"],
+          "description": "Study plan period."
+        },
+        "scheduledDateEpochDay": {
+          "type": "integer",
+          "description": "Scheduled local epoch day."
+        },
+        "targetMinutes": {
+          "type": "integer",
+          "description": "Planned study duration in minutes."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion flag."
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether a local study reminder is enabled."
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Reminder hour (0-23)."
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Reminder minute (0-59)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional task notes."
+        },
+        "clientCreatedAtMs": {
+          "type": "integer",
+          "description": "Local creation epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "title",
+        "subjectName",
+        "planPeriod",
+        "scheduledDateEpochDay",
+        "targetMinutes",
+        "completed",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "notes",
+        "clientCreatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudFlashcard": {
+      "title": "CloudFlashcard",
+      "description": "Spaced-repetition MBBS flashcard with SM-2 scheduling metadata.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Optional linked question ID."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Optional associated subject ID."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Subject display name."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Chapter display title."
+        },
+        "frontPrompt": {
+          "type": "string",
+          "description": "Question or recall prompt on card front."
+        },
+        "backAnswer": {
+          "type": "string",
+          "description": "High-yield answer points on card back."
+        },
+        "difficult": {
+          "type": "boolean",
+          "description": "Whether the card is flagged as difficult."
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "SM-2 successful repetition count."
+        },
+        "intervalDays": {
+          "type": "integer",
+          "description": "SM-2 review interval in days."
+        },
+        "easeFactor": {
+          "type": "number",
+          "description": "SM-2 ease factor."
+        },
+        "nextReviewAtEpochMs": {
+          "type": "integer",
+          "description": "Next review timestamp in epoch milliseconds."
+        },
+        "lastReviewedAtEpochMs": {
+          "type": "integer",
+          "description": "Optional last review timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "subjectName",
+        "chapterTitle",
+        "frontPrompt",
+        "backAnswer",
+        "difficult",
+        "repetitions",
+        "intervalDays",
+        "easeFactor",
+        "nextReviewAtEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudRevisionEntry": {
+      "title": "CloudRevisionEntry",
+      "description": "Saved Revision Book question entry and personal MBBS study notes.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Associated question ID."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Associated subject ID."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Subject display name."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Chapter display title."
+        },
+        "originalQuestion": {
+          "type": "string",
+          "description": "Original question wording."
+        },
+        "marks": {
+          "type": "integer",
+          "description": "Target marks format (2, 3, 5, 10, or 15)."
+        },
+        "personalNotes": {
+          "type": "string",
+          "description": "Student's personal revision notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "questionId",
+        "subjectId",
+        "subjectName",
+        "chapterTitle",
+        "originalQuestion",
+        "marks",
+        "personalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudQuestionState": {
+      "title": "CloudQuestionState",
+      "description": "User's bookmark, ASRAM First Internal tag, and completion status for a question.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Associated question ID."
+        },
+        "answerStatus": {
+          "type": "string",
+          "enum": ["PENDING", "AWAITING_VERIFICATION", "COMPLETED"],
+          "description": "Completion state of the question's study answer."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the student bookmarked this question."
+        },
+        "asramFirstInternal": {
+          "type": "boolean",
+          "description": "Whether tagged as ASRAM First Internal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "questionId",
+        "answerStatus",
+        "bookmarked",
+        "asramFirstInternal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudExamAttempt": {
+      "title": "CloudExamAttempt",
+      "description": "Summary record of a completed Timed Mock Theory Exam attempt.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Mock exam title."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "Optional subject filter ID."
+        },
+        "subjectName": {
+          "type": "string",
+          "description": "Subject display name."
+        },
+        "totalMarks": {
+          "type": "integer",
+          "description": "Maximum marks for the mock paper."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Configured duration in minutes."
+        },
+        "scoredMarks": {
+          "type": "integer",
+          "description": "Indicative self-scored marks."
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Number of questions in the mock attempt."
+        },
+        "completedAtEpochMs": {
+          "type": "integer",
+          "description": "Completion timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "title",
+        "subjectName",
+        "totalMarks",
+        "durationMinutes",
+        "scoredMarks",
+        "questionCount",
+        "completedAtEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated student's profile, preferences, and sync status."
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/CloudStudyTask" },
+      "description": "User-owned Study Planner tasks."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/CloudFlashcard" },
+      "description": "User-owned spaced repetition flashcards."
+    },
+    "/users/{userId}/revisionEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/CloudRevisionEntry" },
+      "description": "User-owned Revision Book items and personal notes."
+    },
+    "/users/{userId}/questionStates/{questionId}": {
+      "schema": { "$ref": "#/entities/CloudQuestionState" },
+      "description": "User-owned question bookmarks, ASRAM First Internal flags, and answer progress."
+    },
+    "/users/{userId}/examAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/CloudExamAttempt" },
+      "description": "User-owned completed timed mock theory exam attempts."
+    }
+  }
+}
