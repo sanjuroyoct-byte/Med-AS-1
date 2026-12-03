@@ -1,15 +1,21 @@
 package com.example.ui
 
+import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -22,6 +28,8 @@ import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -29,6 +37,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,11 +47,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -101,6 +112,8 @@ import com.example.ui.syllabus.SyllabusScreen
 import com.example.ui.syllabus.SyllabusViewModel
 import com.example.ui.theme.MedASTheme
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -112,12 +125,26 @@ private data class TopLevelDestination(
     val testTag: String
 )
 
+private fun safeFirebaseAuth(context: Context): Result<FirebaseAuth> {
+    return runCatching {
+        val appContext = context.applicationContext ?: context
+        if (FirebaseApp.getApps(appContext).isEmpty()) {
+            FirebaseApp.initializeApp(appContext)
+        }
+        check(FirebaseApp.getApps(appContext).isNotEmpty()) {
+            "Firebase is not initialized in this build. Please verify app/google-services.json matches com.aistudio.medas.qrmkpt and rebuild."
+        }
+        Firebase.auth
+    }.onFailure { error ->
+        Log.e("MedAsApp", "FirebaseAuth initialization failed", error)
+    }
+}
+
 @Composable
 fun MedAsApp(container: AppContainer) {
+    val context = LocalContext.current
     val repository = container.syllabusRepository
     val prefsState by repository.studentPreferences.collectAsStateWithLifecycle(initialValue = null)
-    val auth = remember { Firebase.auth }
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
 
     val currentPrefs = prefsState
     val darkTheme = when (currentPrefs?.themeMode ?: ThemeMode.SYSTEM) {
@@ -126,15 +153,68 @@ fun MedAsApp(container: AppContainer) {
         ThemeMode.DARK -> true
     }
 
+    val authResult = remember(context) { safeFirebaseAuth(context) }
+    val auth = authResult.getOrNull()
+    if (auth == null) {
+        val initMessage = authResult.exceptionOrNull()?.localizedMessage
+            ?: "Firebase failed to initialize."
+        MedASTheme(darkTheme = darkTheme) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Card(
+                        modifier = Modifier
+                            .widthIn(max = 520.dp)
+                            .fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Firebase Configuration Required",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Text(
+                                text = initMessage,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+
     MedASTheme(darkTheme = darkTheme) {
-        val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val credentialManager = remember(context) { CredentialManager.create(context) }
+        val credentialManager = remember(context) {
+            runCatching { CredentialManager.create(context) }
+                .onFailure { Log.e("MedAsApp", "CredentialManager.create failed", it) }
+                .getOrNull()
+        }
         var isAutoSigningIn by remember { mutableStateOf(false) }
         var manualSignOutRequested by remember { mutableStateOf(false) }
 
-        LaunchedEffect(currentUser?.uid, manualSignOutRequested) {
-            if (currentUser == null && !manualSignOutRequested) {
+        LaunchedEffect(currentUser?.uid, manualSignOutRequested, credentialManager) {
+            if (currentUser == null && !manualSignOutRequested && credentialManager != null) {
                 isAutoSigningIn = true
                 attemptAutoSignIn(
                     context = context,
@@ -179,7 +259,7 @@ fun MedAsApp(container: AppContainer) {
                         val databaseId = app.getString(R.string.firestore_database_id)
                         val db = FirebaseFirestore.getInstance(databaseId)
                         CloudSyncViewModel(
-                            cloudRepository = CloudSyncRepository(db),
+                            cloudRepository = CloudSyncRepository(db, auth),
                             syllabusRepository = repository,
                             dao = container.database.medAsDao(),
                             prefsStore = container.preferencesDataStore,

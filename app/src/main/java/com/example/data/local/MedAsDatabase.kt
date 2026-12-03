@@ -1,11 +1,14 @@
 package com.example.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +38,8 @@ abstract class MedAsDatabase : RoomDatabase() {
     abstract fun medAsDao(): MedAsDao
 
     companion object {
+        private const val TAG = "MedAsDatabase"
+
         @Volatile
         private var INSTANCE: MedAsDatabase? = null
 
@@ -313,7 +318,10 @@ abstract class MedAsDatabase : RoomDatabase() {
         }
 
         private fun buildDatabase(appContext: Context): MedAsDatabase {
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+                Log.e(TAG, "Uncaught exception in MedAsDatabase seeding scope", throwable)
+            }
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
             return Room.databaseBuilder(
                 appContext,
                 MedAsDatabase::class.java,
@@ -324,14 +332,26 @@ abstract class MedAsDatabase : RoomDatabase() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
                         scope.launch {
-                            seedInitialSyllabus(getInstance(appContext).medAsDao())
+                            try {
+                                seedInitialSyllabus(getInstance(appContext).medAsDao())
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (t: Throwable) {
+                                Log.e(TAG, "Failed to seed initial syllabus onCreate", t)
+                            }
                         }
                     }
 
                     override fun onOpen(db: SupportSQLiteDatabase) {
                         super.onOpen(db)
                         scope.launch {
-                            seedInitialSyllabus(getInstance(appContext).medAsDao())
+                            try {
+                                seedInitialSyllabus(getInstance(appContext).medAsDao())
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (t: Throwable) {
+                                Log.e(TAG, "Failed to seed initial syllabus onOpen", t)
+                            }
                         }
                     }
                 })

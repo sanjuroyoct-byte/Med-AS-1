@@ -147,7 +147,10 @@ class NotePreparationManager(
     private val aiBackend: NoteAiBackend,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
+    private val scopeExceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        android.util.Log.e("NotePrepManager", "Uncaught background preparation error", throwable)
+    }
+    private val scope = CoroutineScope(SupervisorJob() + ioDispatcher + scopeExceptionHandler)
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -175,21 +178,27 @@ class NotePreparationManager(
         marksOption: ExamMarksOption
     ) {
         scope.launch {
-            val existing = withContext(ioDispatcher) {
-                dao.getSmartNoteSync(question.id, marksOption.marks)
-            } ?: return@launch
+            try {
+                val existing = withContext(ioDispatcher) {
+                    dao.getSmartNoteSync(question.id, marksOption.marks)
+                } ?: return@launch
 
-            if (existing.generationStatus != NoteGenerationStatus.BASIC_PREPARED.name) {
-                return@launch
+                if (existing.generationStatus != NoteGenerationStatus.BASIC_PREPARED.name) {
+                    return@launch
+                }
+
+                generateOrUpdateNote(
+                    question = question,
+                    subjectName = subjectName,
+                    chapterTitle = chapterTitle,
+                    marksOption = marksOption,
+                    isExplicitUpdate = false
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                android.util.Log.e("NotePrepManager", "Background completion failed safely", t)
             }
-
-            generateOrUpdateNote(
-                question = question,
-                subjectName = subjectName,
-                chapterTitle = chapterTitle,
-                marksOption = marksOption,
-                isExplicitUpdate = false
-            )
         }
     }
 

@@ -32,6 +32,5 @@
     <string name="empty_chapters_body">No TM question banks or chapters have been imported for this subject yet. Add a chapter manually to start organizing topics, or import TM files in Stage 2.</string>
     <string name="empty_topics_title">No Topics in This Chapter</string>
     <string name="empty_topics_body">Add syllabus topics now to prepare your study structure before importing TM questions and generating 3-level exam notes.</string>
-    <string name="default_web_client_id">placeholder</string>
 </resources>
 

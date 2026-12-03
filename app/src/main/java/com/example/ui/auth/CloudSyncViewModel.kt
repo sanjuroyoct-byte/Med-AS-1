@@ -61,7 +61,14 @@ class CloudSyncViewModel(
 
     fun syncNow(preferCloudProfileIfPresent: Boolean = false) {
         if (activeSyncJob?.isActive == true) return
-        activeSyncJob = viewModelScope.launch {
+        val handler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+            Log.e(TAG, "Uncaught exception during cloud sync", throwable)
+            _syncSummary.value = _syncSummary.value.copy(
+                isSyncing = false,
+                errorMessage = throwable.localizedMessage ?: "Cloud sync failed."
+            )
+        }
+        activeSyncJob = viewModelScope.launch(handler) {
             _syncSummary.value = _syncSummary.value.copy(
                 isSyncing = true,
                 errorMessage = null,
@@ -86,7 +93,7 @@ class CloudSyncViewModel(
     }
 
     fun signOut(
-        credentialManager: CredentialManager,
+        credentialManager: CredentialManager?,
         onSignOutComplete: () -> Unit = {}
     ) {
         signOutGoogleAccount(

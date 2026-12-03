@@ -1,11 +1,14 @@
 package com.example.di
 
 import android.content.Context
+import android.util.Log
 import com.example.data.ai.SmartExamNoteGenerator
 import com.example.data.importer.TmQuestionBankImporter
 import com.example.data.local.MedAsDatabase
 import com.example.data.preferences.StudentPreferencesDataStore
 import com.example.data.repository.SyllabusRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +16,10 @@ import kotlinx.coroutines.launch
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Uncaught coroutine exception in AppContainer scope", throwable)
+    }
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
 
     val database: MedAsDatabase by lazy { MedAsDatabase.getInstance(appContext) }
     val preferencesDataStore: StudentPreferencesDataStore by lazy {
@@ -35,8 +41,18 @@ class AppContainer(context: Context) {
             noteGenerator = noteGenerator
         ).also { repo ->
             appScope.launch {
-                repo.ensureOfficialTmBanksImported()
+                try {
+                    repo.ensureOfficialTmBanksImported()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Failed to import initial TM question banks safely", t)
+                }
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "AppContainer"
     }
 }
