@@ -9,6 +9,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -60,17 +61,8 @@ private fun ensureFirebaseAppReady(context: Context): Boolean {
 
 internal fun resolveWebClientId(context: Context): String? {
     return try {
-        val resId = context.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            context.packageName
-        )
-        if (resId == 0) {
-            null
-        } else {
-            context.getString(resId).trim().takeIf {
-                it.isNotEmpty() && !it.equals("placeholder", ignoreCase = true)
-            }
+        context.getString(R.string.default_web_client_id).trim().takeIf {
+            it.isNotEmpty() && !it.equals("placeholder", ignoreCase = true)
         }
     } catch (t: Throwable) {
         Log.e(TAG, "Failed to resolve default_web_client_id", t)
