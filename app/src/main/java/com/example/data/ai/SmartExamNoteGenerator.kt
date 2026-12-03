@@ -13,14 +13,22 @@ import com.example.domain.model.FlowchartStep
 import com.example.domain.model.MedicalDiagramSpec
 import com.example.domain.model.QuestionItem
 import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.ImagePart
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ResponseModality
 import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -178,14 +186,25 @@ class SmartExamNoteGenerator(
         optionalProperties = listOf("comparisonTables", "flowchart", "vivaPearls")
     )
 
-    private val textNoteModel by lazy {
+    private fun createStructuredNoteModel(modelName: String, level: ThinkingLevel): GenerativeModel =
         Firebase.ai.generativeModel(
-            modelName = "gemini-3.8-flash",
+            modelName = modelName,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = noteSchema
+                maxOutputTokens = 8192
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
             }
         )
+
+    private val primaryNoteModel by lazy {
+        createStructuredNoteModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+    }
+
+    private val fallbackNoteModel by lazy {
+        createStructuredNoteModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
     }
 
     private val diagramImageModel by lazy {
@@ -195,6 +214,58 @@ class SmartExamNoteGenerator(
                 responseModalities = listOf(ResponseModality.IMAGE)
             }
         )
+    }
+
+    private fun isTransientAiFailure(e: Exception): Boolean {
+        if (e is RequestTimeoutException || e is QuotaExceededException) {
+            return true
+        }
+        if (e is ServerException) {
+            val message = e.message.orEmpty().lowercase()
+            if ("app check" in message || NON_TRANSIENT_HTTP_REGEX.containsMatchIn(message)) {
+                return false
+            }
+            return TRANSIENT_HTTP_REGEX.containsMatchIn(message) ||
+                TRANSIENT_SERVER_PHRASES.any { phrase -> phrase in message }
+        }
+        return false
+    }
+
+    private suspend fun generateStructuredNoteJson(
+        promptText: String? = null,
+        multimodalInput: com.google.firebase.ai.type.Content? = null
+    ): String {
+        suspend fun streamFrom(model: GenerativeModel): String {
+            val buffer = StringBuilder()
+            val flow = if (multimodalInput != null) {
+                model.generateContentStream(multimodalInput)
+            } else {
+                model.generateContentStream(promptText.orEmpty())
+            }
+            flow.collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
+                }
+            }
+            return buffer.toString()
+        }
+
+        return try {
+            withTimeout(PRIMARY_TIMEOUT_MS) { streamFrom(primaryNoteModel) }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary note model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over to gemini-3.5-flash-lite", e)
+            withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isTransientAiFailure(e)) {
+                throw e
+            }
+            Log.w(TAG, "Primary note model hit transient failure; failing over to gemini-3.5-flash-lite", e)
+            withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
+        }
     }
 
     suspend fun generateSmartExamNote(
@@ -210,11 +281,10 @@ class SmartExamNoteGenerator(
                 chapterTitle = chapterTitle,
                 marksOption = marksOption
             )
-            val response = withTimeout(60_000L) {
-                textNoteModel.generateContent(prompt)
+            val rawJson = generateStructuredNoteJson(promptText = prompt)
+            if (rawJson.isBlank()) {
+                return Result.failure(IllegalStateException("Gemini returned an empty response."))
             }
-            val rawJson = response.text
-                ?: return Result.failure(IllegalStateException("Gemini returned an empty response."))
 
             val payload = parseSmartNotePayload(rawJson)
             if (payload.examSections.isEmpty()) {
@@ -267,11 +337,10 @@ class SmartExamNoteGenerator(
                 inlineData(pdfBytes, "application/pdf")
                 text(prompt)
             }
-            val response = withTimeout(60_000L) {
-                textNoteModel.generateContent(multimodalInput)
+            val rawJson = generateStructuredNoteJson(multimodalInput = multimodalInput)
+            if (rawJson.isBlank()) {
+                return Result.failure(IllegalStateException("Gemini returned an empty response for the uploaded PDF."))
             }
-            val rawJson = response.text
-                ?: return Result.failure(IllegalStateException("Gemini returned an empty response for the uploaded PDF."))
 
             val payload = parseSmartNotePayload(rawJson)
             if (payload.examSections.isEmpty()) {
@@ -320,11 +389,10 @@ class SmartExamNoteGenerator(
                 pageBitmaps.forEach { page -> image(page) }
                 text(prompt)
             }
-            val response = withTimeout(60_000L) {
-                textNoteModel.generateContent(multimodalInput)
+            val rawJson = generateStructuredNoteJson(multimodalInput = multimodalInput)
+            if (rawJson.isBlank()) {
+                return Result.failure(IllegalStateException("Gemini returned an empty response for the selected PDF pages."))
             }
-            val rawJson = response.text
-                ?: return Result.failure(IllegalStateException("Gemini returned an empty response for the selected PDF pages."))
 
             val payload = parseSmartNotePayload(rawJson)
             if (payload.examSections.isEmpty()) {
@@ -413,6 +481,21 @@ class SmartExamNoteGenerator(
 
     companion object {
         const val MAX_PDF_BYTES = 15 * 1024 * 1024
+        private const val PRIMARY_TIMEOUT_MS = 25_000L
+        private const val FALLBACK_TIMEOUT_MS = 35_000L
+        private val TRANSIENT_HTTP_REGEX = Regex("\\b(?:429|503|504)\\b")
+        private val NON_TRANSIENT_HTTP_REGEX = Regex("\\b(?:400|401|403)\\b")
+        private val TRANSIENT_SERVER_PHRASES = listOf(
+            "unavailable",
+            "overloaded",
+            "high demand",
+            "resource exhausted",
+            "resource_exhausted",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "deadline exceeded"
+        )
 
         private fun marksGuidanceFor(marksOption: ExamMarksOption): String = when (marksOption) {
             ExamMarksOption.TWO -> "2 Marks VSAQ (2–3 crisp headings or exact 2-line definition + 3–4 scoring points, ~70–100 words in Level 3)."

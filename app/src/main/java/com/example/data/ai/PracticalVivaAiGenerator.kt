@@ -5,17 +5,40 @@ import com.example.domain.model.PracticalVivaStation
 import com.example.domain.model.VivaQuestionItem
 import com.example.domain.model.VivaStationCategory
 import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.ServerException
+import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.generationConfig
+import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
 private const val VIVA_TAG = "PracticalVivaAiGen"
+private const val VIVA_PRIMARY_TIMEOUT_MS = 25_000L
+private const val VIVA_FALLBACK_TIMEOUT_MS = 35_000L
+private val VIVA_TRANSIENT_HTTP_REGEX = Regex("\\b(?:429|503|504)\\b")
+private val VIVA_NON_TRANSIENT_HTTP_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val VIVA_TRANSIENT_PHRASES = listOf(
+    "unavailable",
+    "overloaded",
+    "high demand",
+    "resource exhausted",
+    "resource_exhausted",
+    "quota",
+    "rate limit",
+    "too many requests",
+    "deadline exceeded"
+)
 
 @Serializable
 private data class GeneratedVivaStationDto(
@@ -53,6 +76,43 @@ class PracticalVivaAiGenerator {
         )
     )
 
+    private fun createModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+        Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = vivaSchema
+                temperature = 0.25f
+                maxOutputTokens = 4096
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            }
+        )
+
+    private val primaryModel by lazy {
+        createModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+    }
+
+    private val fallbackModel by lazy {
+        createModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+    }
+
+    private fun isTransientFailure(e: Exception): Boolean {
+        if (e is RequestTimeoutException || e is QuotaExceededException) {
+            return true
+        }
+        if (e is ServerException) {
+            val message = e.message.orEmpty().lowercase()
+            if ("app check" in message || VIVA_NON_TRANSIENT_HTTP_REGEX.containsMatchIn(message)) {
+                return false
+            }
+            return VIVA_TRANSIENT_HTTP_REGEX.containsMatchIn(message) ||
+                VIVA_TRANSIENT_PHRASES.any { phrase -> phrase in message }
+        }
+        return false
+    }
+
     suspend fun generateVivaStation(
         subjectId: String,
         subjectName: String,
@@ -78,20 +138,35 @@ Generate a crisp, authentic MBBS practical/viva drill with:
 Keep language direct, practical, and exam-ready.
         """.trimIndent()
 
-        return try {
-            val model = Firebase.ai.generativeModel(
-                modelName = "gemini-3.8-flash",
-                generationConfig = generationConfig {
-                    responseMimeType = "application/json"
-                    responseSchema = vivaSchema
-                    temperature = 0.25f
+        suspend fun streamJson(model: GenerativeModel): String {
+            val buffer = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                val delta = chunk.text
+                if (!delta.isNullOrEmpty()) {
+                    buffer.append(delta)
                 }
-            )
-            val response = withTimeout(45_000L) {
-                model.generateContent(prompt)
             }
-            val raw = response.text?.trim()
-                ?: return Result.failure(IllegalStateException("AI returned an empty Viva station."))
+            return buffer.toString().trim()
+        }
+
+        return try {
+            val raw = try {
+                withTimeout(VIVA_PRIMARY_TIMEOUT_MS) { streamJson(primaryModel) }
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                Log.w(VIVA_TAG, "Primary Viva model timed out; failing over to gemini-3.5-flash-lite", e)
+                withTimeout(VIVA_FALLBACK_TIMEOUT_MS) { streamJson(fallbackModel) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!isTransientFailure(e)) throw e
+                Log.w(VIVA_TAG, "Primary Viva model hit transient failure; failing over to gemini-3.5-flash-lite", e)
+                withTimeout(VIVA_FALLBACK_TIMEOUT_MS) { streamJson(fallbackModel) }
+            }
+
+            if (raw.isBlank()) {
+                return Result.failure(IllegalStateException("AI returned an empty Viva station."))
+            }
             val dto = json.decodeFromString(GeneratedVivaStationDto.serializer(), raw)
             if (dto.questions.isEmpty()) {
                 return Result.failure(IllegalStateException("AI response contained no Viva questions."))
