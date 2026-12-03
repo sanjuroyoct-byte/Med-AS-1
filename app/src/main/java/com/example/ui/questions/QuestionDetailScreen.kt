@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -72,7 +73,8 @@ fun QuestionDetailScreen(
     viewModel: QuestionDetailViewModel,
     onNavigateBack: () -> Unit,
     onOpenRelatedQuestion: (String) -> Unit,
-    onOpenSmartNote: (questionId: String, initialMarks: Int) -> Unit
+    onOpenSmartNote: (questionId: String, initialMarks: Int) -> Unit,
+    onWriteHandwrittenAnswer: (questionId: String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val actionNotice by viewModel.actionNotice.collectAsStateWithLifecycle()
@@ -306,6 +308,20 @@ fun QuestionDetailScreen(
                                                 "Open Instant Notes (${suggestedMarks}M Offline)"
                                             }
                                         )
+                                    }
+                                    androidx.compose.material3.OutlinedButton(
+                                        onClick = { onWriteHandwrittenAnswer(q.id) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("qdetail_write_handwritten_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.EditNote,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text("Write & Upload Handwritten Answer")
                                     }
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),

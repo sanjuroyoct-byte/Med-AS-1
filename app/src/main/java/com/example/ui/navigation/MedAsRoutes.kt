@@ -43,3 +43,24 @@ data class StudyHubRoute(
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data class CollegeExamPrepRoute(
+    val initialCollegeId: String? = null
+)
+
+@Serializable
+data class MyWrittenAnswersRoute(
+    val questionId: String? = null,
+    val examId: String? = null,
+    val collegeId: String? = null
+)
+
+@Serializable
+data class WrittenAnswerResultRoute(
+    val collegeId: String,
+    val submissionId: String
+)
+
+@Serializable
+data object MedSignAdminRoute

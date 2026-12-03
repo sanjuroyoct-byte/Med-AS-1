@@ -21,12 +21,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
@@ -71,6 +74,9 @@ fun HomeScreen(
     onOpenQuestionBank: (subjectId: String?, highYieldOnly: Boolean) -> Unit,
     onOpenStudyHub: (tabName: String) -> Unit,
     onNavigateToSettings: () -> Unit,
+    onOpenCollegeExamPrep: () -> Unit = {},
+    onOpenMyWrittenAnswers: () -> Unit = {},
+    onOpenMedSignAdmin: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -397,6 +403,32 @@ fun HomeScreen(
                                         Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.size(4.dp))
                                         Text("Mock Exam (${data.stage4Summary.completedMockExams})")
+                                    }
+                                    OutlinedButton(
+                                        onClick = onOpenCollegeExamPrep,
+                                        modifier = Modifier.testTag("home_open_college_prep_button")
+                                    ) {
+                                        Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("College Exam Prep")
+                                    }
+                                    OutlinedButton(
+                                        onClick = onOpenMyWrittenAnswers,
+                                        modifier = Modifier.testTag("home_open_written_answers_button")
+                                    ) {
+                                        Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text("My Written Answers")
+                                    }
+                                    if (onOpenMedSignAdmin != null) {
+                                        OutlinedButton(
+                                            onClick = onOpenMedSignAdmin,
+                                            modifier = Modifier.testTag("home_open_medsign_admin_button")
+                                        ) {
+                                            Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.size(4.dp))
+                                            Text("Med-Sign Admin")
+                                        }
                                     }
                                 }
                             }

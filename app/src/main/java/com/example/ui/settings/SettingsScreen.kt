@@ -1,5 +1,8 @@
 package com.example.ui.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -21,10 +24,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Security
@@ -50,9 +55,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.model.AdminAccessState
 import com.example.domain.model.ExamMarksOption
 import com.example.domain.model.ExplanationLevel
 import com.example.domain.model.ThemeMode
@@ -68,6 +75,9 @@ fun SettingsScreen(
     cloudSyncViewModel: CloudSyncViewModel? = null,
     signedInEmail: String? = null,
     signedInDisplayName: String? = null,
+    adminAccess: AdminAccessState? = null,
+    onOpenMedSignAdmin: () -> Unit = {},
+    onOpenCollegeExamPrep: () -> Unit = {},
     onSignOut: () -> Unit = {},
     onReopenOnboarding: () -> Unit,
     modifier: Modifier = Modifier
@@ -263,6 +273,63 @@ fun SettingsScreen(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text("Sign Out")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (adminAccess != null) {
+                        item {
+                            val localCtx = LocalContext.current
+                            var uidCopied by remember { mutableStateOf(false) }
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        Text("College Portal & Med-Sign Admin", style = MaterialTheme.typography.titleMedium)
+                                    }
+                                    Text(
+                                        text = "Role: ${adminAccess.statusNote} • UID: ${adminAccess.uid}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(
+                                            onClick = onOpenCollegeExamPrep,
+                                            modifier = Modifier.testTag("settings_college_prep_button")
+                                        ) {
+                                            Text("College Exam Prep")
+                                        }
+                                        OutlinedButton(
+                                            onClick = onOpenMedSignAdmin,
+                                            modifier = Modifier.testTag("settings_medsign_admin_button")
+                                        ) {
+                                            Text("Open Med-Sign Admin")
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                val cm = localCtx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                                cm?.setPrimaryClip(ClipData.newPlainText("MedAS UID", adminAccess.uid))
+                                                uidCopied = true
+                                            },
+                                            modifier = Modifier.testTag("settings_copy_uid_button")
+                                        ) {
+                                            Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(if (uidCopied) "UID Copied" else "Copy UID")
                                         }
                                     }
                                 }

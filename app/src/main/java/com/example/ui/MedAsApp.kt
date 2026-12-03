@@ -73,17 +73,25 @@ import com.example.data.firebase.CloudSyncRepository
 import com.example.data.firebase.attemptAutoSignIn
 import com.example.data.firebase.authStateFlow
 import com.example.di.AppContainer
+import com.example.domain.model.AdminAccessState
 import com.example.domain.model.ThemeMode
+import com.example.ui.admin.MedSignAdminScreen
+import com.example.ui.admin.MedSignAdminViewModel
 import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.CloudSyncViewModel
+import com.example.ui.college.CollegeExamPrepScreen
+import com.example.ui.college.CollegeExamPrepViewModel
 import com.example.ui.components.LoadingStateView
 import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
 import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
 import com.example.ui.navigation.ChapterDetailRoute
+import com.example.ui.navigation.CollegeExamPrepRoute
 import com.example.ui.navigation.CoverageRoute
 import com.example.ui.navigation.HomeRoute
+import com.example.ui.navigation.MedSignAdminRoute
+import com.example.ui.navigation.MyWrittenAnswersRoute
 import com.example.ui.navigation.OnboardingRoute
 import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
@@ -92,6 +100,7 @@ import com.example.ui.navigation.SmartExamNoteRoute
 import com.example.ui.navigation.StudyHubRoute
 import com.example.ui.navigation.SubjectDetailRoute
 import com.example.ui.navigation.SyllabusRoute
+import com.example.ui.navigation.WrittenAnswerResultRoute
 import com.example.ui.notes.SmartExamNoteScreen
 import com.example.ui.notes.SmartExamNoteViewModel
 import com.example.ui.onboarding.OnboardingScreen
@@ -111,6 +120,9 @@ import com.example.ui.syllabus.SubjectDetailViewModel
 import com.example.ui.syllabus.SyllabusScreen
 import com.example.ui.syllabus.SyllabusViewModel
 import com.example.ui.theme.MedASTheme
+import com.example.ui.written.MyWrittenAnswersScreen
+import com.example.ui.written.MyWrittenAnswersViewModel
+import com.example.ui.written.WrittenAnswerResultScreen
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -268,6 +280,10 @@ fun MedAsApp(container: AppContainer) {
                     }
                 }
             )
+
+            val adminAccess by remember(activeUser.uid) {
+                container.collegeExamRepository.observeAdminAccess(activeUser.uid)
+            }.collectAsStateWithLifecycle(initialValue = AdminAccessState(uid = activeUser.uid, email = activeUser.email))
 
             val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -458,7 +474,16 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenStudyHub = { tabName ->
                                     navController.navigate(StudyHubRoute(initialTab = tabName))
                                 },
-                                onNavigateToSettings = { navigateTopLevel(SettingsRoute) }
+                                onNavigateToSettings = { navigateTopLevel(SettingsRoute) },
+                                onOpenCollegeExamPrep = {
+                                    navController.navigate(CollegeExamPrepRoute())
+                                },
+                                onOpenMyWrittenAnswers = {
+                                    navController.navigate(MyWrittenAnswersRoute())
+                                },
+                                onOpenMedSignAdmin = if (adminAccess.isAdmin) {
+                                    { navController.navigate(MedSignAdminRoute) }
+                                } else null
                             )
                         }
 
@@ -571,6 +596,9 @@ fun MedAsApp(container: AppContainer) {
                                             initialMarks = initialMarks
                                         )
                                     )
+                                },
+                                onWriteHandwrittenAnswer = { qId ->
+                                    navController.navigate(MyWrittenAnswersRoute(questionId = qId))
                                 }
                             )
                         }
@@ -623,6 +651,9 @@ fun MedAsApp(container: AppContainer) {
                                 cloudSyncViewModel = cloudSyncViewModel,
                                 signedInEmail = activeUser.email,
                                 signedInDisplayName = activeUser.displayName,
+                                adminAccess = adminAccess,
+                                onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
+                                onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
                                 onSignOut = {
                                     manualSignOutRequested = true
                                     cloudSyncViewModel.signOut(credentialManager = credentialManager)
@@ -633,6 +664,99 @@ fun MedAsApp(container: AppContainer) {
                                         launchSingleTop = true
                                     }
                                 }
+                            )
+                        }
+
+                        composable<CollegeExamPrepRoute> { backStackEntry ->
+                            val route: CollegeExamPrepRoute = backStackEntry.toRoute()
+                            val vm: CollegeExamPrepViewModel = viewModel(
+                                factory = CollegeExamPrepViewModel.Factory(
+                                    currentUid = activeUser.uid,
+                                    studentName = currentPrefs.studentName.ifBlank { activeUser.displayName ?: "MBBS Student" },
+                                    initialCollegeId = route.initialCollegeId,
+                                    collegeRepo = container.collegeExamRepository,
+                                    syllabusRepo = repository
+                                )
+                            )
+                            CollegeExamPrepScreen(
+                                viewModel = vm,
+                                onNavigateBack = { navController.popBackStack() },
+                                onOpenQuestion = { qId ->
+                                    navController.navigate(QuestionDetailRoute(qId))
+                                },
+                                onWriteHandwrittenAnswer = { qId, examId, colId ->
+                                    navController.navigate(
+                                        MyWrittenAnswersRoute(
+                                            questionId = qId,
+                                            examId = examId,
+                                            collegeId = colId
+                                        )
+                                    )
+                                },
+                                onOpenMyWrittenAnswers = { colId ->
+                                    navController.navigate(MyWrittenAnswersRoute(collegeId = colId))
+                                }
+                            )
+                        }
+
+                        composable<MyWrittenAnswersRoute> { backStackEntry ->
+                            val route: MyWrittenAnswersRoute = backStackEntry.toRoute()
+                            val vm: MyWrittenAnswersViewModel = viewModel(
+                                factory = MyWrittenAnswersViewModel.Factory(
+                                    currentUid = activeUser.uid,
+                                    initialQuestionId = route.questionId,
+                                    initialExamId = route.examId,
+                                    initialCollegeId = route.collegeId,
+                                    collegeRepo = container.collegeExamRepository,
+                                    writtenRepo = container.handwrittenAnswerRepository,
+                                    syllabusRepo = repository,
+                                    aiEvaluator = container.handwrittenAiEvaluator
+                                )
+                            )
+                            MyWrittenAnswersScreen(
+                                viewModel = vm,
+                                onNavigateBack = { navController.popBackStack() },
+                                onOpenResult = { cId, subId ->
+                                    navController.navigate(WrittenAnswerResultRoute(collegeId = cId, submissionId = subId))
+                                }
+                            )
+                        }
+
+                        composable<WrittenAnswerResultRoute> { backStackEntry ->
+                            val route: WrittenAnswerResultRoute = backStackEntry.toRoute()
+                            val vm: MyWrittenAnswersViewModel = viewModel(
+                                factory = MyWrittenAnswersViewModel.Factory(
+                                    currentUid = activeUser.uid,
+                                    initialQuestionId = null,
+                                    initialExamId = null,
+                                    initialCollegeId = route.collegeId,
+                                    collegeRepo = container.collegeExamRepository,
+                                    writtenRepo = container.handwrittenAnswerRepository,
+                                    syllabusRepo = repository,
+                                    aiEvaluator = container.handwrittenAiEvaluator
+                                )
+                            )
+                            WrittenAnswerResultScreen(
+                                collegeId = route.collegeId,
+                                submissionId = route.submissionId,
+                                viewModel = vm,
+                                onNavigateBack = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable<MedSignAdminRoute> {
+                            val vm: MedSignAdminViewModel = viewModel(
+                                factory = MedSignAdminViewModel.Factory(
+                                    currentUid = activeUser.uid,
+                                    collegeRepo = container.collegeExamRepository,
+                                    writtenRepo = container.handwrittenAnswerRepository,
+                                    syllabusRepo = repository,
+                                    syllabusParser = container.syllabusImportParser
+                                )
+                            )
+                            MedSignAdminScreen(
+                                viewModel = vm,
+                                onNavigateBack = { navController.popBackStack() }
                             )
                         }
                     }

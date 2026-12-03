@@ -10,6 +10,8 @@ let testEnv;
 const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
 const ALICE_UID = "alice_mbbs_123";
 const BOB_UID = "bob_mbbs_456";
+const SUPER_ADMIN_UID = "super_admin_001";
+const ASRAM_ADMIN_UID = "asram_admin_002";
 
 const [emulatorHost, emulatorPortStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
 const emulatorPort = parseInt(emulatorPortStr, 10);
@@ -44,6 +46,8 @@ test("Unauthenticated users cannot read or write any Med AS collection", async (
 
   await assertFails(unauthDb.collection("users").doc(ALICE_UID).get());
   await assertFails(unauthDb.collection("users").doc(ALICE_UID).collection("studyTasks").get());
+  await assertFails(unauthDb.collection("colleges").get());
+  await assertFails(unauthDb.collection("admins").doc(SUPER_ADMIN_UID).get());
   await assertFails(
     unauthDb.collection("users").doc(ALICE_UID).set({
       userId: ALICE_UID,
@@ -83,7 +87,6 @@ test("UserProfile: owner create, partial update, shadow field rejection, and tim
     })
   );
 
-  // Valid partial update
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).update({
       dailyTargetHours: 6,
@@ -92,7 +95,6 @@ test("UserProfile: owner create, partial update, shadow field rejection, and tim
     })
   );
 
-  // Reject immutable createdAt mutation
   await assertFails(
     aliceDb.collection("users").doc(ALICE_UID).update({
       createdAt: new Date(Date.now() - 500),
@@ -100,7 +102,6 @@ test("UserProfile: owner create, partial update, shadow field rejection, and tim
     })
   );
 
-  // Reject ghost/shadow field
   await assertFails(
     aliceDb.collection("users").doc(ALICE_UID).update({
       isAdmin: true,
@@ -108,7 +109,6 @@ test("UserProfile: owner create, partial update, shadow field rejection, and tim
     })
   );
 
-  // Reject future tampered timestamp
   await assertFails(
     aliceDb.collection("users").doc(ALICE_UID).update({
       dailyTargetHours: 3,
@@ -135,7 +135,7 @@ test("Cross-user isolation: Bob cannot read or modify Alice's profile or subcoll
       updatedAt: created,
     });
     await db.collection("users").doc(ALICE_UID).collection("studyTasks").doc("plan_abc123").set({
-      title: "Revise CSOM CSOM complications",
+      title: "Revise CSOM complications",
       subjectName: "ENT",
       planPeriod: "DAILY",
       scheduledDateEpochDay: 20400,
@@ -162,11 +162,10 @@ test("Cross-user isolation: Bob cannot read or modify Alice's profile or subcoll
   );
 });
 
-test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts mirror Kotlin writes & reject @DocumentId id", async () => {
+test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts mirror Kotlin writes", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const created = new Date(Date.now() - 10000);
 
-  // Study Task
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).collection("studyTasks").doc("plan_ent1").set({
       title: "Mastoidectomy indications",
@@ -188,7 +187,6 @@ test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts 
   );
   await assertSucceeds(aliceDb.collection("users").doc(ALICE_UID).collection("studyTasks").get());
 
-  // Flashcard (rejects 'id' field inside body when @DocumentId is used)
   await assertFails(
     aliceDb.collection("users").doc(ALICE_UID).collection("flashcards").doc("fc_bad").set({
       id: "fc_bad",
@@ -223,7 +221,6 @@ test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts 
     })
   );
 
-  // Revision Entry
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).collection("revisionEntries").doc("rev_1").set({
       questionId: "tm_ent_1",
@@ -238,7 +235,6 @@ test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts 
     })
   );
 
-  // Question State
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).collection("questionStates").doc("tm_ent_1").set({
       questionId: "tm_ent_1",
@@ -250,7 +246,6 @@ test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts 
     })
   );
 
-  // Exam Attempt
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).collection("examAttempts").doc("mock_1").set({
       title: "ENT Prof III Mock",
@@ -263,6 +258,415 @@ test("StudyTasks, Flashcards, RevisionEntries, QuestionStates, and ExamAttempts 
       completedAtEpochMs: 1700000500000,
       createdAt: created,
       updatedAt: created,
+    })
+  );
+});
+
+test("Med-Sign Admin RBAC: students cannot self-escalate, super admin manages college admins", async () => {
+  const created = new Date(Date.now() - 10000);
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("admins").doc(SUPER_ADMIN_UID).set({
+      uid: SUPER_ADMIN_UID,
+      email: "super@medas.edu",
+      role: "SUPER_ADMIN",
+      assignedCollegeIds: [],
+      active: true,
+      createdAt: created,
+      updatedAt: created,
+    });
+  });
+
+  // Regular student Alice cannot grant herself admin privileges or create colleges
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  await assertFails(
+    aliceDb.collection("admins").doc(ALICE_UID).set({
+      uid: ALICE_UID,
+      email: "alice@student.edu",
+      role: "SUPER_ADMIN",
+      assignedCollegeIds: [],
+      active: true,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+  await assertFails(
+    aliceDb.collection("colleges").doc("col_hacked").set({
+      name: "Rogue College",
+      shortCode: "ROG",
+      universityName: "Mock Univ",
+      openCatalog: true,
+      active: true,
+      adminUids: [ALICE_UID],
+      createdByUid: ALICE_UID,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // Super Admin can grant ASRAM_ADMIN_UID access to college_asram
+  const superDb = testEnv.authenticatedContext(SUPER_ADMIN_UID).firestore();
+  await assertSucceeds(
+    superDb.collection("admins").doc(ASRAM_ADMIN_UID).set({
+      uid: ASRAM_ADMIN_UID,
+      email: "hod.ent@asram.edu",
+      role: "COLLEGE_ADMIN",
+      assignedCollegeIds: ["college_asram"],
+      active: true,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // ASRAM Admin can create college_asram, but CANNOT create college_gmc
+  const asramAdminDb = testEnv.authenticatedContext(ASRAM_ADMIN_UID).firestore();
+  await assertSucceeds(
+    asramAdminDb.collection("colleges").doc("college_asram").set({
+      name: "ASRAM Medical College",
+      shortCode: "ASRAM",
+      universityName: "Dr. NTR UHS",
+      city: "Eluru",
+      openCatalog: false,
+      active: true,
+      adminUids: [ASRAM_ADMIN_UID],
+      createdByUid: ASRAM_ADMIN_UID,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // Super Admin creates isolated college_gmc
+  await assertSucceeds(
+    superDb.collection("colleges").doc("college_gmc").set({
+      name: "Guntur Medical College",
+      shortCode: "GMC",
+      universityName: "Dr. NTR UHS",
+      city: "Guntur",
+      openCatalog: false,
+      active: true,
+      adminUids: [SUPER_ADMIN_UID],
+      createdByUid: SUPER_ADMIN_UID,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // ASRAM Admin cannot mutate GMC examinations
+  await assertFails(
+    asramAdminDb.collection("colleges").doc("college_gmc").collection("examinations").doc("exam_1").set({
+      collegeId: "college_gmc",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      examType: "FIRST_INTERNAL",
+      title: "Unauthorized Hijack",
+      startDateEpochDay: 20500,
+      endDateEpochDay: 20510,
+      circularSummary: "",
+      published: true,
+      collegeAdminUids: [ASRAM_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+});
+
+test("Multi-college isolation & published vs draft exam syllabus access", async () => {
+  const created = new Date(Date.now() - 10000);
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("admins").doc(ASRAM_ADMIN_UID).set({
+      uid: ASRAM_ADMIN_UID,
+      email: "admin@asram.edu",
+      role: "COLLEGE_ADMIN",
+      assignedCollegeIds: ["college_asram"],
+      active: true,
+      createdAt: created,
+      updatedAt: created,
+    });
+    await db.collection("colleges").doc("college_asram").set({
+      name: "ASRAM Medical College",
+      shortCode: "ASRAM",
+      universityName: "Dr. NTR UHS",
+      openCatalog: false,
+      active: true,
+      adminUids: [ASRAM_ADMIN_UID],
+      createdByUid: ASRAM_ADMIN_UID,
+      createdAt: created,
+      updatedAt: created,
+    });
+    await db.collection("colleges").doc("college_gmc").set({
+      name: "GMC",
+      shortCode: "GMC",
+      universityName: "Dr. NTR UHS",
+      openCatalog: false,
+      active: true,
+      adminUids: [SUPER_ADMIN_UID],
+      createdByUid: SUPER_ADMIN_UID,
+      createdAt: created,
+      updatedAt: created,
+    });
+    // Enroll Alice ONLY in ASRAM
+    await db.collection("colleges").doc("college_asram").collection("members").doc(ALICE_UID).set({
+      studentUid: ALICE_UID,
+      studentName: "Alice",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      status: "ACTIVE",
+      assignedExamIds: ["exam_asram_int1"],
+      createdAt: created,
+      updatedAt: created,
+    });
+    // Published exam & syllabus node in ASRAM
+    await db.collection("colleges").doc("college_asram").collection("examinations").doc("exam_asram_int1").set({
+      collegeId: "college_asram",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      examType: "FIRST_INTERNAL",
+      title: "1st Internal Assessment",
+      startDateEpochDay: 20500,
+      endDateEpochDay: 20505,
+      circularSummary: "Bring apron and logbook",
+      published: true,
+      collegeAdminUids: [ASRAM_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    });
+    // Unpublished draft exam in ASRAM
+    await db.collection("colleges").doc("college_asram").collection("examinations").doc("exam_asram_draft").set({
+      collegeId: "college_asram",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      examType: "SECOND_INTERNAL",
+      title: "2nd Internal Draft",
+      startDateEpochDay: 20550,
+      endDateEpochDay: 20555,
+      circularSummary: "Draft only",
+      published: false,
+      collegeAdminUids: [ASRAM_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    });
+    // Published exam in GMC
+    await db.collection("colleges").doc("college_gmc").collection("examinations").doc("exam_gmc_int1").set({
+      collegeId: "college_gmc",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      examType: "FIRST_INTERNAL",
+      title: "GMC 1st Internal",
+      startDateEpochDay: 20500,
+      endDateEpochDay: 20505,
+      circularSummary: "Private",
+      published: true,
+      collegeAdminUids: [SUPER_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    });
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+
+  // Alice reads ASRAM published exam (filtered)
+  await assertSucceeds(
+    aliceDb.collection("colleges").doc("college_asram").collection("examinations")
+      .where("published", "==", true).get()
+  );
+  // Alice CANNOT read ASRAM draft exam or unfiltered list
+  await assertFails(
+    aliceDb.collection("colleges").doc("college_asram").collection("examinations").get()
+  );
+  await assertFails(
+    aliceDb.collection("colleges").doc("college_asram").collection("examinations").doc("exam_asram_draft").get()
+  );
+  // Alice CANNOT read GMC published exam (wrong college)
+  await assertFails(
+    aliceDb.collection("colleges").doc("college_gmc").collection("examinations")
+      .where("published", "==", true).get()
+  );
+  // Bob (unenrolled) CANNOT read ASRAM exams or self-enroll into private college
+  await assertFails(
+    bobDb.collection("colleges").doc("college_asram").collection("examinations")
+      .where("published", "==", true).get()
+  );
+  await assertFails(
+    bobDb.collection("colleges").doc("college_asram").collection("members").doc(BOB_UID).set({
+      studentUid: BOB_UID,
+      studentName: "Bob",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      status: "ACTIVE",
+      assignedExamIds: [],
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+});
+
+test("Handwritten Answer Submissions: privacy, no self-grading, human evaluation lock", async () => {
+  const created = new Date(Date.now() - 10000);
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.collection("admins").doc(ASRAM_ADMIN_UID).set({
+      uid: ASRAM_ADMIN_UID,
+      email: "admin@asram.edu",
+      role: "EVALUATOR",
+      assignedCollegeIds: ["college_asram"],
+      active: true,
+      createdAt: created,
+      updatedAt: created,
+    });
+    await db.collection("colleges").doc("college_asram").set({
+      name: "ASRAM",
+      shortCode: "ASRAM",
+      universityName: "NTRUHS",
+      openCatalog: false,
+      active: true,
+      adminUids: [ASRAM_ADMIN_UID],
+      createdByUid: ASRAM_ADMIN_UID,
+      createdAt: created,
+      updatedAt: created,
+    });
+    await db.collection("colleges").doc("college_asram").collection("members").doc(ALICE_UID).set({
+      studentUid: ALICE_UID,
+      studentName: "Alice",
+      academicYearId: "year_3",
+      batchId: "batch_2022",
+      status: "ACTIVE",
+      assignedExamIds: ["exam_1"],
+      createdAt: created,
+      updatedAt: created,
+    });
+  });
+
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const adminDb = testEnv.authenticatedContext(ASRAM_ADMIN_UID).firestore();
+
+  const subRef = aliceDb.collection("colleges").doc("college_asram").collection("answerSubmissions").doc("sub_1");
+
+  // Student cannot submit with pre-filled humanEvaluation or status EVALUATED
+  await assertFails(
+    aliceDb.collection("colleges").doc("college_asram").collection("answerSubmissions").doc("sub_hack").set({
+      studentUid: ALICE_UID,
+      studentName: "Alice",
+      collegeId: "college_asram",
+      examId: "exam_1",
+      subjectId: "subj_ent",
+      subjectName: "ENT",
+      chapterTitle: "Middle Ear",
+      questionId: "tm_ent_1",
+      questionText: "CSOM classification",
+      questionType: "LAQ",
+      maxMarks: 10,
+      status: "EVALUATED",
+      pages: [],
+      humanEvaluation: {
+        awardedMarks: 10,
+        maxMarks: 10,
+        coveredPoints: ["All"],
+        missingPoints: [],
+        incorrectStatements: [],
+        evaluatorComments: "Self graded",
+        modelAnswer: "Model",
+        improvementSuggestions: "",
+        evaluatorUid: ALICE_UID,
+        evaluatorName: "Alice",
+        evaluatedAtEpochMs: 1700000000000,
+      },
+      studentNotes: "",
+      collegeAdminUids: [ASRAM_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // Student creates valid DRAFT then submits
+  await assertSucceeds(
+    subRef.set({
+      studentUid: ALICE_UID,
+      studentName: "Alice",
+      studentEmail: "alice@asram.edu",
+      collegeId: "college_asram",
+      examId: "exam_1",
+      subjectId: "subj_ent",
+      subjectName: "ENT",
+      chapterTitle: "Middle Ear",
+      topicTitle: "Atticoantral CSOM",
+      questionId: "tm_ent_1",
+      questionText: "Classify CSOM and outline management of atticoantral disease.",
+      questionType: "LAQ",
+      maxMarks: 10,
+      status: "DRAFT",
+      pages: [
+        {
+          pageOrder: 0,
+          fileName: "page_1.jpg",
+          mimeType: "image/jpeg",
+          storagePath: "colleges/college_asram/answerSubmissions/alice_mbbs_123/sub_1/page_1.jpg",
+          downloadUrl: "",
+        },
+      ],
+      studentNotes: "First draft attempt",
+      collegeAdminUids: [ASRAM_ADMIN_UID],
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  // Student lists ONLY own submissions
+  await assertSucceeds(
+    aliceDb.collection("colleges").doc("college_asram").collection("answerSubmissions")
+      .where("studentUid", "==", ALICE_UID).get()
+  );
+
+  // Bob cannot view or modify Alice's private handwritten answer
+  await assertFails(
+    bobDb.collection("colleges").doc("college_asram").collection("answerSubmissions").doc("sub_1").get()
+  );
+  await assertFails(
+    bobDb.collection("colleges").doc("college_asram").collection("answerSubmissions").get()
+  );
+
+  // Student submits for evaluation
+  await assertSucceeds(
+    subRef.update({
+      status: "SUBMITTED",
+      submittedAtEpochMs: 1700000100000,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Evaluator lists college submissions and awards official human marks
+  await assertSucceeds(
+    adminDb.collection("colleges").doc("college_asram").collection("answerSubmissions")
+      .where("collegeAdminUids", "array-contains", ASRAM_ADMIN_UID).get()
+  );
+
+  await assertSucceeds(
+    adminDb.collection("colleges").doc("college_asram").collection("answerSubmissions").doc("sub_1").update({
+      status: "EVALUATED",
+      humanEvaluation: {
+        awardedMarks: 8,
+        maxMarks: 10,
+        coveredPoints: ["Tubotympanic vs Atticoantral", "Cholesteatoma pathogenesis"],
+        missingPoints: ["Intracranial complications table"],
+        incorrectStatements: [],
+        evaluatorComments: "Well drawn mastoid diagram.",
+        modelAnswer: "Include Schwartz & Modified Radical Mastoidectomy steps.",
+        improvementSuggestions: "Add cranial nerve VI & VII signs.",
+        evaluatorUid: ASRAM_ADMIN_UID,
+        evaluatorName: "Dr. Rao (ENT)",
+        evaluatedAtEpochMs: 1700000200000,
+      },
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Terminal state lock: once EVALUATED, student cannot mutate pages/notes or tamper marks
+  await assertFails(
+    subRef.update({
+      studentNotes: "Tampering after grading",
+      updatedAt: new Date(Date.now() - 100),
     })
   );
 });

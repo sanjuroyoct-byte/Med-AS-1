@@ -395,6 +395,295 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-provisioned Med-Sign Admin role and college scope record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Authorized admin UID." },
+        "email": { "type": "string", "description": "Admin verified email." },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "COLLEGE_ADMIN", "EVALUATOR"] },
+        "assignedCollegeIds": { "type": "array", "description": "Bounded list of college IDs managed by this admin." },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "assignedCollegeIds", "active", "createdAt", "updatedAt"]
+    },
+    "CollegeEnrollment": {
+      "title": "CollegeEnrollment",
+      "description": "Student assignment linking an authenticated UID to a specific medical college, year, batch, and assigned exams.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "collegeId": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "academicYearId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "assignedExamIds": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentUid",
+        "collegeId",
+        "collegeName",
+        "academicYearId",
+        "batchId",
+        "assignedExamIds",
+        "adminUids",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "College": {
+      "title": "College",
+      "description": "Medical college tenant with isolated official syllabi, exams, and faculty evaluators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "shortCode": { "type": "string" },
+        "universityName": { "type": "string" },
+        "city": { "type": "string" },
+        "openCatalog": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "adminUids": { "type": "array" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "shortCode", "universityName", "openCatalog", "active", "adminUids", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "CollegeAcademicYear": {
+      "title": "CollegeAcademicYear",
+      "description": "MBBS academic year under a specific college.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "title": { "type": "string" },
+        "yearOrder": { "type": "integer" },
+        "adminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "title", "yearOrder", "adminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeBatch": {
+      "title": "CollegeBatch",
+      "description": "MBBS student admission batch under a specific college and academic year.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "academicYearId": { "type": "string" },
+        "name": { "type": "string" },
+        "admissionYear": { "type": "integer" },
+        "adminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "academicYearId", "name", "admissionYear", "adminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeExamination": {
+      "title": "CollegeExamination",
+      "description": "Official college examination (First Internal, Second Internal, Pre-University, University Final).",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "academicYearId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "examType": { "type": "string", "enum": ["FIRST_INTERNAL", "SECOND_INTERNAL", "PRE_UNIVERSITY", "UNIVERSITY_FINAL"] },
+        "title": { "type": "string" },
+        "startDateEpochDay": { "type": "integer" },
+        "endDateEpochDay": { "type": "integer" },
+        "circularSummary": { "type": "string" },
+        "published": { "type": "boolean" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "academicYearId", "batchId", "examType", "title", "startDateEpochDay", "endDateEpochDay", "circularSummary", "published", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeExamSubject": {
+      "title": "CollegeExamSubject",
+      "description": "Subject-wise schedule, exam date, and marks blueprint for an examination.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "examId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "examDateEpochDay": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "examId", "subjectId", "subjectName", "examDateEpochDay", "maxMarks", "published", "verified", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeSyllabusDoc": {
+      "title": "CollegeSyllabusDoc",
+      "description": "Uploaded official syllabus PDF, exam circular, or timetable with extraction metadata.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "examId": { "type": "string" },
+        "docType": { "type": "string", "enum": ["SYLLABUS_PDF", "CIRCULAR", "TIMETABLE", "TOPIC_LIST"] },
+        "documentName": { "type": "string" },
+        "sourceLabel": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "extractionStatus": { "type": "string", "enum": ["VERIFIED", "NEEDS_REVIEW", "INCOMPLETE_SCANNED", "INVALID_FILE"] },
+        "extractedPreviewText": { "type": "string" },
+        "published": { "type": "boolean" },
+        "uploadedByUid": { "type": "string" },
+        "uploadedAtEpochMs": { "type": "integer" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "examId", "docType", "documentName", "sourceLabel", "extractionStatus", "published", "uploadedByUid", "uploadedAtEpochMs", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeSyllabusNode": {
+      "title": "CollegeSyllabusNode",
+      "description": "Structured verified official syllabus item (Subject -> Chapter -> Topic -> Subtopic) with verbatim wording and mapped TM question IDs.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "examId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "subtopicTitle": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["EASY", "MODERATE", "HIGH_YIELD"] },
+        "estimatedMinutes": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "sourceDocId": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "mappedTmQuestionIds": { "type": "array" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "examId", "subjectId", "subjectName", "chapterTitle", "topicTitle", "difficulty", "estimatedMinutes", "orderIndex", "verified", "published", "mappedTmQuestionIds", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "CollegePracticeTest": {
+      "title": "CollegePracticeTest",
+      "description": "College examination practice test curated by Med-Sign Admin.",
+      "type": "object",
+      "properties": {
+        "collegeId": { "type": "string" },
+        "examId": { "type": "string" },
+        "title": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "totalMarks": { "type": "integer" },
+        "questionIds": { "type": "array" },
+        "published": { "type": "boolean" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeId", "examId", "title", "subjectName", "durationMinutes", "totalMarks", "questionIds", "published", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "CollegeMember": {
+      "title": "CollegeMember",
+      "description": "Authoritative student membership document inside a college.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "academicYearId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "assignedExamIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "academicYearId", "batchId", "status", "assignedExamIds", "createdAt", "updatedAt"]
+    },
+    "CollegeStudentProgress": {
+      "title": "CollegeStudentProgress",
+      "description": "Student preparation summary per college visible to that student and college admins.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "academicYearId": { "type": "string" },
+        "batchId": { "type": "string" },
+        "completedTopicsCount": { "type": "integer" },
+        "totalTopicsCount": { "type": "integer" },
+        "completedQuestionsCount": { "type": "integer" },
+        "writtenAnswersCount": { "type": "integer" },
+        "studyMinutesLogged": { "type": "integer" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentName", "academicYearId", "batchId", "completedTopicsCount", "totalTopicsCount", "completedQuestionsCount", "writtenAnswersCount", "studyMinutesLogged", "collegeAdminUids", "createdAt", "updatedAt"]
+    },
+    "HandwrittenAnswerSubmission": {
+      "title": "HandwrittenAnswerSubmission",
+      "description": "Student's multi-page handwritten answer submission, optional AI suggestion feedback, and human evaluator marking.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "collegeId": { "type": "string" },
+        "examId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "questionId": { "type": "string" },
+        "questionText": { "type": "string" },
+        "questionType": { "type": "string" },
+        "maxMarks": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "SUBMITTED", "UNDER_EVALUATION", "AI_FEEDBACK_AVAILABLE", "EVALUATED", "REVISION_REQUIRED"]
+        },
+        "pages": { "type": "array" },
+        "aiEvaluation": { "type": "object" },
+        "humanEvaluation": { "type": "object" },
+        "studentNotes": { "type": "string" },
+        "submittedAtEpochMs": { "type": "integer" },
+        "collegeAdminUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentUid",
+        "studentName",
+        "collegeId",
+        "examId",
+        "subjectId",
+        "subjectName",
+        "chapterTitle",
+        "questionId",
+        "questionText",
+        "questionType",
+        "maxMarks",
+        "status",
+        "pages",
+        "studentNotes",
+        "collegeAdminUids",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -421,6 +710,58 @@
     "/users/{userId}/examAttempts/{attemptId}": {
       "schema": { "$ref": "#/entities/CloudExamAttempt" },
       "description": "User-owned completed timed mock theory exam attempts."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Server-provisioned Med-Sign Admin RBAC authorization registry."
+    },
+    "/collegeEnrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/CollegeEnrollment" },
+      "description": "Student enrollment assignment records scoped by studentUid and college admins."
+    },
+    "/colleges/{collegeId}": {
+      "schema": { "$ref": "#/entities/College" },
+      "description": "Medical college root document isolating institutional data."
+    },
+    "/colleges/{collegeId}/academicYears/{yearId}": {
+      "schema": { "$ref": "#/entities/CollegeAcademicYear" },
+      "description": "Academic years configured under a college."
+    },
+    "/colleges/{collegeId}/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/CollegeBatch" },
+      "description": "MBBS batches configured under a college."
+    },
+    "/colleges/{collegeId}/examinations/{examId}": {
+      "schema": { "$ref": "#/entities/CollegeExamination" },
+      "description": "College examinations (Internals, Pre-University, University Final)."
+    },
+    "/colleges/{collegeId}/examinations/{examId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CollegeExamSubject" },
+      "description": "Subject-wise examination dates and marks configuration."
+    },
+    "/colleges/{collegeId}/examinations/{examId}/syllabusDocs/{docId}": {
+      "schema": { "$ref": "#/entities/CollegeSyllabusDoc" },
+      "description": "Uploaded official college syllabus PDFs, circulars, and timetables."
+    },
+    "/colleges/{collegeId}/examinations/{examId}/syllabusNodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/CollegeSyllabusNode" },
+      "description": "Verified hierarchical official syllabus nodes mapped to TM questions."
+    },
+    "/colleges/{collegeId}/examinations/{examId}/practiceTests/{testId}": {
+      "schema": { "$ref": "#/entities/CollegePracticeTest" },
+      "description": "Examination practice tests curated by Med-Sign Admin."
+    },
+    "/colleges/{collegeId}/members/{studentUid}": {
+      "schema": { "$ref": "#/entities/CollegeMember" },
+      "description": "Authoritative student membership document inside a college."
+    },
+    "/colleges/{collegeId}/studentProgress/{studentUid}": {
+      "schema": { "$ref": "#/entities/CollegeStudentProgress" },
+      "description": "Per-college student preparation progress summary for admins."
+    },
+    "/colleges/{collegeId}/answerSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/HandwrittenAnswerSubmission" },
+      "description": "Student handwritten answer submissions, AI suggestions, and official human evaluations."
     }
   }
 }

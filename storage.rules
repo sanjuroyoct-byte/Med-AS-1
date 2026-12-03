@@ -1,0 +1,48 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCollegeAdmin(collegeId) {
+      return isSignedIn() &&
+             firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+             firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true &&
+             (
+               firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role == 'SUPER_ADMIN' ||
+               collegeId in firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.assignedCollegeIds
+             );
+    }
+
+    function isCollegeMember(collegeId) {
+      return isSignedIn() &&
+             firestore.exists(/databases/(default)/documents/colleges/$(collegeId)/members/$(request.auth.uid)) &&
+             firestore.get(/databases/(default)/documents/colleges/$(collegeId)/members/$(request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    // Official college syllabus PDFs, circulars, and timetables
+    match /colleges/{collegeId}/syllabusDocs/{docId}/{fileName} {
+      allow read: if isSignedIn() && (isCollegeMember(collegeId) || isCollegeAdmin(collegeId));
+      allow write: if isCollegeAdmin(collegeId) &&
+                      request.resource != null &&
+                      request.resource.size <= 25 * 1024 * 1024 &&
+                      request.resource.contentType.matches('application/pdf|image/.*|text/.*');
+    }
+
+    // Student private handwritten answer sheets (images & scanned PDFs)
+    match /colleges/{collegeId}/answerSubmissions/{studentUid}/{submissionId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == studentUid || isCollegeAdmin(collegeId));
+      allow write: if isSignedIn() &&
+                      request.auth.uid == studentUid &&
+                      isCollegeMember(collegeId) &&
+                      request.resource != null &&
+                      request.resource.size <= 15 * 1024 * 1024 &&
+                      request.resource.contentType.matches('image/.*|application/pdf');
+    }
+  }
+}

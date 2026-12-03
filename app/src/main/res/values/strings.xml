@@ -32,5 +32,9 @@
     <string name="empty_chapters_body">No TM question banks or chapters have been imported for this subject yet. Add a chapter manually to start organizing topics, or import TM files in Stage 2.</string>
     <string name="empty_topics_title">No Topics in This Chapter</string>
     <string name="empty_topics_body">Add syllabus topics now to prepare your study structure before importing TM questions and generating 3-level exam notes.</string>
+    <string name="college_exam_prep_title">College Exam Prep</string>
+    <string name="my_written_answers_title">My Written Answers</string>
+    <string name="med_sign_admin_title">Med-Sign Admin</string>
+    <string name="write_handwritten_answer_cta">Write &amp; Upload Handwritten Answer</string>
 </resources>
 

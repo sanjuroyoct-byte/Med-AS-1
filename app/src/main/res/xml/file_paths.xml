@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path
+        name="handwritten_pages"
+        path="handwritten_answers/" />
+    <files-path
+        name="college_docs"
+        path="college_syllabus_docs/" />
+    <cache-path
+        name="camera_captures"
+        path="camera_captures/" />
+</paths>

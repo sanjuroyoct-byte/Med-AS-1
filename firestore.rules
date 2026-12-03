@@ -47,7 +47,49 @@ service cloud.firestore {
              (data[key] is string && data[key].size() <= maxLen);
     }
 
-    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isBoundedStringList(value, maxItems) {
+      return value is list &&
+             value.size() <= maxItems &&
+             (value.size() == 0 || value[0] is string);
+    }
+
+    // --- TRUSTED RBAC HELPERS ---
+    function isActiveAdmin() {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isSuperAdmin() {
+      return isActiveAdmin() &&
+             get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'SUPER_ADMIN';
+    }
+
+    function canManageCollege(collegeId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+             (
+               get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true &&
+               (
+                 get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'SUPER_ADMIN' ||
+                 collegeId in get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.assignedCollegeIds
+               )
+             );
+    }
+
+    function isActiveCollegeMember(collegeId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/colleges/$(collegeId)/members/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/colleges/$(collegeId)/members/$(request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function isCollegeOpenCatalog(collegeId) {
+      return exists(/databases/$(database)/documents/colleges/$(collegeId)) &&
+             get(/databases/$(database)/documents/colleges/$(collegeId)).data.openCatalog == true &&
+             get(/databases/$(database)/documents/colleges/$(collegeId)).data.active == true;
+    }
+
+    // --- EXISTING USER COLLECTION BLUEPRINTS ---
 
     function isValidUserProfile(data, userId) {
       return data.userId is string &&
@@ -126,7 +168,203 @@ service cloud.firestore {
              data.completedAtEpochMs is int && data.completedAtEpochMs >= 0;
     }
 
-    // --- COLLECTION RULES ---
+    // --- NEW ADMIN & COLLEGE ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidAdminRole(data, uid) {
+      return data.uid is string && data.uid == uid && isValidId(data.uid) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.role is string && data.role in ['SUPER_ADMIN', 'COLLEGE_ADMIN', 'EVALUATOR'] &&
+             isBoundedStringList(data.assignedCollegeIds, 50) &&
+             data.active is bool;
+    }
+
+    function isValidCollegeEnrollment(data) {
+      return data.studentUid is string && isValidId(data.studentUid) &&
+             isOptionalString(data, 'studentEmail', 160) &&
+             isOptionalString(data, 'studentName', 100) &&
+             data.collegeId is string && isValidId(data.collegeId) &&
+             data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 160 &&
+             data.academicYearId is string && data.academicYearId.size() >= 1 && data.academicYearId.size() <= 64 &&
+             data.batchId is string && data.batchId.size() >= 1 && data.batchId.size() <= 64 &&
+             isBoundedStringList(data.assignedExamIds, 40) &&
+             isBoundedStringList(data.adminUids, 20) &&
+             data.status is string && data.status in ['ACTIVE', 'SUSPENDED'] &&
+             data.createdByUid is string && isValidId(data.createdByUid);
+    }
+
+    function isValidCollege(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+             data.shortCode is string && data.shortCode.size() >= 2 && data.shortCode.size() <= 24 &&
+             data.universityName is string && data.universityName.size() >= 2 && data.universityName.size() <= 160 &&
+             isOptionalString(data, 'city', 80) &&
+             data.openCatalog is bool &&
+             data.active is bool &&
+             isBoundedStringList(data.adminUids, 20) &&
+             data.createdByUid is string && isValidId(data.createdByUid);
+    }
+
+    function isValidCollegeAcademicYear(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.yearOrder is int && data.yearOrder >= 1 && data.yearOrder <= 10 &&
+             isBoundedStringList(data.adminUids, 20);
+    }
+
+    function isValidCollegeBatch(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.academicYearId is string && data.academicYearId.size() >= 1 && data.academicYearId.size() <= 64 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.admissionYear is int && data.admissionYear >= 1990 && data.admissionYear <= 2100 &&
+             isBoundedStringList(data.adminUids, 20);
+    }
+
+    function isValidCollegeExamination(data, collegeId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.academicYearId is string && data.academicYearId.size() >= 1 && data.academicYearId.size() <= 64 &&
+             data.batchId is string && data.batchId.size() >= 1 && data.batchId.size() <= 64 &&
+             data.examType is string && data.examType in ['FIRST_INTERNAL', 'SECOND_INTERNAL', 'PRE_UNIVERSITY', 'UNIVERSITY_FINAL'] &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             data.startDateEpochDay is int && data.startDateEpochDay >= 0 &&
+             data.endDateEpochDay is int && data.endDateEpochDay >= data.startDateEpochDay &&
+             data.circularSummary is string && data.circularSummary.size() <= 4000 &&
+             data.published is bool &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidCollegeExamSubject(data, collegeId, examId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.examId is string && data.examId == examId &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.examDateEpochDay is int && data.examDateEpochDay >= 0 &&
+             data.maxMarks is int && data.maxMarks >= 10 && data.maxMarks <= 500 &&
+             data.published is bool &&
+             data.verified is bool &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidCollegeSyllabusDoc(data, collegeId, examId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.examId is string && data.examId == examId &&
+             data.docType is string && data.docType in ['SYLLABUS_PDF', 'CIRCULAR', 'TIMETABLE', 'TOPIC_LIST'] &&
+             data.documentName is string && data.documentName.size() >= 1 && data.documentName.size() <= 200 &&
+             data.sourceLabel is string && data.sourceLabel.size() >= 1 && data.sourceLabel.size() <= 200 &&
+             isOptionalString(data, 'storagePath', 500) &&
+             isOptionalString(data, 'downloadUrl', 1000) &&
+             data.extractionStatus is string && data.extractionStatus in ['VERIFIED', 'NEEDS_REVIEW', 'INCOMPLETE_SCANNED', 'INVALID_FILE'] &&
+             isOptionalString(data, 'extractedPreviewText', 20000) &&
+             data.published is bool &&
+             data.uploadedByUid is string && isValidId(data.uploadedByUid) &&
+             data.uploadedAtEpochMs is int && data.uploadedAtEpochMs >= 0 &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidCollegeSyllabusNode(data, collegeId, examId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.examId is string && data.examId == examId &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 200 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 300 &&
+             isOptionalString(data, 'subtopicTitle', 300) &&
+             data.difficulty is string && data.difficulty in ['EASY', 'MODERATE', 'HIGH_YIELD'] &&
+             data.estimatedMinutes is int && data.estimatedMinutes >= 5 && data.estimatedMinutes <= 600 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 50000 &&
+             isOptionalString(data, 'sourceDocId', 128) &&
+             data.verified is bool &&
+             data.published is bool &&
+             isBoundedStringList(data.mappedTmQuestionIds, 40) &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidCollegePracticeTest(data, collegeId, examId) {
+      return data.collegeId is string && data.collegeId == collegeId &&
+             data.examId is string && data.examId == examId &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 200 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 360 &&
+             data.totalMarks is int && data.totalMarks >= 5 && data.totalMarks <= 500 &&
+             isBoundedStringList(data.questionIds, 60) &&
+             data.published is bool &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidCollegeMember(data, studentUid) {
+      return data.studentUid is string && data.studentUid == studentUid && isValidId(data.studentUid) &&
+             isOptionalString(data, 'studentName', 100) &&
+             data.academicYearId is string && data.academicYearId.size() >= 1 && data.academicYearId.size() <= 64 &&
+             data.batchId is string && data.batchId.size() >= 1 && data.batchId.size() <= 64 &&
+             data.status is string && data.status in ['ACTIVE', 'SUSPENDED'] &&
+             isBoundedStringList(data.assignedExamIds, 40);
+    }
+
+    function isValidCollegeStudentProgress(data, studentUid) {
+      return data.studentUid is string && data.studentUid == studentUid &&
+             data.studentName is string && data.studentName.size() <= 100 &&
+             data.academicYearId is string && data.academicYearId.size() >= 1 && data.academicYearId.size() <= 64 &&
+             data.batchId is string && data.batchId.size() >= 1 && data.batchId.size() <= 64 &&
+             data.completedTopicsCount is int && data.completedTopicsCount >= 0 && data.completedTopicsCount <= 10000 &&
+             data.totalTopicsCount is int && data.totalTopicsCount >= 0 && data.totalTopicsCount <= 10000 &&
+             data.completedQuestionsCount is int && data.completedQuestionsCount >= 0 && data.completedQuestionsCount <= 20000 &&
+             data.writtenAnswersCount is int && data.writtenAnswersCount >= 0 && data.writtenAnswersCount <= 5000 &&
+             data.studyMinutesLogged is int && data.studyMinutesLogged >= 0 && data.studyMinutesLogged <= 1000000 &&
+             isBoundedStringList(data.collegeAdminUids, 20);
+    }
+
+    function isValidAiEvaluationMap(ai) {
+      return ai is map &&
+             ai.isSuggestionOnly == true &&
+             ai.extractedText is string && ai.extractedText.size() <= 20000 &&
+             ai.detectedConcepts is list && ai.detectedConcepts.size() <= 30 &&
+             ai.coveredPoints is list && ai.coveredPoints.size() <= 30 &&
+             ai.missingPoints is list && ai.missingPoints.size() <= 30 &&
+             ai.factualErrors is list && ai.factualErrors.size() <= 30 &&
+             ai.suggestions is list && ai.suggestions.size() <= 30 &&
+             ai.suggestedIndicativeScore is int && ai.suggestedIndicativeScore >= 0 && ai.suggestedIndicativeScore <= 100 &&
+             ai.evaluatedAtEpochMs is int && ai.evaluatedAtEpochMs >= 0 &&
+             ai.disclaimer is string && ai.disclaimer.size() <= 500;
+    }
+
+    function isValidHumanEvaluationMap(evalMap, maxMarks) {
+      return evalMap is map &&
+             evalMap.awardedMarks is int && evalMap.awardedMarks >= 0 && evalMap.awardedMarks <= maxMarks &&
+             evalMap.maxMarks == maxMarks &&
+             evalMap.coveredPoints is list && evalMap.coveredPoints.size() <= 40 &&
+             evalMap.missingPoints is list && evalMap.missingPoints.size() <= 40 &&
+             evalMap.incorrectStatements is list && evalMap.incorrectStatements.size() <= 40 &&
+             evalMap.evaluatorComments is string && evalMap.evaluatorComments.size() <= 5000 &&
+             evalMap.modelAnswer is string && evalMap.modelAnswer.size() <= 15000 &&
+             evalMap.improvementSuggestions is string && evalMap.improvementSuggestions.size() <= 5000 &&
+             evalMap.evaluatorUid is string && evalMap.evaluatorUid.size() >= 1 && evalMap.evaluatorUid.size() <= 128 &&
+             evalMap.evaluatorName is string && evalMap.evaluatorName.size() <= 120 &&
+             evalMap.evaluatedAtEpochMs is int && evalMap.evaluatedAtEpochMs >= 0;
+    }
+
+    function isValidAnswerSubmission(data, collegeId) {
+      return data.studentUid is string && data.studentUid.size() >= 1 && data.studentUid.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 100 &&
+             isOptionalString(data, 'studentEmail', 160) &&
+             data.collegeId == collegeId &&
+             data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 64 &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 100 &&
+             isOptionalString(data, 'chapterId', 128) &&
+             data.chapterTitle is string && data.chapterTitle.size() <= 200 &&
+             isOptionalString(data, 'topicTitle', 300) &&
+             data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 128 &&
+             data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 2500 &&
+             data.questionType in ['LAQ', 'SAQ', 'SHORT_NOTE', 'VSAQ'] &&
+             data.maxMarks is int && data.maxMarks >= 1 && data.maxMarks <= 100 &&
+             data.status in ['DRAFT', 'SUBMITTED', 'UNDER_EVALUATION', 'AI_FEEDBACK_AVAILABLE', 'EVALUATED', 'REVISION_REQUIRED'] &&
+             data.pages is list && data.pages.size() <= 25 &&
+             (!('aiEvaluation' in data) || data.aiEvaluation == null || isValidAiEvaluationMap(data.aiEvaluation)) &&
+             (!('humanEvaluation' in data) || data.humanEvaluation == null || isValidHumanEvaluationMap(data.humanEvaluation, data.maxMarks)) &&
+             data.studentNotes is string && data.studentNotes.size() <= 3000 &&
+             (!('submittedAtEpochMs' in data) || data.submittedAtEpochMs == null || (data.submittedAtEpochMs is int && data.submittedAtEpochMs >= 0)) &&
+             data.collegeAdminUids is list && data.collegeAdminUids.size() <= 20;
+    }
+
+    // --- EXISTING USER COLLECTION RULES ---
 
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
@@ -160,7 +398,6 @@ service cloud.firestore {
 
       allow delete: if isOwner(userId) && isValidId(userId);
 
-      // 1. User Study Tasks
       match /studyTasks/{taskId} {
         allow get: if isOwner(userId) && isValidId(taskId);
         allow list: if isOwner(userId);
@@ -195,7 +432,6 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(taskId);
       }
 
-      // 2. User Flashcards
       match /flashcards/{cardId} {
         allow get: if isOwner(userId) && isValidId(cardId);
         allow list: if isOwner(userId);
@@ -230,7 +466,6 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(cardId);
       }
 
-      // 3. User Revision Book Entries
       match /revisionEntries/{entryId} {
         allow get: if isOwner(userId) && isValidId(entryId);
         allow list: if isOwner(userId);
@@ -261,7 +496,6 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(entryId);
       }
 
-      // 4. User Question States (bookmarks, ASRAM tag, completion status)
       match /questionStates/{questionId} {
         allow get: if isOwner(userId) && isValidId(questionId);
         allow list: if isOwner(userId);
@@ -291,7 +525,6 @@ service cloud.firestore {
         allow delete: if isOwner(userId) && isValidId(questionId);
       }
 
-      // 5. User Timed Mock Exam Attempts
       match /examAttempts/{attemptId} {
         allow get: if isOwner(userId) && isValidId(attemptId);
         allow list: if isOwner(userId);
@@ -322,6 +555,524 @@ service cloud.firestore {
                          ]);
 
         allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+    }
+
+    // --- MED-SIGN ADMIN RBAC REGISTRY (Never self-writable by students) ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isSuperAdmin());
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+
+      allow create: if isSuperAdmin() &&
+                       isValidId(uid) &&
+                       incoming().keys().hasAll(['uid', 'email', 'role', 'assignedCollegeIds', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['uid', 'email', 'role', 'assignedCollegeIds', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidAdminRole(incoming(), uid) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isSuperAdmin() &&
+                       isValidId(uid) &&
+                       isValidAdminRole(incoming(), uid) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().uid == existing().uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'email', 'role', 'assignedCollegeIds', 'active', 'updatedAt'
+                       ]);
+
+      allow delete: if isSuperAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // --- STUDENT COLLEGE ENROLLMENTS ---
+    match /collegeEnrollments/{enrollmentId} {
+      allow get: if isValidId(enrollmentId) && isSignedIn() && (
+        existing().studentUid == request.auth.uid ||
+        canManageCollege(existing().collegeId)
+      );
+      allow list: if isSignedIn() && (
+        existing().studentUid == request.auth.uid ||
+        request.auth.uid in existing().adminUids
+      );
+
+      allow create: if isSignedIn() &&
+                       isValidId(enrollmentId) &&
+                       incoming().keys().hasAll([
+                         'studentUid', 'collegeId', 'collegeName', 'academicYearId',
+                         'batchId', 'assignedExamIds', 'adminUids', 'status', 'createdByUid',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'studentUid', 'studentEmail', 'studentName', 'collegeId', 'collegeName',
+                         'academicYearId', 'batchId', 'assignedExamIds', 'adminUids', 'status',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCollegeEnrollment(incoming()) &&
+                       isValidCreateTimestamps(incoming()) &&
+                       exists(/databases/$(database)/documents/colleges/$(incoming().collegeId)) &&
+                       (
+                         canManageCollege(incoming().collegeId) ||
+                         (
+                           incoming().studentUid == request.auth.uid &&
+                           incoming().createdByUid == request.auth.uid &&
+                           incoming().status == 'ACTIVE' &&
+                           incoming().assignedExamIds.size() == 0 &&
+                           isCollegeOpenCatalog(incoming().collegeId)
+                         )
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(enrollmentId) &&
+                       isValidCollegeEnrollment(incoming()) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().collegeId == existing().collegeId &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       canManageCollege(existing().collegeId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'studentEmail', 'studentName', 'collegeName', 'academicYearId',
+                         'batchId', 'assignedExamIds', 'adminUids', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(enrollmentId) && (
+        existing().studentUid == request.auth.uid ||
+        canManageCollege(existing().collegeId)
+      );
+    }
+
+    // --- MULTI-COLLEGE ISOLATED HIERARCHY ---
+    match /colleges/{collegeId} {
+      allow get: if isValidId(collegeId) && isSignedIn() && (
+        canManageCollege(collegeId) ||
+        isActiveCollegeMember(collegeId) ||
+        (existing().openCatalog == true && existing().active == true)
+      );
+      allow list: if isSignedIn() && (
+        (existing().openCatalog == true && existing().active == true) ||
+        request.auth.uid in existing().adminUids
+      );
+
+      allow create: if isActiveAdmin() &&
+                       isValidId(collegeId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       request.auth.uid in incoming().adminUids &&
+                       incoming().keys().hasAll([
+                         'name', 'shortCode', 'universityName', 'openCatalog',
+                         'active', 'adminUids', 'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'name', 'shortCode', 'universityName', 'city', 'openCatalog',
+                         'active', 'adminUids', 'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCollege(incoming()) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if canManageCollege(collegeId) &&
+                       isValidId(collegeId) &&
+                       isValidCollege(incoming()) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'shortCode', 'universityName', 'city', 'openCatalog',
+                         'active', 'adminUids', 'updatedAt'
+                       ]);
+
+      allow delete: if isSuperAdmin() && isValidId(collegeId);
+
+      // Authoritative college membership docs
+      match /members/{studentUid} {
+        allow get: if isValidId(studentUid) && (isOwner(studentUid) || canManageCollege(collegeId));
+        allow list: if isOwner(studentUid) || canManageCollege(collegeId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(studentUid) &&
+                         incoming().keys().hasAll([
+                           'studentUid', 'academicYearId', 'batchId', 'status', 'assignedExamIds',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'studentUid', 'studentName', 'academicYearId', 'batchId', 'status', 'assignedExamIds',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCollegeMember(incoming(), studentUid) &&
+                         isValidCreateTimestamps(incoming()) &&
+                         exists(/databases/$(database)/documents/colleges/$(collegeId)) &&
+                         (
+                           canManageCollege(collegeId) ||
+                           (
+                             isOwner(studentUid) &&
+                             incoming().status == 'ACTIVE' &&
+                             incoming().assignedExamIds.size() == 0 &&
+                             isCollegeOpenCatalog(collegeId)
+                           )
+                         );
+
+        allow update: if isSignedIn() &&
+                         isValidId(studentUid) &&
+                         isValidCollegeMember(incoming(), studentUid) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().studentUid == existing().studentUid &&
+                         (
+                           canManageCollege(collegeId) ||
+                           (
+                             isOwner(studentUid) &&
+                             existing().status == 'ACTIVE' &&
+                             incoming().status == 'ACTIVE' &&
+                             incoming().assignedExamIds == existing().assignedExamIds &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'studentName', 'academicYearId', 'batchId', 'updatedAt'
+                             ])
+                           )
+                         );
+
+        allow delete: if isOwner(studentUid) || canManageCollege(collegeId);
+      }
+
+      // Academic Years under College
+      match /academicYears/{yearId} {
+        allow get: if isValidId(yearId) && isSignedIn() && (isActiveCollegeMember(collegeId) || canManageCollege(collegeId));
+        allow list: if isSignedIn() && (isActiveCollegeMember(collegeId) || request.auth.uid in existing().adminUids);
+
+        allow create: if canManageCollege(collegeId) &&
+                         isValidId(yearId) &&
+                         incoming().keys().hasAll(['collegeId', 'title', 'yearOrder', 'adminUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['collegeId', 'title', 'yearOrder', 'adminUids', 'createdAt', 'updatedAt']) &&
+                         isValidCollegeAcademicYear(incoming(), collegeId) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if canManageCollege(collegeId) &&
+                         isValidId(yearId) &&
+                         isValidCollegeAcademicYear(incoming(), collegeId) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().collegeId == existing().collegeId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'yearOrder', 'adminUids', 'updatedAt']);
+
+        allow delete: if canManageCollege(collegeId) && isValidId(yearId);
+      }
+
+      // Batches under College
+      match /batches/{batchId} {
+        allow get: if isValidId(batchId) && isSignedIn() && (isActiveCollegeMember(collegeId) || canManageCollege(collegeId));
+        allow list: if isSignedIn() && (isActiveCollegeMember(collegeId) || request.auth.uid in existing().adminUids);
+
+        allow create: if canManageCollege(collegeId) &&
+                         isValidId(batchId) &&
+                         incoming().keys().hasAll(['collegeId', 'academicYearId', 'name', 'admissionYear', 'adminUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['collegeId', 'academicYearId', 'name', 'admissionYear', 'adminUids', 'createdAt', 'updatedAt']) &&
+                         isValidCollegeBatch(incoming(), collegeId) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if canManageCollege(collegeId) &&
+                         isValidId(batchId) &&
+                         isValidCollegeBatch(incoming(), collegeId) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().collegeId == existing().collegeId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['academicYearId', 'name', 'admissionYear', 'adminUids', 'updatedAt']);
+
+        allow delete: if canManageCollege(collegeId) && isValidId(batchId);
+      }
+
+      // College Examinations & Nested Official Syllabi
+      match /examinations/{examId} {
+        allow get: if isValidId(examId) && isSignedIn() && (
+          canManageCollege(collegeId) ||
+          (isActiveCollegeMember(collegeId) && existing().published == true)
+        );
+        allow list: if isSignedIn() && (
+          request.auth.uid in existing().collegeAdminUids ||
+          (existing().published == true && isActiveCollegeMember(collegeId))
+        );
+
+        allow create: if canManageCollege(collegeId) &&
+                         isValidId(examId) &&
+                         incoming().keys().hasAll([
+                           'collegeId', 'academicYearId', 'batchId', 'examType', 'title',
+                           'startDateEpochDay', 'endDateEpochDay', 'circularSummary',
+                           'published', 'collegeAdminUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'collegeId', 'academicYearId', 'batchId', 'examType', 'title',
+                           'startDateEpochDay', 'endDateEpochDay', 'circularSummary',
+                           'published', 'collegeAdminUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCollegeExamination(incoming(), collegeId) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if canManageCollege(collegeId) &&
+                         isValidId(examId) &&
+                         isValidCollegeExamination(incoming(), collegeId) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().collegeId == existing().collegeId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'academicYearId', 'batchId', 'examType', 'title',
+                           'startDateEpochDay', 'endDateEpochDay', 'circularSummary',
+                           'published', 'collegeAdminUids', 'updatedAt'
+                         ]);
+
+        allow delete: if canManageCollege(collegeId) && isValidId(examId);
+
+        match /subjects/{subjectId} {
+          allow get: if isValidId(subjectId) && isSignedIn() && (
+            canManageCollege(collegeId) ||
+            (isActiveCollegeMember(collegeId) && existing().published == true)
+          );
+          allow list: if isSignedIn() && (
+            request.auth.uid in existing().collegeAdminUids ||
+            (existing().published == true && isActiveCollegeMember(collegeId))
+          );
+
+          allow create: if canManageCollege(collegeId) &&
+                           isValidId(subjectId) &&
+                           incoming().keys().hasAll([
+                             'collegeId', 'examId', 'subjectId', 'subjectName',
+                             'examDateEpochDay', 'maxMarks', 'published', 'verified',
+                             'collegeAdminUids', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'collegeId', 'examId', 'subjectId', 'subjectName',
+                             'examDateEpochDay', 'maxMarks', 'published', 'verified',
+                             'collegeAdminUids', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidCollegeExamSubject(incoming(), collegeId, examId) &&
+                           isValidCreateTimestamps(incoming());
+
+          allow update: if canManageCollege(collegeId) &&
+                           isValidId(subjectId) &&
+                           isValidCollegeExamSubject(incoming(), collegeId, examId) &&
+                           isValidUpdateTimestamps(incoming()) &&
+                           incoming().collegeId == existing().collegeId &&
+                           incoming().examId == existing().examId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'subjectId', 'subjectName', 'examDateEpochDay', 'maxMarks',
+                             'published', 'verified', 'collegeAdminUids', 'updatedAt'
+                           ]);
+
+          allow delete: if canManageCollege(collegeId) && isValidId(subjectId);
+        }
+
+        match /syllabusDocs/{docId} {
+          allow get: if isValidId(docId) && isSignedIn() && (
+            canManageCollege(collegeId) ||
+            (isActiveCollegeMember(collegeId) && existing().published == true)
+          );
+          allow list: if isSignedIn() && (
+            request.auth.uid in existing().collegeAdminUids ||
+            (existing().published == true && isActiveCollegeMember(collegeId))
+          );
+
+          allow create: if canManageCollege(collegeId) &&
+                           isValidId(docId) &&
+                           incoming().uploadedByUid == request.auth.uid &&
+                           incoming().keys().hasAll([
+                             'collegeId', 'examId', 'docType', 'documentName', 'sourceLabel',
+                             'extractionStatus', 'published', 'uploadedByUid', 'uploadedAtEpochMs',
+                             'collegeAdminUids', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'collegeId', 'examId', 'docType', 'documentName', 'sourceLabel',
+                             'storagePath', 'downloadUrl', 'extractionStatus', 'extractedPreviewText',
+                             'published', 'uploadedByUid', 'uploadedAtEpochMs',
+                             'collegeAdminUids', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidCollegeSyllabusDoc(incoming(), collegeId, examId) &&
+                           isValidCreateTimestamps(incoming());
+
+          allow update: if canManageCollege(collegeId) &&
+                           isValidId(docId) &&
+                           isValidCollegeSyllabusDoc(incoming(), collegeId, examId) &&
+                           isValidUpdateTimestamps(incoming()) &&
+                           incoming().collegeId == existing().collegeId &&
+                           incoming().examId == existing().examId &&
+                           incoming().uploadedByUid == existing().uploadedByUid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'docType', 'documentName', 'sourceLabel', 'storagePath', 'downloadUrl',
+                             'extractionStatus', 'extractedPreviewText', 'published',
+                             'collegeAdminUids', 'updatedAt'
+                           ]);
+
+          allow delete: if canManageCollege(collegeId) && isValidId(docId);
+        }
+
+        match /syllabusNodes/{nodeId} {
+          allow get: if isValidId(nodeId) && isSignedIn() && (
+            canManageCollege(collegeId) ||
+            (isActiveCollegeMember(collegeId) && existing().published == true)
+          );
+          allow list: if isSignedIn() && (
+            request.auth.uid in existing().collegeAdminUids ||
+            (existing().published == true && isActiveCollegeMember(collegeId))
+          );
+
+          allow create: if canManageCollege(collegeId) &&
+                           isValidId(nodeId) &&
+                           incoming().keys().hasAll([
+                             'collegeId', 'examId', 'subjectId', 'subjectName', 'chapterTitle',
+                             'topicTitle', 'difficulty', 'estimatedMinutes', 'orderIndex',
+                             'verified', 'published', 'mappedTmQuestionIds', 'collegeAdminUids',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'collegeId', 'examId', 'subjectId', 'subjectName', 'chapterTitle',
+                             'topicTitle', 'subtopicTitle', 'difficulty', 'estimatedMinutes',
+                             'orderIndex', 'sourceDocId', 'verified', 'published',
+                             'mappedTmQuestionIds', 'collegeAdminUids', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidCollegeSyllabusNode(incoming(), collegeId, examId) &&
+                           isValidCreateTimestamps(incoming());
+
+          allow update: if canManageCollege(collegeId) &&
+                           isValidId(nodeId) &&
+                           isValidCollegeSyllabusNode(incoming(), collegeId, examId) &&
+                           isValidUpdateTimestamps(incoming()) &&
+                           incoming().collegeId == existing().collegeId &&
+                           incoming().examId == existing().examId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'subjectId', 'subjectName', 'chapterTitle', 'topicTitle', 'subtopicTitle',
+                             'difficulty', 'estimatedMinutes', 'orderIndex', 'sourceDocId',
+                             'verified', 'published', 'mappedTmQuestionIds', 'collegeAdminUids', 'updatedAt'
+                           ]);
+
+          allow delete: if canManageCollege(collegeId) && isValidId(nodeId);
+        }
+
+        match /practiceTests/{testId} {
+          allow get: if isValidId(testId) && isSignedIn() && (
+            canManageCollege(collegeId) ||
+            (isActiveCollegeMember(collegeId) && existing().published == true)
+          );
+          allow list: if isSignedIn() && (
+            request.auth.uid in existing().collegeAdminUids ||
+            (existing().published == true && isActiveCollegeMember(collegeId))
+          );
+
+          allow create: if canManageCollege(collegeId) &&
+                           isValidId(testId) &&
+                           incoming().keys().hasAll([
+                             'collegeId', 'examId', 'title', 'subjectName', 'durationMinutes',
+                             'totalMarks', 'questionIds', 'published', 'collegeAdminUids',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'collegeId', 'examId', 'title', 'subjectName', 'durationMinutes',
+                             'totalMarks', 'questionIds', 'published', 'collegeAdminUids',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidCollegePracticeTest(incoming(), collegeId, examId) &&
+                           isValidCreateTimestamps(incoming());
+
+          allow update: if canManageCollege(collegeId) &&
+                           isValidId(testId) &&
+                           isValidCollegePracticeTest(incoming(), collegeId, examId) &&
+                           isValidUpdateTimestamps(incoming()) &&
+                           incoming().collegeId == existing().collegeId &&
+                           incoming().examId == existing().examId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'subjectName', 'durationMinutes', 'totalMarks',
+                             'questionIds', 'published', 'collegeAdminUids', 'updatedAt'
+                           ]);
+
+          allow delete: if canManageCollege(collegeId) && isValidId(testId);
+        }
+      }
+
+      // Per-college student progress summaries
+      match /studentProgress/{studentUid} {
+        allow get: if isValidId(studentUid) && (isOwner(studentUid) || canManageCollege(collegeId));
+        allow list: if isSignedIn() && request.auth.uid in existing().collegeAdminUids;
+
+        allow create: if isOwner(studentUid) &&
+                         isValidId(studentUid) &&
+                         isActiveCollegeMember(collegeId) &&
+                         incoming().keys().hasAll([
+                           'studentUid', 'studentName', 'academicYearId', 'batchId',
+                           'completedTopicsCount', 'totalTopicsCount', 'completedQuestionsCount',
+                           'writtenAnswersCount', 'studyMinutesLogged', 'collegeAdminUids',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'studentUid', 'studentName', 'academicYearId', 'batchId',
+                           'completedTopicsCount', 'totalTopicsCount', 'completedQuestionsCount',
+                           'writtenAnswersCount', 'studyMinutesLogged', 'collegeAdminUids',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCollegeStudentProgress(incoming(), studentUid) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(studentUid) &&
+                         isValidId(studentUid) &&
+                         isActiveCollegeMember(collegeId) &&
+                         isValidCollegeStudentProgress(incoming(), studentUid) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().studentUid == existing().studentUid &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'studentName', 'academicYearId', 'batchId', 'completedTopicsCount',
+                           'totalTopicsCount', 'completedQuestionsCount', 'writtenAnswersCount',
+                           'studyMinutesLogged', 'collegeAdminUids', 'updatedAt'
+                         ]);
+      }
+
+      // Handwritten Answer Submissions under College
+      match /answerSubmissions/{submissionId} {
+        allow get: if isValidId(submissionId) && isSignedIn() && (
+          existing().studentUid == request.auth.uid ||
+          canManageCollege(collegeId)
+        );
+        allow list: if isSignedIn() && (
+          existing().studentUid == request.auth.uid ||
+          request.auth.uid in existing().collegeAdminUids
+        );
+
+        allow create: if isSignedIn() &&
+                         isValidId(submissionId) &&
+                         incoming().studentUid == request.auth.uid &&
+                         isActiveCollegeMember(collegeId) &&
+                         incoming().status in ['DRAFT', 'SUBMITTED'] &&
+                         !('humanEvaluation' in incoming()) &&
+                         incoming().keys().hasAll([
+                           'studentUid', 'studentName', 'collegeId', 'examId', 'subjectId',
+                           'subjectName', 'chapterTitle', 'questionId', 'questionText',
+                           'questionType', 'maxMarks', 'status', 'pages', 'studentNotes',
+                           'collegeAdminUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'studentUid', 'studentName', 'studentEmail', 'collegeId', 'examId',
+                           'subjectId', 'subjectName', 'chapterId', 'chapterTitle', 'topicTitle',
+                           'questionId', 'questionText', 'questionType', 'maxMarks', 'status',
+                           'pages', 'aiEvaluation', 'studentNotes', 'submittedAtEpochMs',
+                           'collegeAdminUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAnswerSubmission(incoming(), collegeId) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(submissionId) &&
+                         isValidAnswerSubmission(incoming(), collegeId) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().studentUid == existing().studentUid &&
+                         incoming().collegeId == existing().collegeId &&
+                         incoming().questionId == existing().questionId &&
+                         (
+                           // Tier 1: College Admin / Evaluator can update status and humanEvaluation
+                           (
+                             canManageCollege(collegeId) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'status', 'humanEvaluation', 'aiEvaluation', 'collegeAdminUids', 'updatedAt'
+                             ])
+                           ) ||
+                           // Tier 2: Student owner (blocked once EVALUATED; cannot touch humanEvaluation or set EVALUATED/UNDER_EVALUATION)
+                           (
+                             existing().studentUid == request.auth.uid &&
+                             existing().status != 'EVALUATED' &&
+                             incoming().status in ['DRAFT', 'SUBMITTED', 'AI_FEEDBACK_AVAILABLE'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'pages', 'status', 'aiEvaluation', 'studentNotes',
+                               'submittedAtEpochMs', 'updatedAt'
+                             ])
+                           )
+                         );
+
+        allow delete: if isSignedIn() && isValidId(submissionId) && (
+          canManageCollege(collegeId) ||
+          (existing().studentUid == request.auth.uid && existing().status == 'DRAFT')
+        );
       }
     }
   }

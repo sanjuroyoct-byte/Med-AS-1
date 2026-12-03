@@ -2,7 +2,11 @@ package com.example.di
 
 import android.content.Context
 import android.util.Log
+import com.example.data.ai.HandwrittenAiEvaluator
 import com.example.data.ai.SmartExamNoteGenerator
+import com.example.data.college.CollegeExamRepository
+import com.example.data.college.HandwrittenAnswerRepository
+import com.example.data.college.SyllabusImportParser
 import com.example.data.importer.TmQuestionBankImporter
 import com.example.data.local.MedAsDatabase
 import com.example.data.preferences.StudentPreferencesDataStore
@@ -50,6 +54,22 @@ class AppContainer(context: Context) {
                 }
             }
         }
+    }
+
+    val syllabusImportParser: SyllabusImportParser by lazy {
+        SyllabusImportParser(appContext)
+    }
+
+    val handwrittenAiEvaluator: HandwrittenAiEvaluator by lazy {
+        HandwrittenAiEvaluator(appContext)
+    }
+
+    val collegeExamRepository: CollegeExamRepository by lazy {
+        CollegeExamRepository(appContext)
+    }
+
+    val handwrittenAnswerRepository: HandwrittenAnswerRepository by lazy {
+        HandwrittenAnswerRepository(appContext)
     }
 
     private companion object {
