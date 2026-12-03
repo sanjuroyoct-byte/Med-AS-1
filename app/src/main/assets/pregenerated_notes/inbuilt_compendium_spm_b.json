@@ -1,0 +1,517 @@
+{
+  "subjectId": "subj_psm",
+  "entries": [
+    {
+      "id": "spm_communicable_bacterial_tb_leprosy_cholera",
+      "chapterTitles": [
+        "Epidemiology of Communicable Diseases",
+        "Health Programmes in India"
+      ],
+      "keywords": [
+        "leprosy",
+        "lepromin",
+        "nlep",
+        "sparsh",
+        "tuberculosis",
+        "mantoux",
+        "dots",
+        "ntep",
+        "nikshay",
+        "diarrhoea",
+        "diarrhea",
+        "oral rehydration",
+        "cholera",
+        "john snow",
+        "typhoid",
+        "tetanus",
+        "neonatal tetanus",
+        "food poisoning",
+        "surface infections",
+        "nosocomial",
+        "hospital acquired",
+        "hookworm",
+        "hook worm",
+        "chandler",
+        "monday morning fever",
+        "safe strategy",
+        "bcg"
+      ],
+      "level1Understand": "Bacterial public health classics center on breaking transmission chains cleanly: TB & Leprosy use standardized multi-drug therapy (NTEP 2HRZE/4HRE + Nikshay Poshan nutrition support; NLEP 12m MB vs 6m PB MDT preventing resistance + Sparsh stigma elimination); Acute Diarrhea & Cholera kill via dehydration and are saved immediately by Low-Osmolarity ORS (245 mOsm/L — sodium-glucose cotransport still works!) and Doxycycline for severe cholera; and John Snow proved cholera's waterborne spread by shutting the Broad Street pump.",
+      "level2Learn": "Leprosy: M. leprae (acid-fast, footpad mouse/armadillo, IP 3–5 yrs); Classifications: Ridley-Jopling (TT, BT, BB, BL, LL), Indian, WHO (PB <=5 lesions/0–1 nerve vs MB >=6 lesions/+ve slit skin smear). MDT: MB (12m: Rifampicin 600mg + Clofazimine 300mg monthly; Dapsone 100 + Clofazimine 50 daily) & PB (6m: Rifampicin + Dapsone). Lepromin test (Mitsuda 21d -> prognostic CMI index, NOT diagnostic!). NLEP + Sparsh campaign. Pulmonary TB & NTEP: AFB sputum / CBNAAT (TrueNat -> Rifampicin resistance); Mantoux (0.1 mL 5 TU PPD intradermal -> >10 mm read at 48–72h = infection, NOT active disease!); BCG (Danish 1331, 0.1 mL ID left deltoid — prevents severe meningeal/miliary TB); Rx DOTS 2HRZE + 4HRE (daily fixed-dose); Nikshay Poshan Yojana (nutrition DBTs), Ni-kshay portal, BPaLM for MDR. Diarrhoea & Cholera: WHO Low-Osmolarity ORS (245 mOsm/L: Na 75, Glucose 75, K 20, Cl 65, Citrate 10) + Zinc 20 mg x 14d. Cholera (Vibrio cholerae O1 El Tor/O139 -> rice-water stools, severe dehydration -> Ringers Lactate + Doxycycline 300 mg single dose); John Snow Broad Street pump epidemiological classic. Typhoid (S. typhi — BASU carriers -> Widal, Typhi-Vi/TCV conjugate). Tetanus (Cl. tetani -> Elimination <1/1000 LB via 2 Td antenatal + 5 Cleans at delivery + DPT). Hookworm (Ancylostoma/Necator -> Chandler's index >=300 eggs/g feces = endemic; footwear + Albendazole). Food poisoning (Staph <6h pre-formed vs Cl. botulinum/Salmonella 12–24h). Nosocomial infections (CAUTI, VAP, SSI -> Hand hygiene 5 moments, bundle care). Internationally notifiable: Yellow fever, Plague, Cholera (plus Smallpox/Polio under IHR).",
+      "examSections": [
+        {
+          "heading": "Leprosy (NLEP / Lepromin) & Pulmonary TB (NTEP / DOTS / Mantoux / BCG)",
+          "summary": "PB vs MB MDT regimens, CBNAAT algorithm & Nikshay Poshan Yojana.",
+          "bulletPoints": [
+            "Leprosy: Ridley-Jopling (TT–LL) & WHO PB (<=5 skin lesions -> 6 mo Rifampicin+Dapsone) vs MB (>=6 lesions or +ve SSS -> 12 mo Rif+Dap+Clofazimine). Lepromin test measures cell-mediated immunity (prognosis, NOT diagnosis). NLEP Sparsh = eliminate stigma.",
+            "TB & NTEP: Cough >=2 wks -> 2 Sputum smears + CBNAAT (detects MTB & Rifampicin resistance). Daily FDC: 2HRZE + 4HRE. Mantoux (1–2 TU/5 TU PPD, induration >=10 mm at 48–72h). BCG protects children from TBM/miliary TB. Nikshay Poshan Yojana gives monthly nutritional cash benefit."
+          ],
+          "keyTerms": [
+            "PB 6m vs MB 12m MDT",
+            "Lepromin = Prognosis only",
+            "CBNAAT + 2HRZE/4HRE + Nikshay"
+          ]
+        },
+        {
+          "heading": "Cholera, ORT, Typhoid, Tetanus, Hookworm, Food Poisoning & Nosocomial",
+          "summary": "245 mOsm/L ORS, John Snow, Chandler's index, 5 Cleans & Hand Hygiene.",
+          "bulletPoints": [
+            "Diarrhea & Cholera: WHO Reduced-osmolarity ORS (245 mOsm/L) + Zinc 20 mg (14d) + continued feeding. Cholera outbreak control: RL IV + Doxycycline + Chlorination + Isolate/Disinfect stools. John Snow's 1854 Broad Street spot map proved waterborne transmission.",
+            "Typhoid (blood culture week 1 -> Widal week 2 -> sanitary barrier + TCV) & Neonatal Tetanus Elimination (<1/1000 LB via antenatal Td + '5 Cleans' delivery).",
+            "Hookworm (Chandler's index >300 eggs/g -> mass Albendazole + RCA latrines + shoes); Food Poisoning (Staph aureus 1–6h heat-stable vs Salmonella 12–36h); Nosocomial prevention (WHO 5 Moments of Hand Hygiene + BMW)."
+          ],
+          "keyTerms": [
+            "Low-Osmolarity ORS 245",
+            "5 Cleans (Neonatal Tetanus)",
+            "Chandler's Index >300"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "PB vs MB Leprosy MDT & Diarrhea ORS Composition",
+          "columns": [
+            "Parameter",
+            "Option A",
+            "Option B"
+          ],
+          "rows": [
+            [
+              "Leprosy WHO Regimen",
+              "PB (<=5 lesions): 6 mo Rifampicin + Dapsone",
+              "MB (>=6 / +ve smear): 12 mo Rif + Dap + Clofazimine"
+            ],
+            [
+              "WHO ORS (245 mOsm/L)",
+              "NaCl 2.6 g + Glucose 13.5 g (Na 75 mmol/L)",
+              "KCl 1.5 g + Trisodium citrate 2.9 g (Zinc 20mg x 14d)"
+            ],
+            [
+              "Tetanus vs Hookworm",
+              "Antenatal Td + 5 Cleans + Clean cord",
+              "Footwear + Sanitation + Albendazole (Chandler's index)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "NTEP Tuberculosis & Cholera Outbreak Algorithms",
+        "steps": [
+          {
+            "label": "Cough >2 wks / Acute Rice-Water Stool",
+            "detail": "Sputum AFB + CBNAAT (TB) | Hanging drop + Ringer's Lactate (Cholera)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Standardized Therapy",
+            "detail": "Daily 2HRZE/4HRE + Nikshay | Reduced ORS (245) + Zinc / Doxycycline",
+            "role": "TREATMENT"
+          },
+          {
+            "label": "Outbreak & Stigma Control",
+            "detail": "John Snow Spot Map + Chlorination | Sparsh NLEP Contact Tracing",
+            "role": "PATHOLOGY"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "NTEP TB Algorithm & WHO Reduced-Osmolarity ORS Mechanism",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Presumptive TB -> CBNAAT -> 2HRZE/4HRE + Na+-Glucose SGLT1 cotransport saving cholera lives.",
+          "diagramType": "CLINICAL_ALGORITHM",
+          "nodes": [
+            {
+              "id": "cb1",
+              "label": "TB / Leprosy Screening",
+              "sublabel": "CBNAAT + Mantoux (TB) | Slit Skin Smear + MDT (Leprosy)",
+              "groupOrLayer": "Chronic Bacterial",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "cb2",
+              "label": "Cholera / Diarrhea (SGLT1 Cotransport)",
+              "sublabel": "245 mOsm/L ORS + Zinc 20 mg + Doxycycline (Cholera)",
+              "groupOrLayer": "Acute Outbreak",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "cb3",
+              "label": "Surveillance & Prevention",
+              "sublabel": "Nikshay Poshan, John Snow Spot Map, 5 Cleans, 5 Hand Moments",
+              "groupOrLayer": "Community Control",
+              "role": "ANATOMY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "cb1",
+              "toId": "cb2",
+              "arrowLabel": "Control tiers"
+            },
+            {
+              "fromId": "cb2",
+              "toId": "cb3",
+              "arrowLabel": "Epidemic block"
+            }
+          ],
+          "legendItems": [
+            "Blue: Diagnostic triage",
+            "Purple: MDT / ORS",
+            "Teal: Surveillance"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Lepromin test is NEVER used to diagnose leprosy — it is negative in LL (anergy) and positive in TT, telling only CMI & prognosis!",
+        "In WHO Reduced-Osmolarity ORS (245 mOsm/L), Na+ and Glucose sit at an exact equimolar 75:75 mmol/L ratio to maximize intestinal SGLT1 water absorption."
+      ]
+    },
+    {
+      "id": "spm_communicable_vector_viral",
+      "chapterTitles": [
+        "Epidemiology of Communicable Diseases",
+        "Health Programmes in India",
+        "Miscellaneous"
+      ],
+      "keywords": [
+        "vector borne",
+        "malaria",
+        "malarial indices",
+        "mosquirix",
+        "nvbdcp",
+        "rabies",
+        "dengue",
+        "dengvaxia",
+        "chikungunya",
+        "japanese encephalitis",
+        "kfd",
+        "arboviral",
+        "leptospirosis",
+        "weil",
+        "influenza",
+        "swine flu",
+        "poliomyelitis",
+        "acute flaccid paralysis",
+        "pulse polio",
+        "opv",
+        "ipv",
+        "hepatitis b",
+        "lymphatic filariasis",
+        "filarial indices",
+        "sti",
+        "sexually transmitted",
+        "aids",
+        "nacp",
+        "hiv-tb",
+        "suraksha clinic",
+        "measles",
+        "congenital rubella",
+        "chickenpox",
+        "small pox",
+        "blocked flea",
+        "zoonoses",
+        "internationally notifiable",
+        "dpt vaccine",
+        "mission indradhanush",
+        "transovarian",
+        "mission indradanush"
+      ],
+      "level1Understand": "Vector-borne & viral infections follow strict ecological targets: Malaria tracks Parasite Incidence (API) & Spleen Rate under NVBDCP (Chloroquine+Primaquine for vivax, ACT+Primaquine for falciparum); Filariasis uses annual Mass Drug Administration (DEC + Albendazole +/- Ivermectin); Dengue/Chikungunya/JE/KFD are arboviruses tackled by source reduction + vaccines; Rabies demands immediate wound washing + RIG + Essen ID/IM vaccination for Category III bites; HIV uses colour-coded STI Kits & Dolutegravir ART (treat TB first, start ART within 2 wks); and Polio is eradicated/controlled via OPV + fIPV.",
+      "level2Learn": "Malaria & NVBDCP (covers Malaria, Dengue, Chikungunya, JE, Kala-azar, Filariasis): Malarial indices (API = confirmed cases/1000 pop/yr -> target <1; ABER >=10%; SPR; Spleen rate). Rx: Pv (CQ 3d + PQ 14d), Pf (ACT 3d + PQ 0.75 mg/kg single day). Mosquirix (RTS,S/AS01 vaccine). Dengue (Aedes aegypti day-biter): Tourniquet test, Plasma leakage/Hct >20% rise, fluid resuscitation + platelet if <10k/bleeding; Dengvaxia (seropositive only). JE (Culex tritaeniorhynchus; pigs amplifier -> Live SA 14-14-2 vaccine). KFD (Haemaphysalis spinigera tick; monkeys; transovarian). Filariasis (W. bancrofti / Culex quinquefasciatus): Microfilaria rate, Filarial disease rate -> Annual MDA (DEC 6 mg/kg + Albendazole 400 mg). Blocked flea = Xenopsylla cheopis proventriculus blocked by Yersinia pestis (Plague). Rabies: Category I (lick intact -> wash), II (nibbles/scratches -> wash + Vaccine), III (transdermal/mucosa/bats -> Wash 15m soap+water + RIG infiltrate + Essen 0,3,7,14,28 IM or Updated Thai Red Cross 2-site ID 0,3,7,28). STI/HIV & NACP: Syndromic Kits 1–7 (Grey urethral, Green vaginitis, White/Blue genital ulcer, Red bubo, Yellow PID); NACO HIV ART (TLD = Tenofovir+Lamivudine+Dolutegravir regardless of CD4; HIV-TB = ATT first, ART within 2 wks); Suraksha clinic. Polio: AFP surveillance (<15y flaccid paralysis -> 2 stool samples <14d apart within 24–48h -> OPV bivalent + fIPV). Measles (Koplik spots, SSPE -> 9m & 16–24m MR; Vit A prophylaxis) & Congenital Rubella Triad (Cataract, Deafness, PDA). Chickenpox (pleomorphic dew-drop vesicles, centripetal) vs Smallpox (monomorphic centrifugal). Hep B (0,6,10,14w + birth dose; HBIg+vaccine for needle stick). Influenza (Oseltamivir for H1N1/Avian). Leptospirosis (Weil's jaundice + AKI -> Doxycycline/Penicillin). Zoonoses: Direct, Cyclo, Meta, Sapro. Transovarian (tick -> eggs, e.g., KFD/Rickettsia) vs Transstadial (larva -> nymph -> adult).",
+      "examSections": [
+        {
+          "heading": "Vector-Borne (Malaria, Dengue, Filariasis, JE, KFD, Plague) & Zoonoses (Rabies, Lepto)",
+          "summary": "API/Filarial indices, ACT/MDA, RIG+Essen Category III Rabies & Blocked Flea.",
+          "bulletPoints": [
+            "NVBDCP & Malaria: Covers 6 VBDs; Indices = API (goal <1/1000), ABER (>=10%), Infant parasite rate. Rx: Pv (CQ+PQ 14d), Pf (ACT + single-dose PQ). Mosquirix RTS,S vaccine.",
+            "Dengue (Aedes; Plasma leakage monitoring, NO NSAIDs/aspirin; Dengvaxia); Filariasis (Culex; nocturnal Mf smear + MDA DEC+Albendazole); JE (Culex + Pigs; SA 14-14-2 vaccine); KFD (Tick -> Transovarian transmission; monkey deaths); Plague (Blocked flea Xenopsylla).",
+            "Rabies & Leptospirosis: Cat III bite = 15-min soap wash (NO suturing) + Wound-infiltrated RIG + Essen/Updated TRC ID vaccine. Leptospirosis (rat urine -> Weil's hepatorenal jaundice + conjunctival suffusion -> Doxycycline/Ceftriaxone)."
+          ],
+          "keyTerms": [
+            "API & ABER (Malaria)",
+            "MDA DEC + Albendazole",
+            "Cat III = Wash + RIG + Vaccine"
+          ]
+        },
+        {
+          "heading": "Viral Immunization (Polio, Measles/Rubella, Hep B, Chickenpox, Flu) & HIV/STI Syndromic Kits",
+          "summary": "AFP surveillance, OPV/fIPV, CRS triad, NACP colour kits & TLD ART.",
+          "bulletPoints": [
+            "Polio & Immunization: AFP (<15y, 2 stools within 14d), Pulse Polio (bOPV) + fIPV (6 & 14 wks). Measles (Koplik, MR 9m & 16–24m + Vit A); Congenital Rubella (Cataract, Sensorineural deafness, PDA). Chickenpox (centripetal pleomorphic) vs Smallpox (centrifugal). Hep B (0,6,10,14w); DPT (6,10,14w); Mission Indradhanush.",
+            "STI/HIV (NACP): 7 Syndromic Colour Kits (Grey=Urethral/Cervical, Green=Vaginitis, White=Non-herpetic Ulcer, Blue=Ulcer Penicillin-allergic, Red=Herpes, Yellow=PID, Black=Inguinal bubo). HIV-TB: Start ATT immediately, add TLD ART within 2 weeks; Suraksha clinics."
+          ],
+          "keyTerms": [
+            "AFP 2 Stool Protocol",
+            "STI Colour Kits 1–7",
+            "TLD ART + HIV-TB 2-week rule"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Chickenpox vs Smallpox & Rabies Wound Categories",
+          "columns": [
+            "Feature",
+            "Option A",
+            "Option B"
+          ],
+          "rows": [
+            [
+              "Rash Distribution",
+              "Chickenpox: Centripetal, Pleomorphic, Rapid scabs",
+              "Smallpox: Centrifugal, Monomorphic, Deep scars"
+            ],
+            [
+              "Rabies Cat II vs III",
+              "Cat II (Minor scratch): Wash + Vaccine only",
+              "Cat III (Transdermal/Mucosa): Wash + RIG + Vaccine"
+            ],
+            [
+              "Malaria Pv vs Pf Rx",
+              "P. vivax: Chloroquine 3d + Primaquine 14d",
+              "P. falciparum: ACT 3d + Primaquine Day 2 single dose"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Communicable Disease & HIV-TB Control Protocol",
+        "steps": [
+          {
+            "label": "Vector / Rabies / AFP Triage",
+            "detail": "Blood smear (API) | Cat III Wash+RIG | 2 Stools <14d (AFP)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Specific Regimen / Immunization",
+            "detail": "ACT/MDA (NVBDCP) | TLD + STI Kits (NACP) | bOPV+fIPV+MR",
+            "role": "TREATMENT"
+          },
+          {
+            "label": "Epidemiological Interrupt",
+            "detail": "IVCM Source Reduction, Contact Prophylaxis, Suraksha & Indradhanush",
+            "role": "ANATOMY"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Vector-Host Transmission Loops & Rabies Category III Care",
+          "category": "Epidemiology",
+          "caption": "Draw in Exam: Vector pairing (Anopheles-Malaria, Aedes-Dengue, Culex-JE/Filaria) + Rabies 3-step Cat III protocol.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "vv1",
+              "label": "Vector Diseases (NVBDCP)",
+              "sublabel": "Anopheles (Malaria) | Aedes (Dengue) | Culex (Filaria/JE) | Tick (KFD)",
+              "groupOrLayer": "6 Target VBDs",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "vv2",
+              "label": "Rabies Cat III & STI Kits 1–7",
+              "sublabel": "15m Soap Wash + RIG + Essen/TRC | NACO Kits + TLD ART",
+              "groupOrLayer": "Post-Exposure & STI",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "vv3",
+              "label": "Vaccine Shield (AFP / CRS / Hep B)",
+              "sublabel": "bOPV+fIPV, MR (9m/16m), Hep B Birth, Mission Indradhanush",
+              "groupOrLayer": "NIS / Elimination",
+              "role": "ANATOMY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "vv1",
+              "toId": "vv2",
+              "arrowLabel": "Control protocols"
+            },
+            {
+              "fromId": "vv2",
+              "toId": "vv3",
+              "arrowLabel": "Immunization"
+            }
+          ],
+          "legendItems": [
+            "Blue: Vector ecology",
+            "Purple: PEP / ART / Kits",
+            "Teal: National Immunization"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Never suture or cauterize a Category III Rabies bite wound immediately — wash with soap and running water for 15 minutes and infiltrate RIG into/around the wound.",
+        "Annual Blood Examination Rate (ABER) >= 10% validates that malaria surveillance (API) in a district is reliable rather than missing cases."
+      ]
+    },
+    {
+      "id": "spm_ncd_programmes",
+      "chapterTitles": [
+        "Epidemiology of Non Communicable Diseases",
+        "Health Programmes in India"
+      ],
+      "keywords": [
+        "diabetes mellitus",
+        "coronary heart disease",
+        "cancer",
+        "blindness",
+        "vision 2020",
+        "preventable blindness",
+        "rheumatic heart disease",
+        "jai vigyan",
+        "accidents",
+        "road traffic accidents",
+        "industrial accidents",
+        "hypertension",
+        "rule of halves",
+        "tracking of blood pressure",
+        "obesity",
+        "alcoholism",
+        "npcdcs",
+        "national cancer control",
+        "national rural health mission",
+        "nrhm",
+        "iodine deficiency disorders ( idd) programme",
+        "non communicable diseases",
+        "np ncd",
+        "np-ncd"
+      ],
+      "level1Understand": "Non-Communicable Diseases (NCDs) now drive India's top mortality through shared modifiable risks (tobacco, salt, sedentary obesity, alcohol) tackled under NP-NCD (formerly NPCDCS). High-yield exam anchors include Hypertension's 'Rule of Halves' (half are diagnosed, half treated, half controlled) & 'Tracking' (childhood BP percentiles persist into adulthood), Cancer screening (VIA/Pap for Cervix, CBE/Mammography for Breast, Visual inspection for Oral), Blindness (<3/60 in better eye -> Cataract #1 -> Vision 2020 Right to Sight), and RHD prevention via Jai Vigyan.",
+      "level2Learn": "Diabetes Mellitus (WHO criteria: FPG >=126 mg/dL, 2h-OGTT >=200 mg/dL, HbA1c >=6.5%; Primordial diet/exercise; Screening high-risk >30y). CHD: Modifiable (Smoking, HTN, Dyslipidemia, DM, Obesity) vs Non-modifiable (Age, Male, Genetics) -> Rose strategy (Population + High-risk). Hypertension: AHA (<120/80 Normal, 120–129 Elevated, 130–139 Stage 1, >=140/90 Stage 2); Rule of Halves (50% aware -> 50% treated -> 50% controlled = only 12.5% controlled!); Tracking of BP; DASH diet (<5g salt/d). Cancer: 7 CAUTION warning signs; Screening = Oral (visual inspection), Breast (CBE/Mammography 40+), Cervix (VIA 30–65y at PHC / Pap / HPV DNA); Population-based vs Hospital cancer registry. Blindness: WHO (<3/60 better eye or field <10°); NPCBVI (<3/60); Preventable vs Curable (Cataract 66% #1 curable); Vision 2020 ('The Right to Sight' — Cataract, Refractive errors, Childhood blindness, Corneal, Glaucoma, Diabetic Retinopathy). RHD & Jai Vigyan: Strep pharyngitis -> Jones criteria -> Benzathine Penicillin 1.2 MU IM q3–4w; Jai Vigyan mission established school RF/RHD registries & vaccines. Accidents & RTA: Haddon's matrix (Human + Vehicle + Environment before/during/after crash), Seatbelts/Helmets/Golden hour trauma care. Obesity: BMI >=25 Asia-Pacific (WHO >=30), WHR (>0.9 M / >0.85 F). Alcoholism: CAGE/AUDIT screening -> Detox + Disulfiram/Naltrexone. NRHM/NHM: ASHA, JSY, FRU, untied funds, Village Health Sanitation & Nutrition Committee.",
+      "examSections": [
+        {
+          "heading": "DM, CHD, Hypertension (Rule of Halves / Tracking) & Obesity / Alcoholism",
+          "summary": "Cardiometabolic cutoffs, Rose Population+High-Risk strategy & DASH lifestyle.",
+          "bulletPoints": [
+            "Hypertension: Rule of Halves (only ~12.5% of total hypertensives are adequately controlled); Tracking of BP (juvenile BP percentile predicts adult HTN); Rx DASH (<5g salt/d) + NP-NCD.",
+            "Diabetes & CHD: FPG >=126 / HbA1c >=6.5%. CHD risk = Smoking + LDL + HTN + DM -> Rose Population strategy (salt/trans-fat reduction) + High-risk screening >30 yrs.",
+            "Obesity (WHO BMI >=30, Asian >=25; Skinfold calipers/WHR) & Alcoholism (AUDIT/CAGE, psychosocial + Naltrexone/Acamprosate)."
+          ],
+          "keyTerms": [
+            "Rule of Halves (12.5%)",
+            "Tracking of BP",
+            "FPG >=126 / HbA1c >=6.5"
+          ]
+        },
+        {
+          "heading": "Cancer Screening, Blindness (Vision 2020), RHD (Jai Vigyan), RTA & NRHM / NPCDCS",
+          "summary": "CAUTION signs, VIA/CBE screening, Cataract #1, Benzathine Penicillin & NHM pillars.",
+          "bulletPoints": [
+            "Cancer & NPCDCS/NP-NCD: CAUTION warning signs; Screening = Oral (visual), Breast (CBE), Cervix (VIA every 5 yrs at PHC/HWC + HPV vaccine 9–14y). Registries: PBCR (incidence) vs HBCR (clinical audit).",
+            "Blindness & Vision 2020: <3/60 presenting acuity in better eye; Cataract is #1 curable cause; Trachoma/Vit A/Onchocerciasis = preventable. Vision 2020 priorities + DBCS/PHC integration.",
+            "RHD (Jai Vigyan): Streptococcal pharyngitis primary prevention (Oral Penicillin) + Secondary (IM Benzathine Penicillin every 3 wks). RTA: 4 E's (Engineering, Enforcement, Education, Emergency Golden Hour) + Seatbelt/Helmet; Industrial accidents = guards & PPE.",
+            "NRHM (2005 -> NHM): Strengthens rural subcenters/PHCs/FRUs via ASHA, JSY, Rogi Kalyan Samiti & IPHS."
+          ],
+          "keyTerms": [
+            "VIA Cervical Screening",
+            "Vision 2020 (<3/60)",
+            "Jai Vigyan & NRHM/NP-NCD"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "NP-NCD (NPCDCS) Cancer Screening & Blindness Classification",
+          "columns": [
+            "Program / Disease",
+            "Target Group & Tool",
+            "Action / Cutoff"
+          ],
+          "rows": [
+            [
+              "Cervical & Breast Ca",
+              "Women 30–65 yrs (PHC/HWC)",
+              "VIA + CBE every 5 yrs; Refer abnormal"
+            ],
+            [
+              "Hypertension / Diabetes",
+              "All adults >=30 yrs (CBAC form)",
+              "BP >=140/90 / FPG >=126 / RBS >=140"
+            ],
+            [
+              "WHO Blindness",
+              "Better eye with best/presenting correction",
+              "VA < 3/60 (or Visual field <10°)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "NP-NCD & Vision 2020 Community Funnel",
+        "steps": [
+          {
+            "label": "ASHA CBAC >30y Population Screening",
+            "detail": "Detect HTN, DM, Oral/Breast/Cervix warning signs early",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Confirm at PHC / HWC / DBCS",
+            "detail": "OGTT, BP series, VIA/Biopsy, Refraction/Slit-lamp",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Free Drugs + Tertiary Linkages",
+            "detail": "Amlodipine/Metformin, Benzathine Penicillin, IOL Cataract Surgery",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Hypertension Rule of Halves & NP-NCD Screening Matrix",
+          "category": "Epidemiology",
+          "caption": "Draw in Exam: Rule of Halves funnel (100% HTN -> 50% aware -> 25% treated -> 12.5% controlled) + 3-tier NCD screening.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "nc1",
+              "label": "Rule of Halves (Hypertension)",
+              "sublabel": "50% Diagnosed -> 25% Treated -> Only 12.5% Controlled",
+              "groupOrLayer": "Iceberg Parallel",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "nc2",
+              "label": "NP-NCD (>30 yrs Screening)",
+              "sublabel": "BP, RBS/FPG, Oral Visual, CBE Breast, VIA Cervix",
+              "groupOrLayer": "PHC / HWC",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "nc3",
+              "label": "Vision 2020 & Jai Vigyan (RHD)",
+              "sublabel": "<3/60 Cataract Surgery + Benzathine Penicillin prophylaxis",
+              "groupOrLayer": "Targeted Programs",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "nc1",
+              "toId": "nc2",
+              "arrowLabel": "Close gap via CBAC"
+            },
+            {
+              "fromId": "nc2",
+              "toId": "nc3",
+              "arrowLabel": "Specialty care"
+            }
+          ],
+          "legendItems": [
+            "Red: 12.5% control gap",
+            "Blue: >30y screening",
+            "Purple: Cataract & RHD"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Population-Based Cancer Registries (PBCR) tell true community incidence rates, whereas Hospital-Based Cancer Registries (HBCR) guide clinical treatment audits!",
+        "Asia-Pacific BMI cutoffs classify >=23 kg/m² as Overweight and >=25 kg/m² as Obese (lower than global >=25 / >=30 due to central adiposity risk)."
+      ]
+    }
+  ]
+}

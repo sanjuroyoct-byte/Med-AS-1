@@ -280,9 +280,9 @@ fun QuestionDetailScreen(
                                     )
                                     Text(
                                         text = if (data.cachedNotes.isEmpty()) {
-                                            "No pre-generated notes cached yet. Open to generate 3-level exam notes or add to your background preparation queue."
+                                            "Inbuilt 3-level MBBS answer & labelled diagrams are ready offline for ${suggestedMarks}M (and all 2M–15M formats). AI enhancement & PDF import are optional."
                                         } else {
-                                            "Instant offline notes ready for: ${data.cachedNotes.joinToString(", ") { "${it.marks}M (v${it.contentVersion})" }}. Opens immediately with zero wait."
+                                            "Inbuilt & saved offline notes ready (custom/verified: ${data.cachedNotes.joinToString(", ") { "${it.marks}M v${it.contentVersion}" }}). Opens immediately with zero wait."
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -301,7 +301,7 @@ fun QuestionDetailScreen(
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             if (data.cachedNotes.isEmpty()) {
-                                                "Open Smart Exam Notes (${suggestedMarks}M)"
+                                                "Open Inbuilt Notes & Diagrams (${suggestedMarks}M)"
                                             } else {
                                                 "Open Instant Notes (${suggestedMarks}M Offline)"
                                             }

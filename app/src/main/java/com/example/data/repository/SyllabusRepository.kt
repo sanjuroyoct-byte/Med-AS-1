@@ -28,6 +28,7 @@ import com.example.data.local.SubjectWithCountsRow
 import com.example.data.local.TimedExamAttemptEntity
 import com.example.data.local.TopicEntity
 import com.example.data.notes.FirebaseNoteAiBackend
+import com.example.data.notes.InbuiltSmartNoteProvider
 import com.example.data.notes.NoteAiBackend
 import com.example.data.notes.NotePreparationManager
 import com.example.data.notes.PreGeneratedNotesSeeder
@@ -100,7 +101,8 @@ class SyllabusRepository(
     aiBackend: NoteAiBackend = FirebaseNoteAiBackend(noteGenerator),
     private val notesSeeder: PreGeneratedNotesSeeder = PreGeneratedNotesSeeder(context, dao),
     private val prepManager: NotePreparationManager = NotePreparationManager(dao, aiBackend),
-    private val vivaAiGenerator: PracticalVivaAiGenerator = PracticalVivaAiGenerator()
+    private val vivaAiGenerator: PracticalVivaAiGenerator = PracticalVivaAiGenerator(),
+    private val inbuiltNoteProvider: InbuiltSmartNoteProvider = InbuiltSmartNoteProvider(context)
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -333,6 +335,50 @@ class SyllabusRepository(
     fun observeSmartNote(questionId: String, marks: Int): Flow<SmartExamNote?> =
         dao.observeSmartNote(questionId, marks).map { it?.toDomain() }
 
+    /**
+     * Resolves an immediate offline-ready 3-level SmartExamNote with diagrams for ANY question & marks option:
+     * 1. Saved READY_COMPLETE note in Room for the exact marks option.
+     * 2. Saved READY_COMPLETE note in Room for another marks option (scaled cleanly to [marksOption]).
+     * 3. Inbuilt textbook compendium / structured syllabus note (never triggers background AI automatically).
+     * Returns (note to display, true if from saved Room READY_COMPLETE cache else false if inbuilt).
+     */
+    fun resolveInstantSmartNote(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        cachedDbNotes: List<SmartExamNote>
+    ): Pair<SmartExamNote, Boolean> {
+        val exactReady = cachedDbNotes.firstOrNull {
+            it.marks == marksOption.marks && it.generationStatus == NoteGenerationStatus.READY_COMPLETE
+        }
+        if (exactReady != null) {
+            return exactReady to true
+        }
+
+        val anyReady = cachedDbNotes
+            .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE }
+            .sortedByDescending { it.marks }
+            .firstOrNull()
+        if (anyReady != null) {
+            val scaled = inbuiltNoteProvider.adaptNoteToMarks(anyReady, marksOption).copy(
+                isVerified = anyReady.isVerified,
+                contentVersion = anyReady.contentVersion,
+                hasVerifiedBackup = anyReady.hasVerifiedBackup,
+                generatedAtEpochMs = anyReady.generatedAtEpochMs
+            )
+            return scaled to true
+        }
+
+        val inbuilt = inbuiltNoteProvider.buildInbuiltNote(
+            question = question,
+            subjectName = subjectName,
+            chapterTitle = chapterTitle,
+            marksOption = marksOption
+        )
+        return inbuilt to false
+    }
+
     fun requestBackgroundCompletionIfNeeded(
         question: QuestionItem,
         subjectName: String,
@@ -504,8 +550,28 @@ class SyllabusRepository(
         subjectName: String
     ): Result<String> {
         val noteEntity = withContext(Dispatchers.IO) {
-            dao.getSmartNoteSync(questionId, marks)
-        } ?: return Result.failure(IllegalStateException("Generate the Smart Exam Note before rendering an illustration."))
+            val existing = dao.getSmartNoteSync(questionId, marks)
+            if (existing != null && existing.generationStatus == NoteGenerationStatus.READY_COMPLETE.name) {
+                existing
+            } else {
+                val qEntity = dao.getQuestionByIdSync(questionId)
+                if (qEntity != null) {
+                    val chapterTitle = dao.getChapterByIdSync(qEntity.chapterId)?.title ?: "Syllabus"
+                    val marksOption = ExamMarksOption.entries.firstOrNull { it.marks == marks } ?: ExamMarksOption.FIVE
+                    val inbuilt = inbuiltNoteProvider.buildInbuiltNote(
+                        question = qEntity.toDomain(),
+                        subjectName = subjectName,
+                        chapterTitle = chapterTitle,
+                        marksOption = marksOption
+                    )
+                    val materialized = inbuilt.toEntity(verifiedOverride = existing?.isVerified ?: false)
+                    dao.upsertSmartNote(materialized)
+                    materialized
+                } else {
+                    existing
+                }
+            }
+        } ?: return Result.failure(IllegalStateException("Question note could not be prepared for plate rendering."))
 
         val existingSpecs = decodeDiagrams(noteEntity.diagramsJson)
         val targetSpec = existingSpecs.firstOrNull { it.id == diagramId }
@@ -529,6 +595,24 @@ class SyllabusRepository(
             )
         }
         return Result.success(imagePath)
+    }
+
+    suspend fun toggleSmartNoteVerification(
+        note: SmartExamNote,
+        isVerified: Boolean
+    ) {
+        withContext(Dispatchers.IO) {
+            val existing = dao.getSmartNoteSync(note.questionId, note.marks)
+            if (existing == null || existing.generationStatus == NoteGenerationStatus.BASIC_PREPARED.name) {
+                dao.upsertSmartNote(note.toEntity(verifiedOverride = isVerified))
+            } else {
+                dao.updateSmartNoteVerified(existing.id, isVerified)
+            }
+            dao.updateQuestionAnswerStatus(
+                questionId = note.questionId,
+                status = if (isVerified) AnswerStatus.COMPLETED.name else AnswerStatus.AWAITING_VERIFICATION.name
+            )
+        }
     }
 
     suspend fun toggleSmartNoteVerification(
@@ -986,9 +1070,16 @@ class SyllabusRepository(
                 return@withContext Result.success(existing.id)
             }
             val cachedNote = dao.getSmartNotesForQuestionSyncOrNull(question.id)
-            val diagram = cachedNote?.let { decodeDiagrams(it.diagramsJson).firstOrNull() }
+                ?.takeIf { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
+            val resolvedNote = cachedNote?.toDomain() ?: inbuiltNoteProvider.buildInbuiltNote(
+                question = question,
+                subjectName = subjectName,
+                chapterTitle = chapterTitle,
+                marksOption = if (question.questionType == QuestionFormatType.LAQ) ExamMarksOption.TEN else ExamMarksOption.FIVE
+            )
+            val diagram = resolvedNote.diagrams.firstOrNull()
             val backText = customBack?.trim()?.takeIf { it.isNotBlank() }
-                ?: buildFlashcardBackFromNote(question, cachedNote)
+                ?: buildFlashcardBackFromDomainNote(resolvedNote)
 
             val id = "fc_${UUID.randomUUID().toString().take(8)}"
             val now = System.currentTimeMillis()
@@ -1198,17 +1289,30 @@ class SyllabusRepository(
                 throw IllegalArgumentException("Save at least one question to your Revision Book before exporting PDF.")
             }
             val questionsById = dao.getAllQuestionsSync().associateBy { it.id }
+            val chaptersById = dao.getAllChaptersSync().associateBy { it.id }
             val allNotes = dao.getAllSmartNotesSync().groupBy { it.questionId }
 
             val exportItems = entries.map { entry ->
                 val q = questionsById[entry.questionId]
                 val notesList = allNotes[entry.questionId].orEmpty()
-                val matchedNote = notesList.firstOrNull { it.marks == entry.marks } ?: notesList.firstOrNull()
-                val sections = matchedNote?.let { note ->
-                    runCatching {
-                        json.decodeFromString(ListSerializer(ExamNoteSection.serializer()), note.sectionsJson)
-                    }.getOrDefault(emptyList())
-                }.orEmpty().map { sec ->
+                    .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
+                val matchedEntity = notesList.firstOrNull { it.marks == entry.marks } ?: notesList.firstOrNull()
+                val resolvedNote = when {
+                    matchedEntity != null -> matchedEntity.toDomain()
+                    q != null -> {
+                        val marksOpt = ExamMarksOption.entries.firstOrNull { it.marks == entry.marks } ?: ExamMarksOption.FIVE
+                        val chTitle = chaptersById[q.chapterId]?.title ?: entry.chapterTitle
+                        inbuiltNoteProvider.buildInbuiltNote(
+                            question = q.toDomain(),
+                            subjectName = entry.subjectName,
+                            chapterTitle = chTitle,
+                            marksOption = marksOpt
+                        )
+                    }
+                    else -> null
+                }
+
+                val sections = resolvedNote?.sections.orEmpty().map { sec ->
                     RevisionBookExportSection(
                         heading = sec.heading,
                         summary = sec.summary,
@@ -1216,21 +1320,17 @@ class SyllabusRepository(
                         keyTerms = sec.keyTerms
                     )
                 }
-                val diagrams = matchedNote?.let { decodeDiagrams(it.diagramsJson) }.orEmpty()
-                val pearls = matchedNote?.let { note ->
-                    runCatching {
-                        json.decodeFromString(ListSerializer(String.serializer()), note.vivaPearlsJson)
-                    }.getOrDefault(emptyList())
-                }.orEmpty()
+                val diagrams = resolvedNote?.diagrams.orEmpty()
+                val pearls = resolvedNote?.vivaPearls.orEmpty()
 
                 RevisionBookExportItem(
                     originalQuestion = entry.originalQuestion,
                     subjectName = entry.subjectName,
                     chapterTitle = entry.chapterTitle,
                     starMark = q?.originalStarMark.orEmpty(),
-                    marks = matchedNote?.marks ?: entry.marks,
+                    marks = resolvedNote?.marks ?: entry.marks,
                     personalNotes = entry.personalNotes,
-                    level1Summary = matchedNote?.level1Understand.orEmpty(),
+                    level1Summary = resolvedNote?.level1Understand.orEmpty(),
                     sections = sections,
                     diagramTitles = diagrams.map { "${it.title} (${it.category})" },
                     vivaPearls = pearls
@@ -1345,23 +1445,36 @@ class SyllabusRepository(
         questionId: String,
         marks: Int
     ): MockExamRubric = withContext(Dispatchers.IO) {
-        val cached = dao.getSmartNoteSync(questionId, marks)
-            ?: dao.getSmartNotesForQuestionSyncOrNull(questionId)
-        if (cached != null && (cached.generationStatus == NoteGenerationStatus.READY_COMPLETE.name ||
-                    cached.generationStatus == NoteGenerationStatus.BASIC_PREPARED.name)
-        ) {
-            val headings = runCatching {
-                json.decodeFromString(ListSerializer(ExamNoteSection.serializer()), cached.sectionsJson)
-            }.getOrDefault(emptyList()).map { it.heading }.filter { it.isNotBlank() }
-
-            val diagrams = decodeDiagrams(cached.diagramsJson).map {
-                "${it.title} (${it.category})"
+        val cached = (dao.getSmartNoteSync(questionId, marks)
+            ?: dao.getSmartNotesForQuestionSyncOrNull(questionId))
+            ?.takeIf { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
+        val resolvedNote = if (cached != null) {
+            cached.toDomain()
+        } else {
+            val qEntity = dao.getQuestionByIdSync(questionId)
+            if (qEntity != null) {
+                val subjName = dao.getSubjectByIdSync(qEntity.subjectId)?.name ?: "MBBS"
+                val chTitle = dao.getChapterByIdSync(qEntity.chapterId)?.title ?: "Syllabus"
+                val marksOpt = ExamMarksOption.entries.firstOrNull { it.marks == marks } ?: ExamMarksOption.FIVE
+                inbuiltNoteProvider.buildInbuiltNote(
+                    question = qEntity.toDomain(),
+                    subjectName = subjName,
+                    chapterTitle = chTitle,
+                    marksOption = marksOpt
+                )
+            } else {
+                null
             }
+        }
+
+        if (resolvedNote != null) {
+            val headings = resolvedNote.sections.map { it.heading }.filter { it.isNotBlank() }
+            val diagrams = resolvedNote.diagrams.map { "${it.title} (${it.category})" }
             MockExamRubric(
                 questionId = questionId,
                 expectedHeadings = headings.ifEmpty { defaultMbbsRubricHeadings(marks) },
                 expectedDiagrams = diagrams,
-                quickSummary = cached.level1Understand.ifBlank { cached.level2Learn },
+                quickSummary = resolvedNote.level1Understand.ifBlank { resolvedNote.level2Learn },
                 hasCachedNote = true
             )
         } else {
@@ -1436,30 +1549,64 @@ class SyllabusRepository(
             ?: getSmartNoteSync(questionId, 2)
     }
 
-    private fun buildFlashcardBackFromNote(
-        question: QuestionItem,
-        note: SmartExamNoteEntity?
-    ): String {
-        if (note == null) {
-            return buildString {
-                append("${question.importanceLabel} (${question.questionType.label}). ")
-                if (!question.remarks.isNullOrBlank()) append(question.remarks).append(" ")
-                append("Open Smart Exam Notes to generate and cache complete Level 1–3 notes for this card.")
-            }
-        }
-        val sections = runCatching {
-            json.decodeFromString(ListSerializer(ExamNoteSection.serializer()), note.sectionsJson)
-        }.getOrDefault(emptyList())
+    private fun buildFlashcardBackFromDomainNote(note: SmartExamNote): String {
         return buildString {
             if (note.level1Understand.isNotBlank()) {
                 append(note.level1Understand.trim())
             }
-            sections.take(3).forEach { sec ->
+            note.sections.take(3).forEach { sec ->
                 append("\n\n• ").append(sec.heading).append(": ")
                 append(sec.summary.ifBlank { sec.bulletPoints.firstOrNull().orEmpty() })
             }
         }.trim().ifBlank { note.level2Learn }
     }
+
+    private fun QuestionEntity.toDomain() = QuestionItem(
+        id = id,
+        subjectId = subjectId,
+        chapterId = chapterId,
+        topicId = topicId,
+        importBatchId = importBatchId,
+        sourceType = runCatching { QuestionSourceType.valueOf(sourceType) }.getOrDefault(QuestionSourceType.TM_ORIGINAL),
+        originalText = originalText,
+        questionType = runCatching { QuestionFormatType.valueOf(questionType) }.getOrDefault(QuestionFormatType.SAQ_VSAQ),
+        starCount = starCount,
+        originalStarMark = originalStarMark,
+        importanceLabel = importanceLabel,
+        marksHint = marksHint,
+        remarks = remarks,
+        categoryTags = categoryTags.split('|').filter { it.isNotBlank() },
+        sourcePage = sourcePage,
+        orderIndex = orderIndex,
+        answerStatus = runCatching { AnswerStatus.valueOf(answerStatus) }.getOrDefault(AnswerStatus.PENDING),
+        isBookmarked = isBookmarked,
+        linkedCount = 0,
+        isAsramFirstInternal = isAsramFirstInternal,
+        hasCachedNote = false
+    )
+
+    private fun SmartExamNote.toEntity(verifiedOverride: Boolean = isVerified) = SmartExamNoteEntity(
+        id = id,
+        questionId = questionId,
+        marks = marks,
+        level1Understand = level1Understand,
+        level2Learn = level2Learn,
+        sectionsJson = json.encodeToString(ListSerializer(ExamNoteSection.serializer()), sections),
+        comparisonTablesJson = json.encodeToString(ListSerializer(ComparisonTable.serializer()), comparisonTables),
+        flowchartJson = flowchart?.let { json.encodeToString(FlowchartBlock.serializer(), it) },
+        diagramsJson = json.encodeToString(ListSerializer(MedicalDiagramSpec.serializer()), diagrams),
+        vivaPearlsJson = json.encodeToString(ListSerializer(String.serializer()), vivaPearls),
+        isVerified = verifiedOverride,
+        generatedAtEpochMs = System.currentTimeMillis(),
+        originalQuestion = originalQuestion,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        diagramRefsJson = json.encodeToString(ListSerializer(String.serializer()), diagrams.map { it.id }),
+        contentVersion = contentVersion,
+        generationStatus = NoteGenerationStatus.READY_COMPLETE.name,
+        lastError = null,
+        verifiedBackupJson = null
+    )
 
     private fun StudyPlanTaskEntity.toDomain() = StudyPlanTask(
         id = id,

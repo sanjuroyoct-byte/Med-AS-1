@@ -1,0 +1,988 @@
+{
+  "subjectId": "subj_ophth",
+  "entries": [
+    {
+      "id": "ophth_squint_motility",
+      "chapterTitles": [
+        "Disorders of Ocular Motility",
+        "Neuro-Ophthalmology"
+      ],
+      "keywords": [
+        "squint",
+        "paralytic squint",
+        "concomitant squint",
+        "orthophoria",
+        "heterophoria",
+        "heterotropia",
+        "cover test",
+        "hirshberg",
+        "diplopia"
+      ],
+      "level1Understand": "Orthophoria is perfect resting alignment; Heterophoria is a hidden squint masked by fusion; Heterotropia is a manifest squint. Concomitant squint (childhood) maintains an EQUAL angle in every gaze with suppression (no double vision), whereas Paralytic squint (nerve palsy) worsens toward the weak muscle with Secondary > Primary deviation and sudden diplopia.",
+      "level2Learn": "Hirschberg test: corneal light reflex decentration of 1 mm = 7° (15 PD), pupillary margin = 15° (30 PD), limbus = 45°. Cover-Uncover test separates tropia (uncovered eye shifts on covering fixing eye) from phoria (covered eye snaps back when uncovered). Concomitant: Primary = Secondary deviation, full EOM, amblyopia common. Paralytic: Secondary > Primary deviation (Hering's law), restricted gaze, diplopia + compensatory head turn.",
+      "examSections": [
+        {
+          "heading": "Orthophoria, Heterophoria & Concomitant vs Paralytic Squint",
+          "summary": "Key definitions & strabismus differentiators.",
+          "bulletPoints": [
+            "Concomitant squint: Constant angle in all gazes, Primary = Secondary deviation, full motility, NO diplopia (suppression/amblyopia).",
+            "Paralytic squint: Angle largest in gaze of weak muscle, Secondary > Primary deviation (Hering's law), limited motility, diplopia + head tilt."
+          ],
+          "keyTerms": [
+            "Secondary > Primary",
+            "Hering's law",
+            "Suppression vs Diplopia"
+          ]
+        },
+        {
+          "heading": "Hirschberg & Cover Tests",
+          "summary": "Essential clinical squint measurements.",
+          "bulletPoints": [
+            "Hirschberg: 1 mm = 7° (15 PD); pupil edge = 15°; mid-iris = 30°; limbus = 45°.",
+            "Cover-Uncover test detects manifest tropia; Alternate cover test uncovers latent phoria."
+          ],
+          "keyTerms": [
+            "15° Pupil / 45° Limbus",
+            "Cover-uncover"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Concomitant vs Paralytic Squint",
+          "columns": [
+            "Feature",
+            "Concomitant",
+            "Paralytic"
+          ],
+          "rows": [
+            [
+              "Angle in Gazes",
+              "Constant in all directions",
+              "Increases in weak muscle's field"
+            ],
+            [
+              "Primary vs Secondary",
+              "Primary = Secondary",
+              "Secondary > Primary"
+            ],
+            [
+              "Diplopia & Head Posture",
+              "Absent (Suppression)",
+              "Present + Compensatory tilt"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Bedside Squint Evaluation",
+        "steps": [
+          {
+            "label": "Hirschberg Reflex",
+            "detail": "Estimate tropia degrees (15°/30°/45°)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Cover-Uncover Test",
+            "detail": "Separate Tropia from Phoria",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "9-Gaze + Diplopia Chart",
+            "detail": "Concomitant (glasses/recess-resect) vs Paralytic (neuro workup)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Hirschberg Scale & Squint Differentiation",
+          "category": "Clinical Process",
+          "caption": "Draw in Exam: Corneal reflex displacement positions (0° central, 15° pupil margin, 30° mid-iris, 45° limbus).",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "sq1",
+              "label": "Central (0°)",
+              "sublabel": "Orthophoria / Latent phoria",
+              "groupOrLayer": "Baseline",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "sq2",
+              "label": "Hirschberg 15° / 30° / 45°",
+              "sublabel": "Pupil edge (30 PD) -> Limbus (90 PD)",
+              "groupOrLayer": "Tropia Magnitude",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "sq3",
+              "label": "Concomitant vs Paralytic",
+              "sublabel": "Equal gazes vs Restricted + Diplopia",
+              "groupOrLayer": "Etiology",
+              "role": "PATHOLOGY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "sq1",
+              "toId": "sq2",
+              "arrowLabel": "Manifest shift"
+            },
+            {
+              "fromId": "sq2",
+              "toId": "sq3",
+              "arrowLabel": "Check 9 gazes"
+            }
+          ],
+          "legendItems": [
+            "Teal: Ortho",
+            "Blue: Hirschberg steps",
+            "Red: Paralytic restriction"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Hering's law explains why Secondary deviation (fixing with the paretic eye) always exceeds Primary deviation in paralytic squint."
+      ]
+    },
+    {
+      "id": "ophth_diabetic_hypertensive_retino",
+      "chapterTitles": [
+        "Diseases of Retina"
+      ],
+      "keywords": [
+        "diabetic retinopathy",
+        "proliferative diabetic retinopathy",
+        "hypertensive retinopathy",
+        "keith",
+        "soft & hard exudates",
+        "dot and blot",
+        "retinal haemorrhage"
+      ],
+      "level1Understand": "Diabetic retinopathy damages tiny retinal capillaries (pericyte drop-out -> microaneurysms, dot-and-blot bleeds, waxy hard exudates) and later triggers fragile neovascularization (PDR) risking vitreous bleed and tractional detachment. Hypertensive retinopathy causes arteriolar narrowing, AV nipping, flame hemorrhages, cotton-wool spots, and malignant Grade IV papilledema.",
+      "level2Learn": "ETDRS Diabetic Retinopathy: NPDR (Microaneurysms = earliest sign!, dot-blot bleeds, hard exudates in outer plexiform layer, IRMA, venous beading) vs PDR (NVD/NVE, vitreous hemorrhage, tractional RD). DME Rx: Intravitreal Anti-VEGF (Ranibizumab/Aflibercept); PDR Rx: Panretinal Photocoagulation (PRP). Hypertensive Keith-Wagener-Barker: I (mild narrowing), II (AV nipping: Salus/Gunn/Bonnet), III (copper/silver wire + flame bleeds + cotton-wool NFL infarcts + macular star), IV (+ Papilledema).",
+      "examSections": [
+        {
+          "heading": "Diabetic Retinopathy (NPDR, PDR & CSME)",
+          "summary": "Microangiopathy, fundus signs & Anti-VEGF / PRP management.",
+          "bulletPoints": [
+            "Earliest sign: Microaneurysms. NPDR: Dot-and-blot hemorrhages, Hard waxy exudates (macular star/circinate), Cotton-wool spots, IRMA.",
+            "PDR: NVD/NVE -> Vitreous hemorrhage, Tractional RD, Neovascular glaucoma.",
+            "Management: Strict HbA1c/BP; DME -> Intravitreal Anti-VEGF; PDR -> Panretinal Photocoagulation (PRP) or PPV."
+          ],
+          "keyTerms": [
+            "Microaneurysms earliest",
+            "Anti-VEGF for DME",
+            "PRP for PDR"
+          ]
+        },
+        {
+          "heading": "Hypertensive Retinopathy (Keith-Wagener) & Exudates/Bleeds",
+          "summary": "Grade I–IV features & retinal layer differences.",
+          "bulletPoints": [
+            "Keith-Wagener: I (mild narrowing), II (AV nipping — Gunn/Salus/Bonnet), III (copper wire + flame hemorrhage + cotton-wool + macular star), IV (Grade III + Papilledema).",
+            "Flame hemorrhages & Soft exudates (cotton-wool) sit superficially in Nerve Fiber Layer; Dot-blot & Hard lipid exudates sit deeper in INL/OPL."
+          ],
+          "keyTerms": [
+            "Keith-Wagener I–IV",
+            "Gunn/Salus nipping",
+            "NFL vs OPL layers"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Hard vs Soft Exudates & Dot-Blot vs Flame Hemorrhages",
+          "columns": [
+            "Feature",
+            "Hard Exudates / Dot-Blot",
+            "Soft Exudates / Flame Bleed"
+          ],
+          "rows": [
+            [
+              "Retinal Layer",
+              "Deep (OPL / Inner Nuclear)",
+              "Superficial (Nerve Fiber Layer)"
+            ],
+            [
+              "Cause",
+              "Lipid leakage / Capillary bleed",
+              "Arteriolar micro-infarct / NFL bleed"
+            ],
+            [
+              "Classic Association",
+              "Diabetic Retinopathy",
+              "Hypertensive Retinopathy / CRVO"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Diabetic Retinopathy Management Flow",
+        "steps": [
+          {
+            "label": "Microaneurysms & NPDR",
+            "detail": "Metabolic control + OCT check for CSME",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Macular Edema (DME)",
+            "detail": "Intravitreal Anti-VEGF (Ranibizumab/Aflibercept)",
+            "role": "TREATMENT"
+          },
+          {
+            "label": "PDR (NVD / NVE)",
+            "detail": "Panretinal Photocoagulation (PRP) / Vitrectomy",
+            "role": "PATHOLOGY"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Fundus Lesions in Diabetic & Hypertensive Retinopathy",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Optic disc & macular arcades showing microaneurysms, dot-blots, hard exudates, AV nipping & NVD.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "dr1",
+              "label": "NPDR & Hypertensive Signs",
+              "sublabel": "Microaneurysms + Dot-blot + Hard exudate vs AV nipping",
+              "groupOrLayer": "Retinal Layers",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "dr2",
+              "label": "PDR Neovascularization",
+              "sublabel": "VEGF -> Fragile NVD/NVE -> VH / Tractional RD",
+              "groupOrLayer": "Vitreoretinal",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "dr3",
+              "label": "Anti-VEGF & Scatter PRP",
+              "sublabel": "Preserves macula & regresses new vessels",
+              "groupOrLayer": "Treatment",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "dr1",
+              "toId": "dr2",
+              "arrowLabel": "Hypoxia"
+            },
+            {
+              "fromId": "dr3",
+              "toId": "dr2",
+              "arrowLabel": "Blocks VEGF"
+            }
+          ],
+          "legendItems": [
+            "Blue: Capillary signs",
+            "Red: PDR neovascular",
+            "Purple: Anti-VEGF/PRP"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Commonest cause of vision loss in NPDR is Diabetic Macular Edema (DME); in PDR it is Vitreous Hemorrhage.",
+        "Salus = S-shaped venous deflection; Gunn = venous tapering; Bonnet = venous banking distal to crossing."
+      ]
+    },
+    {
+      "id": "ophth_crao_crvo_rp_rd_rb",
+      "chapterTitles": [
+        "Diseases of Retina",
+        "Ocular Injuries",
+        "Clinical Methods in Ophthalmology"
+      ],
+      "keywords": [
+        "central retinal artery",
+        "central retinal vein",
+        "crao",
+        "crvo",
+        "retinitis pigmentosa",
+        "retinal detachment",
+        "retinoblastoma",
+        "leukocoria",
+        "cat eye",
+        "cherry red spot",
+        "ffa",
+        "fluorescein angiography",
+        "photoretinitis",
+        "enucleation"
+      ],
+      "level1Understand": "CRAO is an ocular arterial stroke (sudden total painless blindness with pale retina and bright 'Cherry-red spot') needing emergency massage & AC paracentesis within 90 minutes. CRVO causes 'tomato-splash' 4-quadrant bleeds. Retinitis Pigmentosa causes night blindness + bone-spicule pigment; RD separates neurosensory retina from RPE; Retinoblastoma causes childhood white pupil ('cat's eye').",
+      "level2Learn": "CRAO: Embolus/GCA -> milky pale retina, cherry-red foveola, cattle-trucking -> Ocular massage, IV Acetazolamide, AC paracentesis, Carbogen. CRVO: dilated veins, 4-quadrant flame bleeds -> Anti-VEGF + PRP (prevents 100-day NVG). RP triad: Waxy disc pallor + Attenuated arterioles + Bone-spicule pigment. RD: Rhegmatogenous (tear + PVD -> flashes/curtain -> Buckle/PPV), Tractional (PDR), Exudative (VKH). Retinoblastoma (RB1 13q14): Leukocoria, Flexner-Wintersteiner rosettes, intraocular calcification on B-scan/CT (NO biopsy!) -> VEC Chemoreduction or Enucleation. FFA: 20% Na-fluorescein maps vascular leak.",
+      "examSections": [
+        {
+          "heading": "CRAO, CRVO, Retinitis Pigmentosa & Retinal Detachment",
+          "summary": "Retinal vascular occlusions, dystrophies & detachments.",
+          "bulletPoints": [
+            "CRAO: Cherry-red spot + pale retina -> Massage + Paracentesis + Acetazolamide <90 min. CRVO: Tomato-splash bleeds -> Anti-VEGF + PRP.",
+            "RP: Nyctalopia, tubular field, Waxy disc + Arteriolar attenuation + Bone spicules.",
+            "RD: Rhegmatogenous (horseshoe tear -> Scleral buckle / PPV + laser), Tractional (DM concave), Exudative (shifting fluid). Photoretinitis = solar maculopathy foveal burn."
+          ],
+          "keyTerms": [
+            "Cherry-red spot",
+            "Bone spicules",
+            "Scleral buckle / PPV"
+          ]
+        },
+        {
+          "heading": "Retinoblastoma, Leukocoria DDs & FFA",
+          "summary": "RB1 childhood tumor, amaurotic cat's eye & angiography.",
+          "bulletPoints": [
+            "Retinoblastoma (13q14): Commonest primary intraocular malignancy of children; Leukocoria (amaurotic cat's eye), strabismus, Flexner-Wintersteiner rosettes, calcification on CT/B-scan (never needle biopsy!). Rx: VEC chemo + laser/cryo, or Enucleation (>=10 mm nerve).",
+            "Leukocoria DDs: Retinoblastoma, Congenital cataract, ROP, PHPV, Coats' disease, Toxocariasis. FFA: IV Na-fluorescein evaluates DR, CRAO/CRVO, CSR."
+          ],
+          "keyTerms": [
+            "RB1 Calcification",
+            "Flexner-Wintersteiner",
+            "Leukocoria DDs"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "CRAO vs CRVO Fundus",
+          "columns": [
+            "Feature",
+            "CRAO",
+            "CRVO"
+          ],
+          "rows": [
+            [
+              "Appearance",
+              "Milky pale ischemic retina",
+              "4-quadrant Tomato-splash bleeds"
+            ],
+            [
+              "Macula",
+              "Bright Cherry-Red Spot",
+              "Cystoid edema + hemorrhages"
+            ],
+            [
+              "Emergency Rx",
+              "Ocular massage + AC Paracentesis",
+              "Intravitreal Anti-VEGF + PRP"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Leukocoria (White Pupil) Workup",
+        "steps": [
+          {
+            "label": "White Pupillary Reflex in Child",
+            "detail": "Rule out Retinoblastoma urgently",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "B-Scan USG / CT Orbit",
+            "detail": "Intraocular calcification confirms RB (No biopsy)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Chemoreduction / Enucleation",
+            "detail": "VEC + focal cryo/laser or long optic nerve stump enucleation",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Fundus Patterns: CRAO, CRVO & Retinitis Pigmentosa",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Pale retina + Cherry-red spot (CRAO), Tomato-splash (CRVO), Bone spicules + waxy disc (RP).",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "rt1",
+              "label": "CRAO Fundus",
+              "sublabel": "Chalky pale retina + Cherry-red spot",
+              "groupOrLayer": "Arterial Stroke",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "rt2",
+              "label": "CRVO Fundus",
+              "sublabel": "Tomato-splash 4-quadrant hemorrhages",
+              "groupOrLayer": "Venous Block",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "rt3",
+              "label": "Retinitis Pigmentosa",
+              "sublabel": "Waxy disc + Thread vessels + Bone spicules",
+              "groupOrLayer": "Dystrophy",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "rt1",
+              "toId": "rt2",
+              "arrowLabel": "Vascular"
+            },
+            {
+              "fromId": "rt2",
+              "toId": "rt3",
+              "arrowLabel": "Degenerative"
+            }
+          ],
+          "legendItems": [
+            "Blue: CRAO",
+            "Red: CRVO",
+            "Amber: RP dystrophy"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Other causes of Cherry-Red Spot: Tay-Sachs, Niemann-Pick, Gaucher's, Sandhoff's, Berlin's edema.",
+        "NEVER biopsy a suspected Retinoblastoma — it risks extraocular orbital seeding."
+      ]
+    },
+    {
+      "id": "ophth_neuro_papilledema_pupil",
+      "chapterTitles": [
+        "Neuro-Ophthalmology",
+        "Miscellaneous Questions"
+      ],
+      "keywords": [
+        "optic neuritis",
+        "papilledema",
+        "papillitis",
+        "retrobulbar",
+        "optic atrophy",
+        "amblyopia",
+        "marcus gunn",
+        "argyll robertson",
+        "adie",
+        "pupillary pathway",
+        "nyctalopia"
+      ],
+      "level1Understand": "Papilledema is bilateral passive disc swelling from raised ICP (vision normal early, headache/vomiting); Optic neuritis/Papillitis causes sudden painful vision drop, red-green loss, and a Marcus Gunn pupil (RAPD). The pupillary light reflex connects CN II -> Pretectal nucleus -> BOTH Edinger-Westphal nuclei -> CN III -> Ciliary ganglion -> Sphincter pupillae.",
+      "level2Learn": "Papilledema: blurred disc, obliterated cup, absent venous pulsations, enlarged blind spot -> lower ICP. Optic neuritis (MS in Retrobulbar: 'neither patient nor doctor sees anything'): IV Methylprednisolone 1 g/d x 3d -> Oral Prednisolone 11d (ONTT; never oral steroid alone!). Optic atrophy: Primary (chalky white sharp margins), Secondary (dirty gray blurred margins), Consecutive (waxy yellow RP). Amblyopia: lazy eye -> occlusion patching <7–8 yrs. Pupils: RAPD (Marcus Gunn) = afferent CN II defect; Argyll Robertson (Neurosyphilis) = Accommodates, Doesn't React; Adie's = ciliary ganglion denervation.",
+      "examSections": [
+        {
+          "heading": "Papilledema vs Optic Neuritis & Optic Atrophy",
+          "summary": "Raised ICP vs demyelinating inflammation & disc pallor.",
+          "bulletPoints": [
+            "Papilledema: Bilateral, normal VA early, enlarged blind spot, normal pupils, headache/vomiting.",
+            "Optic Neuritis: Unilateral sudden vision drop, pain on EOM movement, RAPD (+), central scotoma -> IV Methylprednisolone 1 g x 3d then oral taper.",
+            "Optic Atrophy: Primary (sharp chalky white) vs Secondary (blurred dirty gray) vs Consecutive (waxy yellow). Amblyopia: Refractive correction + Patching good eye."
+          ],
+          "keyTerms": [
+            "Enlarged blind spot",
+            "IV Methylprednisolone (ONTT)",
+            "Primary vs Secondary atrophy"
+          ]
+        },
+        {
+          "heading": "Pupillary Pathway & Abnormalities",
+          "summary": "CN II -> Pretectal -> Bilateral EW -> CN III -> Sphincter.",
+          "bulletPoints": [
+            "Pathway: Retina -> Optic nerve -> Chiasma -> Tract -> Pretectal nucleus -> Both EW nuclei -> CN III -> Ciliary ganglion -> Sphincter pupillae.",
+            "Marcus Gunn (RAPD): Affected pupil dilates on swinging flashlight (Optic neuritis / CRAO).",
+            "Argyll Robertson (Neurosyphilis): Small irregular, light-near dissociation. Adie's: Dilated, supersensitive to 0.125% pilocarpine."
+          ],
+          "keyTerms": [
+            "Pretectal -> Both EW",
+            "Marcus Gunn RAPD",
+            "Argyll Robertson"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Papilledema vs Papillitis",
+          "columns": [
+            "Feature",
+            "Papilledema",
+            "Papillitis / Optic Neuritis"
+          ],
+          "rows": [
+            [
+              "Laterality & Vision",
+              "Bilateral; Vision normal early",
+              "Unilateral; Sudden profound vision loss"
+            ],
+            [
+              "Pupil & Pain",
+              "Normal; Headache/vomiting",
+              "RAPD (Marcus Gunn)+; Pain on eye movement"
+            ],
+            [
+              "Field & Rx",
+              "Enlarged blind spot; Lower ICP",
+              "Central scotoma; IV Methylprednisolone"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Pupillary Reflex Arc & Lesions",
+        "steps": [
+          {
+            "label": "Afferent CN II",
+            "detail": "Damage -> RAPD (Marcus Gunn) on swinging light",
+            "role": "NEURAL"
+          },
+          {
+            "label": "Midbrain Pretectal -> Both EW",
+            "detail": "Damage -> Argyll Robertson (ARP)",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "CN III -> Ciliary Ganglion",
+            "detail": "Damage -> Adie's tonic pupil / Fixed dilation",
+            "role": "CLINICAL"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Pupillary Light Reflex & Lesion Sites",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Trace CN II -> Pretectal -> Bilateral EW -> Ciliary ganglion -> Sphincter pupillae.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "pp1",
+              "label": "CN II & Tract (RAPD)",
+              "sublabel": "Branches before LGB to Pretectal nucleus",
+              "groupOrLayer": "Afferent",
+              "role": "NEURAL"
+            },
+            {
+              "id": "pp2",
+              "label": "Pretectal -> Both EW (ARP)",
+              "sublabel": "Dorsal midbrain relay -> Light-near dissociation",
+              "groupOrLayer": "Central",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "pp3",
+              "label": "CN III -> Ciliary Ganglion",
+              "sublabel": "Short ciliary nerves -> Sphincter (Adie's)",
+              "groupOrLayer": "Efferent",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "pp1",
+              "toId": "pp2",
+              "arrowLabel": "Pre-LGB"
+            },
+            {
+              "fromId": "pp2",
+              "toId": "pp3",
+              "arrowLabel": "Bilateral"
+            }
+          ],
+          "legendItems": [
+            "Amber: Afferent CN II",
+            "Red: Pretectal ARP",
+            "Blue: Efferent CN III"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Oral Prednisolone alone WITHOUT initial IV Methylprednisolone increases MS relapse risk in Optic Neuritis.",
+        "Two causes of RAPD: Optic Neuritis / AION, and CRAO / Massive Retinal Detachment."
+      ]
+    },
+    {
+      "id": "ophth_eyelids_orbit",
+      "chapterTitles": [
+        "Disorders of Eyelids",
+        "Diseases of Orbit"
+      ],
+      "keywords": [
+        "ptosis",
+        "entropion",
+        "ectropion",
+        "chalazion",
+        "blepharitis",
+        "hordeolum",
+        "stye",
+        "symblepharon",
+        "trichiasis",
+        "lagophthalmos",
+        "horner",
+        "tarrsorrhaphy",
+        "tarsorrhaphy",
+        "structure of upper eyelid",
+        "proptosis",
+        "exophthalmos",
+        "enophthalmos",
+        "orbital cellulitis",
+        "preseptal",
+        "cavernous sinus thrombosis",
+        "blow out fracture",
+        "thyroid disorders"
+      ],
+      "level1Understand": "Eyelid lumps distinguish easily: Chalazion is a painless Meibomian oil cyst (vertical inside incision), whereas a Stye is a painful lash-root pus boil. Ptosis surgery follows levator strength (Fasanella-Servat -> Levator resection -> Frontalis sling). In the Orbit, Graves' thyroid eye disease causes bilateral proptosis, while Orbital Cellulitis hurts on gaze, drops vision/RAPD, and threatens Cavernous Sinus Thrombosis.",
+      "level2Learn": "Upper lid: Skin -> Orbicularis (CN VII) -> Orbital septum -> LPS (CN III) / Muller (Sympathetic: Horner's = Ptosis + Miosis + Anhidrosis) -> Tarsus -> Conjunctiva. Chalazion recurrence -> rule out Sebaceous Ca. Entropion (inward) vs Ectropion (outward) vs Symblepharon vs Tarsorrhaphy (lagophthalmos). Orbital cellulitis (post-septal: proptosis, restricted painful EOM, RAPD -> IV Vancomycin + Ceftriaxone + Metronidazole) vs Preseptal. Cavernous sinus thrombosis: CN VI earliest -> bilateral proptosis. Blowout fracture floor: Teardrop sign, infraorbital numbness, entrapment diplopia -> Positive FDT. Thyroid signs: Dalrymple (retraction), von Graefe (lid lag), Inferior rectus commonest.",
+      "examSections": [
+        {
+          "heading": "Upper Eyelid, Ptosis, Chalazion, Stye & Lid Malpositions",
+          "summary": "Lid layers, ptosis operations & common tarsal lesions.",
+          "bulletPoints": [
+            "Ptosis Rx: Fasanella-Servat (<=2 mm mild), Levator resection (fair-good LPS), Frontalis sling (poor LPS <=4 mm). Horner syndrome: Mild ptosis + miosis + anhidrosis.",
+            "Chalazion (painless Meibomian lipogranuloma -> vertical transconjunctival I&C) vs Hordeolum externum/stye (painful Zeis/Moll boil -> epilate lash + hot pack). Blepharitis -> lid hygiene.",
+            "Entropion (inward), Ectropion (outward), Trichiasis (epilation/cryo), Symblepharon (adhesion), Lagophthalmos -> Tarsorrhaphy."
+          ],
+          "keyTerms": [
+            "Vertical Chalazion I&C",
+            "Frontalis sling",
+            "Horner's triad"
+          ]
+        },
+        {
+          "heading": "Proptosis, Thyroid Orbitopathy, Orbital Cellulitis, CST & Blowout",
+          "summary": "Preseptal vs post-septal emergencies & floor fracture.",
+          "bulletPoints": [
+            "Thyroid Eye Disease (bilateral asymmetric axial proptosis): Dalrymple retraction, von Graefe lid lag, Stellwag stare; I'M SLOw (IR commonest).",
+            "Preseptal vs Orbital Cellulitis: Orbital sits behind septum -> proptosis, painful restricted EOM, RAPD, vision drop -> IV Ceftriaxone+Vancomycin+Metronidazole.",
+            "Cavernous Sinus Thrombosis: Bilateral proptosis, CN VI first, Griesinger mastoid edema.",
+            "Blowout Fracture: Trapdoor/Teardrop sign into maxillary sinus, diplopia on upgaze, Positive Forced Duction, enophthalmos, cheek numbness."
+          ],
+          "keyTerms": [
+            "Preseptal vs Orbital",
+            "CST CN VI first",
+            "Blowout Teardrop sign"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Preseptal vs Orbital Cellulitis & Chalazion vs Stye",
+          "columns": [
+            "Comparison",
+            "Entity A",
+            "Entity B"
+          ],
+          "rows": [
+            [
+              "Cellulitis",
+              "Preseptal: Normal EOM, No proptosis, Normal vision",
+              "Orbital: Proptosis, Restricted painful EOM, RAPD"
+            ],
+            [
+              "Lid Swelling",
+              "Chalazion: Painless Meibomian cyst (Vertical I&C)",
+              "Stye: Painful lash-root abscess (Epilate + warm pack)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Swollen Proptotic Orbit Triage",
+        "steps": [
+          {
+            "label": "Check Vision, RAPD & Gaze",
+            "detail": "Restricted gaze / RAPD = Post-septal Orbital Cellulitis",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "CT Orbit & Sinuses",
+            "detail": "Look for abscess, CST, or Blowout teardrop",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "IV Broad-Spectrum Abx / Surgery",
+            "detail": "Vancomycin+Ceftriaxone; Surgical floor repair if trapped",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Upper Lid Lamellae & Orbital Septum Barrier",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Eyelid layers + Orbital septum dividing Preseptal lid from Retrobulbar fat & Cavernous Sinus.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "eo1",
+              "label": "Anterior Lid & Zeis (Stye)",
+              "sublabel": "Skin + Orbicularis; Preseptal space",
+              "groupOrLayer": "Anterior to Septum",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "eo2",
+              "label": "Tarsus (Chalazion) & LPS",
+              "sublabel": "Meibomian gland + Ptosis muscles",
+              "groupOrLayer": "Lid Retractors",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "eo3",
+              "label": "Post-Septal Orbit -> CST",
+              "sublabel": "Orbital cellulitis, Graves, Blowout, CN VI CST",
+              "groupOrLayer": "Retrobulbar",
+              "role": "PATHOLOGY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "eo1",
+              "toId": "eo2",
+              "arrowLabel": "Septal barrier"
+            },
+            {
+              "fromId": "eo2",
+              "toId": "eo3",
+              "arrowLabel": "Valveless veins"
+            }
+          ],
+          "legendItems": [
+            "Teal: Preseptal lid",
+            "Blue: Tarsus/LPS",
+            "Red: Orbital emergency"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "CN VI (Abducens) is the first nerve affected in Cavernous Sinus Thrombosis; Inferior Rectus is the first muscle enlarged in Thyroid Eye Disease.",
+        "Recurrent chalazion in an elderly patient must be biopsied to rule out Sebaceous Cell Carcinoma."
+      ]
+    },
+    {
+      "id": "ophth_injuries_lacrimal_pharma_community",
+      "chapterTitles": [
+        "Ocular Injuries",
+        "Diseases of Lacrimal Apparatus",
+        "Ocular Pharmacology",
+        "Laser & Cryotherapy in Ophthalmology",
+        "Systemic Ophthalmology",
+        "Community Ophthalmology",
+        "Clinical Methods in Ophthalmology",
+        "Miscellaneous Questions"
+      ],
+      "keywords": [
+        "chemical injury",
+        "blunt ocular injury",
+        "closed globe",
+        "open globe",
+        "globe rupture",
+        "sympathetic ophthalmitis",
+        "siderosis",
+        "chalcosis",
+        "foreign body",
+        "dacrocystitis",
+        "dacryocystitis",
+        "dacryocystorhinostomy",
+        "dcr",
+        "dry eye",
+        "tear film",
+        "schirmer",
+        "epiphora",
+        "lacrimal abscess",
+        "dacryoadenitis",
+        "cyclopentolate",
+        "timolol",
+        "atropine eye drops",
+        "pilocarpine",
+        "steroids in ophthalmology",
+        "acetazolamide",
+        "beta blockers",
+        "administration of drugs",
+        "mydriatics",
+        "miotics",
+        "nd yag",
+        "laser in ophthalmology",
+        "cryotherapy in ophthalmology",
+        "vitamin a",
+        "bitot",
+        "preventable blindness",
+        "causes for blindness",
+        "eye banking",
+        "eye donation",
+        "npcb",
+        "dbcs",
+        "vision 2020",
+        "legal",
+        "mobile eye camp",
+        "aids ocular",
+        "viral infections of eye",
+        "gradual loss of vision",
+        "sudden loss of vision",
+        "a scan",
+        "b scan",
+        "iris nodules",
+        "retinoscopy"
+      ],
+      "level1Understand": "Quick-mastery cluster across Injuries, Lacrimal, Pharmacology, Lasers, and Community Ophthalmology: Chemical burns need immediate 30-min water irrigation BEFORE vision check; Open globes get a rigid shield (no drops!); Chronic Dacryocystitis needs DCR (or DCT in elderly/atrophic/TB) BEFORE cataract surgery; Schirmer's <10 mm diagnoses Dry Eye; Vitamin A WHO XN->X1B Bitot's->X3B Keratomalacia gets 2,00,000 IU Day 0,1,14; and Eye Banks preserve corneas harvested <=6h in MK (4d) / Optisol (14d).",
+      "level2Learn": "Alkali > Acid (saponifies lipids -> Roper-Hall grading). Sympathetic ophthalmitis: granulomatous panuveitis with Dalen-Fuchs nodules -> prevent by enucleating unsalvageable eye <14d. Siderosis (Iron: rusty iris, extinguished ERG) vs Chalcosis (Copper: KF ring, sunflower). Tear film: Lipid (Meibomian) + Aqueous + Mucin (Goblet); Chronic Dacryocystitis (ROPLAS+) -> DCR into middle meatus; Congenital -> Crigler massage. Pharmacology: Cyclopentolate (>5y refraction), Atropine (ulcer/uveitis/<5y), Timolol (C/I Asthma/Heart block!), Pilocarpine (opens angle), Acetazolamide. Lasers: 532nm PRP, 1064nm Nd:YAG PCO/PI, 193nm LASIK. NPCB Blindness <3/60 (Cataract #1 ~66%), Vision 2020. Sudden painless vision loss (CRAO/CRVO/VH/RD) vs Sudden painful (ACG/Ulcer/Uveitis) vs Gradual (Cataract/POAG).",
+      "examSections": [
+        {
+          "heading": "Ocular Emergencies: Chemical Burn, Globe Rupture & Sympathetic Ophthalmitis",
+          "summary": "First-aid irrigation, rigid shield & 14-day enucleation window.",
+          "bulletPoints": [
+            "Chemical Injury (Alkalis worse via saponification): Irrigate >=30 min NS/RL FIRST + sweep lime + Vit C/Citrate/Doxycycline + Cycloplegic + short-term steroid.",
+            "Open Globe / Metal IOFB: Rigid shield, NO drops/tonometry, CT orbit (NO MRI!), IV Ceftazidime+Vancomycin, primary repair. Enucleate blind unsalvageable eye <14 days to prevent Sympathetic Ophthalmitis (Dalen-Fuchs nodules).",
+            "Siderosis (Iron) -> rusty iris/flat ERG; Chalcosis (Copper) -> KF ring/sunflower cataract."
+          ],
+          "keyTerms": [
+            "Irrigate 30 min FIRST",
+            "No MRI in metal IOFB",
+            "Dalen-Fuchs <14d"
+          ]
+        },
+        {
+          "heading": "Lacrimal Apparatus (Dacryocystitis, DCR/DCT & Dry Eye)",
+          "summary": "3-layer tears, Schirmer's test & ROPLAS sac surgery.",
+          "bulletPoints": [
+            "Chronic Dacryocystitis: Epiphora + Positive ROPLAS -> DCR (sac to middle meatus) or DCT (elderly, atrophic rhinitis, tumor, TB). Congenital -> Hasner's valve massage.",
+            "Acute Dacryocystitis / Abscess: Systemic Abx + hot pack (NO probing!) -> I&D if pointing.",
+            "Dry Eye (Lipid-Aqueous-Mucin): Schirmer <10 mm/5 min, TBUT <10 s -> Preservative-free CMC + Cyclosporine 0.05%."
+          ],
+          "keyTerms": [
+            "Positive ROPLAS",
+            "DCR vs DCT",
+            "Schirmer <10 mm"
+          ]
+        },
+        {
+          "heading": "Pharmacology, Lasers & Clinical Diagnostics (A/B Scan, Vision Loss)",
+          "summary": "Autonomic drops, laser wavelengths & loss-of-vision triage.",
+          "bulletPoints": [
+            "Cycloplegics: Atropine 1% (14d, uveitis/ulcer/<5y), Cyclopentolate 1% (24h refraction). Timolol 0.5% (C/I Asthma/COPD/Bradycardia). Pilocarpine (miotic). Steroids (C/I dendritic/fungal ulcer).",
+            "Lasers: 1064 nm Nd:YAG (PCO, LPI), 532 nm Argon/Diode (PRP), 193 nm Excimer (LASIK). Cryo (-70°C): RD, cyclocryo.",
+            "A-scan (axial length for IOL) vs B-scan (2D opaque media RD/RB). Vision loss: Sudden painless (CRAO/VH/RD) vs Sudden painful (ACG/Uveitis) vs Gradual (Cataract/POAG)."
+          ],
+          "keyTerms": [
+            "Timolol C/I Asthma",
+            "1064nm Nd:YAG",
+            "Sudden vs Gradual vision loss"
+          ]
+        },
+        {
+          "heading": "Vitamin A Deficiency, Eye Banking & NPCB / Vision 2020",
+          "summary": "WHO Xerophthalmia grading, MK/Optisol storage & blindness control.",
+          "bulletPoints": [
+            "Vitamin A (Xerophthalmia): XN (night blindness earliest) -> X1B (Bitot's spots) -> X2 -> X3A/B (keratomalacia) -> XS (scar). Rx: 2,00,000 IU oral Day 0, 1, 14.",
+            "Eye Bank: Enucleate <6h (C/I HIV, Rabies, Sepsis); MK medium (4 days), Optisol-GS (14 days).",
+            "NPCB & Vision 2020: Blindness <3/60; Cataract #1 (66%), Refractive error #2; PHC screens & refers; AIDS -> HIV microangiopathy (#1 sign), CMV retinitis (#1 infection)."
+          ],
+          "keyTerms": [
+            "XN->X1B->X3B",
+            "2,00,000 IU D0,1,14",
+            "MK 4d / Optisol 14d"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "High-Yield Ophthalmology Summary Matrix",
+          "columns": [
+            "Domain",
+            "Key Test / Criterion",
+            "First-Line Action"
+          ],
+          "rows": [
+            [
+              "Chemical / Open Globe",
+              "pH strip / Rigid shield + CT",
+              "Irrigate 30 min / Urgent IV Abx + Repair"
+            ],
+            [
+              "Lacrimal / Dry Eye",
+              "ROPLAS / Schirmer <10 mm",
+              "DCR (or DCT) / Preservative-free tears"
+            ],
+            [
+              "Vit A / Eye Bank",
+              "XN–X1B–X3B / <6h Harvest",
+              "2L IU Vit A (D0,1,14) / MK or Optisol"
+            ],
+            [
+              "Glaucoma / Pharma",
+              "Applanation / Asthma check",
+              "Timolol C/I Asthma; Latanoprost / YAG PI"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Emergency, Lacrimal & Community Eye Care Flow",
+        "steps": [
+          {
+            "label": "Burn / Rupture / Acute Red Eye",
+            "detail": "Irrigate burns; shield open globe; avoid steroids in ulcers",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Lacrimal / Ocular Surface",
+            "detail": "ROPLAS(+) -> DCR before intraocular surgery",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Community Blindness Prevention",
+            "detail": "Vitamin A + Cataract NPCB + 6h Eye Banking",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Lacrimal Drainage & WHO Xerophthalmia Stages",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Puncta -> Canaliculi -> Sac -> NLD -> Hasner's valve (DCR bypass) & XN->X1B->X3B progression.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "op1",
+              "label": "Ocular Emergency & Surface",
+              "sublabel": "Alkali wash first; Shield open globe; Schirmer dry eye",
+              "groupOrLayer": "Cornea & Surface",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "op2",
+              "label": "Lacrimal Sac -> NLD",
+              "sublabel": "ROPLAS(+) Chronic Dacryocystitis -> DCR middle meatus",
+              "groupOrLayer": "Drainage System",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "op3",
+              "label": "Vit A & Eye Banking",
+              "sublabel": "XN -> X1B Bitot -> X3B | Enucleate <6h (MK/Optisol)",
+              "groupOrLayer": "Public Health",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "op1",
+              "toId": "op2",
+              "arrowLabel": "Tear clearance"
+            },
+            {
+              "fromId": "op2",
+              "toId": "op3",
+              "arrowLabel": "Sight preservation"
+            }
+          ],
+          "legendItems": [
+            "Red: Trauma/Melt",
+            "Blue: Lacrimal drainage",
+            "Purple: Public health cure"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "CMV Retinitis ('pizza-pie' retina) is the #1 opportunistic eye infection in AIDS (CD4 < 50).",
+        "Never prescribe steroids for any dendritic, fungal, or undiagnosed red eye."
+      ]
+    }
+  ]
+}

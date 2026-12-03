@@ -1,0 +1,743 @@
+{
+  "subjectId": "subj_fmt_y3",
+  "entries": [
+    {
+      "id": "fmt_starvation_asphyxia",
+      "chapterTitles": [
+        "Starvation",
+        "Mechanical Asphyxia"
+      ],
+      "keywords": [
+        "starvation",
+        "asphyxia",
+        "hanging",
+        "judicial hanging",
+        "partial hanging",
+        "antemortem hanging",
+        "drowning",
+        "diatoms",
+        "strangulation",
+        "ligature strangulation",
+        "manual strangulation",
+        "garroting",
+        "sexual asphyxia",
+        "choking",
+        "smothering",
+        "gagging",
+        "burking",
+        "overlying",
+        "hyoid bone",
+        "cafe coronary",
+        "traumatic asphyxia",
+        "lynching",
+        "la faciae sympathique",
+        "paltauf",
+        "masque ecchymotique",
+        "bansdola",
+        "traumatic asph"
+      ],
+      "level1Understand": "Mechanical asphyxia blocks breathing at different levels leaving classic neck & lung fingerprints: Hanging creates an oblique upward knot mark ABOVE the thyroid cartilage with salivary dribbling (antemortem!) and rarely fractures the hyoid, whereas Ligature Strangulation runs a full horizontal loop AT/BELOW the thyroid, and Manual Strangulation/Throttling crushes the greater cornua of the hyoid inwards! Drowning differs sharply between Freshwater (hemodilution -> VF) and Seawater (pulmonary edema), confirmed by bone-marrow Diatoms.",
+      "level2Learn": "Starvation: Acute vs Chronic (wasted Bichat buccal fat pad, thin translucent 'rice-paper' intestinal walls, distended gallbladder, loss of 40% weight = fatal). Mechanical Asphyxia triad: Cyanosis, Petechiae (Tardieu's spots), Viscero-venous congestion. Hanging: Complete vs Partial (feet touching ground still fatal at just 3–5 kg!); Typical (knot occiput) vs Atypical; Ligature mark: Oblique, non-continuous above thyroid, pale dry parchmentized; Antemortem hanging proof = salivary dribbling down opposite corner of mouth, Le Faciae Sympathique (one eye dilated/lid open from sympathetic stretch!). Judicial hanging = long drop -> fracture-dislocation C2–C3 (Hangman's fracture). Strangulation (usually homicidal): Horizontal continuous mark below thyroid + subcutaneous bruising + carotid intimal tear (Amussat's). Hyoid bone fracture: Adduction inward fracture (throttling) vs Abduction outward (hanging). Special asphyxias: Garroting (sudden twist behind), Bansdola (two bamboo sticks), Lynching (mob hanging), Sexual asphyxia (autoerotic), Burking (smothering + chest compression), Overlying (infant compressed in bed), Choking / Cafe coronary (bolus blocks larynx during alcohol/laughing), Traumatic asphyxia (crush chest -> Masque ecchymotique upper-body purple congestion). Drowning: Wet vs Dry (laryngospasm); Freshwater (hypotonic -> hyperkalemia -> VF in 3–5m) vs Seawater (hypertonic -> massive pulmonary edema -> slow 8–12m); Signs: Cutis anserina (gooseflesh), Washerwoman hands/feet, Fine white leathery froth at nostrils, Emphysema aquosum, Paltauf's subpleural hemorrhages, Gettler chloride test, Diatom test (sternum/femur bone marrow -> silica frustules prove antemortem drowning!).",
+      "examSections": [
+        {
+          "heading": "Hanging (Complete/Partial/Judicial) vs Strangulation, Hyoid & Special Asphyxias",
+          "summary": "Oblique high salivary mark vs horizontal low bruising; inward vs outward hyoid fractures.",
+          "bulletPoints": [
+            "Hanging: Usually suicidal; causes = asphyxia, venous congestion, cerebral ischemia, vagal inhibition, fracture C2–C3 (Judicial hanging). Partial hanging fatal with only head weight (~3–5 kg). Antemortem signs: Saliva dribbling from opposite mouth angle + Le Faciae Sympathique.",
+            "Strangulation (Ligature & Manual/Throttling): Usually homicidal; horizontal continuous low mark + neck bruising + nail marks. Hyoid fracture: Inward compression fracture of greater horns (throttling) vs outward traction (hanging >40 yrs).",
+            "Named Forms: Choking (internal block — Cafe Coronary = large meat bolus in drunk adult), Smothering (nose/mouth covered), Gagging, Burking (smothering + chest weight), Garroting, Bansdola (bamboo), Sexual asphyxia, Traumatic asphyxia (Masque ecchymotique)."
+          ],
+          "keyTerms": [
+            "Saliva dribbling & Le Faciae Sympathique",
+            "Hanging vs Strangulation",
+            "Cafe coronary & Masque ecchymotique"
+          ]
+        },
+        {
+          "heading": "Drowning (Fresh vs Sea, Diatoms, Paltauf's) & Starvation",
+          "summary": "VF vs pulmonary edema, Diatom bone marrow proof & translucent gut in starvation.",
+          "bulletPoints": [
+            "Freshwater vs Seawater Drowning: Freshwater rushes into circulation (hemodilution, hemolysis, hyperkalemia, ventricular fibrillation); Seawater draws plasma into alveoli (hemoconcentration, heavy edematous lungs, 8–12 min).",
+            "PM Findings of Drowning: Fine persistent leathery froth at mouth/nostrils, Cutis anserina, Washerwoman skin (TSD), Weeds grasped in cadaveric spasm, Paltauf's subpleural hemorrhages, Mud/water in stomach.",
+            "Confirmatory Tests: Diatom test (acid digestion of uncontaminated femur/sternum bone marrow matching drowning site water — gold standard even in putrefied bodies!) + Gettler chloride test.",
+            "Starvation: Loss >40% body weight; absent omental/perirenal/Bichat fat, translucent 'tissue-paper' small intestine, distended gallbladder (rule out neglect/homicide)."
+          ],
+          "keyTerms": [
+            "Freshwater VF vs Seawater Edema",
+            "Diatoms in Femur marrow",
+            "Paltauf's & Washerwoman signs"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Hanging vs Ligature Strangulation & Freshwater vs Seawater Drowning",
+          "columns": [
+            "Feature",
+            "Hanging / Freshwater",
+            "Strangulation / Seawater"
+          ],
+          "rows": [
+            [
+              "Ligature Groove",
+              "Oblique, non-continuous, ABOVE thyroid cartilage",
+              "Horizontal, continuous, AT/BELOW thyroid cartilage"
+            ],
+            [
+              "Antemortem Signs",
+              "Saliva dribbling + Pale parchment base",
+              "Neck muscle bruising + Nail/Defence marks"
+            ],
+            [
+              "Drowning Pathophys",
+              "Hemodilution + Hemolysis -> K+ -> VF (3–5m)",
+              "Hemoconcentration + Alveolar edema (8–12m)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Asphyxial Death Investigation",
+        "steps": [
+          {
+            "label": "Ligature Level & Neck Dissection (Y-Incision)",
+            "detail": "Above vs Below thyroid; Saliva dribble vs Muscle bruising",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Hyoid & Larynx Check",
+            "detail": "Inward fracture (Throttling) vs Outward (Hanging >40y) vs Bolus (Cafe coronary)",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Drowning Confirmation",
+            "detail": "Leathery froth + Paltauf's + Diatoms in Femur bone marrow",
+            "role": "CLINICAL"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Hanging vs Strangulation Ligature & Drowning Diatom Test",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Neck showing high oblique knot gap (Hanging) vs low horizontal ring (Strangulation) + Diatom bone marrow test.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "ax1",
+              "label": "Hanging (Oblique High Above Thyroid)",
+              "sublabel": "Incomplete knot gap + Saliva dribble + Le Faciae Sympathique",
+              "groupOrLayer": "Suicidal Pattern",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "ax2",
+              "label": "Strangulation (Horizontal Low)",
+              "sublabel": "Continuous mark + Neck bruising + Inward Hyoid fracture",
+              "groupOrLayer": "Homicidal Pattern",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "ax3",
+              "label": "Drowning (Fresh vs Sea + Diatoms)",
+              "sublabel": "Froth + Paltauf's hemorrhages + Marrow diatoms = alive in water",
+              "groupOrLayer": "Submersion Proof",
+              "role": "ANATOMY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "ax1",
+              "toId": "ax2",
+              "arrowLabel": "Differentiate"
+            },
+            {
+              "fromId": "ax2",
+              "toId": "ax3",
+              "arrowLabel": "Asphyxia class"
+            }
+          ],
+          "legendItems": [
+            "Blue: Hanging groove",
+            "Red: Homicidal throttling",
+            "Teal: Bone marrow Diatoms"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Even if a decomposed body has lost all soft tissue, acid digestion of intact FEMUR bone marrow for Diatoms matching water-site species proves antemortem drowning!",
+        "Le Faciae Sympathique (one dilated pupil & open eyelid on the knot side) occurs in antemortem hanging due to cervical sympathetic chain irritation."
+      ]
+    },
+    {
+      "id": "fmt_sexual_jurisprudence_infanticide",
+      "chapterTitles": [
+        "Sexual Jurisprudence"
+      ],
+      "keywords": [
+        "abortion",
+        "criminal abortion",
+        "abortion stick",
+        "mtp act",
+        "rape",
+        "375",
+        "sodomy",
+        "377",
+        "artificial insemination",
+        "impotence",
+        "sterility",
+        "frigidity",
+        "surrogate",
+        "pregnancy",
+        "defloration",
+        "delivery",
+        "hymen",
+        "virginity",
+        "true virgin",
+        "false virgin",
+        "superfoetation",
+        "super foetation",
+        "superfoecundation",
+        "super foecundation",
+        "lochia",
+        "atavism",
+        "suppositious",
+        "posthumous child",
+        "phantom pregnancy",
+        "quod de hanc",
+        "precipitate labour",
+        "sids",
+        "cot death",
+        "battered baby",
+        "tribadism",
+        "buggery",
+        "frotteurism",
+        "bestiality",
+        "sadism",
+        "masochism",
+        "necrophilia",
+        "exhibitionism",
+        "transvestism",
+        "voyeurism",
+        "catamite",
+        "pocso",
+        "statutory rape",
+        "indecent assault",
+        "incest",
+        "infanticide",
+        "hydrostatic test",
+        "maceration",
+        "viability",
+        "live birth",
+        "still birth",
+        "spalding",
+        "shaking baby",
+        "munchausen",
+        "artifical insemination"
+      ],
+      "level1Understand": "Sexual Jurisprudence covers consent, assault, pregnancy, and newborn viability under Indian laws: Rape (Sec 375 IPC / Sec 63 BNS) & POCSO (<18 yrs mandatory reporting + Two-finger test BANNED!), MTP Act 2021 (allows safe abortion up to 20 wks with 1 doctor, 20–24 wks with 2 doctors, >24 wks Medical Board for substantial fetal anomaly), and Infanticide where the Hydrostatic Test (Breslau's floating lung test — lungs >1000 g vs sunken unbreathed liver-like lungs!) + Spalding's/Maceration signs prove whether a newborn breathed alive or died inside the womb.",
+      "level2Learn": "Rape (Sec 375 IPC / 63 BNS): Victim exam only with written informed consent (Sec 164A CrPC) using SAFE Kit (NO two-finger test!); Statutory rape = <18 yrs even with consent (POCSO Act 2012 -> child-friendly reporting mandatory). Sodomy (catamite = passive boy; dilated funnel anus, absent rugae, triangular tear, rectal swabs). Abortion: MTP Act 2021 (1 RMP <=20w; 2 RMPs 20–24w for rape/incest/minor/widow/divorcee/disabled; >24w State Medical Board for severe fetal anomaly); Criminal abortion (abortion stick perforation, soapy water air/fat embolism, Sepsis). Pregnancy signs: Presumptive (amenorrhea, morning sickness), Probable (Hegar/Goodell/Chadwick/hCG), Positive (FHS, fetal movements felt by examiner, USG). Hymen: Intact in True virgin; False virgin = elastic/fimbriated hymen intact despite intercourse. Defloration tears at 5 & 7 o'clock. Superfecundation (2 ova same cycle fertilized by 2 coitus) vs Superfetation (2 different cycles). Lochia: Rubra (1–4d), Serosa (5–9d), Alba (10–14d). Quoad hanc = impotence selective to one woman. Infanticide: Act of commission (smothering/neck twist) vs omission (not tying cord/starving). Live birth vs Dead born: Live = domed chest, diaphragm at 6–7th rib, spongy crepitant lungs floating in Hydrostatic test (false + = putrefaction gases/CPR!), middle ear Wreden's test air, stomach milk/air; Dead-born macerated = aseptic autolysis in utero >24h -> skin slippage, Spalding's sign (overlapping cranial bones on X-ray). Battered baby syndrome (Caffey's -> multiple fractures at different healing stages, spiral femur) & Shaken baby (retinal bleed + SDH). Paraphilias: Voyeurism (peeping), Exhibitionism, Frotteurism (rubbing), Sadism/Masochism, Bestiality, Tribadism (female-female). Atavism = traits skipping generations; Suppositious = fake child claimed as own.",
+      "examSections": [
+        {
+          "heading": "Rape (375 IPC), POCSO, Sodomy, Virginity & Sexual Perversions",
+          "summary": "SAFE kit examination (two-finger test banned), consent age 18 & paraphilias.",
+          "bulletPoints": [
+            "Rape (Sec 375 IPC) & Exam (164A CrPC): Consent of victim mandatory; examine head-to-toe for struggle marks + genital injuries + SAFE Kit swabs (two-finger test strictly prohibited!). POCSO Act 2012 protects minors <18 yrs (statutory rape + mandatory police report).",
+            "Sodomy: Active/Passive (Catamite if young boy); chronic = funnel-shaped anus, loss of rugae, thickened mucosa; acute = 6 o'clock anal fissure + rectal spermatozoa.",
+            "Virginity (True vs False), Defloration & Impotence: Elastic/fimbriated hymen stays intact despite coitus; defloration tears at 5 & 7 o'clock. Impotence (unable to perform coitus; Quoad hanc = specific to partner) vs Sterility.",
+            "Paraphilias & Civil: Tribadism, Frotteurism, Voyeurism, Exhibitionism, Necrophilia, Bestiality, Sadism/Masochism; Artificial Insemination (AIH/AID); Surrogacy Act."
+          ],
+          "keyTerms": [
+            "Two-finger test banned",
+            "POCSO <18 yrs",
+            "Quoad hanc & True/False virgin"
+          ]
+        },
+        {
+          "heading": "Pregnancy, MTP Act 2021, Criminal Abortion & Infanticide (Hydrostatic Test)",
+          "summary": "20/24-week MTP thresholds, abortion stick, live birth vs maceration & child abuse.",
+          "bulletPoints": [
+            "MTP Act 2021: Up to 20 wks (1 RMP), 20–24 wks (2 RMPs for special categories), >24 wks (Medical Board for fetal anomaly); contraceptive failure covers unmarried women too. Criminal abortion: Abortion stick, soap water embolism, Cl. welchii sepsis.",
+            "Pregnancy & Delivery: Positive signs (FHS/USG), Lochia (Rubra 1–4d, Serosa 5–9d, Alba 10–14d), Precipitate labour (unattended delivery dropping baby -> cord rupture at fetal end!). Atavism / Superfecundation vs Superfetation / Phantom pregnancy.",
+            "Infanticide & Live Birth: Viability (>=210 days/7 months). Hydrostatic Test: Breathed lungs are rose-pink, spongy, crepitant & float in water (false + in putrefaction/resuscitation!). Dead-born Maceration: Skin slippage, Spalding's sign (cranial overlap), Robert's gas.",
+            "Pediatric Syndromes: SIDS (cot death — diagnosis of exclusion), Battered Baby Syndrome (Caffey — fractures of varying ages), Shaken Baby (SDH + Retinal bleed), Munchausen by proxy."
+          ],
+          "keyTerms": [
+            "MTP Act 2021 (20 / 24 wks)",
+            "Hydrostatic Test (Live Birth)",
+            "Maceration & Spalding's sign"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "MTP Act 2021 Limits & Live-Born vs Still/Dead-Born Fetus",
+          "columns": [
+            "Parameter",
+            "Option A",
+            "Option B"
+          ],
+          "rows": [
+            [
+              "MTP Gestation",
+              "<=20 wks: 1 RMP | 20–24 wks: 2 RMPs",
+              ">24 wks: Medical Board (Fetal anomaly only)"
+            ],
+            [
+              "Thorax & Lungs",
+              "Live-Born: Domed chest, spongy pink crepitant lungs",
+              "Stillborn: Flat chest, dark-red liver-like heavy lungs"
+            ],
+            [
+              "Hydrostatic Test",
+              "Floats even after squeezing (breathed air)",
+              "Sinks completely (unless putrefied gases!)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Assault & Newborn Viability Forensic Protocol",
+        "steps": [
+          {
+            "label": "Consent + SAFE Kit / Infant Exam",
+            "detail": "Never do 2-finger test; document clothes, trauma, POCSO",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Swabs / Hydrostatic / Maceration Check",
+            "detail": "PSA/Sperm swabs | Diaphragm level + Hydrostatic float + Spalding sign",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Statutory Compliance",
+            "detail": "MTP Act 2021 / POCSO mandatory reporting / 315–318 IPC",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Hydrostatic Test Interpretation & MTP Act 2021 Decision Tree",
+          "category": "Legal",
+          "caption": "Draw in Exam: Floating spongy lungs (alveolar air) vs sinking airless lungs + 20/24-week MTP opinion brackets.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "sj1",
+              "label": "Fetal Lung Hydrostatic Test",
+              "sublabel": "Place whole heart-lungs + squeezed bits in water",
+              "groupOrLayer": "Infanticide",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "sj2",
+              "label": "Floats -> Live Birth (Breathed)",
+              "sublabel": "Spongy pink alveoli (Exclude putrefaction / CPR air)",
+              "groupOrLayer": "Sec 302 IPC",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "sj3",
+              "label": "MTP Act 2021 (1 / 2 RMPs / Board)",
+              "sublabel": "<=20w (1 RMP) | 20–24w (2 RMPs) | >24w (Medical Board)",
+              "groupOrLayer": "Safe Abortion",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "sj1",
+              "toId": "sj2",
+              "arrowLabel": "Positive float"
+            },
+            {
+              "fromId": "sj1",
+              "toId": "sj3",
+              "arrowLabel": "Legal framework"
+            }
+          ],
+          "legendItems": [
+            "Blue: Hydrostatic test",
+            "Red: Putrefaction false (+)",
+            "Purple: MTP 2021"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "False-positive Hydrostatic Test occurs due to putrefactive gases or artificial resuscitation; false-negative occurs in atelectasis/massive pneumonia (stillborn despite breathing feebly).",
+        "MTP Amendment Act 2021 extends the upper limit for special categories to 24 weeks (2 RMPs) and removes any gestational ceiling for substantial fetal abnormalities approved by a Medical Board."
+      ]
+    },
+    {
+      "id": "fmt_trace_psychiatry",
+      "chapterTitles": [
+        "Trace Evidence",
+        "Forensic Psychiatry"
+      ],
+      "keywords": [
+        "locard",
+        "blood stains",
+        "seminal fluid",
+        "narcoanalysis",
+        "polygraph",
+        "dna profiling",
+        "insanity",
+        "lucid interval",
+        "delusion",
+        "mcnaughton",
+        "mc naughtons",
+        "durham",
+        "true and feigned insanity",
+        "true & feigned",
+        "testamentary capacity",
+        "hallucinations",
+        "impulse",
+        "ipc 84",
+        "delirium",
+        "obsessive compulsive",
+        "illusion",
+        "somnambulism",
+        "holograph",
+        "psychopath"
+      ],
+      "level1Understand": "Locard's Principle says 'Every contact leaves a trace' — tiny Blood stains (screened by Benzidine/Phenolphthalein, confirmed by Takayama hemochromogen crystals, species-typed by Precipitin), Seminal stains (Acid Phosphatase, Florence/Barberio, direct sperm microscopy), and STR DNA link culprits to scenes. In Forensic Psychiatry, Section 84 IPC / McNaughton's Rule excuses a defendant from criminal guilt ONLY if unsoundness of mind prevented them from knowing the nature or wrongfulness of the act at the moment of the crime.",
+      "level2Learn": "Trace Evidence: Locard's Exchange Principle. Blood: Presumptive/Catalytic (Benzidine -> blue, Kastle-Meyer phenolphthalein -> pink, Luminol luminescence) -> Confirmatory Crystal (Teichmann hemin dark brown rhombic, Takayama pink feathery hemochromogen -> BEST) -> Species (Precipitin ring test) -> Grouping/DNA. Semen: UV Wood's lamp bluish-white fluorescence, Acid Phosphatase (>300 King-Armstrong U), Florence (cholin periodide brown crystals), Barberio (spermine picrate yellow needles), Direct sperm microscopy (confirmatory!) + PSA (if vasectomized!). Narcoanalysis (Sodium thiopentone/amytal truth serum) & Polygraph (lie detector BP/pulse/respiration/galvanic skin) — Selvi v. State of Karnataka mandates VOLUNTARY consent and bars standalone admissibility without corroboration. Psychiatry: Delusion (fixed false unshakeable belief; types: persecution, grandeur, infidelity, nihilistic) vs Hallucination (false perception WITHOUT stimulus; auditory/visual/tactile) vs Illusion (misinterpretation WITH real stimulus). Delirium (acute fluctuating clouding of consciousness). Impulses (Kleptomania, Pyromania, Mutilomania, Dipsomania). Somnambulism (sleepwalking during NREM -> non-insane automatism, no criminal intent). True vs Feigned Insanity (gradual onset, textbook signs, disregards self-care/sleep vs sudden onset after crime, overacts, rests when unobserved!). Criminal Responsibility: McNaughton's Rule (Sec 84 IPC / 22 BNS — cognitive 'didn't know nature or wrong') vs Durham's Product Rule vs Currens. Civil: Testamentary Capacity (making a valid will -> compos mentis + sound disposing mind + no undue influence; Holograph will = entirely handwritten). Lucid Interval = temporary sanity window where will/criminal liability applies!",
+      "examSections": [
+        {
+          "heading": "Locard's Principle, Blood/Semen Tests, DNA & Polygraph/Narcoanalysis",
+          "summary": "Screening vs Takayama crystals, Barberio/Florence/Sperm & Selvi consent rules.",
+          "bulletPoints": [
+            "Locard's Principle: Mutual trace transfer between criminal, victim, and scene.",
+            "Blood Stains: Screening (Benzidine, Kastle-Meyer, Luminol) -> Confirmatory (Takayama hemochromogen pink crystals > Teichmann hemin) -> Species (Precipitin test) -> DNA STR.",
+            "Semen Tests: UV light -> Acid Phosphatase -> Chemical crystals (Florence = choline, Barberio = spermine) -> Confirmatory = Microscopy for spermatozoa or PSA/p30 in azoospermic men.",
+            "Polygraph & Narcoanalysis (Na-thiopentone): Requires informed consent (Selvi verdict) and serves only as investigative aid (not sole conviction proof)."
+          ],
+          "keyTerms": [
+            "Takayama & Precipitin",
+            "Florence vs Barberio",
+            "Selvi consent rule"
+          ]
+        },
+        {
+          "heading": "Forensic Psychiatry: IPC 84 (McNaughton), Delusion/Hallucination & Testamentary Capacity",
+          "summary": "Cognitive insanity test, Lucid interval, True vs Feigned & Civil Will validity.",
+          "bulletPoints": [
+            "Psychopathology: Delusion (false unshakeable belief), Hallucination (perception without stimulus), Illusion (misperceived real stimulus), Obsessive-compulsive urge, Impulse (Kleptomania/Pyromania), Somnambulism (sleepwalking automatism), Psychopath (antisocial lacking remorse).",
+            "McNaughton's Rule (Sec 84 IPC): Exempt from criminal guilt ONLY if disease of mind prevented knowing nature of act OR that it was wrong/contrary to law. (Durham Rule = product of mental disease).",
+            "True vs Feigned Insanity: Feigned follows crime abruptly, inconsistent symptoms, sleeps soundly when unwatched.",
+            "Civil Responsibility & Testamentary Capacity: Lucid interval allows making a valid Will (compos mentis; Holograph will = handwritten by testator; doctor certifies memory of property & heirs)."
+          ],
+          "keyTerms": [
+            "Sec 84 IPC (McNaughton)",
+            "Lucid Interval & Will",
+            "True vs Feigned Insanity"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Blood/Semen Confirmatory Tests & McNaughton vs Durham Rule",
+          "columns": [
+            "Topic",
+            "Screening / Rule A",
+            "Confirmatory / Rule B"
+          ],
+          "rows": [
+            [
+              "Blood Stain",
+              "Benzidine / Phenolphthalein / Luminol",
+              "Takayama crystals -> Precipitin -> DNA"
+            ],
+            [
+              "Semen Stain",
+              "Acid Phosphatase / Florence / Barberio",
+              "Microscopic Sperm or p30 (PSA)"
+            ],
+            [
+              "Insanity Test",
+              "McNaughton (Sec 84 IPC): Cognitive 'Know right/wrong'",
+              "Durham: Act was 'product of mental disease'"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Trace Stain Lab Sequence & Psychiatric Assessment",
+        "steps": [
+          {
+            "label": "Stain Triage (Blood vs Semen)",
+            "detail": "Kastle-Meyer / Acid Phosphatase + UV",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Microscopic / Crystal Confirmation",
+            "detail": "Takayama (Blood) | Sperm/PSA (Semen) -> Species -> STR DNA",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Psychiatric Criminal/Civil Opinion",
+            "detail": "Check Feigned vs True + Lucid Interval + Sec 84 IPC",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Blood & Semen Confirmation Cascade + IPC 84 Legal Gate",
+          "category": "Legal",
+          "caption": "Draw in Exam: 4-step Blood & Semen forensic testing ladder + Sec 84 McNaughton cognitive test diagram.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "tp1",
+              "label": "Presumptive Trace Screen",
+              "sublabel": "Kastle-Meyer / Luminol (Blood) | Acid Phosphatase (Semen)",
+              "groupOrLayer": "Screening",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "tp2",
+              "label": "Confirmatory & DNA",
+              "sublabel": "Takayama + Precipitin | Spermatozoa + STR DNA",
+              "groupOrLayer": "Individual Match",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "tp3",
+              "label": "IPC 84 (McNaughton) & Lucid Interval",
+              "sublabel": "Excuses crime if unable to know nature/wrong; Valid Will in Lucid Interval",
+              "groupOrLayer": "Psychiatry",
+              "role": "NEURAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "tp1",
+              "toId": "tp2",
+              "arrowLabel": "Confirm & type"
+            },
+            {
+              "fromId": "tp2",
+              "toId": "tp3",
+              "arrowLabel": "Court evidence"
+            }
+          ],
+          "legendItems": [
+            "Blue: Screening",
+            "Red: Confirmatory",
+            "Amber: Sec 84 / Will"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Unlike Kastle-Meyer, Takayama's hemochromogen crystal test confirms blood even on old dried heat-exposed stains!",
+        "In vasectomized or azoospermic offenders, look for Prostate-Specific Antigen (p30) and Barberio/Acid Phosphatase rather than intact spermatozoa."
+      ]
+    },
+    {
+      "id": "fmt_toxicology_all",
+      "chapterTitles": [
+        "Toxicology"
+      ],
+      "keywords": [
+        "poisons",
+        "registered medical practitioner",
+        "homicidal poison",
+        "suicidal poison",
+        "organophosphorus",
+        "vitriolage",
+        "corrosive poisons",
+        "sulphuric acid",
+        "arsenic poisoning",
+        "cholera",
+        "lead poisoning",
+        "plumbism",
+        "drunkenness",
+        "drunkeness",
+        "methyl alcohol",
+        "alcohol intoxication",
+        "delirium tremens",
+        "delirium tremors",
+        "chelating agents",
+        "universal antidote",
+        "gastric lavage",
+        "activated charcoal",
+        "bal",
+        "endrin",
+        "oxalic acid",
+        "carboluria",
+        "xanthoproteic",
+        "xanthoprotectic",
+        "phossy jaw",
+        "ophitoxemia",
+        "viper",
+        "poisonous snakes",
+        "toxalbumin",
+        "pseudo bruise",
+        "semecarpus",
+        "mickey finn",
+        "mcewen",
+        "mc ewan",
+        "lsd",
+        "cannabis",
+        "run amok",
+        "datura",
+        "cocaine bugs",
+        "magnan",
+        "body packers",
+        "drug dependence",
+        "strychnine",
+        "strychine",
+        "cardiac poisons",
+        "aconite",
+        "carbon monoxide",
+        "cyanide",
+        "war gases",
+        "hydrargyrism",
+        "rectified spirit",
+        "love philter",
+        "barbiturate",
+        "kleptomania",
+        "mutilomania",
+        "lead posioning"
+      ],
+      "level1Understand": "Forensic Toxicology matches poison signs straight to mechanism and antidote: Corrosives (H2SO4 Vitriolage -> carbonization, NO lavage!; HNO3 yellow xanthoproteic reaction; Carbolic acid -> green urine Carboluria); Heavy Metals (Arsenic mimics Cholera with Mee's lines -> BAL; Lead Plumbism -> Burtonian blue gum line + wrist drop + basophilic stippling -> EDTA/DMSA); Agricultural OPP (cholinergic SLUDGE -> Atropine + Pralidoxime); Deliriant Datura ('Blind, Mad, Red, Hot, Dry' -> Physostigmine); Spinal Strychnine (arched opisthotonus with clear mind!); and Asphyxiants CO (cherry red) vs Cyanide (bitter almonds -> Hydroxocobalamin).",
+      "level2Learn": "RMP Poison Duties: Treat patient first; in Government hospital inform police ALWAYS; in Private hospital notify police in homicidal/accidental/suicidal per state CrPC rules, preserve vomitus/lavage/urine. Decontamination: Gastric lavage (Ewald's tube; C/I in CORROSIVES except Carbolic acid softly, kerosene, strychnine convulsions); Activated charcoal (adsorbs most except heavy metals/acids/alkalis/alcohol); Universal antidote (Charcoal 2 : Tannic acid 1 : MgO 1 — obsolete). Chelators: BAL (Dimercaprol — Arsenic, Mercury), Ca-EDTA/Succimer (Lead), Penicillamine (Copper/Lead). Corrosives: H2SO4 (black charred stomach, Vitriolage acid throwing -> wash profusely with water/soap, NO neutralization!), Nitric acid (yellow Xanthoproteic reaction), Oxalic acid (chalky-white calcium oxalate hypocalcemia -> IV Calcium gluconate), Carbolic acid/Phenol (leathery white mucosa, Carboluria turns urine dark green). Metals: Arsenic (garlicky odor, rice-water diarrhea mimicking Cholera [cholera lacks blood/tenesmus/garlic/hair nails]; Red-velvety gastric mucosa, Aldritch-Mees nail lines); Lead Plumbism (blue Burtonian line, colic, wrist drop, basophilic stippling -> EDTA); Mercury/Hydrargyrism (Mercuria lentis, Danbury tremor, Hatter's shakes); Phosphorus (luminous garlicky vomit, Phossy jaw necrosis). Agricultural: OPP (irreversible AChE block -> DUMBBELLS/SLUDGE + pinpoint pupil -> Atropine 2 mg IV q5–10m until clear lungs + PAM Pralidoxime); Endrin ('Plant penicillin' -> GABA block -> convulsions). Alcohol & Sedatives: Methanol (formic acid -> optic atrophy/snowfield vision -> Fomepizole / Ethanol + Folate + Dialysis); Ethanol (Widmark formula, McEwan's pupil sign in coma [pinpoint dilating on pinch], Delirium tremens [visual hallucinations, Rx Diazepam + Thiamine]); Barbiturates (automated poisoning, blisters, alkaline diuresis); Mickey Finn = Chloral hydrate + Alcohol. Neurotoxins/Plants: Datura/Atropine (9 D's -> Physostigmine); Cannabis (Run amok = sudden violent mania after binge); LSD (flashbacks); Cocaine (Magnan's cocaine bugs formication, perforated septum); Body packers (rugae-wrapped cocaine packets -> surgery if rupture!); Strychnine (Glycine antagonist -> Risus sardonicus + Opisthotonus with clear sensorium -> Diazepam + dark quiet room); Aconite (cardiac poison -> tingling/numbness, Hippus pupil); Toxalbumins (Abrus precatorius ratti/sui needles, Ricinus); Semecarpus anacardium (Marking nut -> Bhilawanol vesicle = Pseudo-bruise!). Viper/Cobra Ophitoxemia: Viper (vasculotoxic -> coagulopathy/bleed -> ASB 10 vials ASV + FFP) vs Cobra/Krait (neurotoxic ptosis/respiratory -> ASV + Neostigmine). Asphyxiant Gases: CO (Cherry-red lividity, HbCO >40% -> 100% O2 / Hyperbaric O2); Cyanide (Cytochrome oxidase Fe3+ block, Bitter almond odor, Brick-red lividity -> Hydroxocobalamin / Amyl nitrite + Na-thiosulfate); War gases (Mustard vesicant, Phosgene pulmonary edema, Tear gas).",
+      "examSections": [
+        {
+          "heading": "General Toxicology, Corrosives, Metals & OPP/Agricultural Poisons",
+          "summary": "RMP duties, Gastric lavage C/Is, Vitriolage, Arsenic vs Cholera, Plumbism & OPP Atropine.",
+          "bulletPoints": [
+            "General Care: Gastric lavage CONTRAINDICATED in Corrosives (risk perforation — except cautious soft tube in phenol), Volatile hydrocarbons, & Convulsants. Antidotes: BAL (Arsenic/Hg), Ca-EDTA (Lead), Desferrioxamine (Iron), Atropine + PAM (OPP).",
+            "Corrosives: H2SO4 Vitriolage (wash copiously with water, black charred mucosa); HNO3 (yellow Xanthoproteic reaction); Oxalic acid (tetany/hypocalcemia -> IV Ca gluconate); Phenol (Carboluria dark-green urine). Phossy jaw = chronic white phosphorus osteomyelitis.",
+            "Metals: Arsenic (mimics Cholera but bloody stool, throat constriction, Mees nail lines -> BAL); Chronic Lead/Plumbism (Burtonian line, basophilic stippling, wrist drop -> EDTA); Hydrargyrism (Mercurous tremor + renal). OPP: Irreversible AChE inhibitor -> SLUDGE + miosis -> Atropine + Pralidoxime."
+          ],
+          "keyTerms": [
+            "No Lavage in Corrosives",
+            "Arsenic vs Cholera",
+            "OPP Atropine + PAM"
+          ]
+        },
+        {
+          "heading": "Alcohol, Snakes, Alkaloids, Gases (CO/Cyanide) & Plant Toxins",
+          "summary": "Methanol optic blindness, Strychnine/Datura, Viper vs Cobra, Cocaine bugs & Cyanide.",
+          "bulletPoints": [
+            "Alcohols & CNS: Ethanol coma (McEwan's pupil sign, Widmark formula, Delirium tremens -> Diazepam + Thiamine); Methyl alcohol (formic acid -> snowfield blindness -> Fomepizole / Ethanol infusion + Dialysis). Mickey Finn = Chloral hydrate + Ethanol; Barbiturate bullae.",
+            "Alkaloids & Plants: Datura ('Hot/Dry/Blind/Mad' -> Physostigmine); Strychnine (blocks Glycine -> opisthotonus/risus sardonicus with clear mind -> IV Diazepam); Cannabis ('Run amok'); Cocaine (Magnan's bugs); Body packers (rupture = urgent laparotomy); Pseudo-bruise = Semecarpus anacardium; Abrus/Ricinus = Toxalbumins; Aconite = Cardiac poison.",
+            "Ophitoxemia & Gases: Viper (bleed/DIC, 20-min WBCT -> Polyvalent ASV) vs Cobra/Krait (neurotoxic ptosis -> ASV + Neostigmine). CO (Cherry-red -> Hyperbaric O2) vs Cyanide (Bitter almonds -> Hydroxocobalamin / Nitrite + Thiosulfate)."
+          ],
+          "keyTerms": [
+            "Methanol -> Fomepizole",
+            "Strychnine clear mind",
+            "Viper vs Cobra & CO vs Cyanide"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "High-Yield Toxicology Antidotes & Differentials",
+          "columns": [
+            "Poison",
+            "Diagnostic Hallmark",
+            "Specific Antidote / Rx"
+          ],
+          "rows": [
+            [
+              "Organophosphorus (OPP)",
+              "Pinpoint pupil, garlic smell, SLUDGE",
+              "Atropine + Pralidoxime (PAM)"
+            ],
+            [
+              "Arsenic vs Cholera",
+              "Garlicky hemorrhagic vomit, Mees lines, red gut",
+              "BAL (Dimercaprol) vs ORS/Fluid"
+            ],
+            [
+              "Methanol / Oxalic Acid",
+              "Optic neuritis / Hypocalcemic tetany",
+              "Fomepizole or Ethanol / IV Ca Gluconate"
+            ],
+            [
+              "CO / Cyanide",
+              "Cherry-red / Bitter almond + Brick-red",
+              "100% / Hyperbaric O2 / Hydroxocobalamin"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Acute Poisoning Emergency Algorithm",
+        "steps": [
+          {
+            "label": "Stabilize ABCs + RMP Legal Documentation",
+            "detail": "Preserve gastric aspirate, blood (NaF) & urine in sealed bottles",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Safe Decontamination (Respect C/Is)",
+            "detail": "Lavage ONLY <1–2h & NEVER in Corrosives / Kerosene",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Specific Antidote + Supportive Care",
+            "detail": "Atropine/PAM, BAL/EDTA, Fomepizole, ASV, Hydroxocobalamin",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Organ System Signatures of Classic Forensic Poisons",
+          "category": "Clinical",
+          "caption": "Draw in Exam: Pupil/Mouth/Skin/Urine bedside clues mapping directly to the confirmatory antidote.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "tx1",
+              "label": "Cholinergic / Metals / Corrosives",
+              "sublabel": "OPP (Miosis -> Atropine+PAM) | Arsenic (BAL) | Lead (EDTA) | H2SO4 (Water)",
+              "groupOrLayer": "Acute & Chronic",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "tx2",
+              "label": "Plant / CNS Neurotoxins",
+              "sublabel": "Datura (Physostigmine) | Strychnine (Diazepam) | Methanol (Fomepizole)",
+              "groupOrLayer": "Alkaloids & Alcohols",
+              "role": "NEURAL"
+            },
+            {
+              "id": "tx3",
+              "label": "Gases & Snake Envenomation",
+              "sublabel": "CO (Cherry red -> O2) | Cyanide (Hydroxocobalamin) | Viper/Cobra (ASV)",
+              "groupOrLayer": "Cellular & Hematoxic",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "tx1",
+              "toId": "tx2",
+              "arrowLabel": "Differentiate"
+            },
+            {
+              "fromId": "tx1",
+              "toId": "tx3",
+              "arrowLabel": "Toxic gases/venom"
+            }
+          ],
+          "legendItems": [
+            "Red: Systemic/Corrosive",
+            "Amber: Neurotoxin",
+            "Purple: Specific antidotes"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Gastric lavage is STRICTLY CONTRAINDICATED in sulphuric/nitric/hydrochloric acid ingestion — dilute gently or proceed endoscopically while treating shock.",
+        "In Strychnine poisoning (unlike Tetanus!), the mind remains completely conscious/clear between painful spasms, and death occurs from respiratory arrest."
+      ]
+    }
+  ]
+}

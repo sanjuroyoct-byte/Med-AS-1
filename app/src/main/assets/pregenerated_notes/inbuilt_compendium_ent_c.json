@@ -1,0 +1,897 @@
+{
+  "subjectId": "subj_ent",
+  "entries": [
+    {
+      "id": "ent_nose_anatomy_septum_epistaxis",
+      "chapterTitles": [
+        "Diseases of Nose & PNS – Anatomy of Nose",
+        "Physiology of Nose",
+        "Diseases of External Nose & Nasal Vestibule",
+        "Nasal Septum and Its Diseases",
+        "Epistaxis",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "lateral wall of nasal cavity",
+        "blood supply of nose",
+        "osteomeatal complex",
+        "olfaction",
+        "nasal cycle",
+        "mucociliary",
+        "rhinophyma",
+        "potato tumor",
+        "rodent ulcer",
+        "saddle",
+        "boil",
+        "deviated nasal septum",
+        "dns",
+        "little's area",
+        "littles",
+        "septal hematoma",
+        "septal abscess",
+        "perforation of nasal septum",
+        "jarjaway",
+        "chevallet",
+        "epistaxis",
+        "nasal packing",
+        "septoplasty",
+        "submucous resection"
+      ],
+      "level1Understand": "Think of the nose as a humidifying air filter: the lateral wall has 3 scroll-like turbinates creating drainage meatuses (the key Osteomeatal Complex under the middle turbinate drains frontal, maxillary, and anterior ethmoid sinuses). Five arteries meet at Little's area on the anterior septum — the hotspot for nosebleeds (Epistaxis) — whereas posterior bleeds in older hypertensives come from Woodruff's plexus.",
+      "level2Learn": "Lateral wall: Superior/Middle/Inferior conchae & meatuses (Nasolacrimal duct -> Inferior meatus; Maxillary/Frontal/Ant ethmoid -> Middle meatus via hiatus semilunaris/OMC; Post ethmoid -> Superior; Sphenoid -> Sphenoethmoidal recess). Little's area (Kiesselbach's plexus): Ant ethmoidal, Sphenopalatine, Greater palatine, Superior labial (5th = septal branch). Mucociliary transport moves mucus posteriorly at 5–10 mm/min. External nose: Rhinophyma (sebaceous hypertrophy / Rosacea -> shave excision), Furuncle/Boil (Staph in vestibule -> Cavernous sinus risk, NEVER squeeze!), Rodent ulcer (BCC). DNS -> Cottle test (+), Septoplasty (preserves mucoperichondrium & L-strut, safe in children) vs SMR (removes cartilage, risks saddle nose & perforation). Septal Hematoma -> urgent I&D + packing to prevent septal necrosis/abscess -> saddle nose. Epistaxis Rx: Pinch soft nose (Trotter's), Silver nitrate cautery, Anterior packing (BIPP/Merocel 24–48h), Posterior Foley/gauze packing, Endoscopic Sphenopalatine artery ligation (ESPAL).",
+      "examSections": [
+        {
+          "heading": "Lateral Nasal Wall, OMC, Physiology & Septal Pathology",
+          "summary": "Meatus drainage, Little's plexus & Septoplasty vs SMR.",
+          "bulletPoints": [
+            "Meatus drainage: Sphenoethmoidal recess (Sphenoid); Superior (Post ethmoids); Middle via OMC/Hiatus semilunaris (Frontal, Maxillary, Ant ethmoids); Inferior (Nasolacrimal duct).",
+            "Nasal cycle (autonomic congestion alternating every 2–4 hrs) & Mucociliary blanket.",
+            "DNS & Septal Trauma: Vertical (Chevallet) & Horizontal (Jarjaway) fractures. Septal hematoma (boggy bilateral swelling -> immediate I&D + pack or leads to septal abscess -> cartilage necrosis -> saddle nose)."
+          ],
+          "keyTerms": [
+            "Osteomeatal Complex",
+            "Chevallet & Jarjaway",
+            "Septoplasty vs SMR"
+          ]
+        },
+        {
+          "heading": "Little's Area, Epistaxis Management & External Nose",
+          "summary": "Kiesselbach's plexus, stepwise hemorrhage control & vestibule boil safety.",
+          "bulletPoints": [
+            "Kiesselbach's plexus (Little's area): Ant ethmoidal + Sphenopalatine + Greater palatine + Superior labial arteries (commonest anterior bleed; Woodruff's = posterior venous/arterial).",
+            "Epistaxis Rx: Trotter's sitting/pinch + ice -> Cautery (AgNO3) -> Anterior nasal pack -> Posterior Foley/gauze pack -> Endoscopic SPA ligation (ESPAL) / Embolization.",
+            "External Nose: Furuncle/Boil in dangerous area of face -> systemic Abx (never squeeze -> CST!). Rhinophyma (potato nose -> CO2 laser/shave); Rodent ulcer (BCC)."
+          ],
+          "keyTerms": [
+            "Kiesselbach's 4+1 arteries",
+            "ESPAL",
+            "Never squeeze nasal boil"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Septoplasty vs Submucous Resection (SMR)",
+          "columns": [
+            "Feature",
+            "Septoplasty",
+            "SMR"
+          ],
+          "rows": [
+            [
+              "Cartilage Removal",
+              "Conservative; keeps cartilage intact",
+              "Radical removal leaving dorsal-caudal L-strut"
+            ],
+            [
+              "Age & Flap",
+              "Can be done in children; 1-side mucoperichondrium",
+              "Adults (>17 yrs); Bilateral flaps raised"
+            ],
+            [
+              "Complications",
+              "Minimal saddle nose / perforation",
+              "Higher risk of septal perforation & saddle deformity"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Stepwise Epistaxis Escalation",
+        "steps": [
+          {
+            "label": "Resuscitate + Pinch + Examine",
+            "detail": "ABCs, BP check, Trotter's leaning forward, identify site",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Chemical Cautery / Anterior Pack",
+            "detail": "AgNO3 for Little's area or Merocel/BIPP pack x 48h",
+            "role": "TREATMENT"
+          },
+          {
+            "label": "Posterior Pack -> ESPAL",
+            "detail": "Foley balloon if posterior -> Endoscopic Sphenopalatine Ligation",
+            "role": "VASCULAR"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Little's Area (Kiesselbach's Plexus) & Lateral Nasal Wall Drainage",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: 4 arteries forming Little's area on anterior septum + 3 turbinates with sinus ostia openings.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "na1",
+              "label": "Kiesselbach's Plexus (Little's Area)",
+              "sublabel": "Ant Ethmoidal + Sphenopalatine + Greater Palatine + Sup Labial",
+              "groupOrLayer": "Anterior Septum",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "na2",
+              "label": "Osteomeatal Complex (Middle Meatus)",
+              "sublabel": "Drains Frontal, Maxillary & Anterior Ethmoid sinuses",
+              "groupOrLayer": "Lateral Wall",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "na3",
+              "label": "Septoplasty / Epistaxis Control",
+              "sublabel": "Preserve L-strut; Anterior pack -> Posterior pack -> ESPAL",
+              "groupOrLayer": "Management",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "na1",
+              "toId": "na2",
+              "arrowLabel": "Nasal cavity"
+            },
+            {
+              "fromId": "na2",
+              "toId": "na3",
+              "arrowLabel": "Airway & hemostasis"
+            }
+          ],
+          "legendItems": [
+            "Blue: 4 anastomosing arteries",
+            "Teal: OMC drainage",
+            "Purple: ESPAL / Septoplasty"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "The ONLY artery NOT supplying Little's area in standard viva MCQs is the Posterior Ethmoidal artery!",
+        "A boggy bilateral fluctuant nasal septal swelling after trauma MUST be incised immediately to prevent avascular necrosis of septal cartilage."
+      ]
+    },
+    {
+      "id": "ent_rhinitis_polyps_granulomas",
+      "chapterTitles": [
+        "Acute and Chronic Rhinitis",
+        "Granulomatous Diseases of Nose",
+        "Miscellaneous Disorders of Nasal Cavity",
+        "Allergic Rhinitis",
+        "Vasomotor & Other Forms of Nonallergic Rhinitis",
+        "Nasal Polyp"
+      ],
+      "keywords": [
+        "atrophic rhinitis",
+        "ozaena",
+        "rhinitis sicca",
+        "rhinitis caseosa",
+        "rhinosporidiosis",
+        "rhinoscleroma",
+        "mucormycosis",
+        "mucromycosis",
+        "nasal syphilis",
+        "csf rhinorrhea",
+        "rhinolith",
+        "foreign body in nose",
+        "maggots in nose",
+        "choanal atresia",
+        "allergic rhinitis",
+        "vasomotor rhinitis",
+        "rhinitis medicamentosa",
+        "ethmoidal polyp",
+        "antro-choanal",
+        "sinonasal polyposis",
+        "simple chronic rhinitis",
+        "nasal allergy"
+      ],
+      "level1Understand": "Nasal obstructions tell their story visually: Pale bluish boggy turbinates mean Allergic Rhinitis (IgE -> intranasal steroids); multiple pale grape-like bilateral polyps mean Ethmoidal Polyposis (allergy/Samter's triad), whereas a single lobulated mass in a young boy dangling into the nasopharynx is an Antrochoanal Polyp (infection); and crusted roomy nostrils with foul 'ozaena' odor + merciful anosmia mean Atrophic Rhinitis.",
+      "level2Learn": "Atrophic Rhinitis (Ozaena): Klebsiella ozaenae -> squamous metaplasia, wide nasal cavity, greenish foul crusts, merciful anosmia; Rx: Alkaline nasal douching + 25% glucose in glycerine, Young's operation (nostril closure). Rhinosporidiosis: Rhinosporidium seeberi (aquatic -> strawberry-like bleeding mass -> excision + cauterization of base + Dapsone). Rhinoscleroma: Klebsiella rhinoscleromatis (Mikulicz foamy cells + Russell bodies -> Woody Hebra nose -> Rifampicin/Cipro/Tetracycline). Mucormycosis: Black necrotic turbinate in DKA/immunocompromised (broad aseptate right-angle hyphae -> Amphotericin B + radical debridement + sugar control). CSF Rhinorrhea: Clear unilateral watery drip bending forward, Halo/Double-ring sign, Beta-2 transferrin (confirmatory) -> Intrathecal fluorescein/CT cisternography -> Endoscopic repair. Choanal atresia (90% bony; bilateral = cyclical cyanosis relieved by crying -> McGovern nipple -> endoscopic transnasal repair). Ethmoidal vs Antrochoanal polyp: Bilateral multiple adult allergic vs Unilateral single young maxillary.",
+      "examSections": [
+        {
+          "heading": "Allergic, Vasomotor, Atrophic Rhinitis & Polyps",
+          "summary": "IgE boggy mucosa, Ozaena crusts & Ethmoidal vs Antrochoanal polyp.",
+          "bulletPoints": [
+            "Allergic Rhinitis: Sneezing, watery rhinorrhea, pale boggy mucosa, eosinophils -> Intranasal corticosteroids + oral antihistamines + allergen avoidance.",
+            "Vasomotor Rhinitis: Autonomic imbalance (emotional/temperature triggers; negative skin prick) -> Ipratropium/steroid sprays/Vidian neurectomy. Rhinitis medicamentosa: Rebound from prolonged Xylometazoline.",
+            "Atrophic Rhinitis (Ozaena): Roomy nasal cavity, green foul crusts, merciful anosmia -> Alkaline douching + 25% glucose-in-glycerine + Young's surgery.",
+            "Nasal Polyps: Bilateral Ethmoidal (Adults, allergy/Samter's triad, recur -> Steroids + FESS) vs Unilateral Antrochoanal (Child/young adult, maxillary sinus, 3 lobes -> FESS)."
+          ],
+          "keyTerms": [
+            "Young's operation",
+            "Rhinitis medicamentosa",
+            "Ethmoidal vs Antrochoanal"
+          ]
+        },
+        {
+          "heading": "Granulomatous Nose, CSF Rhinorrhea, Rhinolith & Choanal Atresia",
+          "summary": "Strawberry Rhinosporidiosis, Mikulicz cells, Black Mucormycosis & Beta-2 Transferrin.",
+          "bulletPoints": [
+            "Rhinosporidiosis (strawberry polypoid mass -> cautery base + Dapsone) vs Rhinoscleroma (K. rhinoscleromatis -> Mikulicz cells & Russell bodies) vs Mucormycosis (black eschar in DKA -> Liposomal Amphotericin B + debridement).",
+            "CSF Rhinorrhea: Unilateral clear sweet/non-stiffening fluid, Target/Halo sign, Beta-2 transferrin (+) -> Bed rest + Acetazolamide -> Endoscopic fascia/bath-plug repair.",
+            "Choanal atresia (cyclical cyanosis improved on crying in newborn -> McGovern nipple + endoscopic perforation); Rhinolith / Unilateral foul discharge = FB/Maggots in child."
+          ],
+          "keyTerms": [
+            "Mikulicz & Russell bodies",
+            "Liposomal Amphotericin B",
+            "Beta-2 Transferrin"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Ethmoidal Polyp vs Antrochoanal Polyp",
+          "columns": [
+            "Feature",
+            "Ethmoidal Polyps",
+            "Antrochoanal Polyp"
+          ],
+          "rows": [
+            [
+              "Age & Laterality",
+              "Adults; Bilateral & Multiple",
+              "Children/Young adults; Unilateral & Single"
+            ],
+            [
+              "Origin & Etiology",
+              "Ethmoid air cells; Allergy / Aspirin sensitivity",
+              "Maxillary antrum; Chronic infection"
+            ],
+            [
+              "Posterior Rhinoscope & Rx",
+              "Seldom seen post; Steroids + FESS (high recurrence)",
+              "Fills nasopharynx; FESS excision (rare recurrence)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Nasal Mass & Clear Drip Workup",
+        "steps": [
+          {
+            "label": "Diagnostic Nasal Endoscopy (DNE)",
+            "detail": "Clear drip (Beta-2 transferrin) vs Polyp vs Strawberry/Eschar",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "CT PNS (Coronal) / Biopsy",
+            "detail": "Cribriform defect, sinus opacification, or fungal/granuloma histology",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Medical / Endoscopic FESS",
+            "detail": "INS/FESS (Polyps), Amphotericin B (Mucor), Young's (Ozaena)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Nasal Polyps (Ethmoidal vs Antrochoanal) & CSF Halo Sign",
+          "category": "Clinical",
+          "caption": "Draw in Exam: Bilateral grapelike ethmoidal polyps vs trilobed antrochoanal polyp extending backward + CSF Halo ring.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "np1",
+              "label": "Ethmoidal Polyps (Allergic)",
+              "sublabel": "Bilateral, multiple, adult -> INS + FESS",
+              "groupOrLayer": "Ethmoids",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "np2",
+              "label": "Antrochoanal Polyp (Infective)",
+              "sublabel": "Unilateral, single, 3 lobes to choana -> FESS",
+              "groupOrLayer": "Maxillary Antrum",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "np3",
+              "label": "Mucormycosis / CSF Rhinorrhea",
+              "sublabel": "Black DKA eschar (Amp B) | Beta-2 transferrin (Endoscopic repair)",
+              "groupOrLayer": "Urgent Red Flags",
+              "role": "PATHOLOGY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "np1",
+              "toId": "np2",
+              "arrowLabel": "Contrast"
+            },
+            {
+              "fromId": "np1",
+              "toId": "np3",
+              "arrowLabel": "Exclude red flags"
+            }
+          ],
+          "legendItems": [
+            "Blue: Bilateral polyps",
+            "Purple: FESS cure",
+            "Red: Mucor/CSF"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Beta-2 Transferrin immunofixation is the most specific confirmatory test for CSF rhinorrhea (found only in CSF, perilymph, and aqueous humor).",
+        "Unilateral foul-smelling blood-stained nasal discharge in a child is a Foreign Body until proved otherwise."
+      ]
+    },
+    {
+      "id": "ent_sinuses_face_trauma_tumors",
+      "chapterTitles": [
+        "Trauma to the Face",
+        "Anatomy & Physiology of Paranasal Sinuses",
+        "Acute & Chronic Rhinosinusitis",
+        "Complications of Sinusitis",
+        "Benign & Malignant Neoplasms of Nasal Cavity",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "nasal bone fractures",
+        "le fort",
+        "oroantral fistula",
+        "paranasal sinuses",
+        "frontal sinusitis",
+        "acute sinusitis",
+        "fungal rhinosinusitis",
+        "chronic frontal",
+        "maxillary sinusitis",
+        "fess",
+        "functional endoscopic",
+        "antral lavage",
+        "caldwell-luc",
+        "complications of sinusitis",
+        "cavernous sinus thrombosis",
+        "frontal mucocele",
+        "orbital cellulitis",
+        "inverted papilloma",
+        "proptosis",
+        "diagnostic nasal endoscopy"
+      ],
+      "level1Understand": "Four paired Paranasal Sinuses lighten the skull and warm inspired air via narrow ostia into the middle/superior meatuses. When ostia swell shut, acute or chronic sinusitis develops — risking Orbital Cellulitis (lamina papyracea spread) or Cavernous Sinus Thrombosis (septic CN III/IV/V/VI palsy). FESS restores natural OMC drainage endoscopically, replacing older Caldwell-Luc openings.",
+      "level2Learn": "Le Fort Maxillary Fractures: I (Guerin horizontal floating palate), II (Pyramidal through infraorbital/nasal bridge), III (Craniofacial disjunction). Sinusitis: Acute frontal (office headache peaking midday; Pott's puffy tumor if subperiosteal; Rx Amox-Clav + decongestants + frontal trephination if failing). Fungal rhinosinusitis: Allergic (charcot-leyden, peanut-butter mucin, Bent-Kuhn criteria), Mycetoma (fungus ball), Invasive (Mucor). FESS (Messerklinger): Uncinectomy -> Maxillary antrostomy -> Ethmoidectomy; Complications: Major (CSF leak, orbital hematoma/blindness, ICA bleed) & Minor (synechiae, periorbital ecchymosis). Inverted papilloma (Ringertz tumor): Unilateral lateral wall mass in 40–60y male, recurs, 10% malignant transformation (SCC) -> Endoscopic medial maxillectomy.",
+      "examSections": [
+        {
+          "heading": "Sinus Anatomy, Sinusitis, FESS & Caldwell-Luc",
+          "summary": "Drainage pathways, fungal subtypes & endoscopic vs canine-fossa surgery.",
+          "bulletPoints": [
+            "PNS Functions: Air conditioning, voice resonance, skull lightening, shock absorption. CT PNS (Coronal) = Investigation of choice.",
+            "Acute/Chronic Sinusitis: Maxillary (commonest adult), Ethmoid (commonest children). Antral lavage (via inferior meatus) & Caldwell-Luc (canine fossa antrostomy — replaced largely by FESS).",
+            "FESS: Restores OMC mucociliary drainage via middle meatus; Complications: Orbital hematoma, medial rectus injury, CSF leak, synechiae."
+          ],
+          "keyTerms": [
+            "CT PNS gold standard",
+            "OMC FESS",
+            "Pott's puffy tumor"
+          ]
+        },
+        {
+          "heading": "Sinusitis Complications, Le Fort Fractures & Inverted Papilloma",
+          "summary": "Orbital cellulitis/CST, Le Fort I–III & premalignant lateral-wall papilloma.",
+          "bulletPoints": [
+            "Sinusitis Complications: Chandler's orbital stages (Preseptal -> Orbital cellulitis -> Subperiosteal/Orbital abscess -> Cavernous Sinus Thrombosis [bilateral proptosis + CN III/IV/V1/VI palsy]); Mucocele (superomedial globe shift).",
+            "Le Fort Maxillary Fractures: I (floating palate), II (pyramidal), III (craniofacial separation). Oroantral fistula (post-upper molar extraction -> buccal flap).",
+            "Inverted Papilloma: Lateral wall unilateral mass, high recurrence & 10% SCC -> Medial maxillectomy."
+          ],
+          "keyTerms": [
+            "Le Fort I–III",
+            "Chandler's orbital stages",
+            "Inverted papilloma 10% SCC"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Le Fort Fractures & FESS vs Caldwell-Luc",
+          "columns": [
+            "Entity",
+            "Key Anatomy / Plane",
+            "Clinical Note"
+          ],
+          "rows": [
+            [
+              "Le Fort I (Guerin)",
+              "Horizontal above maxillary teeth",
+              "Floating hard palate"
+            ],
+            [
+              "Le Fort II / III",
+              "Pyramidal (naso-orbital) / Craniofacial",
+              "CSF leak / Dish-face deformity"
+            ],
+            [
+              "FESS vs Caldwell-Luc",
+              "Middle meatus physiologic ostium vs Canine fossa",
+              "FESS preserves mucosa; CL removes diseased lining"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Sinusitis & Orbital Complication Escalation",
+        "steps": [
+          {
+            "label": "Blocked OMC / Fungal / Mass",
+            "detail": "DNE + Coronal CT PNS",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Orbital Pain / Proptosis / CN VI",
+            "detail": "Urgent IV Antibiotics (Ceftriaxone + Vanc + Metro)",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "FESS Decompression / Drainage",
+            "detail": "Drain subperiosteal abscess; Excise Inverted Papilloma",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Le Fort Maxillary Fracture Lines & Chandler Orbital Spread",
+          "category": "Surgical",
+          "caption": "Draw in Exam: Le Fort I, II, III lines across midface + ethmoid lamina papyracea spread into orbit & cavernous sinus.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "sf1",
+              "label": "Le Fort Lines I / II / III",
+              "sublabel": "Subapical palate -> Pyramidal -> Zygomaticofrontal suture",
+              "groupOrLayer": "Facial Trauma",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "sf2",
+              "label": "OMC -> Ethmoid Lamina Papyracea",
+              "sublabel": "Infection crosses thin medial wall -> Orbital Cellulitis",
+              "groupOrLayer": "Sinus Spread",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "sf3",
+              "label": "FESS / Medial Maxillectomy",
+              "sublabel": "Enlarges natural ostia; resects Inverted Papilloma",
+              "groupOrLayer": "Endoscopic Rx",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "sf1",
+              "toId": "sf2",
+              "arrowLabel": "Midface sinuses"
+            },
+            {
+              "fromId": "sf2",
+              "toId": "sf3",
+              "arrowLabel": "Drain & resect"
+            }
+          ],
+          "legendItems": [
+            "Blue: Le Fort planes",
+            "Red: Orbital/CST risk",
+            "Purple: Endoscopic FESS"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Pott's puffy tumor is a boggy subperiosteal abscess of the frontal bone due to frontal sinusitis osteomyelitis.",
+        "A 3-part rule for Inverted Papilloma: Unilateral nasal mass, high recurrence rate, and ~10% association with Squamous Cell Carcinoma."
+      ]
+    },
+    {
+      "id": "ent_oral_pharynx_spaces_tonsils",
+      "chapterTitles": [
+        "Diseases of Oral Cavity",
+        "Diseases of Pharynx – Anatomy & Physiology",
+        "Adenoids",
+        "Tumors of Nasopharynx",
+        "Acute & Chronic Pharyngitis",
+        "Acute & Chronic Tonsillitis",
+        "Head and Neck Space Infections",
+        "Tumors of Oropharynx",
+        "Tumors of Hypopharynx & Pharyngeal Pouch",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "oral submucous fibrosis",
+        "ranula",
+        "leukoplakia",
+        "ulcer in mouth",
+        "salivary calculus",
+        "pleomorphic adenoma",
+        "waldeyer",
+        "killian",
+        "rosenmuller",
+        "pyriform fossa",
+        "adenoid",
+        "juvenile nasopharyngeal angiofibroma",
+        "carcinoma nasopharynx",
+        "pharyngitis",
+        "keratosis pharyngis",
+        "membrane over tonsils",
+        "faucial diphtheria",
+        "tonsillitis",
+        "palatine tonsil",
+        "tonsillolith",
+        "tonsillectomy",
+        "peritonsillar abscess",
+        "quincy",
+        "quinsy",
+        "retropharyngeal abscess",
+        "ludwig",
+        "space of gillette",
+        "parapharyngeal abscess",
+        "stylalgia",
+        "eagle syndrome",
+        "base of tongue",
+        "pharyngeal pouch"
+      ],
+      "level1Understand": "Waldeyer's lymphatic ring guards the throat entry, while deep fascial neck spaces channel pus downward: Peritonsillar abscess (Quinsy) pushes the uvula sideways with trismus and hot-potato voice; Retropharyngeal abscess bulges the posterior pharyngeal wall threatening the airway; and Ludwig's angina hardens the submandibular floor-of-mouth brawny-hard pushing the tongue upward! Meanwhile, painless epistaxis + nasal mass in an adolescent boy equals JNA (never biopsy!).",
+      "level2Learn": "Oral: OSMF (betel nut/arecoline collagen cross-linking -> trismus, vertical fibrotic bands -> stop chewing, intralesional steroid/hyaluronidase), Leukoplakia (white non-scrapable premalignant plaque), Ranula (sublingual mucocele -> marsupialization), Pleomorphic adenoma (commonest parotid tumor -> superficial parotidectomy preserving CN VII). Pharynx landmarks: Killian's dehiscence (between thyropharyngeus & cricopharyngeus -> Zenker's pharyngeal pouch), Fossa of Rosenmuller (commonest site of Ca Nasopharynx -> Trotter's triad: CHL + CN V3 pain + palatal palsy), Pyriform fossa (high silent nodal metastasis). Adenoids: Adenoid facies (pinched nose, high-arched palate, open mouth), Glue ear. JNA: Teenage males, recurrent epistaxis, Holman-Miller anterior bowing of post maxillary wall -> Pre-op embolization + Surgical excision (NO biopsy!). Tonsillar membrane DD: Diphtheria (dirty-grey adherent, bleeds on removal -> Antitoxin + Penicillin), Acute follicular tonsillitis, Vincent's angina, Infectious mononucleosis, Agranulocytosis. Tonsillectomy bleed: Primary (intra-op), Reactionary (<24h — slipped ligature/clot -> return to OT), Secondary (5–10d — infection -> IV Abx + pack). Quinsy: Supra/peritonsillar pus -> I&D at Chiari's point + IV Abx -> Interval tonsillectomy. Ludwig's angina: Submandibular cellulitis from lower molars -> airway awake tracheostomy + IV Abx + I&D.",
+      "examSections": [
+        {
+          "heading": "Oral Cavity, Adenoids, JNA & Ca Nasopharynx",
+          "summary": "OSMF, premalignant lesions, Adenoid facies & teenage male epistaxis.",
+          "bulletPoints": [
+            "OSMF (Areca nut -> blanched fibrous bands, trismus -> intralesional steroids/hyaluronidase + mouth opening exercises); Leukoplakia (biopsy to r/o dysplasia); Ranula (sublingual retention cyst).",
+            "Adenoids: Adenoid facies, mouth breathing, OME/sleep apnea -> Curettage/Coblation Adenoidectomy (contraindicated in submucous cleft palate -> velopharyngeal insufficiency!).",
+            "JNA (Juvenile Nasopharyngeal Angiofibroma): Adolescent boy with profuse epistaxis + frog-face; Holman-Miller sign on CT/Angio -> Embolization + Excision (BIOPSY CONTRAINDICATED).",
+            "Ca Nasopharynx: EBV + salted fish; Fossa of Rosenmuller -> Neck node + Trotter's triad (Conductive deafness + CN V3 pain + Palatal immobility) -> Radiotherapy +/- Chemo."
+          ],
+          "keyTerms": [
+            "Holman-Miller sign (Never biopsy JNA)",
+            "Trotter's triad",
+            "Adenoidectomy C/I in cleft palate"
+          ]
+        },
+        {
+          "heading": "Tonsillitis, Diphtheria, Neck Space Infections & Pharyngeal Pouch",
+          "summary": "Membrane DD, Tonsillectomy hemorrhage & airway-threatening abscesses.",
+          "bulletPoints": [
+            "Tonsillar Membrane DD: Faucial Diphtheria (extends onto pillars, dirty grey, bleeds when peeled -> urgent ADS antitoxin + Penicillin), Follicular tonsillitis, Infectious mononucleosis, Vincent's angina, Thrush.",
+            "Tonsillectomy Hemorrhage: Reactionary (<24 hrs -> clot evacuation/OT ligation) vs Secondary (day 5–10 -> sepsis -> IV antibiotics).",
+            "Peritonsillar Abscess (Quinsy): Trismus, hot-potato voice, uvula deviated opposite -> I&D + IV Abx. Retropharyngeal abscess: Acute in infant (Nodes of Gillette -> vertical incision, Trendelenburg) vs Chronic in adult (TB caries).",
+            "Ludwig's Angina (Submandibular/Sublingual brawny swelling pushing tongue up -> secure airway + IV Abx + external I&D). Killian's dehiscence -> Zenker's Pharyngeal Pouch (Boyce's sign, regurgitation -> Dohlman's stapling)."
+          ],
+          "keyTerms": [
+            "Quinsy vs Ludwig's angina",
+            "Reactionary vs Secondary bleed",
+            "Killian's dehiscence (Zenker)"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "JNA vs Ca Nasopharynx & Neck Space Infections",
+          "columns": [
+            "Condition",
+            "Key Patient & Sign",
+            "Critical Rule / Rx"
+          ],
+          "rows": [
+            [
+              "JNA",
+              "14–18 yr boy; profuse epistaxis; Holman-Miller sign",
+              "NEVER biopsy; Pre-op embolization + Excision"
+            ],
+            [
+              "Ca Nasopharynx",
+              "Adult; neck mass + Trotter's triad (Rosenmuller)",
+              "Chemoradiation is mainstay"
+            ],
+            [
+              "Quinsy / Ludwig's",
+              "Trismus + Uvula push / Woody floor + Elevated tongue",
+              "Quinsy I&D / Ludwig's airway first!"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Deep Neck Space & Nasopharyngeal Triage",
+        "steps": [
+          {
+            "label": "Adolescent Boy Epistaxis vs Hot-Potato Voice",
+            "detail": "CECT/MRI (No biopsy for JNA) | Intraoral exam for Quinsy/Ludwig",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Protect Airway Immediately",
+            "detail": "Tracheostomy / Fiberoptic intubation if Ludwig's or Stridor",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Targeted Surgical / Medical Rx",
+            "detail": "Embolize + Excise JNA | I&D + IV Abx for Space Abscess",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Waldeyer's Ring, Killian's Dehiscence & Neck Space Infections",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Waldeyer's ring, Fossa of Rosenmuller, Killian's triangle, and Quinsy vs Retropharyngeal vs Ludwig spaces.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "op1",
+              "label": "Nasopharynx (Adenoids / Rosenmuller)",
+              "sublabel": "JNA (Teen boy, no biopsy) & Ca Nasopharynx (Trotter triad)",
+              "groupOrLayer": "Upper Pharynx",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "op2",
+              "label": "Peritonsillar & Submandibular Spaces",
+              "sublabel": "Quinsy (Uvula shift) & Ludwig's Angina (Tongue pushed up)",
+              "groupOrLayer": "Airway Threat",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "op3",
+              "label": "Killian's Dehiscence & Pyriform Fossa",
+              "sublabel": "Zenker's pouch herniation & silent hypopharyngeal cancer",
+              "groupOrLayer": "Hypopharynx",
+              "role": "ANATOMY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "op1",
+              "toId": "op2",
+              "arrowLabel": "Waldeyer ring"
+            },
+            {
+              "fromId": "op2",
+              "toId": "op3",
+              "arrowLabel": "Inferior spread"
+            }
+          ],
+          "legendItems": [
+            "Blue: JNA vascular",
+            "Red: Airway space abscess",
+            "Teal: Pharyngeal landmarks"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Wait for the clot to form or evacuate clot immediately in reactionary tonsillar hemorrhage — clot prevents vessel contraction!",
+        "Only Posterior Cricoarytenoid opens the glottis (safety muscle); only Cricothyroid is supplied by External Laryngeal Nerve."
+      ]
+    },
+    {
+      "id": "ent_larynx_trachea_esophagus_misc",
+      "chapterTitles": [
+        "Diseases of Larynx & Trachea – Anatomy & Physiology",
+        "Acute & Chronic Inflammation of Larynx",
+        "Congenital Lesions of Larynx & Stridor",
+        "Laryngeal Paralysis",
+        "Benign Tumors of Larynx",
+        "Cancer Larynx",
+        "Voice & Speech Disorders",
+        "Tracheostomy",
+        "Foreign Bodies of Air Passages",
+        "Diseases of Esophagus",
+        "Recent Advances in ENT",
+        "Clinical Methods in ENT & Neck Masses",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "intrinsic muscles of larynx",
+        "functions of larynx",
+        "adult and infants larynx",
+        "reinke",
+        "acute epiglottis",
+        "epiglottitis",
+        "tuberculous laryngitis",
+        "chronic laryngitis",
+        "acute laryngitis",
+        "laryngotracheobronchitis",
+        "steeple",
+        "thumb sign",
+        "stridor",
+        "laryngomalacia",
+        "laryngocele",
+        "laryngeal web",
+        "recurrent laryngeal nerve",
+        "vocal cord palsy",
+        "nerve supply of larynx",
+        "papillomatosis",
+        "singer",
+        "vocal polyp",
+        "carcinoma larynx",
+        "esophageal voice",
+        "early glottis",
+        "hoarseness",
+        "semon",
+        "puberphonia",
+        "rhinolalia",
+        "functional aphonia",
+        "tracheostomy",
+        "air passages",
+        "bronchial foreign body",
+        "heimlich",
+        "deglutition",
+        "constrictions of esophagus",
+        "esophagoscopy",
+        "achalasia cardia",
+        "plummer vinson",
+        "globus",
+        "dysphagia",
+        "fish bone",
+        "aids",
+        "hiv",
+        "laser",
+        "hyperbaric",
+        "cryotherapy",
+        "chemotherapy",
+        "anti cancer",
+        "indirect laryngoscopy",
+        "posterior rhinoscopy",
+        "neck swellings",
+        "branchial cyst",
+        "thyroglossal cyst",
+        "cervical lymphadenopathy",
+        "cricoarytenoid",
+        "rigid endoscopy",
+        "symptomatology"
+      ],
+      "level1Understand": "In the larynx, only one muscle opens the airway (Posterior Cricoarytenoid — the 'safety muscle') and almost all intrinsic muscles run on the Recurrent Laryngeal Nerve (RLN); under Semon's law, partial RLN injury loses abduction first (choking risk if bilateral!). Inspiratory stridor means an upper airway pinch (Laryngomalacia omega-epiglottis in infants, Epiglottitis Thumb Sign or Croup Steeple Sign in kids, Ca Larynx in older smokers). Esophageal swallowing pauses at 3 anatomical narrowing points where coins or fish bones lodge.",
+      "level2Learn": "Larynx anatomy: Intrinsic muscles (only Abductor = Posterior cricoarytenoid; only External SLN muscle = Cricothyroid; all others = RLN). Infant larynx: Higher (C3–C4), funnel-shaped, narrowest at subglottis (cricoid ring), omega epiglottis, lax submucosa -> Stridor (Laryngomalacia = commonest congenital stridor -> reassure, resolves by 2y). Acute Epiglottitis (H. influenzae B -> drooling, tripod, 'Thumb sign', NEVER inspect throat with tongue depressor -> IV Ceftriaxone + airway) vs Acute Laryngotracheobronchitis/Croup (Parainfluenza -> barking cough, 'Steeple sign' -> nebulized adrenaline + dexamethasone). TB Laryngitis (mamillated/mouse-nibbled cords). Reinke's edema / Singer's nodules (bilateral ant-mid 1/3 junction, voice rest + speech therapy -> MLS). Vocal cord palsy: Unilateral RLN (paramedian cord, hoarseness -> speech therapy/medialization) vs Bilateral RLN (airway stridor -> tracheostomy + Kashima laser cordotomy). Semon's law: Abductors paralyze before adductors in progressive RLN lesion. Ca Larynx: Glottic (commonest, early hoarseness, T1 Rx = RT or CO2 laser) vs Supraglottic/Subglottic (late airway/nodes); Total laryngectomy rehab = Esophageal speech/Electrolarynx/TE puncture. Tracheostomy: Elective/Emergency -> 2nd–3rd tracheal ring -> hemorrhage, surgical emphysema, tube block -> decannulation plugging test. Airway FB: Peanut in right main bronchus (wider/vertical) -> hyperinflation/atelectasis on expiratory CXR -> Rigid bronchoscopy; Heimlich for acute choking. Esophagus 3 constrictions (15 cm C6 cricopharynx, 25 cm T4 aortic/bronchial, 40 cm T10 diaphragm); Achalasia (bird-beak barium, Heller's myotomy); Plummer-Vinson (iron-deficiency + koilonychia + post-cricoid web); Dysphagia lusoria (aberrant right subclavian). Neck masses: Thyroglossal cyst (midline, moves on tongue protrusion -> Sistrunk operation); Branchial cyst (ant border upper 1/3 SCM -> excision); Lymph node Levels I–VI. ENT AIDS: Candidiasis, Hairy leukoplakia, Kaposi's, Sinusitis. Lasers: CO2 (10,600 nm vocal cord/papilloma), KTP-532.",
+      "examSections": [
+        {
+          "heading": "Laryngeal Anatomy, Stridor, Croup/Epiglottitis & Vocal Palsy",
+          "summary": "PCA safety muscle, Steeple vs Thumb sign, Semon's law & Benign/Malignant larynx.",
+          "bulletPoints": [
+            "Muscles & Nerves: Cricothyroid (Ext SLN); all others = RLN (Only abductor = Posterior Cricoarytenoid). Semon's Law: Abductors lost first in incomplete RLN injury.",
+            "Stridor in Children vs Adults: Laryngomalacia (infants, inspiratory, omega epiglottis), Epiglottitis (Hib, drooling, Thumb sign -> NO tongue blade!), Croup (barking cough, Steeple sign -> steroids + racemic epi), Ca Larynx (65y smoker >3 wk hoarseness -> IDL + MLS biopsy).",
+            "Benign/Inflammatory: Singer's nodules (junction ant 1/3–post 2/3, bilateral -> voice therapy), Reinke's edema (smokers), Puberphonia (Gutzmann pressure test), TB laryngitis (mouse-nibbled cords).",
+            "Ca Larynx: Early glottic (T1/T2) -> Radiotherapy / Microlaryngoscopic CO2 Laser; Advanced T4 -> Total laryngectomy + neck dissection + TE voice."
+          ],
+          "keyTerms": [
+            "PCA only abductor",
+            "Steeple vs Thumb sign",
+            "Early Glottic RT/CO2 Laser"
+          ]
+        },
+        {
+          "heading": "Tracheostomy, Airway/Esophageal FB, Esophagus & Neck Masses",
+          "summary": "2nd–3rd ring tracheostomy, Rigid endoscopy, Achalasia, Plummer-Vinson & Sistrunk.",
+          "bulletPoints": [
+            "Tracheostomy (2nd–3rd tracheal ring): Indications (obstruction, prolonged ventilation, retained secretions); Complications (bleed, pneumothorax, crusting, stenosis); Decannulate only after 24h corking.",
+            "Bronchial Foreign Body (Right bronchus commoner -> obstructive emphysema on expiratory CXR -> Rigid Bronchoscopy). Acute choking -> Heimlich maneuver.",
+            "Esophagus: 3 Constrictions (15/25/40 cm); Rigid esophagoscopy for FB/fish bone; Achalasia (Bird-beak, Heller myotomy); Plummer-Vinson (post-cricoid web + IDA).",
+            "Neck & Advances: Thyroglossal cyst (moves on swallowing & tongue protrusion -> Sistrunk op), Branchial cyst (ant SCM), Cervical Nodes Levels I–VI, IDL diagram, CO2 laser & Cisplatin/5-FU Head-Neck chemo."
+          ],
+          "keyTerms": [
+            "2nd–3rd tracheal ring",
+            "Right main bronchus FB",
+            "Sistrunk & Plummer-Vinson"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Acute Epiglottitis vs Croup (LTB) & Neck Cysts",
+          "columns": [
+            "Condition",
+            "Key Triad / X-ray",
+            "Definitive Management"
+          ],
+          "rows": [
+            [
+              "Acute Epiglottitis (Hib)",
+              "Drooling, tripod, muffled voice; THUMB sign",
+              "Avoid exam irritation; Airway + IV Ceftriaxone"
+            ],
+            [
+              "Croup (Parainfluenza)",
+              "Barking seal cough, stridor; STEEPLE sign",
+              "Humidified O2 + Dexamethasone + Nebulized Epinephrine"
+            ],
+            [
+              "Thyroglossal vs Branchial",
+              "Midline (moves on tongue out) vs Lateral ant SCM",
+              "Sistrunk excision (hyoid body) vs Cyst excision"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Hoarseness (>3 Weeks) & Stridor Algorithm",
+        "steps": [
+          {
+            "label": "Airway Triage + Indirect Laryngoscopy / VLS",
+            "detail": "Check Stridor (Thumb/Steeple) vs Cord lesion/palsy",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "CECT Neck/Chest + Panendoscopy Biopsy",
+            "detail": "Never miss left RLN chest causes or early glottic Ca",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Secured Airway + Voice / Cancer Rx",
+            "detail": "Tracheostomy / Speech therapy / CO2 Laser / RT / Laryngectomy",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Indirect Laryngoscopy View & Vocal Cord Palsy Positions",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: IDL mirror view (Epiglottis, False/True cords, Arytenoids, Pyriform fossae) + Median/Paramedian/Cadaveric cord positions.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "lx1",
+              "label": "IDL View (Anterior Up)",
+              "sublabel": "Epiglottis, False & True Vocal Cords, Arytenoids, Pyriform fossa",
+              "groupOrLayer": "Larynx Mirror",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "lx2",
+              "label": "RLN Unilateral / Bilateral Palsy",
+              "sublabel": "Paramedian cord (Semon's law) -> Airway Tracheostomy if bilateral",
+              "groupOrLayer": "Neuropathy",
+              "role": "NEURAL"
+            },
+            {
+              "id": "lx3",
+              "label": "Tracheostomy (2nd–3rd Ring)",
+              "sublabel": "Below cricoid & thyroid isthmus; safe airway bypass",
+              "groupOrLayer": "Surgical",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "lx1",
+              "toId": "lx2",
+              "arrowLabel": "Cord position"
+            },
+            {
+              "fromId": "lx2",
+              "toId": "lx3",
+              "arrowLabel": "If bilateral stridor"
+            }
+          ],
+          "legendItems": [
+            "Teal: IDL landmarks",
+            "Amber: RLN palsy",
+            "Purple: Tracheostomy"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "In Indirect Laryngoscopy, the image is inverted anteroposteriorly (epiglottis appears superiorly, arytenoids inferiorly) — NOT reversed left-to-right!",
+        "A smoker aged >40 with hoarseness lasting >3 weeks has Carcinoma Larynx until ruled out by laryngoscopy."
+      ]
+    }
+  ]
+}

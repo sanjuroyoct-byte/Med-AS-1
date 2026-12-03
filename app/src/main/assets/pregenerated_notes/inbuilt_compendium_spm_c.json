@@ -1,0 +1,575 @@
+{
+  "subjectId": "subj_psm",
+  "entries": [
+    {
+      "id": "spm_social_occupational_genetics_mental",
+      "chapterTitles": [
+        "Medicine and Social Sciences",
+        "Occupational Health",
+        "Genetics and Health",
+        "Mental Health"
+      ],
+      "keywords": [
+        "family",
+        "gross domestic product",
+        "socio-economic",
+        "cultural factors",
+        "doctor- patient",
+        "social security",
+        "types of learning",
+        "acculturation",
+        "medical sociology",
+        "social control",
+        "intelligence tests",
+        "medico social worker",
+        "juvenile homes",
+        "health seeking",
+        "social factors",
+        "emotions in health",
+        "occupational health hazards",
+        "pneumoconiosis",
+        "ergonomics",
+        "asbestosis",
+        "bagassosis",
+        "silicosis",
+        "anthracosis",
+        "farmers lung",
+        "esi act",
+        "occupational cancer",
+        "sickness absenteeism",
+        "agricultural workers",
+        "accidents in industries",
+        "lead poisoning in industry",
+        "factories act",
+        "occupational dermatitis",
+        "pre-placement",
+        "genetic",
+        "eugenics",
+        "euthenics",
+        "mental health",
+        "nmhp",
+        "drug dependence",
+        "drug addiction",
+        "socioeconomic classification",
+        "socio economic classification",
+        "kuppuswamy",
+        "bg prasad"
+      ],
+      "level1Understand": "Health is shaped deeply by family structure, socioeconomic class (Modified Kuppuswamy for urban, BG Prasad for all-India using per-capita income), and workplace exposures: Pneumoconioses scar the lungs after years of dust (Silicosis -> 'snow-storm' upper-lobe & TB risk; Asbestosis -> lower-lobe plaques & mesothelioma; Bagassosis -> sugarcane dust; Farmer's lung -> moldy hay), protected by Pre-placement exam, Ergonomics, Factories Act (1948), and ESI Act cash/medical benefits.",
+      "level2Learn": "Social Sciences: Family types (Nuclear, Joint, Three-generation); Family Cycle (Formation -> Extension -> Complete extension -> Contraction -> Complete contraction -> Dissolution); Socioeconomic scales (Kuppuswamy = Education + Occupation + Income; BG Prasad = Per-capita monthly income revised by CPI). Acculturation = culture contact altering beliefs/lifestyle. Social control (laws/customs); Social security (ESI, Maternity, Pension); Doctor-patient relationship (Szasz-Hollender models). GDP vs GNP. Occupational Health: Pneumoconioses (0.5–3 µm dust reaches alveoli!): Silicosis (quartz/mining -> snow-storm CXR, eggshell calcification, silicotuberculosis!), Asbestosis (mesothelioma, asbestos bodies, lower zones), Anthracosis (coal worker's -> Caplan syndrome with RA), Bagassosis (sugarcane bagasse -> Thermoactinomyces sacchari, 2% propionic acid spray), Farmer's lung (Micropolyspora faeni moldy hay), Byssinosis (cotton dust Monday morning chest tightness). Lead poisoning (storage battery -> blood/urine ALA, EDTA). Occupational cancers (Skin/Bladder benzidine, Lung asbestos/chromium). Ergonomics ('fitting the job to the worker'). Factories Act 1948 (child <14 prohibited, 48h/wk max, >=500 workers need Welfare officer). ESI Act 1948 (Medical, Sickness 70% wage 91d, Maternity 26 wks, Disablement, Dependents, Funeral). Pre-placement exam prevents assigning high-risk workers (e.g., color-blind to signals). Sickness absenteeism indicates morale/fatigue. Genetics: Eugenics (Positive = encourage desirable traits; Negative = prevent bad via counseling/sterilization) vs Euthenics (improve environment!). Genetic counseling (Prospective vs Retrospective). Mental Health: NMHP (District Mental Health Program — Bellary model); Drug dependence (Tolerance + Craving + Withdrawal -> Detoxification + Substitution + Rehab).",
+      "examSections": [
+        {
+          "heading": "Family, Socioeconomic Scales, Culture, Genetics & Mental Health",
+          "summary": "Kuppuswamy/BG Prasad, Family cycle, Eugenics/Euthenics & NMHP.",
+          "bulletPoints": [
+            "Family & Social: Types (Nuclear, Joint, 3-Generation), Family cycle (6 phases), Kuppuswamy (Urban: Edu+Occ+Income) vs BG Prasad (Per-capita income); Acculturation, Social security, Medico-social worker, IQ tests (MA/CA x 100).",
+            "Genetics & Mental Health: Genetic Counseling (Retrospective vs Prospective pedigree); Positive/Negative Eugenics vs Euthenics (modifying phenotype via better environment). NMHP (Bellary DMHP -> integrate psychiatry at PHC); Drug Dependence (primary prevention + Methadone/Buprenorphine + De-addiction rehab)."
+          ],
+          "keyTerms": [
+            "Kuppuswamy vs BG Prasad",
+            "Eugenics vs Euthenics",
+            "NMHP Bellary Model"
+          ]
+        },
+        {
+          "heading": "Occupational Health (Pneumoconioses, Ergonomics, Factories & ESI Acts)",
+          "summary": "0.5–3 micron alveolar dust, Silicosis/Asbestosis/Bagassosis & 5 ESI benefits.",
+          "bulletPoints": [
+            "Pneumoconiosis (0.5–3 µm): Silicosis (upper zones snow-storm + eggshell hilar nodes + TB), Asbestosis (mesothelioma + lower zones), Anthracosis (coal), Bagassosis (sugarcane -> Thermoactinomyces sacchari), Farmer's lung (moldy hay -> M. faeni). Ergonomics fits machine/posture to worker.",
+            "Lead & Occupational Cancer: Urinary coproporphyrin/blood Pb >70 ug/dL -> EDTA. Bladder (Aniline/Benzidine), Mesothelioma (Asbestos). Pre-placement & Periodical exams.",
+            "Legislation: Factories Act 1948 (<14y banned, 48h/wk, creche >=30 women, Safety officer >=1000). ESI Act 1948 (7 Benefits: Medical, Sickness 91d, Maternity 26w, Disablement, Dependents, Funeral, Rehab)."
+          ],
+          "keyTerms": [
+            "0.5–3 micron Pneumoconiosis",
+            "Silicosis vs Asbestosis",
+            "ESI & Factories Act 1948"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Major Pneumoconioses & ESI vs Factories Act",
+          "columns": [
+            "Condition / Act",
+            "Causative Agent",
+            "Hallmark / Key Provision"
+          ],
+          "rows": [
+            [
+              "Silicosis / Asbestosis",
+              "Free Silica (0.5–3 µm) / Asbestos fibers",
+              "Snow-storm upper lobe + TB / Mesothelioma"
+            ],
+            [
+              "Bagassosis / Farmer's Lung",
+              "Sugarcane (T. sacchari) / Moldy hay (M. faeni)",
+              "2% propionic acid spray / Avoid damp hay"
+            ],
+            [
+              "ESI Act / Factories Act",
+              "Social Security vs Industrial Safety",
+              "Medical + Sickness (91d) + Maternity (26w) / 48h wk"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Occupational Health Prevention Framework",
+        "steps": [
+          {
+            "label": "Pre-Placement Exam + Substitution",
+            "detail": "Match worker health to safe job; replace toxic dust",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Engineering & Ergonomics (PPE / Wet Dusting)",
+            "detail": "Exhaust ventilation, masks, posture design",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Periodical Exam + ESI / Factories Act Safety",
+            "detail": "Early CXR/Lead/Spirometry + Sickness/Disablement cover",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Pneumoconioses by Dust Type & ESI Benefit Pillars",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Respiratory zone (0.5–3 micron silica/asbestos/organic dusts) + 5+2 ESI Act worker benefits.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "oc1",
+              "label": "Inorganic Dusts (Silica / Asbestos / Coal)",
+              "sublabel": "Silicosis (Eggshell + TB) | Asbestosis (Mesothelioma) | Anthracosis",
+              "groupOrLayer": "0.5–3 Micron Alveoli",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "oc2",
+              "label": "Organic Dusts (Hypersensitivity Pneumonitis)",
+              "sublabel": "Bagassosis (Sugarcane) | Farmer's Lung (Hay) | Byssinosis (Cotton)",
+              "groupOrLayer": "Agricultural/Textile",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "oc3",
+              "label": "Pre-Placement, Ergonomics & ESI Act 1948",
+              "sublabel": "Medical, Sickness (91d), Maternity (26w), Disablement, Dependents",
+              "groupOrLayer": "Worker Protection",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "oc1",
+              "toId": "oc2",
+              "arrowLabel": "Organic parallel"
+            },
+            {
+              "fromId": "oc1",
+              "toId": "oc3",
+              "arrowLabel": "Protect worker"
+            }
+          ],
+          "legendItems": [
+            "Red: Fibrogenic dust",
+            "Blue: Hypersensitivity",
+            "Purple: ESI & Ergonomics"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Respirable dust particles measuring 0.5 to 3 microns pose the greatest pneumoconiosis hazard because they reach and deposit inside alveoli.",
+        "Under the Employees' State Insurance (ESI) Act, Sickness Benefit pays ~70% of daily wages for up to 91 days in a year, and Extended Sickness Benefit covers 34 chronic diseases (like TB/Leprosy) up to 2 years."
+      ]
+    },
+    {
+      "id": "spm_iec_planning_healthcare_bmw",
+      "chapterTitles": [
+        "Communication in Health Education",
+        "Health Planning and Management",
+        "Health Care of Community",
+        "Biomedical Waste Management"
+      ],
+      "keywords": [
+        "health education",
+        "communication process",
+        "barriers of health communication",
+        "panel discussion",
+        "group discussion",
+        "role play",
+        "iec",
+        "audiovisual aids",
+        "seminar",
+        "symposium",
+        "mass approach",
+        "group approach",
+        "mass media",
+        "types of communication",
+        "propaganda",
+        "planning cycle",
+        "cost benefit",
+        "cost effective",
+        "pert",
+        "cpm",
+        "bhore committee",
+        "shrivastav committee",
+        "kartar singh",
+        "mudaliar committee",
+        "millennium development",
+        "niti aayog",
+        "primary health care",
+        "primary health centre",
+        "iphs",
+        "health care delivery",
+        "medical officer",
+        "secondary & tertiary",
+        "anganwadi",
+        "asha",
+        "mphaf",
+        "health worker male",
+        "health worker female",
+        "health assistant",
+        "subcenter",
+        "public private partnership",
+        "village health guides",
+        "voluntary health",
+        "functions of a physician",
+        "health for all",
+        "biomedical waste",
+        "colour coding"
+      ],
+      "level1Understand": "Community Health Delivery turns knowledge into action at the village level: Health Education/IEC motivates behavior change (unlike coercive Propaganda) via Group approaches (Panel, Role play, Symposium) or Mass media; Primary Health Care (Alma-Ata's 4 principles + 8 elements) connects Subcenters (~5,000 pop), ASHA (~1,000), Anganwadi (~400–800), PHCs (~30,000; 20,000 hills), and CHCs (~1,20,000) built on Bhore/Mudaliar/Kartar Singh/Shrivastav blueprints; and Biomedical Waste sorts hospital trash strictly into 4 colour bags (Yellow = anatomical/soiled, Red = recyclable plastics/tubing, White = sharps, Blue = glassware!).",
+      "level2Learn": "Health Education & IEC: Communication loop (Sender -> Message -> Channel -> Receiver -> Feedback); Barriers (Physiological, Psychological, Environmental, Cultural). Models: Medical, Motivation, Social Intervention. Principles: Credibility, Interest, Participation, Motivation, Comprehension, Reinforcement. Methods: Didactic vs Socratic (Group discussion 6–12, Panel 4–8 experts + audience Q&A, Symposium lecture series without discussion, Role play/Socio-drama, Seminar, Workshop) & Mass media. Propaganda imposes ideas blindly vs Health Education builds critical thinking. Planning & Management: Planning Cycle (Analyze -> Goals -> Assess resources -> Priorities -> Write plan -> Program -> Execute -> Monitor/Evaluate); Cost-Benefit (both in rupees) vs Cost-Effective (money per life/DALY saved); Network analysis: PERT (arrows, probabilistic time) & CPM (critical longest path). Committees: Bhore (1946 — 3-million plan, social physician, comprehensive PHC), Mudaliar (1962 — 40k PHC, All-India health service), Kartar Singh (1973 — Multipurpose Workers M/F), Shrivastav (1975 — Village Health Guide + ROME). NITI Aayog replaced Planning Commission. MDGs (8 goals, 2015) -> SDGs (17 goals, 2030). Primary Health Care (Alma Ata 1978): 4 Principles (Equitable distribution, Community participation, Intersectoral coordination, Appropriate technology) + 8 Elements. Infrastructure: Subcenter (5k/3k hills; HW-F + HW-M), PHC (30k/20k; 4–6 beds, 1–2 MOs, 14–15 staff under IPHS), CHC (1.2L/80k; 30 beds, 4 specialists = FRU!). ASHA (1/1000 village pop; female 25–45y, 8th pass, JSY/ANC/ORS/DOTS link); AWW (ICDS 1/400–800); PPP & Voluntary agencies (Red Cross, Hind Kusht). Biomedical Waste (BMW Rules 2016/2018 — 4 Colours!): Yellow (human/animal anatomical, soiled cotton/dressings, expired meds, micro lab -> Incineration/deep burial); Red (contaminated recyclable plastics — IV tubing, syringes without needles, catheters, gloves -> Autoclave/Microwave -> Shredding); White (translucent puncture-proof — needles, blades, scalpels -> Autoclave/Dry heat -> Foundry/Encapsulation); Blue (puncture-proof cardboard/box — broken glassware, metallic body implants -> Disinfection/Autoclave -> Recycling).",
+      "examSections": [
+        {
+          "heading": "IEC Health Education, Planning Cycle (PERT/CPM) & Health Committees",
+          "summary": "Education vs Propaganda, Group/Mass methods, Bhore/Kartar Singh & Cost-Effective vs Cost-Benefit.",
+          "bulletPoints": [
+            "Health Education & Communication: Sender-Message-Channel-Receiver-Feedback; Barriers (Cultural, Psychological, Environmental). Group (Discussion, Panel of 4–8 experts, Symposium speeches, Role-play) vs Mass approach. Propaganda drills slogans; Health Education empowers informed choice.",
+            "Planning & Economics: Planning cycle -> Cost-Benefit (monetary ROI) vs Cost-Effective (cost per case cured). PERT (uncertain research timelines) vs CPM (longest critical path controlling duration).",
+            "Committees & NITI Aayog: Bhore (1946 — PHC + 'social physician'), Mudaliar (1962 — consolidate PHCs), Kartar Singh (1973 — MPW M/F), Shrivastav (1975 — Village Health Guides)."
+          ],
+          "keyTerms": [
+            "Panel vs Symposium",
+            "PERT & CPM",
+            "Bhore & Kartar Singh"
+          ]
+        },
+        {
+          "heading": "Primary Health Care (Alma-Ata), Subcenter/PHC/ASHA/AWW & Biomedical Waste (4 Colours)",
+          "summary": "4 PHC Principles, 5k/30k/1.2L population norms & Yellow/Red/White/Blue BMW segregation.",
+          "bulletPoints": [
+            "Primary Health Care (Alma-Ata): 4 Principles (Equitable distribution, Community participation, Intersectoral coordination, Appropriate technology) + 8 Elements. Subcenter (5,000 plains/3,000 hills), PHC (30k/20k; 4–6 beds, IPHS MO), CHC (120k/80k; 30 beds FRU).",
+            "Community Cadres: ASHA (1/1000 village pop, incentive-based facilitator under NHM); Anganwadi Worker (1/400–800 under ICDS); MPHW (M/F) & Health Assistants; PPP & Voluntary Health Agencies.",
+            "Biomedical Waste (4 Colour Bins): Yellow (Anatomical/Soiled cotton/Expired drugs -> Incinerate); Red (Contaminated plastic tubing/gloves/syringes w/o needle -> Autoclave+Shred); White (Puncture-proof Translucent: Needles/Blades -> Autoclave/Metal foundry); Blue (Broken Glassware/Implants -> Disinfect+Recycle)."
+          ],
+          "keyTerms": [
+            "4 PHC Principles",
+            "ASHA (1000) & PHC (30k)",
+            "BMW Yellow-Red-White-Blue"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Biomedical Waste Colour Coding (BMW Rules 2016)",
+          "columns": [
+            "Colour Bag / Bin",
+            "Waste Type Segregated",
+            "Treatment & Disposal"
+          ],
+          "rows": [
+            [
+              "YELLOW (Non-chlorinated)",
+              "Human anatomical, soiled cotton, microbiology waste",
+              "Incineration / Plasma pyrolysis"
+            ],
+            [
+              "RED (Recyclable Plastic)",
+              "IV sets, catheters, syringes (no needle), gloves",
+              "Autoclaving / Microwaving + Shredding"
+            ],
+            [
+              "WHITE (Translucent Rigid)",
+              "Needles, scalpels, blades (Metal sharps)",
+              "Autoclave + Shred/Encapsulation/Foundry"
+            ],
+            [
+              "BLUE (Puncture-Proof Box)",
+              "Broken glass vials, ampoules, metallic implants",
+              "Sodium hypochlorite / Autoclave + Recycle"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Three-Tier Indian Healthcare & BMW Segregation Flow",
+        "steps": [
+          {
+            "label": "Village Level (ASHA 1k / AWW 400–800) -> Subcenter (5k)",
+            "detail": "Immunization, ANC, ORS, CBAC + Primary Health Care",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "PHC (30k) -> CHC / FRU (1.2L) -> Tertiary Hospital",
+            "detail": "MO 4–6 beds -> 30-bed C-section/Blood FRU -> Specialists",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Point-of-Generation BMW Segregation",
+            "detail": "Yellow (Anat) | Red (Plastic) | White (Sharps) | Blue (Glass)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "4-Bin Biomedical Waste Segregation & Rural Health Tier Pyramid",
+          "category": "Public Health",
+          "caption": "Draw in Exam: 4 colour-coded BMW bins + Subcenter (5k) -> PHC (30k) -> CHC/FRU (1.2L) referral pyramid.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "hc1",
+              "label": "PHC (30k) & ASHA / Subcenter (5k)",
+              "sublabel": "4 Alma-Ata Principles: Equity, Participation, Intersectoral, Tech",
+              "groupOrLayer": "Primary Care",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "hc2",
+              "label": "BMW Yellow & Red Bins",
+              "sublabel": "Yellow (Anatomical/Soiled -> Incinerate) | Red (Plastics -> Autoclave)",
+              "groupOrLayer": "Infectious/Plastic",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "hc3",
+              "label": "BMW White (Sharps) & Blue (Glassware)",
+              "sublabel": "Rigid puncture-proof containers -> Disinfect & Encapsulate/Recycle",
+              "groupOrLayer": "Sharps & Glass",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "hc1",
+              "toId": "hc2",
+              "arrowLabel": "Clinic waste"
+            },
+            {
+              "fromId": "hc2",
+              "toId": "hc3",
+              "arrowLabel": "Sharps/Glass split"
+            }
+          ],
+          "legendItems": [
+            "Teal: PHC pyramid",
+            "Red: Yellow/Red BMW",
+            "Purple: White/Blue safe sharps"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "NEVER put broken glass vials in the White translucent container — broken glass goes into the BLUE puncture-proof box, while metal sharps go into WHITE!",
+        "Kartar Singh Committee (1973) recommended replacing single-purpose workers with Multipurpose Health Workers (Male & Female)."
+      ]
+    },
+    {
+      "id": "spm_mch_icds_geriatrics_international_misc",
+      "chapterTitles": [
+        "Preventive Medicine in Obs, Paeds & Geriatrics",
+        "International Health",
+        "Miscellaneous"
+      ],
+      "keywords": [
+        "low birth weight",
+        "lbw",
+        "icds",
+        "childhood mortality",
+        "imr",
+        "mmr",
+        "maternal mortality",
+        "risk approach",
+        "growth charts",
+        "postpartum haemorrhage",
+        "antenatal care",
+        "geriatric",
+        "aged",
+        "elderly",
+        "juvenile delinquency",
+        "school health",
+        "under-5 clinic",
+        "infant feeding",
+        "mentally handicapped",
+        "new born",
+        "first referral unit",
+        "high risk pregnancies",
+        "at risk infants",
+        "mch",
+        "child labour",
+        "kangaroo mother care",
+        "who",
+        "unicef",
+        "gobifff",
+        "red cross",
+        "care",
+        "fao",
+        "ilo",
+        "red ribbon",
+        "pink ribbon",
+        "white ribbon",
+        "ford",
+        "rockefeller",
+        "sustainable developmental goals",
+        "sdg",
+        "adolescent health",
+        "growth monitoring",
+        "hepatitis among hospital staff",
+        "minus desk",
+        "high risk pregnancy",
+        "rch",
+        "reproductive and child health",
+        "janani suraksha",
+        "jsy",
+        "rashtriya bal swasthya",
+        "rbsk"
+      ],
+      "level1Understand": "Mother & Child Health (MCH) guards the two most vulnerable windows of life: Antenatal Care (>=4 visits, Td, IFA 180d, JSY institutional birth, FRU emergency C-section/blood for PPH) slashes MMR, while Immediate Newborn Care, Kangaroo Mother Care (skin-to-skin + exclusive breastfeeding for LBW <2500 g), Under-5 Clinics, Growth Charts (Road-to-Health plotting weight-for-age), and ICDS Anganwadis slash Neonatal & Infant Mortality (IMR). Global solidarity comes via WHO, UNICEF (GOBI-FFF), FAO, ILO & SDG-3.",
+      "level2Learn": "MCH & Mortality Indicators: LBW (<2500 g — preterm vs IUGR; prevent via maternal nutrition, IFA, malaria/spacing); KMC (skin-to-skin chest hold + breastfeeding + thermal control + early discharge); Immediate Newborn Care (clean airways, clamp cord 1–3m, dry/warm skin-to-skin, Apgar 1 & 5 min, breastfeeding <1 hr, Vit K 1 mg IM); Infant Feeding (Colostrum first, Exclusive Breastfeeding 6 months, Complementary >=6m). Mortality Rates: NNMR (<28d/1000 LB), PNMR (28d–1y), IMR (<1y/1000 LB — #1 global cause = prematurity/sepsis/pneumonia), Perinatal (>28w/1000g to 7d), U5MR, MMR (per 1,00,000 LB — #1 cause = Postpartum Hemorrhage [AMTSL Oxytocin!] > Sepsis > Eclampsia -> Rx JSY, LaQshya, PMSMA, FRU 24x7). Growth Charts (WHO child growth curves — weight-for-age; flat/falling curve = early PEM warning before clinical signs!). Under-5 Clinic emblem (Triangle apex = Care in illness, sides = Growth monitoring & Preventive care, center = Family planning, base = Health education). ICDS (1975): Children <6y, Pregnant/Lactating women, Adolescent girls -> Supplementary nutrition, Immunization, Health check, Referral, Pre-school non-formal ed, Nutrition ed via Anganwadi. School Health (screening, mid-day meal, immunization, dental/eye); Juvenile Delinquency & Child Labour (<14y banned). Geriatrics: Cataract, HTN/DM, Osteoarthritis, Falls, Depression -> NPHCE, Indira Gandhi Old Age Pension. International Health: WHO (Geneva, April 7 World Health Day), UNICEF (GOBI-FFF: Growth monitoring, ORS, Breastfeeding, Immunization, Female education, Family spacing, Food supplements), Red Cross (Henry Dunant, blood/disaster), FAO (Rome, food/agriculture), ILO (Geneva, labor), CARE, Ford & Rockefeller. Ribbons: Red (HIV/AIDS), Pink (Breast Ca), White (Safe Motherhood). SDGs (17 goals by 2030; SDG 3 = Good Health & Wellbeing). Adolescent Health (RKSK, WIFS). Hep B prevention in hospital staff = 3-dose vaccine (0,1,6m) + anti-HBs titer check + auto-disable syringes.",
+      "examSections": [
+        {
+          "heading": "LBW / KMC, ANC / MMR, IMR, Growth Charts, Under-5 Clinic & ICDS",
+          "summary": "LBW <2500g, PPH #1 MMR, EBF 6m, Road-to-Health curves & 6 ICDS services.",
+          "bulletPoints": [
+            "LBW (<2500 g) & Newborn Care: Prevent via maternal nutrition/spacing/ANC; Manage via Kangaroo Mother Care (skin-to-skin + EBF <1h + Vit K1 1 mg). Under-5 Clinic symbol combines Care, Growth Monitoring, Prevention, Family Planning & Health Education.",
+            "IMR & MMR: IMR (<1 yr/1000 LB -> prematurity, asphyxia, sepsis, ARI/diarrhea -> IMNCI, HBNC, SNCU). MMR (per 1,00,000 LB -> PPH #1 -> AMTSL, FRU blood/C-section, JSY, PMSMA). >=4 ANC visits (Hb, BP, urine, Td, 180d IFA).",
+            "ICDS & Growth Charts: Anganwadi serves <6y + Pregnant/Lactating mothers (6 services incl. SNP & preschool). Road-to-Health Growth Chart detects growth faltering months before visible PEM."
+          ],
+          "keyTerms": [
+            "KMC & LBW <2500g",
+            "MMR (#1 PPH) & FRU",
+            "ICDS 6 Services & Under-5 Triangle"
+          ]
+        },
+        {
+          "heading": "Geriatrics, Adolescent Health, SDGs & International Agencies (WHO, UNICEF GOBI-FFF)",
+          "summary": "NPHCE elderly welfare, SDG-3 2030, UNICEF GOBI-FFF & Health staff Hep B safety.",
+          "bulletPoints": [
+            "Geriatrics & Youth: Elderly challenges (cataract, HTN/DM, osteoporosis, loneliness -> NPHCE, Geriatric clinics, Old Age Pension). Adolescents (RKSK, WIFS anemia). Juvenile delinquency & Child Labour prohibition.",
+            "International Agencies: WHO (April 7, global standards), UNICEF (GOBI-FFF strategy), FAO (Food security), ILO (Occupational safety), Red Cross (Disaster & Blood), CARE, Rockefeller/Ford.",
+            "SDGs & Hospital Protection: 17 SDGs by 2030 (SDG 3: Health — MMR <70, NMR <=12, U5MR <=25). Ribbons: Red (AIDS), Pink (Breast Ca), White (Safe Motherhood). Hospital staff Hep B safety = Universal precautions + 3-dose Hep B vaccination."
+          ],
+          "keyTerms": [
+            "UNICEF GOBI-FFF",
+            "SDG 3 Targets (2030)",
+            "NPHCE & RKSK"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "International Agencies, Ribbons & Mortality Targets (SDG 3)",
+          "columns": [
+            "Agency / Metric",
+            "HQ / Formula",
+            "Key Strategy / 2030 Target"
+          ],
+          "rows": [
+            [
+              "WHO / UNICEF",
+              "Geneva / New York",
+              "Health Policy (Apr 7) / GOBI-FFF Child Survival"
+            ],
+            [
+              "FAO / ILO / Red Cross",
+              "Rome / Geneva / Geneva",
+              "Food Security / Worker Standards / Blood & Disaster"
+            ],
+            [
+              "MMR / IMR / NMR (SDG 3)",
+              "Per 1L LB / Per 1000 LB",
+              "MMR <70 | U5MR <=25 | Neonatal MR <=12"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Maternal-Child Lifecycle Protection (ANC -> Under-5 -> Elderly)",
+        "steps": [
+          {
+            "label": "High-Risk ANC (>=4 Visits + FRU)",
+            "detail": "Identify eclampsia/anemia; AMTSL prevents PPH MMR",
+            "role": "VASCULAR"
+          },
+          {
+            "label": "Newborn KMC + EBF (6m) + Growth Chart",
+            "detail": "Skin-to-skin for LBW; ICDS & Under-5 Clinic slash IMR",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Adolescent (RKSK) -> Geriatric (NPHCE) & SDGs",
+            "detail": "Multi-agency (WHO/UNICEF/GOI) lifelong continuum",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Under-5 Clinic Emblem & GOBI-FFF Child Survival",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Classic Under-5 Triangle symbol (Care, Prevention, Growth Monitoring, Family Planning, Health Ed) + MCH Lifecycle.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "mc1",
+              "label": "ANC & FRU (Prevent MMR)",
+              "sublabel": ">=4 ANC visits + JSY + AMTSL against PPH (#1 cause)",
+              "groupOrLayer": "Maternal Care",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "mc2",
+              "label": "Under-5 Clinic & KMC (Slash IMR)",
+              "sublabel": "Growth Chart + EBF 6m + Immunization + ICDS + GOBI-FFF",
+              "groupOrLayer": "Child Survival",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "mc3",
+              "label": "Adolescent (RKSK) & Geriatric (NPHCE)",
+              "sublabel": "School Health, Hep B staff safety & SDG 3 (2030 targets)",
+              "groupOrLayer": "Lifecourse",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "mc1",
+              "toId": "mc2",
+              "arrowLabel": "Birth transition"
+            },
+            {
+              "fromId": "mc2",
+              "toId": "mc3",
+              "arrowLabel": "Lifecourse"
+            }
+          ],
+          "legendItems": [
+            "Blue: Maternal/ANC",
+            "Teal/Blue: Under-5 Triangle",
+            "Purple: ICDS / NPHCE / SDG-3"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "UNICEF's GOBI-FFF stands for Growth monitoring, Oral rehydration, Breastfeeding, Immunization + Female education, Family spacing, and Food supplementation.",
+        "Postpartum Hemorrhage (PPH) remains the single #1 cause of Maternal Mortality in India — prevented directly by Active Management of Third Stage of Labour (AMTSL) and 24x7 FRUs."
+      ]
+    }
+  ]
+}

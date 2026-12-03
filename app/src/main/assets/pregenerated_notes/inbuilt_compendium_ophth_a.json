@@ -1,0 +1,1546 @@
+{
+  "subjectId": "subj_ophth",
+  "entries": [
+    {
+      "id": "ophth_ciliary_ganglion",
+      "chapterTitles": [
+        "Anatomy & Physiology of Eye"
+      ],
+      "keywords": [
+        "ciliary ganglion"
+      ],
+      "level1Understand": "The ciliary ganglion is a tiny parasympathetic relay station behind the eyeball near the orbital apex. Three nerve roots enter it, but ONLY the parasympathetic root (from CN III for pupil constriction and accommodation) actually stops and synapses inside before traveling to the eyeball via short ciliary nerves.",
+      "level2Learn": "Situated 1 cm anterior to the optic canal between optic nerve medially and lateral rectus laterally. Roots: (1) Parasympathetic/Motor from nerve to inferior oblique (Edinger-Westphal CN III — synapses here -> sphincter pupillae & ciliary muscle), (2) Sympathetic from superior cervical ganglion via internal carotid plexus (no synapse -> dilator pupillae & vessels), (3) Sensory from nasociliary CN V1 (no synapse -> cornea, iris, ciliary body). Exits as 8–10 short ciliary nerves.",
+      "examSections": [
+        {
+          "heading": "Location & Three Roots",
+          "summary": "2 mm peripheral parasympathetic ganglion near orbital apex.",
+          "bulletPoints": [
+            "Relations: Optic nerve medially, lateral rectus laterally, ~1 cm anterior to optic canal.",
+            "Parasympathetic root: From nerve to inferior oblique (CN III Edinger-Westphal) — ONLY root that synapses here.",
+            "Sympathetic root: Internal carotid plexus (SCG) — traverses without synapsing (vasomotor & dilator pupillae).",
+            "Sensory root: Nasociliary nerve (CN V1) — traverses without synapsing (corneal/uveal sensation)."
+          ],
+          "keyTerms": [
+            "Only parasympathetic synapses",
+            "Edinger-Westphal CN III"
+          ]
+        },
+        {
+          "heading": "Branches & Applied Anatomy",
+          "summary": "8–10 short ciliary nerves piercing sclera around optic nerve.",
+          "bulletPoints": [
+            "Damage produces Adie's tonic pupil (dilated, sluggish light response, slow tonic near constriction, supersensitive to 0.125% pilocarpine).",
+            "Target for retrobulbar/peribulbar anesthesia in intraocular surgery."
+          ],
+          "keyTerms": [
+            "Short ciliary nerves",
+            "Adie's tonic pupil"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Three Roots of Ciliary Ganglion",
+          "columns": [
+            "Root",
+            "Origin",
+            "Synapse?",
+            "Action"
+          ],
+          "rows": [
+            [
+              "Parasympathetic",
+              "Nerve to Inferior Oblique (CN III)",
+              "Yes",
+              "Miosis + Accommodation"
+            ],
+            [
+              "Sympathetic",
+              "Superior Cervical Ganglion",
+              "No",
+              "Vasoconstriction + Mydriasis"
+            ],
+            [
+              "Sensory",
+              "Nasociliary Nerve (CN V1)",
+              "No",
+              "Cornea & Iris Sensation"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Ciliary Ganglion Neural Relay",
+        "steps": [
+          {
+            "label": "3 Entering Roots",
+            "detail": "CN III motor + Sympathetic + CN V1 sensory",
+            "role": "NEURAL"
+          },
+          {
+            "label": "Ciliary Ganglion Synapse",
+            "detail": "Only CN III fibers synapse here",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "8–10 Short Ciliary Nerves",
+            "detail": "Supply sphincter pupillae, ciliary body & cornea",
+            "role": "CLINICAL"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Ciliary Ganglion Roots & Short Ciliary Nerves",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Show optic nerve, lateral rectus, 3 entering roots (only CN III synapsing), and 8–10 exiting short ciliary nerves.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "cg1",
+              "label": "Parasympathetic Root (CN III)",
+              "sublabel": "Nerve to Inferior Oblique — SYNAPSES",
+              "groupOrLayer": "Edinger-Westphal",
+              "role": "NEURAL"
+            },
+            {
+              "id": "cg2",
+              "label": "Sympathetic & Sensory Roots",
+              "sublabel": "Carotid plexus + Nasociliary V1 — PASS THROUGH",
+              "groupOrLayer": "No Synapse",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "cg3",
+              "label": "Ciliary Ganglion",
+              "sublabel": "Between optic nerve & lateral rectus",
+              "groupOrLayer": "Orbital Apex",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "cg4",
+              "label": "Short Ciliary Nerves (8–10)",
+              "sublabel": "Innervate sphincter, ciliary muscle, cornea",
+              "groupOrLayer": "Efferents",
+              "role": "VASCULAR"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "cg1",
+              "toId": "cg3",
+              "arrowLabel": "Synapses"
+            },
+            {
+              "fromId": "cg2",
+              "toId": "cg3",
+              "arrowLabel": "Traverses"
+            },
+            {
+              "fromId": "cg3",
+              "toId": "cg4",
+              "arrowLabel": "Exits"
+            }
+          ],
+          "legendItems": [
+            "Amber: Relay",
+            "Teal: Ganglion",
+            "Blue: Short ciliary nerves"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Only the parasympathetic root synapses in the ciliary ganglion; sympathetic & sensory fibers pass straight through.",
+        "Adie's tonic pupil constricts to 0.125% pilocarpine due to denervation supersensitivity."
+      ]
+    },
+    {
+      "id": "ophth_visual_pathway",
+      "chapterTitles": [
+        "Anatomy & Physiology of Eye",
+        "Neuro-Ophthalmology"
+      ],
+      "keywords": [
+        "visual pathway",
+        "visual field defects",
+        "macular sparing",
+        "visual cortex"
+      ],
+      "level1Understand": "Think of the visual pathway as two fiber highways leaving the eyes: nasal retinal fibers cross at the optic chiasma while temporal fibers stay uncrossed, so the left occipital cortex perceives the right visual field. Lesions at each station produce a textbook field defect, and occipital strokes spare central vision ('macular sparing') thanks to dual PCA+MCA blood supply.",
+      "level2Learn": "Retinal ganglion axons -> Optic nerve -> Optic chiasma (nasal fibers decussate) -> Optic tract -> Lateral Geniculate Body (LGB, 6 layers) -> Optic radiations (Meyer's loop in temporal lobe = inferior retinal/superior field; Baum's loop in parietal lobe = superior retinal/inferior field) -> Primary visual cortex (Area 17, calcarine sulcus). Macular sparing occurs via collateral MCA supply to the occipital pole and ~50% cortical magnification.",
+      "examSections": [
+        {
+          "heading": "Course & Stations of Visual Pathway",
+          "summary": "Six anatomical relays from photoreceptors to Brodmann Area 17.",
+          "bulletPoints": [
+            "Optic nerve -> Optic chiasma (nasal retinal crossing) -> Optic tract (ipsilateral temporal + contralateral nasal) -> Lateral Geniculate Body -> Optic radiations (Meyer & Baum loops) -> Visual cortex (Area 17)."
+          ],
+          "keyTerms": [
+            "Optic chiasma",
+            "LGB",
+            "Meyer's loop",
+            "Area 17"
+          ]
+        },
+        {
+          "heading": "Field Defects by Site & Macular Sparing",
+          "summary": "Monocular, bitemporal, quadrantanopia, or macular-sparing hemianopia.",
+          "bulletPoints": [
+            "Optic nerve lesion: Total ipsilateral blindness + absent direct light reflex.",
+            "Central chiasma (pituitary tumor): Bitemporal hemianopia.",
+            "Optic tract / LGB: Incongruous contralateral homonymous hemianopia (+ Wernicke's hemianopic pupil).",
+            "Temporal lobe (Meyer's loop): Contralateral superior homonymous quadrantanopia ('Pie in the sky').",
+            "Parietal lobe: Contralateral inferior homonymous quadrantanopia ('Pie on the floor').",
+            "Occipital cortex (PCA infarct): Congruous contralateral homonymous hemianopia WITH macular sparing (dual PCA + MCA arterial supply to occipital pole)."
+          ],
+          "keyTerms": [
+            "Bitemporal hemianopia",
+            "Pie in the sky",
+            "PCA+MCA Macular sparing"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Visual Pathway Lesion Localization",
+          "columns": [
+            "Lesion Site",
+            "Visual Field Defect",
+            "Light Reflex"
+          ],
+          "rows": [
+            [
+              "Optic Nerve",
+              "Ipsilateral total blindness",
+              "RAPD / Lost direct"
+            ],
+            [
+              "Central Chiasma",
+              "Bitemporal hemianopia",
+              "Impaired on nasal field"
+            ],
+            [
+              "Optic Tract",
+              "Incongruous homonymous hemianopia",
+              "Wernicke hemianopic pupil"
+            ],
+            [
+              "Temporal (Meyer's)",
+              "Superior homonymous quadrantanopia",
+              "Normal"
+            ],
+            [
+              "Occipital Cortex",
+              "Congruous hemianopia + Macular sparing",
+              "Normal"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Retina to Striate Cortex",
+        "steps": [
+          {
+            "label": "Optic Nerve & Chiasma",
+            "detail": "Nasal fibers cross; temporal remain uncrossed",
+            "role": "NEURAL"
+          },
+          {
+            "label": "Optic Tract -> LGB",
+            "detail": "6-layered relay; pupillomotor exits pre-LGB",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Radiations -> Area 17",
+            "detail": "Dual PCA+MCA supply explains macular sparing",
+            "role": "VASCULAR"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Visual Pathway & Field Defects",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Trace nasal decussation at chiasm, LGB, Meyer's loop, Area 17, and field defects at each cut.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "vp1",
+              "label": "Optic Nerve",
+              "sublabel": "Cut -> Ipsilateral anopia",
+              "groupOrLayer": "Pre-chiasmal",
+              "role": "NEURAL"
+            },
+            {
+              "id": "vp2",
+              "label": "Optic Chiasma",
+              "sublabel": "Central lesion -> Bitemporal hemianopia",
+              "groupOrLayer": "Decussation",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "vp3",
+              "label": "Optic Tract & Radiations",
+              "sublabel": "Incongruous hemianopia / Pie-in-the-sky",
+              "groupOrLayer": "Retrochiasmal",
+              "role": "NEURAL"
+            },
+            {
+              "id": "vp4",
+              "label": "Occipital Cortex (Area 17)",
+              "sublabel": "Congruous hemianopia + Macular sparing (PCA+MCA)",
+              "groupOrLayer": "Occipital Pole",
+              "role": "VASCULAR"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "vp1",
+              "toId": "vp2",
+              "arrowLabel": "Nerve"
+            },
+            {
+              "fromId": "vp2",
+              "toId": "vp3",
+              "arrowLabel": "Tract & LGB"
+            },
+            {
+              "fromId": "vp3",
+              "toId": "vp4",
+              "arrowLabel": "Calcarine sulcus"
+            }
+          ],
+          "legendItems": [
+            "Amber: Neural tracts",
+            "Red: Chiasm",
+            "Blue: Dual arterial supply"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Pupillary light reflexes are NORMAL in occipital cortex lesions because pupillomotor fibers leave before the LGB.",
+        "Incongruous defects localize anteriorly (tract); congruous defects localize posteriorly (occipital cortex)."
+      ]
+    },
+    {
+      "id": "ophth_cornea_retina_layers",
+      "chapterTitles": [
+        "Anatomy & Physiology of Eye",
+        "Diseases of Retina"
+      ],
+      "keywords": [
+        "layers of cornea",
+        "structure of retina",
+        "layers of retina",
+        "rods",
+        "cones",
+        "colour vision",
+        "colour blindness",
+        "visual acuity"
+      ],
+      "level1Understand": "Corneal clarity relies on 5 organized avascular layers (especially the posterior endothelial Na+/K+ pump keeping stroma dehydrated), while the retina has 10 layers housing rods (dim night vision) and cones (sharp colour vision). Colour defects usually disrupt red-green cones and are screened with Ishihara plates.",
+      "level2Learn": "Corneal layers (ant->post): Stratified squamous epithelium -> Bowman's membrane (acellular, scars on injury) -> Stroma (90% thickness, uniform Type I collagen) -> Dua's layer -> Descemet's membrane -> Endothelium (single hexagonal pump layer). Retina: 10 layers from RPE to ILM. Trichromatic Young-Helmholtz theory explains Red, Green, Blue cones; tested by Ishihara plates, Nagel anomaloscope, Edridge-Green lantern. Snellen chart tests acuity at 6 meters (5 min arc total, 1 min stroke).",
+      "examSections": [
+        {
+          "heading": "Corneal Layers & Deturgescence",
+          "summary": "Five classic layers maintaining optical transparency.",
+          "bulletPoints": [
+            "1. Epithelium (5–6 layers, rapid healing), 2. Bowman's membrane (does NOT regenerate -> scars), 3. Stroma (90% thickness, lattice collagen), 4. Descemet's membrane (terminates at Schwalbe's line), 5. Endothelium (Na+/K+-ATPase pump; <500 cells/mm² -> corneal edema)."
+          ],
+          "keyTerms": [
+            "Stroma 90%",
+            "Endothelial pump"
+          ]
+        },
+        {
+          "heading": "Retinal 10 Layers, Rods vs Cones & Colour Vision",
+          "summary": "Phototransduction, Trichromatic theory & acuity charts.",
+          "bulletPoints": [
+            "10 Retinal Layers: RPE -> Photoreceptors -> ELM -> ONL -> OPL -> INL -> IPL -> Ganglion cell -> NFL -> ILM.",
+            "Rods (120M, Rhodopsin, peripheral scotopic vision) vs Cones (6M, Photopsins L/M/S, foveal photopic & colour vision).",
+            "Colour tests: Ishihara pseudoisochromatic plates (screening X-linked red-green), Nagel's anomaloscope (gold standard), Farnsworth-Munsell 100-hue, Lantern test. Snellen acuity = 6m (1 min visual angle)."
+          ],
+          "keyTerms": [
+            "10 retinal layers",
+            "Ishihara / Anomaloscope",
+            "Snellen 6m"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Rods vs Cones",
+          "columns": [
+            "Feature",
+            "Rods",
+            "Cones"
+          ],
+          "rows": [
+            [
+              "Number & Pigment",
+              "~120M; Rhodopsin",
+              "~6M; Erythrolabe/Chlorolabe/Cyanolabe"
+            ],
+            [
+              "Function & Site",
+              "Scotopic (night); Peripheral retina",
+              "Photopic & Colour; Fovea centralis"
+            ],
+            [
+              "Deficiency",
+              "Nyctalopia (night blindness)",
+              "Colour blindness & poor central acuity"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Transparency to Phototransduction",
+        "steps": [
+          {
+            "label": "Corneal Endothelium",
+            "detail": "Pumps fluid out to keep stroma dehydrated",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Photoreceptors (Rods/Cones)",
+            "detail": "Rhodopsin/Iodopsin hyperpolarize on light",
+            "role": "NEURAL"
+          },
+          {
+            "label": "Bipolar -> Ganglion -> NFL",
+            "detail": "Exits via optic disc to Area 17",
+            "role": "CLINICAL"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Corneal 5 Layers & Retinal 10 Layers",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Corneal cross-section (Epi-Bowman-Stroma-Descemet-Endo) + 10 layers of retina.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "cr1",
+              "label": "Epithelium & Bowman's",
+              "sublabel": "Surface barrier; Bowman's never regenerates",
+              "groupOrLayer": "Anterior Cornea",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "cr2",
+              "label": "Stroma (90%) & Endothelium",
+              "sublabel": "Lattice collagen kept dry by Na+/K+ pump",
+              "groupOrLayer": "Deturgescence",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "cr3",
+              "label": "Retina (RPE -> NFL)",
+              "sublabel": "10 layers with Rods & Foveal Cones",
+              "groupOrLayer": "Posterior Segment",
+              "role": "NEURAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "cr1",
+              "toId": "cr2",
+              "arrowLabel": "Stroma"
+            },
+            {
+              "fromId": "cr2",
+              "toId": "cr3",
+              "arrowLabel": "Light path"
+            }
+          ],
+          "legendItems": [
+            "Teal: Cornea",
+            "Blue: Endothelial pump",
+            "Amber: Retinal neurons"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Stroma forms 90% of corneal thickness; Bowman's membrane does NOT regenerate.",
+        "Deuteranomaly (faulty green cone pigment) is the commonest congenital colour defect."
+      ]
+    },
+    {
+      "id": "ophth_eom_prisms_cl_lasik",
+      "chapterTitles": [
+        "Anatomy & Physiology of Eye",
+        "Disorders of Ocular Motility",
+        "Clinical Methods in Ophthalmology"
+      ],
+      "keywords": [
+        "extra ocular muscles",
+        "extraocular muscles",
+        "cardinal positions",
+        "prisms",
+        "contact lens",
+        "lasik",
+        "radial keratotomy",
+        "pinhole"
+      ],
+      "level1Understand": "Six extraocular muscles rotate each eye precisely using LR6 SO4 R3 innervation so both foveae lock onto one object. Prisms deflect light toward their base to measure or correct squints; Contact lenses float directly on the tear film to fix irregular corneas or high refractive errors; LASIK reshapes stroma under a thin flap using a 193 nm excimer laser.",
+      "level2Learn": "LR (CN VI) abducts; SO (CN IV) intorts & depresses in adduction; MR, SR, IR, IO (CN III). 6 Cardinal gazes test yoke pairs (e.g., Dextroelevation = R-SR + L-IO). Prism uses: cover test, Maddox rod, Bagolini, diplopia relief, Goldman/Gonioscopy. Contact lens uses: optical (high myopia, anisometropia, keratoconus RGP, aphakia), therapeutic (BCL in bullous keratopathy), cosmetic. Pinhole test distinguishes refractive error (improves) from organic macular/media disease (no improvement).",
+      "examSections": [
+        {
+          "heading": "Extraocular Muscles & Cardinal Gazes",
+          "summary": "LR6 SO4 R3 innervation & H-pattern clinical testing.",
+          "bulletPoints": [
+            "Recti (arise from Annulus of Zinn): MR (adduction), LR (abduction, CN VI), SR (elevation, intorsion), IR (depression, extorsion).",
+            "Obliques: SO (CN IV via trochlea — intorsion + depression in adduction), IO (CN III — extorsion + elevation in adduction).",
+            "6 Cardinal positions isolate paired yoke muscles in clinical motility exam."
+          ],
+          "keyTerms": [
+            "LR6 SO4 R3",
+            "Annulus of Zinn",
+            "Spiral of Tillaux"
+          ]
+        },
+        {
+          "heading": "Prisms, Contact Lenses, Pinhole & LASIK",
+          "summary": "Applied clinical optics & refractive surgery.",
+          "bulletPoints": [
+            "Prisms: Diagnostic (Prism Bar Cover Test, Gonioscopy, Applanation tonometer) & Therapeutic (small squint diplopia, convergence exercises).",
+            "Contact Lenses: Optical (keratoconus, high anisometropia, aphakia), Therapeutic (BCL for perforation/bullous keratopathy). Disadvantages: microbial keratitis (Acanthamoeba/Pseudomonas), GPC, hypoxia.",
+            "Pinhole Test: Acuity improves -> Refractive error; Unchanged/worse -> Macular/Optic nerve/Media opacity.",
+            "LASIK: Corneal stromal flap + 193 nm Excimer photoablation (leave >=250 µm stromal bed)."
+          ],
+          "keyTerms": [
+            "Pinhole test",
+            "Keratoconus RGP",
+            "193 nm Excimer LASIK"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "6 Cardinal Gaze Yoke Pairs",
+          "columns": [
+            "Gaze Direction",
+            "Right Eye Muscle",
+            "Left Eye Muscle"
+          ],
+          "rows": [
+            [
+              "Right (Dextroversion)",
+              "Right Lateral Rectus (VI)",
+              "Left Medial Rectus (III)"
+            ],
+            [
+              "Up-Right (Dextroelevation)",
+              "Right Superior Rectus (III)",
+              "Left Inferior Oblique (III)"
+            ],
+            [
+              "Down-Right (Dextrodepression)",
+              "Right Inferior Rectus (III)",
+              "Left Superior Oblique (IV)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Refractive & Motility Clinical Assessment",
+        "steps": [
+          {
+            "label": "Pinhole Visual Acuity",
+            "detail": "Separates refractive error vs organic pathology",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "9-Gaze EOM & Cover Test",
+            "detail": "Isolates yoke pair paresis (LR6 SO4 R3)",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Glasses / RGP CL / LASIK",
+            "detail": "Tailored optical or excimer correction",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "H-Pattern Cardinal Gazes & Spiral of Tillaux",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: H-diagram labeling yoke muscles in all 6 cardinal gazes.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "em1",
+              "label": "Horizontal Recti",
+              "sublabel": "LR (CN VI abducts) & MR (CN III adducts)",
+              "groupOrLayer": "Primary Axis",
+              "role": "NEURAL"
+            },
+            {
+              "id": "em2",
+              "label": "Vertical Recti (Abducted)",
+              "sublabel": "SR elevates & IR depresses maximally when abducted",
+              "groupOrLayer": "Vertical Gazes",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "em3",
+              "label": "Obliques (Adducted)",
+              "sublabel": "SO (CN IV) depresses & IO elevates when adducted",
+              "groupOrLayer": "Torsional & Vertical",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "em1",
+              "toId": "em2",
+              "arrowLabel": "Abducted eye"
+            },
+            {
+              "fromId": "em1",
+              "toId": "em3",
+              "arrowLabel": "Adducted eye"
+            }
+          ],
+          "legendItems": [
+            "Amber: Cranial nerves",
+            "Teal: Recti",
+            "Blue: Obliques"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Obliques act vertically best in ADDUCTION; vertical recti act vertically best in ABDUCTION.",
+        "Spiral of Tillaux insertion distances from limbus: MR 5.5 mm -> IR 6.5 mm -> LR 6.9 mm -> SR 7.7 mm."
+      ]
+    },
+    {
+      "id": "ophth_myopia",
+      "chapterTitles": [
+        "Errors of Refraction & Accommodation"
+      ],
+      "keywords": [
+        "myopia",
+        "pathological myopia",
+        "emmetropia"
+      ],
+      "level1Understand": "In emmetropia, distant parallel rays focus sharply on the retina at rest. In myopia (short-sightedness), the eyeball is elongated or overly curved so distant rays focus IN FRONT of the retina — blurring far vision while near reading stays easy.",
+      "level2Learn": "Types: Axial (>24 mm; 1 mm = ~3D), Curvatural (keratoconus), Index (nuclear cataract). Clinical: Simple myopia (< -6D, stabilizes ~21 yrs) vs Pathological/Degenerative myopia (> -6D, progressive; temporal myopic crescent, lacquer cracks, Foster-Fuchs spot, posterior staphyloma, lattice degeneration -> retinal detachment risk). Rx: Weakest concave (-) lens giving 6/6, Contact lens, LASIK/SMILE/ICL, laser barrage of retinal breaks.",
+      "examSections": [
+        {
+          "heading": "Definitions & Types",
+          "summary": "Emmetropia vs Axial/Curvatural/Index & Simple/Pathological Myopia.",
+          "bulletPoints": [
+            "Emmetropia: Parallel infinity rays focus exactly on photoreceptor layer with accommodation at rest.",
+            "Simple myopia: Developmental, < -6D, stabilizes around 20–21 yrs, healthy fundus.",
+            "Pathological myopia: Progressive > -6D with axial elongation + chorioretinal degeneration."
+          ],
+          "keyTerms": [
+            "Axial elongation",
+            "Simple vs Pathological"
+          ]
+        },
+        {
+          "heading": "Clinical Features & Management",
+          "summary": "Blurred distant acuity, fundus degenerations & weakest concave lens.",
+          "bulletPoints": [
+            "Signs (Pathological): Deep AC, pseudoproptosis, exotropia, temporal myopic crescent, lacquer cracks (Bruch's breaks), Foster-Fuchs spot (macular CNV), posterior staphyloma, peripheral lattice.",
+            "Rx: Weakest concave (-) spherical lens giving best vision; Contact lenses; LASIK/PRK/SMILE (>21 yrs) or ICL; prophylactic laser barrage for lattice/tears."
+          ],
+          "keyTerms": [
+            "Foster-Fuchs spot",
+            "Lacquer cracks",
+            "Weakest concave (-) lens"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Simple vs Pathological Myopia",
+          "columns": [
+            "Feature",
+            "Simple Myopia",
+            "Pathological Myopia"
+          ],
+          "rows": [
+            [
+              "Power & Course",
+              "< -6 D; stops ~21 yrs",
+              "> -6 D; progressive"
+            ],
+            [
+              "Fundus",
+              "Normal / thin temporal crescent",
+              "Lacquer cracks, Foster-Fuchs, Staphyloma"
+            ],
+            [
+              "Visual Outcome",
+              "Full 6/6 with correction",
+              "Subnormal BCVA; RD risk"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Myopia Optical Pathway",
+        "steps": [
+          {
+            "label": "Rays Focus Anterior to Retina",
+            "detail": "Long axial globe or steep cornea",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Cycloplegic Refraction + Fundus",
+            "detail": "Check peripheral lattice degeneration",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Weakest Concave (-) / LASIK / ICL",
+            "detail": "Diverge rays onto fovea",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Optics of Emmetropia & Myopia",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Parallel rays focusing IN FRONT of retina and diverged onto fovea by concave (-) lens.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "my1",
+              "label": "Emmetropic Eye",
+              "sublabel": "Focus falls ON retina",
+              "groupOrLayer": "Normal",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "my2",
+              "label": "Myopic Eye",
+              "sublabel": "Focus IN FRONT of retina (Axial >24 mm)",
+              "groupOrLayer": "Defocused",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "my3",
+              "label": "Concave (-) Lens",
+              "sublabel": "Diverges rays backward onto macula",
+              "groupOrLayer": "Correction",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "my1",
+              "toId": "my2",
+              "arrowLabel": "Elongation"
+            },
+            {
+              "fromId": "my2",
+              "toId": "my3",
+              "arrowLabel": "Divergence"
+            }
+          ],
+          "legendItems": [
+            "Teal: Normal focus",
+            "Red: Anterior focus",
+            "Purple: Minus lens"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Always prescribe the WEAKEST concave lens giving 6/6 vision so patients don't strain accommodation.",
+        "Foster-Fuchs spot is pigmented choroidal neovascularization at the macula in high myopia."
+      ]
+    },
+    {
+      "id": "ophth_hypermetropia_astigmatism_aphakia",
+      "chapterTitles": [
+        "Errors of Refraction & Accommodation"
+      ],
+      "keywords": [
+        "hypermetropia",
+        "ametropia",
+        "optical diagrams",
+        "astigmatism",
+        "presbyopia",
+        "aphakia",
+        "pseudophakia"
+      ],
+      "level1Understand": "In hypermetropia (short eyeball), rays focus BEHIND the retina so young eyes strain ciliary muscles to pull focus forward — risking accommodative esotropia and narrow-angle glaucoma. In astigmatism, uneven corneal curvature creates Sturm's conoid (two focal lines); Presbyopia is age-related loss of near focusing (>40 yrs); Aphakia is absence of the natural lens (~+10D).",
+      "level2Learn": "Hypermetropia components: Latent + Manifest (Facultative + Absolute); Rx = Strongest convex (+) lens tolerated after cycloplegic retinoscopy. Astigmatism: Regular (vertical vs horizontal meridians perpendicular -> cylindrical/toric lens) vs Irregular (keratoconus -> RGP lens). Presbyopia: +1D to +3D near add. Aphakia signs: Deep AC, iridodonesis, jet-black pupil, only Purkinje 1 & 2 images, ~+10D; glasses cause 30% magnification & Jack-in-the-box ring scotoma -> best treated by PC-IOL (Pseudophakia).",
+      "examSections": [
+        {
+          "heading": "Hypermetropia & Complications",
+          "summary": "Posterior focal plane causing asthenopia, esotropia & ACG.",
+          "bulletPoints": [
+            "Types: Axial (short globe), Curvatural, Index, Aphakia. Components: Total = Latent + Manifest.",
+            "Signs & Complications: Shallow AC, small disc ('pseudopapillitis'), accommodative convergent squint (esotropia), amblyopia, primary angle-closure glaucoma.",
+            "Rx: Strongest convex (+) spherical lens giving best vision under cycloplegia."
+          ],
+          "keyTerms": [
+            "Strongest convex (+)",
+            "Shallow AC / PACG",
+            "Accommodative esotropia"
+          ]
+        },
+        {
+          "heading": "Astigmatism, Presbyopia, Aphakia vs Pseudophakia",
+          "summary": "Sturm's conoid, aging accommodation & lensless optics.",
+          "bulletPoints": [
+            "Astigmatism: Regular (Simple/Compound/Mixed -> Cylindrical lenses) vs Irregular (scars/keratoconus -> RGP contact lenses).",
+            "Presbyopia: Physiological near-point recession >40 yrs -> Convex near reading add.",
+            "Aphakia: Deep AC, iridodonesis, jet-black pupil, absent Purkinje 3 & 4, +10D spectacles (30% magnification, pincushion distortion, Jack-in-the-box ring scotoma) vs Pseudophakia (PC-IOL restores normal image size)."
+          ],
+          "keyTerms": [
+            "Sturm's conoid",
+            "Iridodonesis",
+            "Jack-in-the-box scotoma"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Myopia vs Hypermetropia vs Aphakia",
+          "columns": [
+            "Feature",
+            "Myopia",
+            "Hypermetropia",
+            "Aphakia"
+          ],
+          "rows": [
+            [
+              "Focus & AC",
+              "In front; Deep AC",
+              "Behind; Shallow AC",
+              "Far behind (+10D); Very deep AC"
+            ],
+            [
+              "Squint / Risk",
+              "Exotropia; RD",
+              "Esotropia; Acute ACG",
+              "Iridodonesis; Vitreous prolapse"
+            ],
+            [
+              "Optical Rx",
+              "Weakest Concave (-)",
+              "Strongest Convex (+)",
+              "PC-IOL / Contact lens / +10D"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Refractive Error Correction Matrix",
+        "steps": [
+          {
+            "label": "Rays Behind Retina",
+            "detail": "Hypermetropia / Presbyopia / Aphakia",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Two Focal Lines",
+            "detail": "Astigmatism (Sturm's conoid)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Targeted Lens / IOL",
+            "detail": "Convex (+) / Cylinder / PC-IOL",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Hypermetropia Convex (+) Correction & Sturm's Conoid",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Rays focusing behind retina pulled forward by (+) lens, and vertical vs horizontal Sturm focal lines.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "ha1",
+              "label": "Hypermetropic Eye",
+              "sublabel": "Parallel rays focus BEHIND retina",
+              "groupOrLayer": "Short Globe",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "ha2",
+              "label": "Convex (+) Lens",
+              "sublabel": "Strongest comfortable plus pulls focus onto retina",
+              "groupOrLayer": "Convergence",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "ha3",
+              "label": "Sturm's Conoid (Astigmatism)",
+              "sublabel": "2 focal lines + Circle of Least Confusion -> Cylinder lens",
+              "groupOrLayer": "Toric Cornea",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "ha1",
+              "toId": "ha2",
+              "arrowLabel": "Plus correction"
+            },
+            {
+              "fromId": "ha2",
+              "toId": "ha3",
+              "arrowLabel": "Meridian tuning"
+            }
+          ],
+          "legendItems": [
+            "Red: Posterior focus",
+            "Purple: Convex/Cylinder",
+            "Blue: Sturm's interval"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Only 1st & 2nd Purkinje images are seen in Aphakia (3rd & 4th come from anterior & posterior lens surfaces!).",
+        "Secondary IOL implantation eliminates the 30% magnification & ring scotoma of aphakic glasses."
+      ]
+    },
+    {
+      "id": "ophth_sclera",
+      "chapterTitles": [
+        "Diseases of Sclera"
+      ],
+      "keywords": [
+        "scleritis",
+        "episcleritis",
+        "scleromalacia",
+        "staphyloma"
+      ],
+      "level1Understand": "Episcleritis is harmless, bright-red surface inflammation (vessels blanch with phenylephrine), whereas Scleritis is deep, agonizing boring pain linked to Rheumatoid Arthritis and GPA (vessels stay violaceous and non-blanching). A Staphyloma is an outward bulge of thinned outer globe lined internally by dark uveal tissue.",
+      "level2Learn": "Episcleritis moves with a cotton swab and blanches with 10% phenylephrine (Rx lubricants/NSAIDs). Scleritis (non-necrotizing vs necrotizing; anterior vs posterior) causes nocturnal boring pain, blue-violet hue, corneal/uveal spread, and systemic vasculitis (RA, Wegener/GPA). Scleromalacia perforans occurs painlessly in elderly seropositive RA women. Staphyloma 5 sites: Anterior (corneal), Intercalary, Ciliary, Equatorial, Posterior (high myopia).",
+      "examSections": [
+        {
+          "heading": "Scleritis vs Episcleritis & Scleromalacia Perforans",
+          "summary": "Phenylephrine blanching & boring pain distinguish benign from destructive disease.",
+          "bulletPoints": [
+            "Episcleritis: Bright red superficial vessels, mobile with cotton swab, BLANCHES with 10% phenylephrine, mild grit -> Topical lubricants/NSAIDs.",
+            "Scleritis: Violaceous deep vessels, immobile, DOES NOT blanch, severe nocturnal pain radiating to jaw; 50% systemic autoimmune (RA, GPA) -> Oral NSAIDs/Prednisolone/Cyclophosphamide.",
+            "Scleromalacia perforans: Necrotizing anterior scleritis without pain/redness in elderly seropositive RA; risk of globe rupture."
+          ],
+          "keyTerms": [
+            "10% Phenylephrine test",
+            "Violaceous non-blanching",
+            "Scleromalacia perforans"
+          ]
+        },
+        {
+          "heading": "Staphyloma — Definition & 5 Types",
+          "summary": "Ectasia of outer coat lined internally by uvea.",
+          "bulletPoints": [
+            "5 Anatomical Types: Anterior (pseudocornea + iris after perforation), Intercalary (at limbus), Ciliary (over ciliary body), Equatorial (at vortex veins), Posterior (pathological myopia). Rx: Control IOP, patch graft/staphylomectomy."
+          ],
+          "keyTerms": [
+            "Uveal lining required",
+            "5 anatomical sites"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Episcleritis vs Scleritis",
+          "columns": [
+            "Feature",
+            "Episcleritis",
+            "Scleritis"
+          ],
+          "rows": [
+            [
+              "Pain & Color",
+              "Mild discomfort; Bright red",
+              "Severe boring nocturnal pain; Violaceous"
+            ],
+            [
+              "10% Phenylephrine",
+              "Vessels blanch",
+              "Vessels DO NOT blanch"
+            ],
+            [
+              "Systemic Link & Rx",
+              "Rare; Topical NSAID/tear",
+              "RA/GPA (50%); Oral Steroids + Immunosuppressant"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Scleral Red-Eye Differentiation",
+        "steps": [
+          {
+            "label": "Instill 10% Phenylephrine",
+            "detail": "Blanches = Episcleritis | Persistent violet = Scleritis",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Autoimmune Screen",
+            "detail": "RF, anti-CCP, ANCA, ESR",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Systemic Immunomodulation",
+            "detail": "Oral Steroids + MTX/Cyclophosphamide (NO subconj steroids)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "5 Anatomical Sites of Staphyloma",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: Globe cross-section marking Anterior, Intercalary, Ciliary, Equatorial & Posterior staphylomas.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "st1",
+              "label": "Anterior & Intercalary",
+              "sublabel": "Corneal pseudocornea & Limbal iris bulge",
+              "groupOrLayer": "Limbus/Cornea",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "st2",
+              "label": "Ciliary & Equatorial",
+              "sublabel": "Ciliary body (3 mm) & Vortex vein exit (14 mm)",
+              "groupOrLayer": "Mid-Sclera",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "st3",
+              "label": "Posterior Staphyloma",
+              "sublabel": "Macular outpouching in pathological myopia",
+              "groupOrLayer": "Posterior Pole",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "st1",
+              "toId": "st2",
+              "arrowLabel": "Posterior"
+            },
+            {
+              "fromId": "st2",
+              "toId": "st3",
+              "arrowLabel": "Optic pole"
+            }
+          ],
+          "legendItems": [
+            "Teal: Anterior",
+            "Red: Thinned sclera",
+            "Blue: Myopic pole"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Subconjunctival steroids are CONTRAINDICATED in scleritis due to high risk of scleral melting & perforation.",
+        "Every staphyloma has uveal tissue lining its inner wall; an outward bulge without uveal lining is simple ectasia."
+      ]
+    },
+    {
+      "id": "ophth_conjunctiva_neonatorum_vkc_pterygium",
+      "chapterTitles": [
+        "Diseases of Conjunctiva"
+      ],
+      "keywords": [
+        "ophthalmia neonatorum",
+        "vernal",
+        "spring catarrh",
+        "allergic conjunctivitis",
+        "phlyctenular",
+        "pterygium",
+        "pseudo pterygium",
+        "pannus",
+        "angular conjunctivitis",
+        "subconjunctival hemorrhage",
+        "membranous conjunctivitis",
+        "pseudo membranous"
+      ],
+      "level1Understand": "Conjunctival disorders divide cleanly by age & trigger: Ophthalmia neonatorum threatens newborn corneas within 28 days (Day 2–5 Gonococcus is a perforation emergency); VKC (Spring catarrh) gives boys intense itching, cobblestone papillae & Trantas dots; Phlyctenular is a Type IV limbal nodule from TB/Staph; Pterygium is UV nasal elastosis (probe cannot pass underneath, unlike Pseudopterygium).",
+      "level2Learn": "Ophthalmia neonatorum: Chemical (<48h), N. gonorrhoeae (2–5d, penetrates intact cornea -> single IM/IV Ceftriaxone 25–50 mg/kg + hourly saline wash), Chlamydia D–K (5–14d, commonest -> oral Erythromycin 14d). VKC: IgE + Th2 -> Maxwell-Lyon sign, Shield ulcer -> Olopatadine, soft steroids, Tacrolimus/Cyclosporine. Pterygium: Stocker's iron line, negative probe test -> Excision + Conjunctival Limbal Autograft (CLAG) +/- Mitomycin-C. Angular conjunctivitis: Moraxella lacunata -> Zinc sulfate 0.25% drops. True membrane (Diphtheria) bleeds on peeling vs Pseudomembrane (Adenovirus/SJS).",
+      "examSections": [
+        {
+          "heading": "Ophthalmia Neonatorum (< 28 Days)",
+          "summary": "Timing narrows etiology; Gonococcus demands systemic Ceftriaxone.",
+          "bulletPoints": [
+            "Timing: Day 1 Chemical; Day 2–5 Gonococcus (penetrates intact cornea -> hyperacute pus!); Day 5–14 Chlamydia D–K (commonest overall) or HSV-2.",
+            "Treatment: Gonococcal -> IM/IV Ceftriaxone + hourly saline irrigation + treat parents; Chlamydial -> Oral Erythromycin 50 mg/kg/d x 14 days."
+          ],
+          "keyTerms": [
+            "Gonococcus penetrates intact cornea",
+            "Ceftriaxone + Treat parents"
+          ]
+        },
+        {
+          "heading": "VKC, Phlyctenular & Angular Conjunctivitis",
+          "summary": "Allergic, Type IV hypersensitivity & Moraxella canthal infection.",
+          "bulletPoints": [
+            "VKC (Spring Catarrh): Boys 5–15 yrs; intense itching, cobblestone upper-tarsal papillae, limbal Horner-Trantas' dots, Shield ulcer. Rx: Cold pack, Olopatadine, soft steroid pulse, Tacrolimus/Cyclosporine.",
+            "Phlyctenular conjunctivitis: Type IV limbal nodule (TB/Staph antigens); Angular conjunctivitis: Moraxella lacunata maceration -> Zinc sulfate drops."
+          ],
+          "keyTerms": [
+            "Cobblestone papillae",
+            "Horner-Trantas dots",
+            "Moraxella Zinc drops"
+          ]
+        },
+        {
+          "heading": "Pterygium vs Pseudopterygium, Pannus & Membranes",
+          "summary": "Probe test, CLAG repair & membrane bleeding.",
+          "bulletPoints": [
+            "True Pterygium (UV-B elastotic degeneration, nasal horizontal, Stocker's line, probe CANNOT pass) vs Pseudopterygium (any quadrant, post-burn, probe PASSES freely). Recurrent Rx: Excision + CLAG + Mitomycin-C.",
+            "Pannus: Superficial corneal vessels + infiltrate (Trachoma superiorly). True membrane (Diphtheria) bleeds on removal; Pseudomembrane (Adenovirus/SJS) peels cleanly."
+          ],
+          "keyTerms": [
+            "Probe test",
+            "CLAG + Mitomycin-C",
+            "Bleeding true membrane"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "True Pterygium vs Pseudopterygium",
+          "columns": [
+            "Feature",
+            "True Pterygium",
+            "Pseudopterygium"
+          ],
+          "rows": [
+            [
+              "Etiology",
+              "UV-B elastotic degeneration",
+              "Chemical burn / Trauma / Ulcer"
+            ],
+            [
+              "Location",
+              "Horizontal (Nasal > Temporal)",
+              "Any meridian"
+            ],
+            [
+              "Probe Test",
+              "Negative (adherent everywhere)",
+              "Positive (probe slides beneath neck)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Conjunctival Emergency & Surgery Selector",
+        "steps": [
+          {
+            "label": "Neonate <=28d Pus",
+            "detail": "Gram/Giemsa swab -> Ceftriaxone or Erythromycin",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Young Male Seasonal Itch",
+            "detail": "Cobblestone papillae -> Olopatadine + Tacrolimus",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Nasal Corneal Wing",
+            "detail": "Probe (-) Pterygium -> Excision + CLAG",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Conjunctival Differential Signs Map",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Compare Cobblestone tarsal papillae (VKC), Limbal Trantas dots, and Nasal Pterygium (Cap/Head/Neck/Body).",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "cj1",
+              "label": "Ophthalmia Neonatorum",
+              "sublabel": "Day 2–5 Gonococcus (perforation risk) vs Day 5–14 Chlamydia",
+              "groupOrLayer": "Neonatal",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "cj2",
+              "label": "VKC (Spring Catarrh)",
+              "sublabel": "Cobblestone papillae + Trantas dots + Shield ulcer",
+              "groupOrLayer": "Allergic",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "cj3",
+              "label": "Pterygium (CLAG Repair)",
+              "sublabel": "UV elastosis + Stocker's line + Probe (-) test",
+              "groupOrLayer": "Degenerative",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "cj1",
+              "toId": "cj2",
+              "arrowLabel": "Age shift"
+            },
+            {
+              "fromId": "cj2",
+              "toId": "cj3",
+              "arrowLabel": "Limbal extension"
+            }
+          ],
+          "legendItems": [
+            "Red: Neonatal emergency",
+            "Blue: Allergic papillae",
+            "Purple: CLAG autograft"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Oral Erythromycin is required in Chlamydial neonatal conjunctivitis to eradicate nasopharyngeal carriage and prevent neonatal pneumonia.",
+        "Conjunctival Limbal Autograft (CLAG) reduces pterygium recurrence from >50% (bare sclera) to <5%."
+      ]
+    },
+    {
+      "id": "ophth_uveitis_endophthalmitis",
+      "chapterTitles": [
+        "Diseases of Uveal Tract"
+      ],
+      "keywords": [
+        "uveitis",
+        "iridocyclitis",
+        "granulomatous",
+        "pars planitis",
+        "iris bombe",
+        "keratic precipitates",
+        "aqueous flare",
+        "festooned pupil",
+        "seclusio",
+        "occlusive",
+        "vkh",
+        "rubeosis iridis",
+        "endophthalmitis",
+        "panophthalmitis",
+        "evisceration",
+        "phthisis bulbi",
+        "coloboma"
+      ],
+      "level1Understand": "Anterior uveitis inflames the iris & ciliary body causing deep nocturnal pain, small pupil, floating flare/cells, and sticky synechiae that glue iris to lens creating 'Iris Bombe' (secondary glaucoma) — treated immediately with Atropine 1% + Prednisolone 1%. Deep infection inside the eye is Endophthalmitis (intravitreal antibiotics + PPV), whereas spread through the sclera is Panophthalmitis requiring Evisceration (never Enucleation!).",
+      "level2Learn": "Uveitis: Granulomatous (mutton-fat KPs, Busacca/Koeppe nodules: TB, Sarcoid, Syphilis, VKH) vs Non-granulomatous (fine KPs: HLA-B27, JIA). Pupil signs: Festooned (patchy dilation), Seclusio pupillae (360° ring -> Iris bombe), Occlusio pupillae (membrane). Rubeosis iridis = iris neovascularization (DM/CRVO). Endophthalmitis Rx: Intravitreal Vancomycin 1 mg + Ceftazidime 2.25 mg (+ PPV if LP). Evisceration keeps scleral shell & EOMs intact (mandatory for Panophthalmitis to prevent meningitis along optic nerve); Enucleation removes intact globe (mandatory for Retinoblastoma).",
+      "examSections": [
+        {
+          "heading": "Uveitis Classification, Signs & Sequelae",
+          "summary": "KPs, flare, synechiae & systemic associations.",
+          "bulletPoints": [
+            "Signs: Circumcorneal congestion, KPs on Arlt's triangle (mutton-fat vs fine), Aqueous flare (Tyndall effect), miosis.",
+            "Sequelae: Festooned pupil, Seclusio pupillae (360°) -> Iris bombe -> secondary glaucoma; Occlusio pupillae; VKH syndrome (uveitis + exudative RD + vitiligo/poliosis/meningismus); Pars planitis ('snowballs').",
+            "Rx: Atropine 1% drops (breaks synechiae & ciliary pain) + Topical Prednisolone 1%."
+          ],
+          "keyTerms": [
+            "Mutton-fat KPs",
+            "Iris bombe",
+            "Atropine 1% + Steroid"
+          ]
+        },
+        {
+          "heading": "Endophthalmitis, Panophthalmitis & Evisceration vs Enucleation",
+          "summary": "Intraocular infection & protective surgical planes.",
+          "bulletPoints": [
+            "Endophthalmitis: Vitreous pus, pain, hypopyon, preserved EOMs -> Intravitreal Vancomycin 1 mg + Ceftazidime 2.25 mg + PPV if vision = LP.",
+            "Panophthalmitis: Involves sclera + orbit (proptosis, painful restricted EOMs) -> Evisceration (preserves sclera to block optic nerve CSF meningitis; NEVER enucleate!). Enucleation is for Retinoblastoma/Melanoma.",
+            "Phthisis bulbi = shrunken calcified end-stage blind globe. Coloboma iris = inferonasal cleft failure."
+          ],
+          "keyTerms": [
+            "Vancomycin + Ceftazidime",
+            "Evisceration in Panophthalmitis"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Acute Uveitis vs Endophthalmitis & Evisceration vs Enucleation",
+          "columns": [
+            "Topic",
+            "Option A",
+            "Option B"
+          ],
+          "rows": [
+            [
+              "KPs & Synechiae",
+              "Mutton-fat KPs: TB, Sarcoid, Syphilis, VKH",
+              "Fine KPs: HLA-B27, JIA, Fuchs'"
+            ],
+            [
+              "Globe Surgery",
+              "Evisceration (keeps sclera): Panophthalmitis",
+              "Enucleation (cuts optic nerve): Retinoblastoma"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Anterior Uveitis & Endophthalmitis Care",
+        "steps": [
+          {
+            "label": "Ciliary Flush + Flare + KPs",
+            "detail": "Differentiate sterile Uveitis vs post-op Endophthalmitis",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Sterile Uveitis",
+            "detail": "Atropine 1% + Prednisolone 1% (Laser PI if Iris bombe)",
+            "role": "TREATMENT"
+          },
+          {
+            "label": "Endophthalmitis / Panophthalmitis",
+            "detail": "Intravitreal Vanc+Ceftaz +/- PPV (Eviscerate if orbital spread)",
+            "role": "PATHOLOGY"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Iris Bombe & Evisceration vs Enucleation",
+          "category": "Surgical",
+          "caption": "Draw in Exam: 360° seclusio pupillae bulging iris anteriorly, plus scleral-preserving Evisceration plane.",
+          "diagramType": "PATHOPHYSIOLOGY_CYCLE",
+          "nodes": [
+            {
+              "id": "uv1",
+              "label": "Seclusio Pupillae",
+              "sublabel": "360° posterior synechia traps aqueous -> Iris Bombe",
+              "groupOrLayer": "Pupillary Block",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "uv2",
+              "label": "Atropine + YAG PI",
+              "sublabel": "Breaks adhesions & relieves secondary ACG",
+              "groupOrLayer": "Uveitis Rx",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "uv3",
+              "label": "Panophthalmitis -> Evisceration",
+              "sublabel": "Scoop contents, keep sclera sealed against meningitis",
+              "groupOrLayer": "Surgical Safety",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "uv2",
+              "toId": "uv1",
+              "arrowLabel": "Prevents"
+            },
+            {
+              "fromId": "uv1",
+              "toId": "uv3",
+              "arrowLabel": "If suppurative"
+            }
+          ],
+          "legendItems": [
+            "Red: Iris bombe",
+            "Purple: Cycloplegic/YAG",
+            "Blue: Scleral barrier"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Evisceration is preferred over Enucleation in panophthalmitis because cutting the optic nerve sheaths risks fatal meningitis.",
+        "Cycloplegic Atropine 1% prevents Seclusio Pupillae and lowers pain by relaxing ciliary spasm."
+      ]
+    },
+    {
+      "id": "ophth_trachoma",
+      "chapterTitles": [
+        "Diseases of Conjunctiva",
+        "Community Ophthalmology"
+      ],
+      "keywords": [
+        "trachoma",
+        "safe strategy",
+        "fisto",
+        "herbert pits",
+        "arlt line",
+        "chlamydia trachomatis"
+      ],
+      "level1Understand": "Trachoma is the leading infectious cause of preventable blindness worldwide, caused by Chlamydia trachomatis serovars A, B, Ba, and C. Repeated childhood conjunctival infections cause scarring that rolls the upper lid inward (entropion & trichiasis), scraping the cornea until it opacifies — prevented by the WHO SAFE strategy.",
+      "level2Learn": "Pathology progresses from follicular hypertrophy (superior tarsus) & papillary hyperplasia to Arlt line (linear subconjunctival scar in sulcus subtarsalis) and Herbert pits (cicatrized limbal follicles). Complications: cicatricial entropion, trichiasis, corneal pannus & opacity, xerosis, symblepharon. WHO FISTO grading: TF (>=5 follicles >=0.5 mm on upper tarsus), TI (intense inflammation obscuring >50% deep tarsal vessels), TS (tarsal scarring), TT (>=1 eyelash touching globe), CO (corneal opacity over pupil). SAFE = Surgery (bilamellar tarsal rotation for TT), Antibiotics (Azithromycin 20 mg/kg single oral dose max 1g), Facial cleanliness, Environmental improvement.",
+      "examSections": [
+        {
+          "heading": "Definition, Etiology & Signs",
+          "summary": "Chlamydia trachomatis A–C chronic follicular-cicatricial keratoconjunctivitis.",
+          "bulletPoints": [
+            "Agent: Chlamydia trachomatis serovars A, B, Ba, C (spread by flies, fingers, fomites — 4 Fs).",
+            "Classic signs: Superior tarsal follicles, papillary hypertrophy, Arlt line (sulcus subtarsalis scar), Herbert pits (pathognomonic limbal depressions), progressive superior trachomatous pannus."
+          ],
+          "keyTerms": [
+            "Serovars A, B, Ba, C",
+            "Arlt line",
+            "Herbert pits"
+          ]
+        },
+        {
+          "heading": "WHO FISTO Classification & Complications",
+          "summary": "5 simplified community grading stages (TF, TI, TS, TT, CO).",
+          "bulletPoints": [
+            "TF (Trachomatous Follicular): >=5 follicles (>=0.5 mm) in central upper tarsal conjunctiva.",
+            "TI (Trachomatous Intense): Thickening obscuring >50% normal deep tarsal vessels.",
+            "TS (Trachomatous Scarring): White lines/bands/sheets (Arlt line).",
+            "TT (Trachomatous Trichiasis): >=1 lash rubs eyeball (or epilation evidence).",
+            "CO (Corneal Opacity): Easily visible corneal opacity obscuring pupillary margin.",
+            "Complications: Cicatricial entropion, trichiasis, tylosis, madarosis, xerosis, corneal ulcer/opacity."
+          ],
+          "keyTerms": [
+            "WHO FISTO grading",
+            "TT Trichiasis"
+          ]
+        },
+        {
+          "heading": "Management — WHO SAFE Strategy",
+          "summary": "4-pillar eradication strategy & NPCB integration.",
+          "bulletPoints": [
+            "S — Surgery: Bilamellar tarsal rotation / Trabut procedure for TT & cicatricial entropion.",
+            "A — Antibiotics: Single-dose oral Azithromycin (20 mg/kg, max 1 g) for mass treatment; 1% Tetracycline eye ointment BD x 6 weeks.",
+            "F — Facial cleanliness: Daily face washing in children to reduce ocular discharge & fly attraction.",
+            "E — Environmental improvement: Clean water supply, sanitation, fly control."
+          ],
+          "keyTerms": [
+            "SAFE Strategy",
+            "Azithromycin 20 mg/kg"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "WHO Simplified Trachoma Grading (FISTO) & Action",
+          "columns": [
+            "Grade",
+            "Diagnostic Criterion",
+            "Intervention"
+          ],
+          "rows": [
+            [
+              "TF",
+              ">=5 upper tarsal follicles (>=0.5 mm)",
+              "Antibiotics + F + E (SAFE)"
+            ],
+            [
+              "TI",
+              ">50% deep tarsal vessels obscured",
+              "Azithromycin + F + E"
+            ],
+            [
+              "TS",
+              "Visible tarsal conjunctival scarring (Arlt line)",
+              "Monitor for lid inversion"
+            ],
+            [
+              "TT",
+              ">=1 lash touching globe",
+              "Surgery (Bilamellar tarsal rotation)"
+            ],
+            [
+              "CO",
+              "Opacity blurring part of pupil",
+              "Blindness rehabilitation / Keratoplasty"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Trachoma Natural History -> SAFE",
+        "steps": [
+          {
+            "label": "Chlamydia A–C (TF/TI)",
+            "detail": "Repeated inflammation -> Follicles & Pannus",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Cicatrization (TS -> TT)",
+            "detail": "Arlt line contraction -> Entropion & Trichiasis",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "SAFE Eradication",
+            "detail": "Surgery + Azithromycin + Facial hygiene + Environment",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "WHO FISTO Pathogenesis & Pathognomonic Trachoma Signs",
+          "category": "Pathophysiology",
+          "caption": "Draw in Exam: Everting upper lid showing Arlt line, tarsal follicles, limbal Herbert pits & superior pannus.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "tr1",
+              "label": "Upper Tarsal Follicles (TF/TI)",
+              "sublabel": "Subepithelial lymphoid aggregates + papillae",
+              "groupOrLayer": "Active Infection",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "tr2",
+              "label": "Arlt Line & Herbert Pits (TS)",
+              "sublabel": "Sulcus subtarsalis scar + limbal depressions",
+              "groupOrLayer": "Scarring",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "tr3",
+              "label": "Entropion / Trichiasis -> CO (TT/CO)",
+              "sublabel": "Lashes abrade superior pannus & cornea",
+              "groupOrLayer": "Blinding Stage",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "tr4",
+              "label": "WHO SAFE Strategy",
+              "sublabel": "Bilamellar rotation + Azithromycin + Hygiene + Env",
+              "groupOrLayer": "Management",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "tr1",
+              "toId": "tr2",
+              "arrowLabel": "Recurrent hits"
+            },
+            {
+              "fromId": "tr2",
+              "toId": "tr3",
+              "arrowLabel": "Lid inversion"
+            },
+            {
+              "fromId": "tr3",
+              "toId": "tr4",
+              "arrowLabel": "SAFE breaks cycle"
+            }
+          ],
+          "legendItems": [
+            "Red: TF/TI & CO",
+            "Blue: Pathognomonic signs",
+            "Purple: SAFE"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Herbert pits (cicatrized limbal follicles) and Arlt line are pathognomonic of trachoma.",
+        "SAFE strategy eliminated endemic active trachoma in India through Azithromycin MDA + sanitation."
+      ]
+    }
+  ]
+}

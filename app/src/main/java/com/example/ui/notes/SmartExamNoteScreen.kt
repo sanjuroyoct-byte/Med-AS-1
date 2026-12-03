@@ -231,10 +231,12 @@ fun SmartExamNoteScreen(
                                         }
                                         if (activeNote != null) {
                                             StatusBadge(
-                                                text = if (activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE) {
-                                                    "Instant Offline v${activeNote.contentVersion}"
+                                                text = if (data.isInbuiltFallback) {
+                                                    "Inbuilt Offline"
+                                                } else if (activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE) {
+                                                    "Saved Offline v${activeNote.contentVersion}"
                                                 } else {
-                                                    "Basic Cached"
+                                                    "Inbuilt Offline"
                                                 },
                                                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer
@@ -328,7 +330,7 @@ fun SmartExamNoteScreen(
                                     }
                                 }
                                 Text(
-                                    text = "${data.selectedMarks.label}: ${data.selectedMarks.formatLabel}",
+                                    text = "${data.selectedMarks.label}: ${data.selectedMarks.formatLabel} • All formats ready offline",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -349,8 +351,8 @@ fun SmartExamNoteScreen(
                                     message = when {
                                         activeNote == null ->
                                             "Generating ${data.selectedMarks.label} Smart Exam Note in background..."
-                                        activeNote.generationStatus == NoteGenerationStatus.BASIC_PREPARED ->
-                                            "Basic cached notes shown below. Completing full AI exam notes in background..."
+                                        data.isInbuiltFallback ->
+                                            "Inbuilt offline answer shown below. Enhancing with optional AI expansion..."
                                         else ->
                                             "Updating v${activeNote.contentVersion} notes in background (verified note preserved)..."
                                     }
@@ -692,6 +694,7 @@ fun SmartExamNoteScreen(
                             item {
                                 NoteFooterActions(
                                     note = activeNote,
+                                    isInbuiltFallback = data.isInbuiltFallback,
                                     isUpdating = data.isGeneratingNote,
                                     onToggleVerified = { viewModel.toggleVerified(activeNote) },
                                     onUpdateNotes = viewModel::generateSmartNote,
@@ -1042,6 +1045,7 @@ private fun VivaPearlsCard(pearls: List<String>) {
 @Composable
 private fun NoteFooterActions(
     note: SmartExamNote,
+    isInbuiltFallback: Boolean,
     isUpdating: Boolean,
     onToggleVerified: () -> Unit,
     onUpdateNotes: () -> Unit,
@@ -1064,12 +1068,16 @@ private fun NoteFooterActions(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Cached Offline • v${note.contentVersion} • ${note.generationStatus.label} • Updated $updatedText",
+                text = if (isInbuiltFallback) {
+                    "Inbuilt Offline Answer & Diagrams • ${note.marks}M Ready Without Internet"
+                } else {
+                    "Saved Offline • v${note.contentVersion} • ${note.generationStatus.label} • Updated $updatedText"
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Verified notes are never overwritten automatically. Upload your own study PDF (e.g. Marrow/class notes) to synthesize a University Model answer + diagrams, or restore the previous verified version anytime.",
+                text = "This 3-level answer, table/flowchart & labelled diagram work completely offline. Optionally enhance with AI, synthesize from your own study PDF (e.g. Marrow/class notes), or mark as Completed & Verified.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1088,7 +1096,7 @@ private fun NoteFooterActions(
                         )
                     },
                     label = {
-                        Text(if (note.isVerified) "Completed & Verified" else "Awaiting Verification")
+                        Text(if (note.isVerified) "Completed & Verified" else "Mark Verified")
                     },
                     modifier = Modifier.testTag("smart_note_verify_chip")
                 )
@@ -1104,7 +1112,7 @@ private fun NoteFooterActions(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Update Notes")
+                    Text(if (isInbuiltFallback) "Enhance with AI (Optional)" else "Regenerate with AI (Optional)")
                 }
 
                 OutlinedButton(
@@ -1118,7 +1126,7 @@ private fun NoteFooterActions(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Import from Study PDF")
+                    Text("Import from Study PDF (Optional)")
                 }
 
                 if (note.hasVerifiedBackup) {

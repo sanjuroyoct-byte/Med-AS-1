@@ -48,6 +48,7 @@ data class SmartNoteScreenData(
     val selectedLevel: ExplanationLevel,
     val cachedMarksSet: Set<Int>,
     val activeNote: SmartExamNote?,
+    val isInbuiltFallback: Boolean = false,
     val isInRevisionBook: Boolean,
     val isGeneratingNote: Boolean,
     val isBackgroundCompleting: Boolean,
@@ -87,8 +88,6 @@ class SmartExamNoteViewModel(
         )
     )
 
-    private val autoTriggeredBasicKeys = mutableSetOf<String>()
-
     init {
         viewModelScope.launch {
             val prefs = repository.studentPreferences.first()
@@ -124,26 +123,21 @@ class SmartExamNoteViewModel(
                     val bgProgress = values[4] as com.example.domain.model.BackgroundPrepProgress
                     val controls = values[5] as GenerationControlsState
 
-                    val cachedMarks = allNotes.map { it.marks }.toSet()
-                    val activeNote = allNotes.firstOrNull { it.marks == controls.selectedMarks.marks }
+                    val cachedMarks = allNotes
+                        .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE }
+                        .map { it.marks }
+                        .toSet()
+                    val (resolvedNote, isCustomOrPersisted) = repository.resolveInstantSmartNote(
+                        question = question,
+                        subjectName = subject?.name ?: "MBBS",
+                        chapterTitle = chapter?.title ?: "Syllabus",
+                        marksOption = controls.selectedMarks,
+                        cachedDbNotes = allNotes
+                    )
                     val key = "${question.id}_${controls.selectedMarks.marks}"
                     val bgActiveForCurrent = key in bgProgress.activeNoteKeys
 
-                    // Non-blocking auto-completion ONLY when a basic prepared note exists
-                    if (activeNote != null &&
-                        activeNote.generationStatus == NoteGenerationStatus.BASIC_PREPARED &&
-                        !bgActiveForCurrent &&
-                        autoTriggeredBasicKeys.add(key)
-                    ) {
-                        repository.requestBackgroundCompletionIfNeeded(
-                            question = question,
-                            subjectName = subject?.name ?: "MBBS",
-                            chapterTitle = chapter?.title ?: "Syllabus",
-                            marksOption = controls.selectedMarks
-                        )
-                    }
-
-                    val combinedError = controls.noteError ?: activeNote?.lastError
+                    val combinedError = controls.noteError ?: (if (isCustomOrPersisted) resolvedNote.lastError else null)
                     UiState.Success(
                         SmartNoteScreenData(
                             question = question,
@@ -152,7 +146,8 @@ class SmartExamNoteViewModel(
                             selectedMarks = controls.selectedMarks,
                             selectedLevel = controls.selectedLevel,
                             cachedMarksSet = cachedMarks,
-                            activeNote = activeNote,
+                            activeNote = resolvedNote,
+                            isInbuiltFallback = !isCustomOrPersisted,
                             isInRevisionBook = inRevisionBook,
                             isGeneratingNote = controls.isGeneratingNote || bgActiveForCurrent,
                             isBackgroundCompleting = bgActiveForCurrent,
@@ -187,6 +182,7 @@ class SmartExamNoteViewModel(
         if (_controls.value.isGeneratingNote) return
 
         val isExplicitUpdate = currentData.activeNote != null &&
+            !currentData.isInbuiltFallback &&
             currentData.activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE
 
         viewModelScope.launch {
@@ -545,8 +541,7 @@ class SmartExamNoteViewModel(
     fun toggleVerified(note: SmartExamNote) {
         viewModelScope.launch {
             repository.toggleSmartNoteVerification(
-                noteId = note.id,
-                questionId = note.questionId,
+                note = note,
                 isVerified = !note.isVerified
             )
         }

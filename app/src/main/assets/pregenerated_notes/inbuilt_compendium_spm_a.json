@@ -1,0 +1,766 @@
+{
+  "subjectId": "subj_psm",
+  "entries": [
+    {
+      "id": "spm_health_concepts_epidemiology_stats",
+      "chapterTitles": [
+        "Concept of Health & Diseases",
+        "Principles of Epidemiology & Epidemiological Methods",
+        "Screening of Diseases",
+        "Disaster Management",
+        "Health Information & Basic Medical Statistics"
+      ],
+      "keywords": [
+        "natural history of disease",
+        "levels of prevention",
+        "indicators of health",
+        "pqli",
+        "daly",
+        "hdi",
+        "human development index",
+        "dimensions of health",
+        "changing concepts of health",
+        "iceberg phenomenon",
+        "impairment",
+        "disability",
+        "handicap",
+        "rehabilitation",
+        "multifactorial",
+        "web of causation",
+        "ecology of health",
+        "morbidity indicators",
+        "spectrum of health",
+        "standard of living",
+        "quality of life",
+        "monitoring & surveillance",
+        "sentinel surveillance",
+        "elimination",
+        "eradication",
+        "essential medicine",
+        "epidemic",
+        "endemic",
+        "pandemic",
+        "sporadic",
+        "rct",
+        "randomised control",
+        "randomisation",
+        "case control",
+        "cohort study",
+        "modes of transmission",
+        "confounding",
+        "berksonian",
+        "bias",
+        "quarantine",
+        "isolation",
+        "cold chain",
+        "open vial policy",
+        "national immunisation",
+        "live attenuated",
+        "killed vaccines",
+        "vaccine vial monitor",
+        "herd immunity",
+        "aefi",
+        "secondary attack rate",
+        "incidence",
+        "prevalence",
+        "rate , ratio",
+        "migration studies",
+        "spot map",
+        "incubation period",
+        "emporiatrics",
+        "correlation",
+        "regression",
+        "random sampling",
+        "screening",
+        "lead time",
+        "sensitivity",
+        "specificity",
+        "validity",
+        "disaster",
+        "triage",
+        "central tendency",
+        "dispersion",
+        "normal distribution",
+        "sampling methods",
+        "vital statistics",
+        "biostatistics",
+        "chi-square",
+        "histogram",
+        "pie chart",
+        "bar chart",
+        "census",
+        "cancer registries",
+        "sample registration system",
+        "srs",
+        "civil registration system",
+        "crs",
+        "health indicators",
+        "reservoir",
+        "cfr",
+        "case fatality",
+        "determinants of health",
+        "lifestyle",
+        "carrier",
+        "uses of epidemiology",
+        "health information",
+        "vital events"
+      ],
+      "level1Understand": "Community Medicine rests on three pillars: Disease unfolds across pre-pathogenesis and pathogenesis (interrupted by Primordial, Primary, Secondary [Screening/Rx], and Tertiary [Rehab] prevention — with hidden cases underwater as the Iceberg phenomenon); Epidemiology compares groups backward via Case-Control (Odds Ratio) or forward via Cohort (Relative Risk) and proves interventions via Randomized Controlled Trials; Screening catches silent disease early (Sensitivity = true positive rule-out; Specificity = true negative rule-in; Lead time = extra time gained by early screening). Disaster Triage color-codes mass casualties so lifesaving care hits Red priority first.",
+      "level2Learn": "Concepts: WHO Health definition; Dimensions (Physical, Mental, Social, Spiritual); Indicators: PQLI (IMR, Life expectancy at 1, Literacy — 0–100), HDI (LE at birth, Literacy/Schooling, GNI per capita — 0–1), DALY (YLL + YLD). Disease progression: Impairment (loss of organ/structure) -> Disability (functional task loss) -> Handicap (social role disadvantage). Iceberg: Tip = diagnosed clinical cases; Submerged = subclinical/carriers/undiagnosed. Prevention: Primordial (prevent risk factors before emergence), Primary (health promotion + specific protection like vaccines), Secondary (early diagnosis & treatment — screening!), Tertiary (disability limitation + rehabilitation). Epidemiology: Incidence (new cases) vs Prevalence (P = I x D); Secondary Attack Rate (infectivity in closed contacts); Epidemic Investigation steps (verify diagnosis -> confirm epidemic -> spot map/time curve -> test hypothesis -> control); Case-Control (retrospective, fast/cheap for rare diseases -> Odds Ratio, Berksonian hospital bias) vs Cohort (prospective -> Relative Risk & Attributable Risk) vs RCT (Randomization eliminates selection bias/confounding; Blinding prevents observer/subject bias). Immunization: Cold chain (+2 to +8°C ILR; OPV -15 to -25°C; Shake test for freeze damage); VVM (discard if inner square matches/darker than outer circle); Open Vial Policy (28 days for OPV/DPT/HepB/Penta/PCV; NOT BCG/Measles/JE -> discard 4h); Herd immunity. Screening: Sensitivity = TP/(TP+FN) [SnNOUT], Specificity = TN/(TN+FP) [SpPIN], Predictive values depend on prevalence, Lead time bias. Disaster Cycle: Impact -> Response (Search/Rescue/Triage: Red=Urgent, Yellow=Delayed, Green=Walking, Black=Dead/Moribund) -> Rehabilitation -> Mitigation -> Preparedness. Biostatistics: Central tendency (Mean/Median/Mode), Dispersion (SD/IQR/Range), Normal Gaussian curve (Mean +/- 1SD = 68%, 2SD = 95%, 3SD = 99.7%), Chi-square (categorical proportions), Census (every 10 yrs), SRS (dual-record vital stats every 6m), CRS (mandatory birth/death <21 days).",
+      "examSections": [
+        {
+          "heading": "Natural History, Levels of Prevention, Iceberg & Indicators (PQLI/HDI/DALY)",
+          "summary": "Biopsychosocial health, 4 prevention tiers & composite indices.",
+          "bulletPoints": [
+            "Natural History & 4 Levels of Prevention: Primordial (stop lifestyle risk factors before they start), Primary (health promotion + vaccines/chemoprophylaxis), Secondary (screening + prompt Rx), Tertiary (disability limitation + medical/vocational/social rehabilitation).",
+            "Iceberg Phenomenon (Tip = clinician sees; Submerged = asymptomatic/undiagnosed; NOT valid for Rabies/Tetanus/Measles). Impairment -> Disability -> Handicap.",
+            "Health Indicators: PQLI (IMR + LE at age 1 + Literacy), HDI (LE at birth + Education + Income; 0–1), DALY (YLL + YLD; 1 DALY = 1 lost healthy year). Elimination (interrupted regional transmission) vs Eradication (global zero — Smallpox)."
+          ],
+          "keyTerms": [
+            "4 Levels of Prevention",
+            "PQLI vs HDI vs DALY",
+            "Iceberg & Handicap chain"
+          ]
+        },
+        {
+          "heading": "Epidemiology (Case-Control, Cohort, RCT), Screening, Vaccines, Cold Chain, Biostatistics & Disaster",
+          "summary": "OR vs RR, Cold chain/VVM/Open Vial, Sn/Sp/Lead time, Triage & Gaussian stats.",
+          "bulletPoints": [
+            "Observational vs Experimental: Case-Control (rare diseases, quick, Odds Ratio, Recall & Berksonian bias) vs Cohort (Relative Risk & Attributable Risk) vs RCT (Randomization + Blinding prevent confounding & bias).",
+            "Incidence vs Prevalence (P = I x Duration); SAR (Secondary cases / Exposed susceptibles); Quarantine (healthy contacts during max IP) vs Isolation (sick cases during infectivity).",
+            "Vaccines & Cold Chain: +2 to +8°C ILR (Freezer -15 to -25°C for OPV/Measles); VVM inner square rule; Open Vial Policy (28d for liquid Pentavalent/OPV/HepB/Td; 4h for reconstituted BCG/Measles/JE). AEFI surveillance.",
+            "Screening vs Diagnostic: Sn = TP/(TP+FN), Sp = TN/(TN+FP); Lead time = diagnosis-to-symptom interval. Disaster Cycle & Triage: Red (Immediate), Yellow (Urgent), Green (Minor), Black (Dead/Expectant). Stats: Mean/Median/Mode, SD (68-95-99.7%), Chi-square, SRS/CRS (<21d)/Census."
+          ],
+          "keyTerms": [
+            "Odds Ratio vs Relative Risk",
+            "Open Vial & VVM",
+            "Sensitivity/Specificity & Triage"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Case-Control vs Cohort Study & Screening vs Diagnostic",
+          "columns": [
+            "Feature",
+            "Case-Control / Screening",
+            "Cohort / Diagnostic"
+          ],
+          "rows": [
+            [
+              "Direction & Output",
+              "Effect -> Cause; Odds Ratio (OR)",
+              "Cause -> Effect; Relative Risk (RR)"
+            ],
+            [
+              "Best Use & Bias",
+              "Rare diseases; Recall & Berksonian bias",
+              "Incidence/multiple outcomes; Attrition bias"
+            ],
+            [
+              "Test Focus",
+              "Apparently healthy; High Sensitivity (SnNOUT)",
+              "Symptomatic cases; High Specificity (SpPIN)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Epidemiological Research & Disaster Triage Matrix",
+        "steps": [
+          {
+            "label": "Natural History & Prevention Tier",
+            "detail": "Primordial -> Primary -> Secondary (Screen) -> Tertiary (Rehab)",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Study / Cold Chain / Screening Precision",
+            "detail": "Case-Control (OR) | Cohort (RR) | RCT | +2 to +8°C ILR + Sn/Sp",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Disaster Triage & Biostats Validation",
+            "detail": "Red-Yellow-Green-Black triage | Mean/SD & Chi-square significance",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Natural History of Disease, Iceberg & 4 Levels of Prevention",
+          "category": "Epidemiology",
+          "caption": "Draw in Exam: Prepathogenesis vs Pathogenesis timeline paired with Prevention levels + Iceberg waterline.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "sp1",
+              "label": "Prepathogenesis (Agent-Host-Env)",
+              "sublabel": "Primordial & Primary Prevention (Health Promotion + Vaccines)",
+              "groupOrLayer": "Before Disease",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "sp2",
+              "label": "Early Pathogenesis (Submerged Iceberg)",
+              "sublabel": "Secondary Prevention: High-Sensitivity Screening (Lead Time)",
+              "groupOrLayer": "Silent Window",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "sp3",
+              "label": "Late Pathogenesis & Outcome",
+              "sublabel": "Tertiary Prevention: Disability Limitation & Rehabilitation",
+              "groupOrLayer": "Clinical/Disability",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "sp1",
+              "toId": "sp2",
+              "arrowLabel": "Stimulus"
+            },
+            {
+              "fromId": "sp2",
+              "toId": "sp3",
+              "arrowLabel": "Clinical horizon"
+            }
+          ],
+          "legendItems": [
+            "Teal: Primary prevention",
+            "Blue: Screening/Lead time",
+            "Purple: Rehabilitation"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Reconstituted vaccines (BCG, Measles/MR, JE) do NOT fall under the 28-day Open Vial Policy — they MUST be discarded within 4 hours of reconstitution!",
+        "Sensitivity is unaffected by disease prevalence, whereas Positive Predictive Value (PPV) rises sharply when screening high-prevalence populations."
+      ]
+    },
+    {
+      "id": "spm_demography_family_planning",
+      "chapterTitles": [
+        "Demography and Family Planning"
+      ],
+      "keywords": [
+        "population explosion",
+        "emergency contraception",
+        "demographic cycle",
+        "age sex pyramid",
+        "demographic gap",
+        "fertility",
+        "total fertility rate",
+        "tfr",
+        "net reproduction rate",
+        "nrr",
+        "eligible couples",
+        "couple protection rate",
+        "unmet need",
+        "sex ratio",
+        "contraceptive",
+        "hormonal contraceptives",
+        "ocp",
+        "barrier methods",
+        "iud",
+        "conventional contraceptives",
+        "post conceptional",
+        "mtp",
+        "socio demographic goals",
+        "vasectomy",
+        "copper t",
+        "pearl index",
+        "mala-n",
+        "mala-d",
+        "social marketing",
+        "ocps"
+      ],
+      "level1Understand": "India sits in Late Expanding Stage 3 of the Demographic Cycle — birth rates are falling toward replacement (TFR 2.1 / NRR = 1) while low death rates leave a shrinking Demographic Gap. Contraception matches the couple's stage: spacing uses reversible Copper-T 380A (10 yrs, highest continuation), Mala-N/Mala-D pills (Pearl index <1), or Condoms (dual STI + HIV protection), Emergency Levonorgestrel works <72h, and Vasectomy still requires 3 months / 20 ejaculations of condom backup!",
+      "level2Learn": "Demographic Cycle 5 Stages: 1. High Stationary, 2. Early Expanding (DR drops, BR high), 3. Late Expanding (India — DR low, BR dropping), 4. Low Stationary (Zero growth), 5. Declining. Demographic gap = Birth rate - Death rate. Fertility: TFR (children born per woman -> Replacement TFR = 2.1), NRR (daughters replacing mother = 1 when CPR ~60%). Pearl Index = (Accidental pregnancies x 1200) / Total months of exposure. Contraception: Spacing (Barrier condoms — protect against STIs too; Copper-T 380A — 10 yrs, Cu-375 — 5 yrs, Ideal candidate = parous monogamous woman without PID/bleeding/Wilson's; Hormonal OCPs Mala-N [free Govt]/Mala-D [Rs 3 social marketing]: 21 hormone + 7 ferrous fumarate, C/I = migraine w/ aura, DVT, Ca breast, liver disease); Emergency contraception: Levonorgestrel 1.5 mg single dose <72h (Yuzpe <72h, Cu-T insertion <5 days); Terminal: Vasectomy (No-scalpel; NOT immediately sterile — use condom for 3 months / 20 ejaculations until semen negative!) & Tubectomy; Post-conceptional: Menstrual regulation, MTP Act 2021. Eligible couples (married women 15–49 yrs; ~150–180/1000 pop). Unmet need = fertile couples wanting no/delayed child not using contraception.",
+      "examSections": [
+        {
+          "heading": "Demographic Cycle, Fertility Rates (TFR/NRR) & Age-Sex Pyramid",
+          "summary": "Stage 3 Late Expanding India, Replacement TFR 2.1 & CPR.",
+          "bulletPoints": [
+            "5 Demographic Stages: India in Stage 3 (Late Expanding — sharp death drop, falling birth rate narrowing demographic gap). Broad-base triangle = high fertility/developing; Upright column = developed.",
+            "Vital Metrics: TFR (avg live births/woman; goal = 2.1), NRR = 1 (1 daughter surviving to replace mother; requires ~60% CPR), Eligible couples (15–49y married), Unmet need.",
+            "Population Explosion Control: Female literacy, delayed marriage (>18F/21M), cafeteria approach family planning, Mission Parivar Vikas."
+          ],
+          "keyTerms": [
+            "Stage 3 Late Expanding",
+            "TFR 2.1 / NRR 1",
+            "Demographic Gap"
+          ]
+        },
+        {
+          "heading": "Contraceptives (Cu-T, Mala-N/D, Emergency, Vasectomy) & Pearl Index",
+          "summary": "Pearl index efficacy, ideal IUD candidate & post-vasectomy precautions.",
+          "bulletPoints": [
+            "Pearl Index = Accidental pregnancies per 100 woman-years = (Failures x 1200)/Months. Lowest in Sterilization/OCPs/Cu-T.",
+            "IUDs (Cu-T 380A = 10 yrs): MOA = foreign body sterile endometritis + copper spermicidal ion effect; Ideal candidate = >=1 child, regular cycles, no PID/menorrhagia/ectopic.",
+            "Hormonal & Barrier: Mala-N/D (30 mcg Ethinyl estradiol + 150 mcg Levonorgestrel; 21 active + 7 iron); Condom (dual pregnancy + HIV/STI prevention, Social marketing Nirodh).",
+            "Emergency & Terminal: LNG 1.5 mg (<72h) or Cu-T (<5 days); No-scalpel Vasectomy needs backup contraception for 3 months / 20 ejaculations (azoospermia check)."
+          ],
+          "keyTerms": [
+            "Cu-T 380A (10 yrs)",
+            "Mala-N/D & LNG 1.5 mg",
+            "3m / 20 ejaculations post-vasectomy"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Contraceptive Failure (Pearl Index) & Mechanisms",
+          "columns": [
+            "Method",
+            "Pearl Index (/100 WY)",
+            "Key Rule / Precaution"
+          ],
+          "rows": [
+            [
+              "Cu-T 380A (IUD)",
+              "~0.5 – 0.8",
+              "Effective 10 yrs; C/I in PID, active bleed, pregnancy"
+            ],
+            [
+              "Mala-N / Mala-D OCP",
+              "~0.1 – 1.0",
+              "21+7 iron; Miss 2+ pills -> backup 7d; C/I DVT/Migraine"
+            ],
+            [
+              "Vasectomy / Condom",
+              "~0.15 / ~2–14",
+              "Wait 3 mo or 20 ejaculations post-vasectomy; Condom stops STIs"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Cafeteria Approach Contraception Selection",
+        "steps": [
+          {
+            "label": "Assess Reproductive Goal",
+            "detail": "Spacing (Eligible couple) vs Emergency (<72h) vs Terminal",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Screen Contraindications",
+            "detail": "PID/Menorrhagia (avoid Cu-T) | DVT/Migraine (avoid estrogen OCP)",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Counsel & Follow-Up",
+            "detail": "Backup after missed pills or 3 mo post-vasectomy; track CPR",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "5 Stages of Demographic Cycle & Contraceptive Cafeteria",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Classic Birth Rate vs Death Rate demographic cycle curves showing India in Late Expanding Stage 3.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "dm1",
+              "label": "Demographic Cycle (Stages 1–5)",
+              "sublabel": "Stage 3 (India): BR falling, DR low -> shrinking Demographic Gap",
+              "groupOrLayer": "Population Trends",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "dm2",
+              "label": "Reversible Spacing (Cu-T / OCP / Condom)",
+              "sublabel": "TFR -> 2.1, NRR = 1 at 60% CPR; Emergency LNG <72h",
+              "groupOrLayer": "Spacing",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "dm3",
+              "label": "Terminal & Post-Conceptional",
+              "sublabel": "NSV (3 mo backup) | Tubectomy | MTP Act 2021",
+              "groupOrLayer": "Permanent",
+              "role": "ANATOMY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "dm1",
+              "toId": "dm2",
+              "arrowLabel": "Target NRR=1"
+            },
+            {
+              "fromId": "dm2",
+              "toId": "dm3",
+              "arrowLabel": "Completed family"
+            }
+          ],
+          "legendItems": [
+            "Blue: Demographic curves",
+            "Purple: Spacing methods",
+            "Teal: Terminal family care"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Mala-N is supplied FREE by the Government of India, while Mala-D is sold at Rs 3 per cycle under the Social Marketing Scheme.",
+        "Zero sperm count does NOT happen on day 1 of vasectomy — the vas deferens distal reservoir clears only after ~20 ejaculations or 3 months."
+      ]
+    },
+    {
+      "id": "spm_nutrition_food_adulteration",
+      "chapterTitles": [
+        "Nutrition and Health",
+        "Environment and Health"
+      ],
+      "keywords": [
+        "malnutrition",
+        "pem",
+        "balanced diet",
+        "fats",
+        "pufa",
+        "nutritional problems",
+        "nutritional anaemia",
+        "anaemia mukt bharat",
+        "anemia mukt bharat",
+        "nutritional assessment",
+        "dietary goals",
+        "anthropometric",
+        "nutrition programmes",
+        "midday meal",
+        "proximate principles",
+        "pasteurisation of milk",
+        "milk borne",
+        "fluorosis",
+        "xerophthalmia",
+        "iodine deficiency",
+        "iodised salt",
+        "diet survey",
+        "food adulteration",
+        "food standards",
+        "neurolathyrism",
+        "food fortification",
+        "fat soluble vitamins",
+        "dietary fibre",
+        "indian reference man",
+        "epidemic dropsy",
+        "kwashiorkor",
+        "marasmus",
+        "aflatoxins",
+        "reference protein",
+        "food additives",
+        "food borne",
+        "assessment of nutritional"
+      ],
+      "level1Understand": "Community Nutrition fights India's hidden hunger and food toxins: Protein-Energy Malnutrition splits into Edematous Kwashiorkor (flag-sign hair, fatty liver, Moon face) vs Wasted Marasmus (monkey facies, alert, no edema). Anemia Mukt Bharat deploys 6x6x6 IFA prophylaxis; Micronutrients target Bitot's spots (Vit A 2 lakh IU), IDD (15/30 ppm iodized salt), and Fluorosis (Nalgonda alum+lime defluoridation). Deadly food adulterants include Argemone oil (Epidemic Dropsy -> Sanguinarine), Lathyrus sativus/Khesari dal (Neurolathyrism BOAA spastic paraplegia), and Aspergillus flavus Aflatoxin (Hepatocellular cancer).",
+      "level2Learn": "Balanced Diet & Reference Standards: Reference Man (19–39y, 65 kg) & Woman (55 kg); Proximate principles (Protein 10–15%, Fat 15–30%, Carb 55–75%); Reference Protein = Egg (BV ~96, NPU 100); Dietary Fibre (40 g/d — lowers cholesterol/colon Ca). PEM: Kwashiorkor (protein deficiency -> pitting edema, hypoalbuminemia, flag sign, fatty liver) vs Marasmus (severe calorie+protein waste -> >60% weight loss, baggy pants, no edema, good appetite). Gomez/Waterlow/WHO Z-score (< -3 SD SAM) + Shakir's MUAC tape (<11.5 cm SAM). Anemia Mukt Bharat (6 beneficiaries, 6 interventions, 6 institutional mechanisms). Xerophthalmia (WHO: XN nightblind -> X1A conj xerosis -> X1B Bitot's -> X2 corneal xerosis -> X3A/B keratomalacia -> XS scar; Rx Day 0, 1, 14 2L IU). IDD (15 ppm at consumer / 30 ppm production). Fluorosis (>1.5 ppm -> dental mottling, genu valgum -> Nalgonda defluoridation). Milk Pasteurization: Holder (63°C 30m), HTST (72°C 15s), UHT (125°C few sec) -> tested by Phosphatase, Standard plate count, Methylene blue. Food Adulteration & Toxins: FSSAI / PFA Act + Agmark/ISI; Neurolathyrism (Khesari dal BOAA -> spastic paraplegia -> Parboiling/steeping + Vit C); Epidemic Dropsy (Argemone mexicana mustard oil adulterant -> Sanguinarine -> bilateral leg edema, glaucoma, CCF -> Nitric acid / Paper chromatography); Aflatoxin (Aspergillus flavus on damp groundnut -> B1 hepatotoxin). Nutrition Programmes: Midday Meal (PM-POSHAN: 450 kcal + 12g protein primary; 700 kcal + 20g upper primary).",
+      "examSections": [
+        {
+          "heading": "PEM (Kwashiorkor vs Marasmus), Balanced Diet, Anemia Mukt Bharat & Midday Meal",
+          "summary": "MUAC <11.5 cm SAM, WHO Vit A, IDD & 6x6x6 Anemia Mukt Bharat.",
+          "bulletPoints": [
+            "PEM Assessment: Shakir's MUAC (<11.5 cm = SAM; 11.5–12.5 = MAM), Weight-for-height <-3 SD (Wasting = acute), Height-for-age (Stunting = chronic). Kwashiorkor (edema, apathy, flaky paint) vs Marasmus (wasted muscles, monkey facies, voracious appetite).",
+            "Anemia Mukt Bharat: 6x6x6 strategy (Prophylactic IFA across 6 age groups, Deworming, Behavior change, Digital Hb testing, Fortified food, Non-nutritional causes).",
+            "Micronutrients & Milk: Xerophthalmia (Vit A 2 lakh IU Day 0,1,14); IDD (15/30 ppm KIO3); Fluorosis (Nalgonda technique); Midday Meal / PM-POSHAN (1/3 kcal & 1/2 protein daily); Milk Pasteurization (HTST 72°C/15s, checked by Phosphatase test)."
+          ],
+          "keyTerms": [
+            "Kwashiorkor vs Marasmus",
+            "Anemia Mukt Bharat 6x6x6",
+            "HTST 72°C & Phosphatase test"
+          ]
+        },
+        {
+          "heading": "Food Adulteration, Neurolathyrism, Epidemic Dropsy, Aflatoxin & Food Standards",
+          "summary": "BOAA spasticity, Argemone Sanguinarine, FSSAI/Agmark & Fortification.",
+          "bulletPoints": [
+            "Neurolathyrism: Khesari dal (Lathyrus sativus) neurotoxin BOAA -> spastic paraparesis (no sensory/bladder loss!). Prevention: Ban cultivation, Vitamin C prophylaxis, Steeping & Parboiling.",
+            "Epidemic Dropsy: Mustard oil adulterated with Argemone mexicana (Sanguinarine) -> bilateral non-pitting swelling, glaucoma, cardiac failure -> Nitric acid test.",
+            "Aflatoxins: Aspergillus flavus (B1) in wet peanuts/maize -> cirrhosis & HCC (store moisture <10%).",
+            "Food Standards & Fortification: FSSAI Act 2006 (mandatory safety), AGMARK (quality grades), BIS/ISI; Fortification (+F logo: iodized salt, iron-folate rice, Vit A+D oil/milk)."
+          ],
+          "keyTerms": [
+            "BOAA Lathyrism",
+            "Argemone Sanguinarine",
+            "FSSAI / AGMARK / +F"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Kwashiorkor vs Marasmus & Major Food Toxins",
+          "columns": [
+            "Feature",
+            "Kwashiorkor / Lathyrism",
+            "Marasmus / Dropsy"
+          ],
+          "rows": [
+            [
+              "Age & Appearance",
+              "1–3 yrs; Pitting edema, Moon face, Flag sign",
+              "<1 yr; Wasted skin/bones, Baggy pants, No edema"
+            ],
+            [
+              "Appetite & Liver",
+              "Poor appetite; Fatty liver",
+              "Good/ravenous; Normal liver"
+            ],
+            [
+              "Toxin & Target",
+              "Lathyrus (BOAA) -> Spastic legs (UMN)",
+              "Argemone (Sanguinarine) -> Leg edema + Glaucoma"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Community Nutrition Assessment & Intervention",
+        "steps": [
+          {
+            "label": "Anthropometry + Diet Survey + Clinical",
+            "detail": "Shakir's MUAC (<11.5 cm), BMI, 24h recall, Bitot spots, Hb",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Identify Deficiency / Adulteration",
+            "detail": "SAM vs Micronutrient vs BOAA / Argemone / Fluorosis",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Program & Food Fortification",
+            "detail": "NRCs, Anemia Mukt Bharat, PM-POSHAN, Nalgonda, +F Foods",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Kwashiorkor vs Marasmus & Food-Borne Toxins Map",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Side-by-side SAM differentiation + FSSAI food toxin targets (BOAA spinal cord vs Argemone capillaries vs Aflatoxin liver).",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "nu1",
+              "label": "SAM: Kwashiorkor vs Marasmus",
+              "sublabel": "Edema + Hypoalbuminemia vs Severe Emaciation (MUAC <11.5 cm)",
+              "groupOrLayer": "Child PEM",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "nu2",
+              "label": "Micronutrients (Vit A / Iron / Iodine / F-)",
+              "sublabel": "Xerophthalmia 2L IU | AMB 6x6x6 | Salt 15ppm | Nalgonda",
+              "groupOrLayer": "Deficiencies",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "nu3",
+              "label": "Lathyrism / Dropsy / Aflatoxin",
+              "sublabel": "BOAA (Parboiling) | Argemone (Nitric acid) | A. flavus (<10% moisture)",
+              "groupOrLayer": "Food Toxins",
+              "role": "PATHOLOGY"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "nu1",
+              "toId": "nu2",
+              "arrowLabel": "Deficiencies"
+            },
+            {
+              "fromId": "nu2",
+              "toId": "nu3",
+              "arrowLabel": "Adulterants"
+            }
+          ],
+          "legendItems": [
+            "Blue: Anthropometry/PEM",
+            "Purple: Fortification",
+            "Red: Food toxins"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Egg protein has a Biological Value of ~96 and Net Protein Utilization of ~100 — making it the WHO 'Reference Protein'.",
+        "Parboiling Khesari dal destroys up to 80–90% of water-soluble BOAA toxin, and Vitamin C prophylaxis protects motor neurons."
+      ]
+    },
+    {
+      "id": "spm_environment_water_sewage_vector",
+      "chapterTitles": [
+        "Environment and Health"
+      ],
+      "keywords": [
+        "wholesome water",
+        "potable water",
+        "purification of water",
+        "household methods",
+        "microbiological indicators",
+        "surveillance of drinking water",
+        "sewage treatment",
+        "air pollution",
+        "rapid sand filter",
+        "slow sand filter",
+        "oxidation pond",
+        "super chlorination",
+        "residual chlorine",
+        "break point chlorination",
+        "rural housing",
+        "thermal comfort",
+        "indoor air",
+        "global warming",
+        "disposal of solid waste",
+        "radiation",
+        "integrated vector control",
+        "ivcm",
+        "overcrowding",
+        "ionising radiation",
+        "disposal of sewage",
+        "noise pollution",
+        "latrines",
+        "sanitary toilet",
+        "rca",
+        "water seal latrine",
+        "septic tank",
+        "composting",
+        "swimming pool",
+        "disinfection of wells",
+        "horrocks test",
+        "sanitation barrier",
+        "sanitary awakening"
+      ],
+      "level1Understand": "Environmental Health blocks fecal-oral and vector-borne transmission using the 'Sanitation Barrier' (segregating feces via RCA Water-Seal Latrines, Septic Tanks, or Modern Activated Sludge Sewage Treatment) and Safe Wholesome Water (Rapid vs Slow Sand Filters followed by Breakpoint Chlorination leaving 0.5 mg/L free residual chlorine for 1 hour, dosed via Horrocks Test). Integrated Vector Control combines environment cleanup, larvicides, and biological predators instead of relying blindly on DDT.",
+      "level2Learn": "Water: Safe/Wholesome (free of pathogens & toxins, pleasant). Microbiological indicators: E. coli / Thermotolerant coliforms (MUST be 0 per 100 mL!), Fecal streptococci, Cl. perfringens (remote pollution). Purification: Slow Sand Filter (Vital/Schmutzdecke biological layer removes 99.9% bacteria — needs space/no pre-coagulation) vs Rapid Sand Filter (Alum coagulation + rapid backwash 15m). Chlorination: Breakpoint chlorination (satisfied ammonia/organics -> free residual chlorine appears -> keep >=0.5 mg/L for 1 hr; Orthotolidine Arsenite test). Well disinfection: Horrocks Test (6 white cups + starch iodide indicator; 1st blue cup x 2 g bleaching powder per 455 L water). Sewage & Latrines: Sanitation barrier isolates feces via RCA Water-seal latrine (2 cm water seal, squatting plate + trap + pit). Septic tank (anaerobic liquefaction -> sludge + scum -> soakage pit, retention 24h). Modern Sewage plant: Screening -> Grit -> Primary sedimentation -> Trickling filter / Activated sludge -> Sludge digestion -> Chlorination; Oxidation pond (symbiotic Algae + Bacteria). Solid waste: Sanitary landfill, Bangalore composting (anaerobic trench), Incineration. Air pollution: Primary/Secondary pollutants, Indoor biomass smoke (COPD/pneumonia), Indicators (SO2, Smoke/soiling index, Suspended particulates), Global warming (CO2, CH4, CFCs). Housing: Rural standards & Overcrowding (>2 persons >9y of opposite sex not husband-wife in 1 room, or <50 sq ft/person). Thermal comfort: Corrected Effective Temperature (25–27°C). Noise >85 dB causes NIHL. Radiation: Stochastic vs Deterministic (Sievert/Gray). IVCM: Source reduction + biological (Gambusia fish, Bti) + IRS/ITNs.",
+      "examSections": [
+        {
+          "heading": "Safe Water Purification (Slow vs Rapid Sand Filter), Breakpoint Chlorination & Horrocks Test",
+          "summary": "Schmutzdecke biology, 0.5 mg/L free chlorine & Zero E. coli/100 mL.",
+          "bulletPoints": [
+            "Water Standards & Surveillance: Zero E. coli per 100 mL (mandatory indicator of recent fecal pollution); Check Residual chlorine daily (OTA test) & sanitary survey.",
+            "Slow Sand Filter (Biological — 'Schmutzdecke' vital layer cleans 99.9% microbes, slow rate 0.1–0.4 m³/m²/h, surface scraping) vs Rapid Sand Filter (Alum coagulation + 4–5 m³/m²/h + compressed air/water backwashing).",
+            "Chlorination & Wells: Breakpoint Chlorination satisfies demand until 0.5 mg/L free residual chlorine persists at 1h (Orthotolidine test). Horrocks Test finds bleaching powder dose (Blue cup N x 2g per 455 L well water)."
+          ],
+          "keyTerms": [
+            "Zero E. coli / 100 mL",
+            "Slow (Schmutzdecke) vs Rapid Filter",
+            "Horrocks & Breakpoint 0.5 mg/L"
+          ]
+        },
+        {
+          "heading": "Sanitation Barrier (RCA Latrine, Septic Tank, Sewage), Air, Waste & Vector Control",
+          "summary": "2 cm water seal, Activated sludge, Oxidation pond, Overcrowding & IVCM.",
+          "bulletPoints": [
+            "Sanitation Barrier & Excreta: RCA Water-Seal Latrine (2 cm water seal blocks flies & odor); Septic tank (24h anaerobic digestion -> effluent into soakage pit); Oxidation pond (algae give O2, bacteria oxidize organics).",
+            "Modern Sewage Treatment: Primary (screens + grit + settling removes 50% BOD) -> Secondary biological (Activated sludge / Trickling filter removes 90% BOD) -> Anaerobic sludge digester (methane).",
+            "Air, Housing & Waste: Indoor biomass smoke -> switch LPG/ventilation; Global warming (CO2/CH4); Overcrowding criteria (<50 sq ft/person or 2 opposite-sex >9y in 1 room); Noise (>85 dB); Composting (Bangalore anaerobic trench); IVCM (Gambusia fish + ITN + drainage)."
+          ],
+          "keyTerms": [
+            "Sanitation Barrier (2 cm RCA seal)",
+            "Activated Sludge (BOD)",
+            "Overcrowding & IVCM"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Slow Sand Filter vs Rapid Sand Filter",
+          "columns": [
+            "Feature",
+            "Slow Sand Filter",
+            "Rapid Sand Filter"
+          ],
+          "rows": [
+            [
+              "Pre-treatment & Filter Sand",
+              "Plain sedimentation; Fine sand (0.2–0.3 mm)",
+              "Alum coagulation & flocculation; Coarse (0.4–0.7 mm)"
+            ],
+            [
+              "Key Cleaning Mechanism",
+              "Biological 'Schmutzdecke' vital layer",
+              "Mechanical straining + Backwashing (15 min)"
+            ],
+            [
+              "Filtration Rate & Space",
+              "Very slow (0.1–0.4 m³/m²/h); Large land area",
+              "40x faster (4–5 m³/m²/h); Compact plant"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Safe Water & Sanitation Barrier Loop",
+        "steps": [
+          {
+            "label": "Coagulation -> Sand Filtration",
+            "detail": "Slow (Schmutzdecke) or Rapid (Alum + Backwash)",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Breakpoint Chlorination (Horrocks / OTA)",
+            "detail": "Free residual Cl2 >=0.5 mg/L for 1h -> 0 E. coli/100 mL",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Sanitation Barrier + Modern Sewage + IVCM",
+            "detail": "RCA Latrine -> Septic/Activated Sludge -> Source reduction",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Water Breakpoint Chlorination & Sanitation Barrier",
+          "category": "Public Health",
+          "caption": "Draw in Exam: Breakpoint dip curve showing free residual chlorine (>=0.5 mg/L) + Sanitation barrier separating feces from 5 Fs.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "en1",
+              "label": "Water Filters + Breakpoint Chlorination",
+              "sublabel": "Schmutzdecke / Rapid Sand -> Free Cl2 >=0.5 mg/L (Horrocks Test)",
+              "groupOrLayer": "Safe Water",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "en2",
+              "label": "Sanitation Barrier (RCA 2 cm Water Seal)",
+              "sublabel": "Blocks 5 Fs: Fluids, Fingers, Flies, Fields, Food",
+              "groupOrLayer": "Excreta Control",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "en3",
+              "label": "Sewage (Activated Sludge / Oxidation Pond)",
+              "sublabel": "Drops BOD >90%; IVCM & Sanitary landfill protect air/soil",
+              "groupOrLayer": "Waste & Air",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "en1",
+              "toId": "en2",
+              "arrowLabel": "Prevent fecal-oral"
+            },
+            {
+              "fromId": "en2",
+              "toId": "en3",
+              "arrowLabel": "Community disposal"
+            }
+          ],
+          "legendItems": [
+            "Blue: 0.5 mg/L Free Cl2",
+            "Purple: 2 cm RCA Trap",
+            "Teal/Blue: BOD Reduction"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Horrocks test uses Starch-Iodide indicator across 6 cups: whichever cup turns blue first, multiply its number by 2 grams to disinfect 455 litres (100 gallons) of well water!",
+        "The 'Sanitation Barrier' sits directly between human excreta and the '5 Fs' (Fluid, Fingers, Flies, Fields, Food)."
+      ]
+    }
+  ]
+}

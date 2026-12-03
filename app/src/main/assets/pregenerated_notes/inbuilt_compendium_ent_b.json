@@ -1,0 +1,765 @@
+{
+  "subjectId": "subj_ent",
+  "entries": [
+    {
+      "id": "ent_asom_som_myringotomy",
+      "chapterTitles": [
+        "Disorders of Middle Ear",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "acute suppurative otitis media",
+        "asom",
+        "secretory otitis media",
+        "glue ear",
+        "myringotomy",
+        "myringoplasty",
+        "grommet",
+        "perforation of tympanic membrane"
+      ],
+      "level1Understand": "ASOM is an acute bacterial middle ear infection (common in children via their short horizontal Eustachian tube) progressing from hyperemia and pus pressure to a tiny bursting perforation that relieves pain. If Eustachian tube stays blocked without active pus, sterile sticky fluid builds up behind a dull retracted drum causing silent childhood deafness — Secretory Otitis Media ('Glue Ear'), treated by Anteroinferior Myringotomy + Grommet tube.",
+      "level2Learn": "ASOM pathogens: S. pneumoniae, H. influenzae, M. catarrhalis. 5 Stages: (1) Tubal occlusion (retracted TM), (2) Presuppuration (cartwheel vessels, throbbing otalgia), (3) Suppuration (bulging red TM, lighthouse sign if perforated), (4) Resolution, (5) Complication. Rx: Amoxicillin +/- Clavulanate x 10d, nasal decongestants, analgesics; Myringotomy (posteroinferior curvilinear J-incision) if bulging severe/persisting. Secretory Otitis Media (Glue ear): Dull amber TM, air-fluid meniscus/bubbles, Type B flat tympanogram, mild CHL -> Rx: Medical decongestants/auto-inflation; Surgical = Anteroinferior radial myringotomy + Shepard Grommet (+/- Adenoidectomy in children). TM perforation types: Central (Pars tensa with intact annulus -> safe/tubotympanic) vs Attic/Marginal (epitympanum/posteromarginal involving annulus -> unsafe cholesteatoma).",
+      "examSections": [
+        {
+          "heading": "Acute Suppurative Otitis Media (ASOM) — 5 Stages & Rx",
+          "summary": "Pediatric Eustachian tube ascending infection.",
+          "bulletPoints": [
+            "Etiology: URTI ascending shorter/wider pediatric Eustachian tube; S. pneumoniae (commonest), H. influenzae.",
+            "5 Clinical Stages: (1) Tubal occlusion, (2) Presuppuration (cartwheel hyperemia), (3) Suppuration (bulging TM, fever, deafness -> pinhead central perforation with pulsating 'Lighthouse sign'), (4) Resolution, (5) Complications.",
+            "Rx: Oral Amoxicillin-Clavulanate 10 days, xylometazoline nasal drops, ibuprofen; Posteroinferior myringotomy if unresolving bulge/mastoid tenderness."
+          ],
+          "keyTerms": [
+            "Cartwheel congestion",
+            "Lighthouse sign",
+            "Posteroinferior myringotomy"
+          ]
+        },
+        {
+          "heading": "Secretory Otitis Media (Glue Ear), Grommet & Perforation Types",
+          "summary": "Non-purulent middle ear effusion & safe vs unsafe perforations.",
+          "bulletPoints": [
+            "SOM (Glue ear): Adenoids/cleft palate -> Type B flat tympanogram, CHL 20–40 dB, dull retracted drum with fluid bubbles. Rx: Trial medical -> Anteroinferior radial myringotomy + Grommet ventilation tube (+ adenoidectomy).",
+            "Myringotomy incisions: Posteroinferior curvilinear (ASOM) vs Anteroinferior radial (SOM/Grommet).",
+            "Perforations: Central (safe/tubotympanic) vs Attic/Posterior-marginal (unsafe/cholesteatoma). Myringoplasty (underlay temporalis fascia) closes dry central perforation."
+          ],
+          "keyTerms": [
+            "Type B tympanogram",
+            "Anteroinferior Grommet",
+            "Central vs Attic/Marginal"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Myringotomy in ASOM vs Glue Ear & Perforations",
+          "columns": [
+            "Feature",
+            "ASOM",
+            "Glue Ear (SOM)"
+          ],
+          "rows": [
+            [
+              "TM Appearance",
+              "Red bulging TM (Cartwheel -> pus)",
+              "Dull amber retracted TM + fluid bubbles"
+            ],
+            [
+              "Myringotomy Site",
+              "Posteroinferior curvilinear J-incision",
+              "Anteroinferior radial + Grommet tube"
+            ],
+            [
+              "Tympanogram / Key Note",
+              "Avoid testing acute pain",
+              "Flat Type B curve; examine nasopharynx!"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Middle Ear Infection Progression",
+        "steps": [
+          {
+            "label": "Eustachian Tube Blockage (URTI / Adenoids)",
+            "detail": "Negative ME pressure -> serous transudate (SOM)",
+            "role": "ANATOMY"
+          },
+          {
+            "label": "Bacterial Superinfection (ASOM)",
+            "detail": "Hyperemia -> Pus bulge -> Central perforation or Mastoiditis",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Targeted Drainage",
+            "detail": "Antibiotics + Myringotomy (PI for ASOM / AI+Grommet for SOM)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "ASOM vs SOM Myringotomy Sites & Safe/Unsafe Perforations",
+          "category": "Surgical",
+          "caption": "Draw in Exam: Eardrum quadrants showing Posteroinferior (ASOM) & Anteroinferior (Grommet) incisions plus Central vs Attic/Marginal perforations.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "me1",
+              "label": "Posteroinferior Quadrant",
+              "sublabel": "Curvilinear incision for ASOM pus drainage",
+              "groupOrLayer": "ASOM Drainage",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "me2",
+              "label": "Anteroinferior Quadrant",
+              "sublabel": "Radial incision + Grommet insertion for Glue ear",
+              "groupOrLayer": "SOM Ventilation",
+              "role": "TREATMENT"
+            },
+            {
+              "id": "me3",
+              "label": "Attic / Posterosuperior Marginal",
+              "sublabel": "Unsafe perforation zone -> Cholesteatoma",
+              "groupOrLayer": "Danger Zone",
+              "role": "CLINICAL"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "me1",
+              "toId": "me2",
+              "arrowLabel": "Quadrants"
+            },
+            {
+              "fromId": "me2",
+              "toId": "me3",
+              "arrowLabel": "Contrast unsafe"
+            }
+          ],
+          "legendItems": [
+            "Red: ASOM drainage",
+            "Purple: Grommet tube",
+            "Blue: Marginal risk"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "An adult presenting with unilateral secretory otitis media MUST undergo nasopharyngeal endoscopy to rule out Nasopharyngeal Carcinoma blocking the Eustachian tube!",
+        "PosterOSUPERIOR quadrant is NEVER incised for myringotomy because it directly overlies the incudostapedial joint and chorda tympani."
+      ]
+    },
+    {
+      "id": "ent_csom_cholesteatoma_mastoid",
+      "chapterTitles": [
+        "Cholesteatoma & Chronic Otitis Media",
+        "Complications of Otitis Media",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "csom",
+        "atticoantral",
+        "tubotympanic",
+        "cholesteatoma",
+        "acute coalescent mastoiditis",
+        "tubercular otitis media",
+        "complications of otitis media",
+        "lateral sinus thrombosis",
+        "bezold",
+        "petrositis",
+        "masked mastoiditis",
+        "acute mastoiditis",
+        "gradenigo",
+        "cortical mastoidectomy",
+        "modified radical mastoidectomy"
+      ],
+      "level1Understand": "CSOM splits into two completely different diseases: Tubotympanic ('Safe') has a central perforation with profuse mucoid non-foul discharge treated by ear drying + Myringoplasty/Cortical Mastoidectomy; Atticoantral ('Unsafe') harbors Cholesteatoma — misplaced keratinizing epithelium ('skin in the wrong place') in the attic/posteromarginal space releasing bone-eating enzymes that cause foul discharge and fatal brain/sinus complications, treated urgently by Modified Radical Mastoidectomy (MRM).",
+      "level2Learn": "Cholesteatoma theories: Wittmaack's invagination (retraction pocket), Habermann's epithelial invasion, Ruedi's basal cell hyperplasia, Sade's squamous metaplasia. Bone destruction via osteoclast activation + collagenase/cytokines. Tubercular OM: Painless foul otorrhea, pale granulations, multiple TM perforations, early facial palsy. Complications: Extracranial (Acute coalescent mastoiditis -> ironed-out mastoid + reservoir sign; Bezold's abscess in SCM; Petrositis -> Gradenigo's triad: retro-orbital pain CN V + diplopia CN VI + ear discharge) & Intracranial (Meningitis, Extradural/Brain abscess, Lateral Sinus Thrombosis -> picket-fence fever + Griesinger's sign + Tobey-Ayer test). Surgeries: Cortical Mastoidectomy (Schwartze — intact canal wall for coalescent mastoiditis/safe CSOM) vs MRM (exteriorizes mastoid + attic + canal into one self-cleaning cavity with facial ridge lowered).",
+      "examSections": [
+        {
+          "heading": "Tubotympanic ('Safe') vs Atticoantral ('Unsafe') & Cholesteatoma",
+          "summary": "Central mucoid vs marginal foul keratinizing bone destruction.",
+          "bulletPoints": [
+            "Cholesteatoma: Keratinizing squamous epithelium trapped in middle ear/mastoid ('skin in wrong place'); theories = Wittmaack invagination, Habermann migration, Ruedi hyperplasia, Sade metaplasia.",
+            "Tubotympanic: Central perforation, profuse mucoid non-foul otorrhea, rare complications -> dry ear + Myringoplasty +/- Cortical Mastoidectomy.",
+            "Atticoantral: Attic/PS marginal perforation, scanty foul purulent discharge, pearly-white flakes, granulations -> HRCT Temporal Bone + MRM."
+          ],
+          "keyTerms": [
+            "Wittmaack & Habermann",
+            "Scanty foul otorrhea",
+            "Modified Radical Mastoidectomy"
+          ]
+        },
+        {
+          "heading": "Complications of Otitis Media, TB OM & Mastoid Surgeries",
+          "summary": "Mastoiditis, Bezold's abscess, Gradenigo triad & Lateral Sinus Thrombosis.",
+          "bulletPoints": [
+            "Coalescent Mastoiditis: Pain behind ear >2 wks post-ASOM, pinna pushed down/forward, sagging PS meatal wall, reservoir sign, clouding mastoid cells on CT -> IV Abx + Cortical (Schwartze) Mastoidectomy.",
+            "Bezold's Abscess: Pus breaks mastoid tip into SCM sheath -> neck swelling. Petrositis -> Gradenigo's triad (Ear discharge + CN VI diplopia + CN V deep retro-orbital pain).",
+            "Lateral Sinus Thrombosis: Picket-fence spiking fever, Griesinger's sign (postauricular edema over emissary vein), positive Tobey-Ayer -> IV Abx + MRM + sinus drainage.",
+            "TB OM: Multiple small perforations, painless watery otorrhea, early CN VII palsy. Masked mastoiditis: Subacute hidden bone destruction from inadequate antibiotics."
+          ],
+          "keyTerms": [
+            "Gradenigo's Triad (V+VI+Otorrhea)",
+            "Picket-fence + Griesinger's",
+            "Cortical vs MRM"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Safe (Tubotympanic) vs Unsafe (Atticoantral) CSOM",
+          "columns": [
+            "Feature",
+            "Tubotympanic (Safe)",
+            "Atticoantral (Unsafe)"
+          ],
+          "rows": [
+            [
+              "Perforation & Discharge",
+              "Central; Profuse, mucoid, non-foul",
+              "Attic / Marginal; Scanty, purulent, foul-smelling"
+            ],
+            [
+              "Cholesteatoma & Complications",
+              "Absent; Very rare",
+              "Present; Brain abscess, Meningitis, LST, CN VII"
+            ],
+            [
+              "Definitive Surgery",
+              "Myringoplasty / Tympanoplasty",
+              "Modified Radical Mastoidectomy (MRM)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "CSOM Evaluation & Surgical Selection",
+        "steps": [
+          {
+            "label": "Otoscopy: Central vs Attic/Marginal",
+            "detail": "Check pearls, foul smell, fistula sign, CN VII",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "PTA + HRCT Temporal Bone",
+            "detail": "Map scutum erosion, ossicles, dural/sinus plates",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Tympanoplasty / Cortical / MRM",
+            "detail": "Exteriorize cholesteatoma & create dry safe ear",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Pathways of Otitis Media Complications & MRM Cavity",
+          "category": "Surgical",
+          "caption": "Draw in Exam: Spread routes from middle ear/mastoid to Bezold (tip), Petrous apex (Gradenigo), Lateral sinus (LST), and Temporal lobe.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "cm1",
+              "label": "Atticoantral Cholesteatoma",
+              "sublabel": "Bone erosion via osteoclasts & collagenase",
+              "groupOrLayer": "Epitympanum",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "cm2",
+              "label": "Extracranial Spread",
+              "sublabel": "Acute Mastoiditis, Bezold's abscess, Petrositis (Gradenigo), CN VII",
+              "groupOrLayer": "Temporal/Neck",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "cm3",
+              "label": "Intracranial & MRM Cure",
+              "sublabel": "LST (Picket-fence), Brain Abscess, Meningitis -> MRM",
+              "groupOrLayer": "Urgent Surgery",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "cm1",
+              "toId": "cm2",
+              "arrowLabel": "Inferior/Medial"
+            },
+            {
+              "fromId": "cm1",
+              "toId": "cm3",
+              "arrowLabel": "Superior/Posterior"
+            }
+          ],
+          "legendItems": [
+            "Red: Cholesteatoma",
+            "Blue: Extracranial",
+            "Purple: MRM exteriorization"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "The cardinal features of Petrositis (Gradenigo's Syndrome) are: (1) Persistent ear discharge, (2) Diplopia (CN VI in Dorello's canal), and (3) Retro-orbital pain (CN V).",
+        "In Cortical Mastoidectomy, the posterior bony canal wall is preserved; in MRM, it is lowered down to the facial ridge to create one exteriorized cavity."
+      ]
+    },
+    {
+      "id": "ent_otosclerosis",
+      "chapterTitles": [
+        "Otosclerosis"
+      ],
+      "keywords": [
+        "otosclerosis",
+        "stapedial",
+        "carhatt",
+        "carhart",
+        "schwartze"
+      ],
+      "level1Understand": "Otosclerosis is an autosomal-dominant bone dystrophy of the otic capsule where hard ivory bone turns spongy and fixes the stapes footplate in the oval window — classically presenting as progressive painless conductive deafness in a young pregnant woman who paradoxically hears speech BETTER in noisy places (Paracusis Willisii). Stapedotomy with a Teflon piston cures it dramatically.",
+      "level2Learn": "Autosomal dominant (50% family history), females 2:1, worsens during pregnancy, white > other races; commonest site = Fissula ante fenestram (anterior to oval window). Stages: Otospongiosis (active vascular -> pink promontory glow on intact TM = Schwartze's sign) -> Otosclerosis (dense sclerotic bone). Symptoms: Progressive bilateral CHL, Paracusis Willisii, soft monotonous speech, tinnitus. Signs: Normal TM or Flamingo-pink Schwartze's sign; Rinne (-), Weber to worse ear, Gelle's negative, Type As tympanogram, Absent stapedial reflex, PTA shows Carhart's notch (bone conduction dip at 2000 Hz, disappears post-op!). Rx: Surgical Stapedotomy + Teflon/Titanium piston (treatment of choice); Sodium fluoride (for cochlear active phase) / Hearing aid if unfit.",
+      "examSections": [
+        {
+          "heading": "Etiopathogenesis, Types & Classic Clinical Signs",
+          "summary": "Fissula ante fenestram fixation, Paracusis Willisii & Schwartze's sign.",
+          "bulletPoints": [
+            "Pathology: Abnormal spongy bone remodeling around Fissula ante fenestram -> ankylosis of stapes footplate.",
+            "Types: Stapedial (CHL, commonest), Cochlear (SNHL), Histologic (asymptomatic).",
+            "Symptoms: Young female (20–30 yrs), worsened in pregnancy, Paracusis Willisii (hears better in background noise), soft well-modulated voice.",
+            "Signs: Flamingo-pink TM glow (Schwartze's sign), Rinne (-), Gelle (-), Type As tympanogram, Carhart's notch (2 kHz BC dip on PTA)."
+          ],
+          "keyTerms": [
+            "Fissula ante fenestram",
+            "Paracusis Willisii",
+            "Schwartze's sign & Carhart's notch"
+          ]
+        },
+        {
+          "heading": "Differential Diagnosis & Stapedotomy Management",
+          "summary": "Ruling out OME/tympanosclerosis; Teflon piston reconstruction.",
+          "bulletPoints": [
+            "DD of CHL with normal TM: Ossicular discontinuity, Tympanosclerosis, Congenital stapes fixation, Paget's, Osteogenesis imperfecta (Van der Hoeve syndrome).",
+            "Surgery (TOC): Small-fenestra Stapedotomy (Teflon/Titanium piston from long process of incus into oval window fenestra).",
+            "Medical: Sodium fluoride (stabilizes active cochlear otospongiosis) or Hearing aids if only hearing ear / unfit for surgery."
+          ],
+          "keyTerms": [
+            "Type As curve",
+            "Small-fenestra Stapedotomy",
+            "Teflon piston"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Otosclerosis Eponyms",
+          "columns": [
+            "Sign / Term",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Schwartze's Sign",
+              "Flamingo-pink glow over promontory (active vascular otospongiosis)"
+            ],
+            [
+              "Carhart's Notch",
+              "Artifactual 15–20 dB drop in Bone Conduction at 2000 Hz (reverses after Stapedotomy)"
+            ],
+            [
+              "Paracusis Willisii",
+              "Patient hears speech better in noisy surroundings (speakers raise voice)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Otosclerosis Diagnosis & Stapedotomy",
+        "steps": [
+          {
+            "label": "Young Woman + Normal TM + CHL",
+            "detail": "Paracusis Willisii + Schwartze's sign + Negative Gelle",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "PTA + Tympanometry",
+            "detail": "Carhart's notch at 2 kHz + Type As + Absent stapedial reflex",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Stapedotomy + Piston",
+            "detail": "Restore oval window piston motion (Avoid only-hearing ear)",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Fissula Ante Fenestram Fixation & Carhart's Notch",
+          "category": "Surgical",
+          "caption": "Draw in Exam: Stapes footplate ankylosed at fissula ante fenestram, Carhart 2 kHz BC dip, and Teflon piston stapedotomy.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "ot1",
+              "label": "Fissula Ante Fenestram",
+              "sublabel": "Otospongiotic bone fixes stapes footplate -> CHL",
+              "groupOrLayer": "Oval Window",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "ot2",
+              "label": "2 kHz Carhart Notch + Type As",
+              "sublabel": "Stiff compliance peak + Reversible 2000 Hz BC dip",
+              "groupOrLayer": "Audiometry",
+              "role": "CLINICAL"
+            },
+            {
+              "id": "ot3",
+              "label": "Stapedotomy + Teflon Piston",
+              "sublabel": "Bypass fixed footplate from Incus to Perilymph",
+              "groupOrLayer": "TOC Surgery",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "ot1",
+              "toId": "ot2",
+              "arrowLabel": "Acoustic signature"
+            },
+            {
+              "fromId": "ot2",
+              "toId": "ot3",
+              "arrowLabel": "Reconstruct"
+            }
+          ],
+          "legendItems": [
+            "Red: Fixed footplate",
+            "Blue: 2 kHz notch",
+            "Purple: Piston bypass"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Van der Hoeve syndrome combines Osteogenesis Imperfecta + Blue sclera + Otosclerosis.",
+        "Stapedotomy is contraindicated in an only-hearing ear, active Meniere's disease, or active outer/middle ear infection."
+      ]
+    },
+    {
+      "id": "ent_facial_nerve",
+      "chapterTitles": [
+        "Facial Nerve & Its Disorders"
+      ],
+      "keywords": [
+        "facial nerve",
+        "bell",
+        "bells palsy",
+        "electro diagnostic",
+        "ramsay hunt",
+        "frey",
+        "crocodile tears",
+        "topodiagnostic",
+        "frey syndrome",
+        "frey s syndrome",
+        "freys syndrome"
+      ],
+      "level1Understand": "The facial nerve takes a zig-zag bony tunnel through the temporal bone dropping three timed branches (Greater superficial petrosal -> tears, Nerve to stapedius -> hyperacusis, Chorda tympani -> anterior 2/3 taste) before exiting to move the entire side of the face. Pinpointing which branch fails (Topodiagnostic tests) tells you exactly where the lesion sits; Bell's palsy is sudden idiopathic inflammation treated early with oral steroids + eye protection.",
+      "level2Learn": "Intratemporal segments: Meatal (IAC), Labyrinthine (narrowest — commonest ischemia site in Bell's!), Tympanic (horizontal), Mastoid (vertical) -> Stylomastoid foramen. Topodiagnostic tests: (1) Schirmer's test (GSPN -> lacrimation at geniculate ganglion), (2) Stapedial reflex (nerve to stapedius), (3) Taste/Submandibular flow (chorda tympani). Electrodiagnostic tests: Nerve Excitability Test, Maximal Stimulation Test, ENoG (>90% degeneration within 14d = poor prognosis -> consider decompression), EMG. Bell's palsy: LMN CN VII (entire ipsilateral face paralysed + Bell's phenomenon); Rx: Prednisolone 1 mg/kg/d within 72h + Acyclovir/Valacyclovir + taping/lubricating eye drops. Ramsay Hunt Syndrome: VZV geniculate ganglion -> vesicles in pinna/EAC + CN VII + CN VIII palsy. Frey's syndrome (gustatory sweating post-parotidectomy -> auriculotemporal aberrant regeneration). Crocodile tears = GSPN aberrant regeneration.",
+      "examSections": [
+        {
+          "heading": "Intratemporal Course, Topodiagnostic & Electrodiagnostic Tests",
+          "summary": "Labyrinthine segment vulnerability & serial branch localization.",
+          "bulletPoints": [
+            "4 Intratemporal segments: Meatal -> Labyrinthine (narrowest, geniculate ganglion) -> Tympanic -> Mastoid -> exits Stylomastoid foramen.",
+            "Topodiagnostic localization: Schirmer's test (GSPN) -> Stapedial reflex (Stapedius nerve) -> Electrogustometry (Chorda tympani).",
+            "Electrodiagnostic: Minimal Nerve Excitability, ENoG (Electroneurography — >90% degeneration indicates surgical decompression), Needle EMG (fibrillation/reinnervation polyphasic potentials)."
+          ],
+          "keyTerms": [
+            "Labyrinthine narrowest",
+            "Schirmer -> Stapedial -> Taste",
+            "ENoG >90% threshold"
+          ]
+        },
+        {
+          "heading": "Bell's Palsy, Ramsay Hunt, Frey's & Crocodile Tears",
+          "summary": "Idiopathic LMN palsy, VZV vesicles & aberrant autonomic reinnervation.",
+          "bulletPoints": [
+            "Bell's Palsy: Sudden idiopathic LMN facial palsy (loss of forehead wrinkles + incomplete eye closure + Bell's phenomenon). Rx: High-dose Oral Prednisolone within 72 hrs + eye lubrication/taping.",
+            "Ramsay Hunt Syndrome (Herpes Zoster Oticus): VZV reactivates in geniculate ganglion -> painful vesicles on concha/EAC + CN VII palsy +/- deafness/vertigo -> IV/PO Acyclovir + Steroids.",
+            "Frey's Syndrome (parotid sweating on eating -> Starch-iodine Minor's test, Rx Botox) & Crocodile Tears (lacrimation on eating -> Vidian neurectomy)."
+          ],
+          "keyTerms": [
+            "Prednisolone <72h + Eye care",
+            "Ramsay Hunt VZV",
+            "Frey's vs Crocodile tears"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Topodiagnostic & Aberrant Syndromes of CN VII",
+          "columns": [
+            "Branch / Condition",
+            "Level / Mechanism",
+            "Clinical Finding"
+          ],
+          "rows": [
+            [
+              "GSPN (Schirmer's test)",
+              "Geniculate ganglion",
+              "Dry eye / Reduced tearing"
+            ],
+            [
+              "Nerve to Stapedius",
+              "Mastoid (upper vertical)",
+              "Hyperacusis & absent acoustic reflex"
+            ],
+            [
+              "Chorda Tympani",
+              "Mastoid (lower vertical)",
+              "Loss of ant 2/3 taste + dry mouth"
+            ],
+            [
+              "Ramsay Hunt / Frey's",
+              "VZV geniculate / Auriculotemporal",
+              "Conchal vesicles / Gustatory parotid sweating"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Facial Nerve Assessment & Bell's Care",
+        "steps": [
+          {
+            "label": "UMN vs LMN Differentiation",
+            "detail": "Forehead involved = LMN (Bell's/Ramsay Hunt/Cholesteatoma)",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "Topodiagnostic + ENoG",
+            "detail": "Schirmer + Stapedial + Taste + >90% degeneration check",
+            "role": "NEURAL"
+          },
+          {
+            "label": "Steroids (<72h) + Eye Shield",
+            "detail": "Prevent exposure keratitis; Valacyclovir if Ramsay Hunt",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Intratemporal Facial Nerve Course & Topodiagnostic Branches",
+          "category": "Anatomy",
+          "caption": "Draw in Exam: IAC -> Labyrinthine -> Geniculate (GSPN) -> Tympanic -> Mastoid (Stapedius & Chorda tympani) -> Stylomastoid foramen.",
+          "diagramType": "ANATOMY_LAYERS",
+          "nodes": [
+            {
+              "id": "fn1",
+              "label": "Geniculate Ganglion (GSPN)",
+              "sublabel": "Test: Schirmer's tearing | VZV = Ramsay Hunt",
+              "groupOrLayer": "Labyrinthine/Knee",
+              "role": "NEURAL"
+            },
+            {
+              "id": "fn2",
+              "label": "Tympanic & Mastoid Trunk",
+              "sublabel": "Gives Nerve to Stapedius & Chorda Tympani (Taste)",
+              "groupOrLayer": "Middle Ear",
+              "role": "ANATOMY"
+            },
+            {
+              "id": "fn3",
+              "label": "Stylomastoid Exit (LMN Face)",
+              "sublabel": "Bell's Palsy -> Steroids + Eye protection (Lubricants/Tape)",
+              "groupOrLayer": "Peripheral",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "fn1",
+              "toId": "fn2",
+              "arrowLabel": "2nd Genu"
+            },
+            {
+              "fromId": "fn2",
+              "toId": "fn3",
+              "arrowLabel": "Foramen"
+            }
+          ],
+          "legendItems": [
+            "Amber: Nerve & branches",
+            "Teal: Temporal landmarks",
+            "Purple: Steroid + Eye care"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "In Bell's palsy, protecting the cornea from exposure keratitis with lubricating drops and nocturnal eyelid taping is mandatory.",
+        "Upright forehead wrinkling is SPARED in UMN (cortical stroke) facial palsy because upper face receives bilateral cortical innervation."
+      ]
+    },
+    {
+      "id": "ent_meniere_tumors_deaf_child_rehab",
+      "chapterTitles": [
+        "Ménière's Disease",
+        "Tumors of EE, ME, Acoustic Neuroma",
+        "The Deaf Child",
+        "Rehabilitation of Hearing Impaired",
+        "Otalgia and Tinnitus",
+        "Operative Surgery & Miscellaneous"
+      ],
+      "keywords": [
+        "meniere",
+        "lermoyez",
+        "acoustic neuroma",
+        "glomus",
+        "Vestibular Schwannoma",
+        "nppcd",
+        "deaf mutism",
+        "neonatal hearing",
+        "cochlear implants",
+        "baha",
+        "vibrant sound bridge",
+        "hearing aids",
+        "otalgia",
+        "tinnitus"
+      ],
+      "level1Understand": "Meniere's disease over-fills the inner ear with endolymph ('endolymphatic hydrops'), causing a quartet of roaring tinnitus, fluctuating low-tone SNHL, aural fullness, and episodic spinning vertigo lasting hours. Acoustic Neuroma (Schwannoma of Superior Vestibular nerve at CP angle) gives unilateral tinnitus/SNHL + absent corneal reflex. Deaf children are caught early by OAE/BERA screening and restored with Cochlear Implants (profound bilateral SNHL) or BAHA/Vibrant Soundbridge (canal atresia/single-sided/ossicular deafness).",
+      "level2Learn": "Meniere's: Endolymphatic hydrops -> Vertigo (20 min–24h), fluctuating low-frequency SNHL (rising audiogram), tinnitus, fullness; Recruitment (+), Glycerol dehydration test (+), Electrocochleography SP/AP >0.45. Acute attack Rx: Vestibular sedatives (Prochlorperazine/Dimenhydrinate/Diazepam). Maintenance: Low-salt diet, Betahistine, Diuretics, Intratympanic Gentamicin / Endolymphatic sac decompression. Lermoyez syndrome = hearing improves AFTER vertigo attack. Acoustic Neuroma (Vestibular Schwannoma): CP angle tumor (Superior vestibular nerve, NF2 if bilateral); early unilateral SNHL + poor speech discrimination + Hitselberger sign + absent corneal reflex; MRI Gadolinium = gold standard; Retrocochlear HL (Recruitment -, Tone decay +). Glomus tumor (chemodectoma from glomus bodies): Pulsatile tinnitus, red reflex behind inferior TM, Rising sun sign, Brown's pulsation sign, Aquino sign -> CT/Angiography -> Surgery +/- RT. Deaf child: NPPCD -> OAE newborn screen -> BERA confirmation. Rehab: Hearing aids (BTE/ITE), BAHA (microtia/canal atresia/SSD), Vibrant Soundbridge (active middle ear implant on incus/round window), Cochlear implant (electrodes in scala tympani stimulating spiral ganglion -> best <2–3 yrs prelingual). Otalgia: Local vs Referred (CN V/IX/X/C2-C3). Tinnitus: Pulsatile (vascular/glomus) vs Non-pulsatile.",
+      "examSections": [
+        {
+          "heading": "Ménière's Disease, Acoustic Neuroma & Glomus Tumor",
+          "summary": "Endolymphatic hydrops, CP angle Schwannoma & pulsatile middle-ear chemodectoma.",
+          "bulletPoints": [
+            "Meniere's Triad/Quartet: Episodic vertigo (hours) + Fluctuating low-tone SNHL + Roaring tinnitus + Aural fullness. Rx acute: IV/IM Prochlorperazine/Diazepam; Chronic: Low-salt, Betahistine, Diuretics, Endolymphatic sac surgery / Intratympanic Gentamicin.",
+            "Acoustic Neuroma (Vestibular Schwannoma): Arises in IAC (Superior vestibular nerve); unilateral SNHL + disproportionate speech loss + Hitselberger sign + lost corneal reflex -> Contrast MRI; Retrocochlear (No recruitment, marked Tone Decay).",
+            "Glomus Jugulare/Tympanicum: Pulsatile tinnitus, 'Rising sun' red mass behind TM, Brown's blanching sign -> Surgery / Stereotactic RT."
+          ],
+          "keyTerms": [
+            "Endolymphatic hydrops",
+            "Gadolinium MRI CP angle",
+            "Rising Sun / Brown's sign"
+          ]
+        },
+        {
+          "heading": "Deaf Child, NPPCD, Cochlear Implant, BAHA, Vibrant Soundbridge, Otalgia & Tinnitus",
+          "summary": "Universal neonatal screening, implants & referred ear pain.",
+          "bulletPoints": [
+            "NPPCD & Screening: Universal Neonatal Screening (OAE at birth -> confirm with BERA by 3 months -> habilitate by 6 months).",
+            "Cochlear Implant: Multi-channel array in scala tympani bypasses damaged hair cells to stimulate spiral ganglion directly (severe-to-profound bilateral SNHL).",
+            "BAHA (osseointegrated titanium abutment for canal atresia/chronic ear) & Vibrant Soundbridge (floating mass transducer vibrates ossicles/round window in CHL/mixed/SNHL).",
+            "Otalgia (Primary vs Referred: Caries tooth CN V, Tonsillitis CN IX, Ca Larynx/Hypopharynx CN X, Cervical spondylosis C2-3) & Tinnitus (Subjective vs Objective/Pulsatile)."
+          ],
+          "keyTerms": [
+            "1-3-6 Screening Rule",
+            "Cochlear Implant (Scala tympani)",
+            "BAHA & Vibrant Soundbridge"
+          ]
+        }
+      ],
+      "comparisonTables": [
+        {
+          "title": "Cochlear (Ménière's) vs Retrocochlear (Acoustic Neuroma) HL",
+          "columns": [
+            "Feature",
+            "Cochlear (Ménière's)",
+            "Retrocochlear (Acoustic Neuroma)"
+          ],
+          "rows": [
+            [
+              "Speech Discrimination & Rollover",
+              "Good; Proportional to PTA",
+              "Very poor; Marked rollover phenomenon"
+            ],
+            [
+              "Recruitment & SISI",
+              "Positive (>70% SISI)",
+              "Absent (Negative)"
+            ],
+            [
+              "Tone Decay & BERA",
+              "Absent; Normal Wave V latency",
+              "Marked decay; Delayed Wave V (>0.2 ms ILD)"
+            ]
+          ]
+        }
+      ],
+      "flowchart": {
+        "title": "Retrocochlear & Pediatric Deafness Pathway",
+        "steps": [
+          {
+            "label": "Unilateral SNHL / Tinnitus / Child Delayed Speech",
+            "detail": "OAE + PTA + Speech Discrimination + BERA",
+            "role": "CLINICAL"
+          },
+          {
+            "label": "MRI CP Angle / Hydrops Workup",
+            "detail": "Rule out Acoustic Neuroma vs Meniere's / Glomus",
+            "role": "PATHOLOGY"
+          },
+          {
+            "label": "Targeted Intervention / Implant",
+            "detail": "Betahistine / Surgery / Hearing Aid / BAHA / Cochlear Implant",
+            "role": "TREATMENT"
+          }
+        ]
+      },
+      "diagrams": [
+        {
+          "title": "Cochlear Implant Bypass & CP Angle Acoustic Neuroma",
+          "category": "Surgical",
+          "caption": "Draw in Exam: Electrode array in Scala Tympani stimulating Spiral Ganglion + CP angle mass compressing CN VII, VIII & V.",
+          "diagramType": "CLASSIFICATION_TREE",
+          "nodes": [
+            {
+              "id": "mt1",
+              "label": "Ménière's (Hydrops)",
+              "sublabel": "Low-tone SNHL + Vertigo + Recruitment (+) -> Betahistine",
+              "groupOrLayer": "Membranous Labyrinth",
+              "role": "VASCULAR"
+            },
+            {
+              "id": "mt2",
+              "label": "Acoustic Neuroma (CP Angle)",
+              "sublabel": "Poor speech + Tone decay + Corneal reflex lost -> MRI",
+              "groupOrLayer": "Retrocochlear",
+              "role": "PATHOLOGY"
+            },
+            {
+              "id": "mt3",
+              "label": "Cochlear Implant / BAHA / VSB",
+              "sublabel": "Bypasses hair cells (Scala tympani) or conducts bone/ossicles",
+              "groupOrLayer": "Rehabilitation",
+              "role": "TREATMENT"
+            }
+          ],
+          "edges": [
+            {
+              "fromId": "mt1",
+              "toId": "mt2",
+              "arrowLabel": "Differential"
+            },
+            {
+              "fromId": "mt2",
+              "toId": "mt3",
+              "arrowLabel": "Auditory rehab"
+            }
+          ],
+          "legendItems": [
+            "Blue: Hydrops",
+            "Red: Schwannoma",
+            "Purple: Auditory implants"
+          ]
+        }
+      ],
+      "vivaPearls": [
+        "Glomus tumor should NEVER be biopsied through the ear drum — torrential hemorrhage will occur!",
+        "Referred otalgia with normal ear exam in an elderly smoker warrants immediate laryngeal/hypopharyngeal exam (Arnold's CN X / Jacobson's CN IX)."
+      ]
+    }
+  ]
+}

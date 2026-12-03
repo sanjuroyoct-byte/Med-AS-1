@@ -271,7 +271,7 @@ fun MedicalDiagramCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (hasRasterImage) "Regenerate AI Plate" else "Render AI Plate")
+                        Text(if (hasRasterImage) "Regenerate AI Plate (Optional)" else "Render AI Plate (Optional)")
                     }
                 }
             }
