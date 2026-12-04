@@ -684,6 +684,62 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "CloudNeetPgMockAttempt": {
+      "title": "CloudNeetPgMockAttempt",
+      "description": "User's completed NEET-PG timed mock test summary.",
+      "type": "object",
+      "properties": {
+        "modeTitle": { "type": "string" },
+        "subjectFilter": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "scoreMarks": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "completedAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "modeTitle",
+        "subjectFilter",
+        "totalQuestions",
+        "correctCount",
+        "wrongCount",
+        "skippedCount",
+        "scoreMarks",
+        "maxMarks",
+        "durationMinutes",
+        "completedAtEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudStudySessionLog": {
+      "title": "CloudStudySessionLog",
+      "description": "User's logged study session duration per MBBS module and subject.",
+      "type": "object",
+      "properties": {
+        "moduleType": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "loggedDateEpochDay": { "type": "integer" },
+        "clientCreatedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "moduleType",
+        "subjectName",
+        "durationMinutes",
+        "loggedDateEpochDay",
+        "clientCreatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -710,6 +766,14 @@
     "/users/{userId}/examAttempts/{attemptId}": {
       "schema": { "$ref": "#/entities/CloudExamAttempt" },
       "description": "User-owned completed timed mock theory exam attempts."
+    },
+    "/users/{userId}/neetPgMocks/{attemptId}": {
+      "schema": { "$ref": "#/entities/CloudNeetPgMockAttempt" },
+      "description": "User-owned completed NEET-PG MCQ mock attempts."
+    },
+    "/users/{userId}/studyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CloudStudySessionLog" },
+      "description": "User-owned study session duration logs."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminRole" },

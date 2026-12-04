@@ -1,8 +1,6 @@
 package com.example.ui.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -21,18 +18,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -40,29 +28,26 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.R
+import com.example.data.analytics.RecommendationTarget
 import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.OnlineConnectivityBadge
+import com.example.ui.components.SectionHeaderRow
+import com.example.ui.components.StatMetricCard
 import com.example.ui.components.SubjectCard
-import com.example.ui.components.TmPriorityBadge
+import com.example.ui.components.SubjectPerformanceBarChart
+import com.example.ui.theme.LocalMedAsColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -76,10 +61,19 @@ fun HomeScreen(
     onNavigateToSettings: () -> Unit,
     onOpenCollegeExamPrep: () -> Unit = {},
     onOpenMyWrittenAnswers: () -> Unit = {},
+    onOpenAnalytics: () -> Unit = {},
+    onOpenNeetPg: () -> Unit = {},
+    onOpenClinicalCases: () -> Unit = {},
+    onOpenSpotters: () -> Unit = {},
+    onOpenPharmacology: () -> Unit = {},
+    onOpenOfflineDownloads: () -> Unit = {},
     onOpenMedSignAdmin: (() -> Unit)? = null,
+    isSyncing: Boolean = false,
+    onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val extColors = LocalMedAsColors.current
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -105,12 +99,12 @@ fun HomeScreen(
 
                 LazyColumn(
                     modifier = Modifier
-                        .widthIn(max = 840.dp)
+                        .widthIn(max = 860.dp)
                         .fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Header Row
+                    // Personalized Academic Header + Connectivity & Theme Controls
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -138,108 +132,155 @@ fun HomeScreen(
                                 )
                             }
 
-                            IconButton(
-                                onClick = { viewModel.toggleQuickTheme(data.preferences.themeMode) },
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("home_theme_toggle_button")
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Brightness4,
-                                    contentDescription = "Cycle theme (${data.preferences.themeMode.label})",
-                                    tint = MaterialTheme.colorScheme.primary
+                                OnlineConnectivityBadge(
+                                    isOnline = data.isOnline,
+                                    isSyncing = isSyncing,
+                                    onClick = onManualSync
                                 )
-                            }
-                        }
-                    }
-
-                    // Hero Coverage & TM Readiness Card
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2545))
-                        ) {
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.img_medas_hero),
-                                    contentDescription = null,
+                                IconButton(
+                                    onClick = { viewModel.toggleQuickTheme(data.preferences.themeMode) },
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(175.dp),
-                                    contentScale = ContentScale.Crop
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(175.dp)
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                colors = listOf(
-                                                    Color(0xF00B2545),
-                                                    Color(0xB30B2545)
-                                                )
-                                            )
-                                        )
-                                )
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("home_theme_toggle_button")
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "Question Bank & Notes Status",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = Color.White
-                                        )
-                                        TmPriorityBadge(
-                                            label = if (data.coverage.totalImportedQuestions > 0) {
-                                                "${data.coverage.importedBatchesCount} TM Banks"
-                                            } else {
-                                                "Importing TM..."
-                                            }
-                                        )
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        CoverageMetricPill(
-                                            label = "Imported Qs",
-                                            value = "${data.coverage.totalImportedQuestions}",
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        CoverageMetricPill(
-                                            label = "5★+ High-Yield",
-                                            value = "${data.coverage.highYieldTotal}",
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        CoverageMetricPill(
-                                            label = "Completed",
-                                            value = "${data.coverage.completedAnswers}",
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-
-                                    Text(
-                                        text = if (data.coverage.totalImportedQuestions > 0) {
-                                            "${data.coverage.pendingAnswers} TM questions pending Smart Exam Notes • ${data.coverage.duplicateLinksCount} overlap links mapped."
-                                        } else {
-                                            "Third MBBS TM tracks (ENT, Ophthalmology, FMT & Community Medicine/PSM) are syncing into your local library."
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFFD9E6FA)
+                                    Icon(
+                                        imageVector = Icons.Filled.Brightness4,
+                                        contentDescription = "Cycle theme (${data.preferences.themeMode.label})",
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
                         }
+                    }
+
+                    // Academic Readiness Hero Ring Card
+                    item {
+                        HeroReadinessCard(
+                            data = data,
+                            onOpenAnalytics = onOpenAnalytics
+                        )
+                    }
+
+                    // Key Study Metrics Row (Daily Target + Pending Revisions)
+                    item {
+                        val todayHours = data.analytics.todayStudiedMinutes / 60
+                        val todayMins = data.analytics.todayStudiedMinutes % 60
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            StatMetricCard(
+                                label = "Daily Study Target",
+                                value = "${todayHours}h ${todayMins}m / ${data.preferences.dailyTargetHours}h",
+                                subtitle = "${data.stage4Summary.todayPendingTasks} planner tasks due",
+                                icon = Icons.Filled.Schedule,
+                                accentColor = extColors.chartTeal,
+                                onClick = { onOpenStudyHub("PLANNER") },
+                                testTag = "home_daily_target_card",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatMetricCard(
+                                label = "Pending Revisions",
+                                value = "${data.stage4Summary.dueFlashcards} Cards",
+                                subtitle = "${data.stage4Summary.revisionBookCount} saved in Revision Book",
+                                icon = Icons.Filled.Style,
+                                accentColor = extColors.chartAmber,
+                                onClick = { onOpenStudyHub("FLASHCARDS") },
+                                testTag = "home_pending_revisions_card",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+
+                    // Upcoming Exam & Daily Configuration Banner
+                    item {
+                        UpcomingExamAndTargetBanner(
+                            data = data,
+                            onOpenSettings = onNavigateToSettings,
+                            onOpenCollegeExamPrep = onOpenCollegeExamPrep
+                        )
+                    }
+
+                    // Personalized Study Recommendations
+                    item {
+                        PersonalizedRecommendationsCard(
+                            recommendations = data.analytics.recommendations,
+                            onRecommendationClick = { rec ->
+                                when (rec.target) {
+                                    RecommendationTarget.FLASHCARDS -> onOpenStudyHub("FLASHCARDS")
+                                    RecommendationTarget.PLANNER -> onOpenStudyHub("PLANNER")
+                                    RecommendationTarget.HIGH_YIELD_QBANK -> onOpenQuestionBank(rec.subjectId, true)
+                                    RecommendationTarget.NEET_PG -> onOpenNeetPg()
+                                    RecommendationTarget.CLINICAL_CASES -> onOpenClinicalCases()
+                                    RecommendationTarget.SPOTTERS -> onOpenSpotters()
+                                    RecommendationTarget.PHARMACOLOGY -> onOpenPharmacology()
+                                    RecommendationTarget.OFFLINE_PACKS -> onOpenOfflineDownloads()
+                                }
+                            }
+                        )
+                    }
+
+                    // Study Modules Grid
+                    item {
+                        SectionHeaderRow(
+                            title = "Study & Practice Modules",
+                            subtitle = "Complete MBBS theory, NEET-PG, clinical skills, and offline library",
+                            actionLabel = "Analytics",
+                            onAction = onOpenAnalytics
+                        )
+                    }
+
+                    item {
+                        LearningModulesGrid(
+                            data = data,
+                            onOpenStudyHub = onOpenStudyHub,
+                            onOpenNeetPg = onOpenNeetPg,
+                            onOpenClinicalCases = onOpenClinicalCases,
+                            onOpenSpotters = onOpenSpotters,
+                            onOpenPharmacology = onOpenPharmacology,
+                            onOpenAnalytics = onOpenAnalytics,
+                            onOpenOfflineDownloads = onOpenOfflineDownloads,
+                            onOpenCollegeExamPrep = onOpenCollegeExamPrep,
+                            onOpenMyWrittenAnswers = onOpenMyWrittenAnswers,
+                            onOpenMedSignAdmin = onOpenMedSignAdmin
+                        )
+                    }
+
+                    // Subject Performance Preview Card
+                    if (data.analytics.subjectBars.isNotEmpty()) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.medium,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    SectionHeaderRow(
+                                        title = "Subject Performance Overview",
+                                        actionLabel = "Full Report",
+                                        onAction = onOpenAnalytics
+                                    )
+                                    SubjectPerformanceBarChart(
+                                        items = data.analytics.subjectBars.take(4)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Recent Activity Feed
+                    item {
+                        RecentActivityCard(items = data.analytics.recentActivities)
                     }
 
                     // Academic Year Switcher
@@ -260,176 +301,11 @@ fun HomeScreen(
                                         onClick = { viewModel.switchActiveYear(year.id) },
                                         label = {
                                             Text(
-                                                if (year.isTmPrioritized) {
-                                                    "${year.shortLabel} ★"
-                                                } else {
-                                                    year.shortLabel
-                                                }
+                                                if (year.isTmPrioritized) "${year.shortLabel} ★" else year.shortLabel
                                             )
                                         },
                                         modifier = Modifier.testTag("home_year_chip_${year.id}")
                                     )
-                                }
-                            }
-                        }
-                    }
-
-                    // Today's Study Target & Exam Format Card
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Schedule,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = "Today's Study Configuration",
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
-                                    }
-                                    TextButton(
-                                        onClick = onNavigateToSettings,
-                                        modifier = Modifier.testTag("home_edit_prefs_button")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Tune,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Adjust")
-                                    }
-                                }
-
-                                Text(
-                                    text = "Daily target: ${data.preferences.dailyTargetHours} hours • Default notes: ${data.preferences.defaultMarks.label} (${data.preferences.defaultMarks.formatLabel}) • ${data.preferences.preferredLevel.title}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-
-                    // Stage 4 Study Hub Quick Access (Planner • Flashcards • Revision Book)
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.AutoStories,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = "Study Hub: Planner, Flashcards, Viva & Mock Exam",
-                                        style = MaterialTheme.typography.titleSmall
-                                    )
-                                }
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    OutlinedButton(
-                                        onClick = { onOpenStudyHub("PLANNER") },
-                                        modifier = Modifier.testTag("home_open_planner_button")
-                                    ) {
-                                        Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Planner (${data.stage4Summary.todayPendingTasks} due)")
-                                    }
-                                    OutlinedButton(
-                                        onClick = { onOpenStudyHub("FLASHCARDS") },
-                                        modifier = Modifier.testTag("home_open_flashcards_button")
-                                    ) {
-                                        Icon(Icons.Filled.Style, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Flashcards (${data.stage4Summary.dueFlashcards} due)")
-                                    }
-                                    OutlinedButton(
-                                        onClick = { onOpenStudyHub("REVISION_BOOK") },
-                                        modifier = Modifier.testTag("home_open_revision_book_button")
-                                    ) {
-                                        Icon(Icons.Filled.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Revision Book (${data.stage4Summary.revisionBookCount})")
-                                    }
-                                    OutlinedButton(
-                                        onClick = { onOpenStudyHub("VIVA") },
-                                        modifier = Modifier.testTag("home_open_viva_button")
-                                    ) {
-                                        Icon(Icons.Filled.MedicalServices, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Viva & OSCE (${data.stage4Summary.masteredVivaStations}/${data.stage4Summary.totalVivaStations})")
-                                    }
-                                    OutlinedButton(
-                                        onClick = { onOpenStudyHub("MOCK_EXAM") },
-                                        modifier = Modifier.testTag("home_open_mock_exam_button")
-                                    ) {
-                                        Icon(Icons.Filled.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("Mock Exam (${data.stage4Summary.completedMockExams})")
-                                    }
-                                    OutlinedButton(
-                                        onClick = onOpenCollegeExamPrep,
-                                        modifier = Modifier.testTag("home_open_college_prep_button")
-                                    ) {
-                                        Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("College Exam Prep")
-                                    }
-                                    OutlinedButton(
-                                        onClick = onOpenMyWrittenAnswers,
-                                        modifier = Modifier.testTag("home_open_written_answers_button")
-                                    ) {
-                                        Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text("My Written Answers")
-                                    }
-                                    if (onOpenMedSignAdmin != null) {
-                                        OutlinedButton(
-                                            onClick = onOpenMedSignAdmin,
-                                            modifier = Modifier.testTag("home_open_medsign_admin_button")
-                                        ) {
-                                            Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(modifier = Modifier.size(4.dp))
-                                            Text("Med-Sign Admin")
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -480,11 +356,11 @@ fun HomeScreen(
                         }
                     }
 
-                    // Direct Coverage & High-Yield Question Bank CTA
+                    // High-Yield Question Bank & Full Coverage CTA
                     item {
                         EmptyStateView(
                             title = "Explore Question Bank & High-Yield Queue",
-                            message = "${data.coverage.totalImportedQuestions} verbatim TM questions (${data.coverage.highYieldTotal} 5★+ high-yield) are indexed across ${data.coverage.totalChapters} chapters. Open any question to generate 3-level Smart Exam Notes & diagrams.",
+                            message = "${data.coverage.totalImportedQuestions} verbatim TM questions (${data.coverage.highYieldTotal} 5★+ high-yield) are indexed across ${data.coverage.totalChapters} chapters. Open any question to read inbuilt 3-level Smart Exam Notes & diagrams.",
                             showIllustration = false,
                             actionLabel = "Open High-Yield Questions",
                             onAction = { onOpenQuestionBank(null, true) }
@@ -502,36 +378,6 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun CoverageMetricPill(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = Color.White.copy(alpha = 0.12f)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                color = Color(0xFF56D4CE),
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFFE2E8F0)
-            )
         }
     }
 }

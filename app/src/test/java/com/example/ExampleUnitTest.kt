@@ -45,6 +45,6 @@ class ExampleUnitTest {
         assertFalse(defaults.onboardingCompleted)
         assertEquals("year_3", defaults.activeYearId)
         assertEquals(ExamMarksOption.FIVE, defaults.defaultMarks)
-        assertEquals(ThemeMode.SYSTEM, defaults.themeMode)
+        assertEquals(ThemeMode.LIGHT, defaults.themeMode)
     }
 }

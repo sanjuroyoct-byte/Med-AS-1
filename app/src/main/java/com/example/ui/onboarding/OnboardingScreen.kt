@@ -59,6 +59,7 @@ import com.example.domain.model.ExamMarksOption
 import com.example.domain.model.ThemeMode
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.TmPriorityBadge
+import com.example.ui.theme.LocalMedAsColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,6 +69,7 @@ fun OnboardingScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val academicYears by viewModel.academicYears.collectAsStateWithLifecycle()
+    val extColors = LocalMedAsColors.current
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -91,7 +93,7 @@ fun OnboardingScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0B2545))
+                    colors = CardDefaults.cardColors(containerColor = extColors.heroCardContainer)
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
@@ -109,8 +111,8 @@ fun OnboardingScreen(
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x660B2545),
-                                            Color(0xE60B2545)
+                                            extColors.heroGradientEnd,
+                                            extColors.heroGradientStart
                                         )
                                     )
                                 )
@@ -128,20 +130,20 @@ fun OnboardingScreen(
                                 Icon(
                                     imageVector = Icons.Filled.MedicalServices,
                                     contentDescription = null,
-                                    tint = Color(0xFF56D4CE),
+                                    tint = extColors.heroAccent,
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Text(
                                     text = stringResource(id = R.string.app_name),
                                     style = MaterialTheme.typography.headlineMedium,
-                                    color = Color.White,
+                                    color = extColors.heroOnPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
                                 text = stringResource(id = R.string.onboarding_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFE2E8F0)
+                                color = extColors.heroMutedInk
                             )
                         }
                     }

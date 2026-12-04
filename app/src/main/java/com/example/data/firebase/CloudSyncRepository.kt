@@ -4,8 +4,11 @@ import android.content.Context
 import com.example.R
 import com.example.data.local.FlashcardEntity
 import com.example.data.local.MedAsDao
+import com.example.data.local.MedAsLearningDao
+import com.example.data.local.NeetPgMockAttemptEntity
 import com.example.data.local.RevisionBookEntryEntity
 import com.example.data.local.StudyPlanTaskEntity
+import com.example.data.local.StudySessionLogEntity
 import com.example.data.preferences.StudentPreferencesDataStore
 import com.example.data.repository.SyllabusRepository
 import com.example.domain.model.TimedExamQuestionProgress
@@ -89,6 +92,7 @@ class CloudSyncRepository(
         userId: String,
         syllabusRepository: SyllabusRepository,
         dao: MedAsDao,
+        learningDao: MedAsLearningDao? = null,
         prefsStore: StudentPreferencesDataStore,
         preferCloudProfileIfPresent: Boolean = false
     ): Result<CloudSyncSummary> {
@@ -104,6 +108,8 @@ class CloudSyncRepository(
             val revisionCol = userDocRef.collection("revisionEntries")
             val questionStatesCol = userDocRef.collection("questionStates")
             val examAttemptsCol = userDocRef.collection("examAttempts")
+            val neetPgMocksCol = userDocRef.collection("neetPgMocks")
+            val studyLogsCol = userDocRef.collection("studyLogs")
 
             // --- PHASE 1: READ CLOUD SNAPSHOTS ---
             currentOp = OperationType.GET
@@ -148,6 +154,22 @@ class CloudSyncRepository(
                 CloudExamAttempt::class.java,
                 DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
             )
+
+            currentPath = neetPgMocksCol.path
+            val remoteNeetMocks = if (learningDao != null) {
+                neetPgMocksCol.get().await().toObjects(
+                    CloudNeetPgMockAttempt::class.java,
+                    DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                )
+            } else emptyList()
+
+            currentPath = studyLogsCol.path
+            val remoteStudyLogs = if (learningDao != null) {
+                studyLogsCol.get().await().toObjects(
+                    CloudStudySessionLog::class.java,
+                    DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                )
+            } else emptyList()
 
             // --- PHASE 2: NON-DESTRUCTIVE MERGE INTO LOCAL ROOM & DATASTORE ---
             var pulledCount = 0
@@ -257,6 +279,49 @@ class CloudSyncRepository(
                     if (localQ.answerStatus == "PENDING" && remoteState.answerStatus != "PENDING") {
                         dao.updateQuestionAnswerStatus(remoteState.questionId, remoteState.answerStatus)
                         pulledCount += 1
+                    }
+                }
+
+                if (learningDao != null) {
+                    val localMockIds = learningDao.getAllNeetPgMockAttemptsSync()
+                        .map { safeFirestoreDocId(it.id) }.toSet()
+                    val missingMocks = remoteNeetMocks.filter { it.id !in localMockIds }.map { r ->
+                        NeetPgMockAttemptEntity(
+                            id = r.id,
+                            modeTitle = r.modeTitle,
+                            subjectFilter = r.subjectFilter,
+                            totalQuestions = r.totalQuestions.toInt(),
+                            correctCount = r.correctCount.toInt(),
+                            wrongCount = r.wrongCount.toInt(),
+                            skippedCount = r.skippedCount.toInt(),
+                            scoreMarks = r.scoreMarks.toInt(),
+                            maxMarks = r.maxMarks.toInt(),
+                            durationMinutes = r.durationMinutes.toInt(),
+                            completedAtEpochMs = r.completedAtEpochMs,
+                            synced = true
+                        )
+                    }
+                    if (missingMocks.isNotEmpty()) {
+                        learningDao.insertNeetPgMockAttemptsIgnore(missingMocks)
+                        pulledCount += missingMocks.size
+                    }
+
+                    val localLogIds = learningDao.getAllStudySessionLogsSync()
+                        .map { safeFirestoreDocId(it.id) }.toSet()
+                    val missingLogs = remoteStudyLogs.filter { it.id !in localLogIds }.map { r ->
+                        StudySessionLogEntity(
+                            id = r.id,
+                            moduleType = r.moduleType,
+                            subjectName = r.subjectName,
+                            durationMinutes = r.durationMinutes.toInt(),
+                            loggedDateEpochDay = r.loggedDateEpochDay,
+                            createdAtEpochMs = r.clientCreatedAtMs,
+                            synced = true
+                        )
+                    }
+                    if (missingLogs.isNotEmpty()) {
+                        learningDao.insertStudySessionLogsIgnore(missingLogs)
+                        pulledCount += missingLogs.size
                     }
                 }
             }
@@ -484,6 +549,73 @@ class CloudSyncRepository(
                     docRef.set(createMap).await()
                 }
                 uploadedCount += 1
+            }
+
+            if (learningDao != null) {
+                val existingNeetMockIds = remoteNeetMocks.map { it.id }.toSet()
+                val unsyncedMocks = withContext(Dispatchers.IO) {
+                    learningDao.getAllNeetPgMockAttemptsSync().filter { !it.synced }
+                }
+                val newlySyncedMockIds = mutableListOf<String>()
+                for (mock in unsyncedMocks) {
+                    val docId = safeFirestoreDocId(mock.id)
+                    if (docId !in existingNeetMockIds) {
+                        val docRef = neetPgMocksCol.document(docId)
+                        currentPath = docRef.path
+                        currentOp = OperationType.CREATE
+                        docRef.set(
+                            mapOf(
+                                "modeTitle" to mock.modeTitle.ifBlank { "NEET-PG Mock" }.take(160),
+                                "subjectFilter" to mock.subjectFilter.ifBlank { "All" }.take(80),
+                                "totalQuestions" to mock.totalQuestions.coerceIn(1, 250).toLong(),
+                                "correctCount" to mock.correctCount.coerceIn(0, mock.totalQuestions).toLong(),
+                                "wrongCount" to mock.wrongCount.coerceIn(0, mock.totalQuestions).toLong(),
+                                "skippedCount" to mock.skippedCount.coerceIn(0, mock.totalQuestions).toLong(),
+                                "scoreMarks" to mock.scoreMarks.coerceIn(-250, mock.maxMarks.coerceAtLeast(1)).toLong(),
+                                "maxMarks" to mock.maxMarks.coerceIn(1, 1000).toLong(),
+                                "durationMinutes" to mock.durationMinutes.coerceIn(1, 300).toLong(),
+                                "completedAtEpochMs" to mock.completedAtEpochMs.coerceAtLeast(0L),
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        ).await()
+                        uploadedCount += 1
+                    }
+                    newlySyncedMockIds.add(mock.id)
+                }
+                if (newlySyncedMockIds.isNotEmpty()) {
+                    withContext(Dispatchers.IO) { learningDao.markNeetPgMocksSynced(newlySyncedMockIds) }
+                }
+
+                val existingLogIds = remoteStudyLogs.map { it.id }.toSet()
+                val unsyncedLogs = withContext(Dispatchers.IO) {
+                    learningDao.getAllStudySessionLogsSync().filter { !it.synced }
+                }
+                val newlySyncedLogIds = mutableListOf<String>()
+                for (log in unsyncedLogs) {
+                    val docId = safeFirestoreDocId(log.id)
+                    if (docId !in existingLogIds) {
+                        val docRef = studyLogsCol.document(docId)
+                        currentPath = docRef.path
+                        currentOp = OperationType.CREATE
+                        docRef.set(
+                            mapOf(
+                                "moduleType" to log.moduleType.ifBlank { "STUDY" }.take(64),
+                                "subjectName" to log.subjectName.ifBlank { "MBBS" }.take(80),
+                                "durationMinutes" to log.durationMinutes.coerceIn(1, 600).toLong(),
+                                "loggedDateEpochDay" to log.loggedDateEpochDay.coerceAtLeast(0L),
+                                "clientCreatedAtMs" to log.createdAtEpochMs.coerceAtLeast(0L),
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        ).await()
+                        uploadedCount += 1
+                    }
+                    newlySyncedLogIds.add(log.id)
+                }
+                if (newlySyncedLogIds.isNotEmpty()) {
+                    withContext(Dispatchers.IO) { learningDao.markStudySessionLogsSynced(newlySyncedLogIds) }
+                }
             }
 
             // Update or Create UserProfile last so lastSyncedCount reflects total synced items

@@ -3,9 +3,7 @@ package com.example.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ZoomIn
@@ -31,7 +28,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,53 +55,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
-import com.example.domain.model.ComparisonTable
 import com.example.domain.model.DiagramNodeSpec
-import com.example.domain.model.FlowchartBlock
 import com.example.domain.model.MedicalDiagramSpec
+import com.example.ui.theme.LocalMedAsColors
 import java.io.File
-
-private data class RolePalette(
-    val accent: Color,
-    val container: Color,
-    val onContainer: Color
-)
-
-@Composable
-private fun rolePaletteFor(role: String): RolePalette {
-    return when (role.uppercase()) {
-        "PATHOLOGY" -> RolePalette(
-            accent = Color(0xFFDC2626),
-            container = Color(0xFFFEE2E2),
-            onContainer = Color(0xFF7F1D1D)
-        )
-        "VASCULAR" -> RolePalette(
-            accent = Color(0xFF2563EB),
-            container = Color(0xFFDBEAFE),
-            onContainer = Color(0xFF1E3A8A)
-        )
-        "NEURAL" -> RolePalette(
-            accent = Color(0xFFD97706),
-            container = Color(0xFFFEF3C7),
-            onContainer = Color(0xFF78350F)
-        )
-        "TREATMENT" -> RolePalette(
-            accent = Color(0xFF7C3AED),
-            container = Color(0xFFEDE9FE),
-            onContainer = Color(0xFF4C1D95)
-        )
-        "CLINICAL", "INVESTIGATION" -> RolePalette(
-            accent = Color(0xFF1D4ED8),
-            container = Color(0xFFE0E7FF),
-            onContainer = Color(0xFF1E3A8A)
-        )
-        else -> RolePalette( // ANATOMY / NORMAL
-            accent = Color(0xFF0D7377),
-            container = Color(0xFFCCF2EE),
-            onContainer = Color(0xFF063B3D)
-        )
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -196,7 +149,7 @@ fun MedicalDiagramCard(
             if (showRasterTab && localPath != null && File(localPath).exists()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     AsyncImage(
@@ -293,11 +246,14 @@ private fun DiagramBlueprintCanvas(
     diagram: MedicalDiagramSpec,
     modifier: Modifier = Modifier
 ) {
+    val ext = LocalMedAsColors.current
+    val connectorColor = ext.diagramConnector
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = Color(0xFFFDFEFF),
-        border = BorderStroke(1.dp, Color(0xFFCBD5E1))
+        color = ext.diagramCanvas,
+        border = BorderStroke(1.dp, ext.diagramBorder)
     ) {
         Column(
             modifier = Modifier
@@ -320,25 +276,25 @@ private fun DiagramBlueprintCanvas(
                 ) {
                     val midX = size.width / 2f
                     drawLine(
-                        color = Color(0xFF0D7377),
+                        color = connectorColor,
                         start = Offset(midX, 0f),
                         end = Offset(midX, size.height * 0.45f),
                         strokeWidth = 4f
                     )
                     drawLine(
-                        color = Color(0xFF0D7377),
+                        color = connectorColor,
                         start = Offset(size.width * 0.22f, size.height * 0.45f),
                         end = Offset(size.width * 0.78f, size.height * 0.45f),
                         strokeWidth = 4f
                     )
                     drawLine(
-                        color = Color(0xFF0D7377),
+                        color = connectorColor,
                         start = Offset(size.width * 0.22f, size.height * 0.45f),
                         end = Offset(size.width * 0.22f, size.height),
                         strokeWidth = 4f
                     )
                     drawLine(
-                        color = Color(0xFF0D7377),
+                        color = connectorColor,
                         start = Offset(size.width * 0.78f, size.height * 0.45f),
                         end = Offset(size.width * 0.78f, size.height),
                         strokeWidth = 4f
@@ -377,7 +333,7 @@ private fun DiagramBlueprintCanvas(
                             Canvas(modifier = Modifier.size(width = 24.dp, height = 22.dp)) {
                                 val cx = size.width / 2f
                                 drawLine(
-                                    color = Color(0xFF0D7377),
+                                    color = connectorColor,
                                     start = Offset(cx, 0f),
                                     end = Offset(cx, size.height - 6f),
                                     strokeWidth = 4f
@@ -388,14 +344,14 @@ private fun DiagramBlueprintCanvas(
                                     lineTo(cx + 7f, size.height - 9f)
                                     close()
                                 }
-                                drawPath(arrow, color = Color(0xFF0D7377))
+                                drawPath(arrow, color = connectorColor)
                             }
                             if (outgoing != null && outgoing.arrowLabel.isNotBlank()) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = outgoing.arrowLabel,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF334155),
+                                    color = ext.diagramLabel,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -413,7 +369,7 @@ private fun DiagramNodeCard(
     node: DiagramNodeSpec,
     modifier: Modifier = Modifier
 ) {
-    val palette = rolePaletteFor(node.role)
+    val palette = LocalMedAsColors.current.roleColorsFor(node.role)
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
@@ -533,153 +489,6 @@ private fun ZoomableDiagramDialog(
                         } else {
                             DiagramBlueprintCanvas(diagram = diagram)
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ComparisonTableCard(
-    table: ComparisonTable,
-    modifier: Modifier = Modifier
-) {
-    if (table.columns.isEmpty() && table.rows.isEmpty()) return
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = table.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
-            ) {
-                if (table.columns.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
-                            .padding(vertical = 8.dp, horizontal = 10.dp)
-                    ) {
-                        table.columns.forEach { col ->
-                            Text(
-                                text = col,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier
-                                    .width(135.dp)
-                                    .padding(end = 8.dp)
-                            )
-                        }
-                    }
-                }
-                table.rows.forEachIndexed { rowIdx, row ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(
-                        modifier = Modifier
-                            .background(
-                                if (rowIdx % 2 == 1) {
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                }
-                            )
-                            .padding(vertical = 8.dp, horizontal = 10.dp)
-                    ) {
-                        row.forEach { cell ->
-                            Text(
-                                text = cell,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier
-                                    .width(135.dp)
-                                    .padding(end = 8.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun FlowchartBlockCard(
-    flowchart: FlowchartBlock,
-    modifier: Modifier = Modifier
-) {
-    if (flowchart.steps.isEmpty()) return
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = flowchart.title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            flowchart.steps.forEachIndexed { idx, step ->
-                val palette = rolePaletteFor(step.role)
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = palette.container,
-                    border = BorderStroke(1.dp, palette.accent)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = "${idx + 1}. ${step.label}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = palette.onContainer,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        if (step.detail.isNotBlank()) {
-                            Text(
-                                text = step.detail,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.onContainer
-                            )
-                        }
-                    }
-                }
-                if (idx < flowchart.steps.lastIndex) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowDownward,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
                     }
                 }
             }

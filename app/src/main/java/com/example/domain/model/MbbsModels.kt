@@ -174,7 +174,7 @@ data class StudentPreferences(
     val dailyTargetHours: Int = 4,
     val defaultMarks: ExamMarksOption = ExamMarksOption.FIVE,
     val preferredLevel: ExplanationLevel = ExplanationLevel.LEARN,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val examCountdownLabel: String = ""
 )
 

@@ -22,7 +22,7 @@ data class OnboardingUiState(
     val selectedYearId: String = "year_3",
     val dailyTargetHours: Int = 4,
     val selectedMarks: ExamMarksOption = ExamMarksOption.FIVE,
-    val selectedThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    val selectedThemeMode: ThemeMode = ThemeMode.LIGHT,
     val nameError: String? = null,
     val isSaving: Boolean = false,
     val saveError: String? = null

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -39,6 +40,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,13 +88,19 @@ import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
 import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
+import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ChapterDetailRoute
+import com.example.ui.navigation.ClinicalCasesRoute
 import com.example.ui.navigation.CollegeExamPrepRoute
 import com.example.ui.navigation.CoverageRoute
 import com.example.ui.navigation.HomeRoute
 import com.example.ui.navigation.MedSignAdminRoute
+import com.example.ui.navigation.MedicalSpottersRoute
 import com.example.ui.navigation.MyWrittenAnswersRoute
+import com.example.ui.navigation.NeetPgRoute
+import com.example.ui.navigation.OfflineDownloadsRoute
 import com.example.ui.navigation.OnboardingRoute
+import com.example.ui.navigation.PharmacologyRoute
 import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
@@ -159,7 +167,7 @@ fun MedAsApp(container: AppContainer) {
     val prefsState by repository.studentPreferences.collectAsStateWithLifecycle(initialValue = null)
 
     val currentPrefs = prefsState
-    val darkTheme = when (currentPrefs?.themeMode ?: ThemeMode.SYSTEM) {
+    val darkTheme = when (currentPrefs?.themeMode ?: ThemeMode.LIGHT) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -274,12 +282,15 @@ fun MedAsApp(container: AppContainer) {
                             cloudRepository = CloudSyncRepository(db, auth),
                             syllabusRepository = repository,
                             dao = container.database.medAsDao(),
+                            learningDao = container.database.learningDao(),
                             prefsStore = container.preferencesDataStore,
-                            currentUserId = activeUser.uid
+                            currentUserId = activeUser.uid,
+                            networkMonitor = container.networkConnectivityMonitor
                         )
                     }
                 }
             )
+            val syncSummary by cloudSyncViewModel.syncSummary.collectAsStateWithLifecycle()
 
             val adminAccess by remember(activeUser.uid) {
                 container.collegeExamRepository.observeAdminAccess(activeUser.uid)
@@ -359,10 +370,15 @@ fun MedAsApp(container: AppContainer) {
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
                     if (showTopLevelChrome && !useNavigationRail) {
-                        NavigationBar(
-                            windowInsets = WindowInsets.navigationBars,
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ) {
+                        Column {
+                            HorizontalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                            NavigationBar(
+                                windowInsets = WindowInsets.navigationBars,
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
                                     is HomeRoute -> currentDestination.hasRoute<HomeRoute>()
@@ -389,6 +405,7 @@ fun MedAsApp(container: AppContainer) {
                                     modifier = Modifier.testTag(item.testTag)
                                 )
                             }
+                        }
                         }
                     }
                 }
@@ -430,6 +447,10 @@ fun MedAsApp(container: AppContainer) {
                                 )
                             }
                         }
+                        VerticalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
                     }
 
                     NavHost(
@@ -454,7 +475,12 @@ fun MedAsApp(container: AppContainer) {
 
                         composable<HomeRoute> {
                             val vm: HomeViewModel = viewModel(
-                                factory = HomeViewModel.Factory(repository)
+                                factory = HomeViewModel.Factory(
+                                    repository = repository,
+                                    dao = container.database.medAsDao(),
+                                    learningDao = container.database.learningDao(),
+                                    networkMonitor = container.networkConnectivityMonitor
+                                )
                             )
                             HomeScreen(
                                 viewModel = vm,
@@ -481,9 +507,29 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenMyWrittenAnswers = {
                                     navController.navigate(MyWrittenAnswersRoute())
                                 },
+                                onOpenAnalytics = {
+                                    navController.navigate(AnalyticsRoute)
+                                },
+                                onOpenNeetPg = {
+                                    navController.navigate(NeetPgRoute)
+                                },
+                                onOpenClinicalCases = {
+                                    navController.navigate(ClinicalCasesRoute)
+                                },
+                                onOpenSpotters = {
+                                    navController.navigate(MedicalSpottersRoute)
+                                },
+                                onOpenPharmacology = {
+                                    navController.navigate(PharmacologyRoute)
+                                },
+                                onOpenOfflineDownloads = {
+                                    navController.navigate(OfflineDownloadsRoute)
+                                },
                                 onOpenMedSignAdmin = if (adminAccess.isAdmin) {
                                     { navController.navigate(MedSignAdminRoute) }
-                                } else null
+                                } else null,
+                                isSyncing = syncSummary.isSyncing,
+                                onManualSync = { cloudSyncViewModel.syncNow() }
                             )
                         }
 
@@ -759,6 +805,13 @@ fun MedAsApp(container: AppContainer) {
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
+
+                        addUpgradeFeatureRoutes(
+                            navController = navController,
+                            container = container,
+                            cloudSyncViewModel = cloudSyncViewModel,
+                            isSyncing = syncSummary.isSyncing
+                        )
                     }
                 }
             }

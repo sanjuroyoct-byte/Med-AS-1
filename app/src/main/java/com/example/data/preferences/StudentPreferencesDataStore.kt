@@ -47,7 +47,7 @@ class StudentPreferencesDataStore(private val context: Context) {
         .map { prefs ->
             val marksVal = prefs[Keys.DEFAULT_MARKS] ?: ExamMarksOption.FIVE.marks
             val levelVal = prefs[Keys.PREFERRED_LEVEL] ?: ExplanationLevel.LEARN.level
-            val themeName = prefs[Keys.THEME_MODE] ?: ThemeMode.SYSTEM.name
+            val themeName = prefs[Keys.THEME_MODE] ?: ThemeMode.LIGHT.name
 
             StudentPreferences(
                 onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
@@ -60,7 +60,7 @@ class StudentPreferencesDataStore(private val context: Context) {
                 preferredLevel = ExplanationLevel.entries.firstOrNull { it.level == levelVal }
                     ?: ExplanationLevel.LEARN,
                 themeMode = ThemeMode.entries.firstOrNull { it.name == themeName }
-                    ?: ThemeMode.SYSTEM,
+                    ?: ThemeMode.LIGHT,
                 examCountdownLabel = prefs[Keys.EXAM_COUNTDOWN_LABEL] ?: ""
             )
         }
@@ -148,7 +148,7 @@ class StudentPreferencesDataStore(private val context: Context) {
             prefs[Keys.DEFAULT_MARKS] = defaultMarks
             prefs[Keys.PREFERRED_LEVEL] = preferredLevel.coerceIn(1, 3)
             prefs[Keys.THEME_MODE] = ThemeMode.entries.firstOrNull { it.name == themeMode }?.name
-                ?: ThemeMode.SYSTEM.name
+                ?: ThemeMode.LIGHT.name
             prefs[Keys.EXAM_COUNTDOWN_LABEL] = examCountdownLabel.trim()
         }
     }

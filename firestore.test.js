@@ -670,3 +670,65 @@ test("Handwritten Answer Submissions: privacy, no self-grading, human evaluation
     })
   );
 });
+
+test("NEET-PG mock attempts and study session logs enforce owner isolation and bounds", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const ts = new Date(Date.now() - 2000);
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("neetPgMocks").doc("mock_pg_1").set({
+      modeTitle: "Third MBBS Mixed PYQ Test",
+      subjectFilter: "All",
+      totalQuestions: 20,
+      correctCount: 15,
+      wrongCount: 4,
+      skippedCount: 1,
+      scoreMarks: 56,
+      maxMarks: 80,
+      durationMinutes: 20,
+      completedAtEpochMs: Date.now() - 5000,
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("studyLogs").doc("log_1").set({
+      moduleType: "NEET_PG",
+      subjectName: "PSM",
+      durationMinutes: 35,
+      loggedDateEpochDay: 20400,
+      clientCreatedAtMs: Date.now() - 5000,
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  );
+
+  // Invalid score exceeding maxMarks must be rejected
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("neetPgMocks").doc("mock_bad").set({
+      modeTitle: "Bad Mock",
+      subjectFilter: "ENT",
+      totalQuestions: 10,
+      correctCount: 10,
+      wrongCount: 0,
+      skippedCount: 0,
+      scoreMarks: 100,
+      maxMarks: 40,
+      durationMinutes: 10,
+      completedAtEpochMs: Date.now() - 5000,
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  );
+
+  // Cross-user access must fail
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("neetPgMocks").get()
+  );
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("studyLogs").get()
+  );
+});
+

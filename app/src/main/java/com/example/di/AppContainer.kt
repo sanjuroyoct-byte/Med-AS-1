@@ -72,6 +72,22 @@ class AppContainer(context: Context) {
         HandwrittenAnswerRepository(appContext)
     }
 
+    val networkConnectivityMonitor: com.example.data.offline.NetworkConnectivityMonitor by lazy {
+        com.example.data.offline.NetworkConnectivityMonitor(appContext)
+    }
+
+    val inbuiltSmartNoteProvider: com.example.data.notes.InbuiltSmartNoteProvider by lazy {
+        com.example.data.notes.InbuiltSmartNoteProvider(appContext)
+    }
+
+    val offlinePackRepository: com.example.data.offline.OfflinePackRepository by lazy {
+        com.example.data.offline.OfflinePackRepository(
+            dao = database.medAsDao(),
+            learningDao = database.learningDao(),
+            inbuiltProvider = inbuiltSmartNoteProvider
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

@@ -170,6 +170,27 @@ service cloud.firestore {
 
     // --- NEW ADMIN & COLLEGE ENTITY VALIDATION BLUEPRINTS ---
 
+    function isValidCloudNeetPgMockAttempt(data) {
+      return data.modeTitle is string && data.modeTitle.size() >= 1 && data.modeTitle.size() <= 160 &&
+             data.subjectFilter is string && data.subjectFilter.size() >= 1 && data.subjectFilter.size() <= 80 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 250 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= data.totalQuestions &&
+             data.skippedCount is int && data.skippedCount >= 0 && data.skippedCount <= data.totalQuestions &&
+             data.maxMarks is int && data.maxMarks >= 1 && data.maxMarks <= 1000 &&
+             data.scoreMarks is int && data.scoreMarks >= -250 && data.scoreMarks <= data.maxMarks &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 300 &&
+             data.completedAtEpochMs is int && data.completedAtEpochMs >= 0;
+    }
+
+    function isValidCloudStudySessionLog(data) {
+      return data.moduleType is string && data.moduleType.size() >= 1 && data.moduleType.size() <= 64 &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 80 &&
+             data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600 &&
+             data.loggedDateEpochDay is int && data.loggedDateEpochDay >= 0 &&
+             data.clientCreatedAtMs is int && data.clientCreatedAtMs >= 0;
+    }
+
     function isValidAdminRole(data, uid) {
       return data.uid is string && data.uid == uid && isValidId(data.uid) &&
              data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
@@ -555,6 +576,66 @@ service cloud.firestore {
                          ]);
 
         allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /neetPgMocks/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll([
+                           'modeTitle', 'subjectFilter', 'totalQuestions', 'correctCount',
+                           'wrongCount', 'skippedCount', 'scoreMarks', 'maxMarks',
+                           'durationMinutes', 'completedAtEpochMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'modeTitle', 'subjectFilter', 'totalQuestions', 'correctCount',
+                           'wrongCount', 'skippedCount', 'scoreMarks', 'maxMarks',
+                           'durationMinutes', 'completedAtEpochMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudNeetPgMockAttempt(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         isValidCloudNeetPgMockAttempt(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().completedAtEpochMs == existing().completedAtEpochMs &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'modeTitle', 'subjectFilter', 'scoreMarks', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /studyLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'moduleType', 'subjectName', 'durationMinutes',
+                           'loggedDateEpochDay', 'clientCreatedAtMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'moduleType', 'subjectName', 'durationMinutes',
+                           'loggedDateEpochDay', 'clientCreatedAtMs', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudStudySessionLog(incoming()) &&
+                         isValidCreateTimestamps(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidCloudStudySessionLog(incoming()) &&
+                         isValidUpdateTimestamps(incoming()) &&
+                         incoming().clientCreatedAtMs == existing().clientCreatedAtMs &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'durationMinutes', 'subjectName', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
       }
     }
 

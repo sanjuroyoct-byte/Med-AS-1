@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.data.firebase.onGoogleSignInClicked
+import com.example.ui.theme.LocalMedAsColors
 
 @Composable
 fun AuthScreen(
@@ -63,6 +64,7 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val extColors = LocalMedAsColors.current
     val credentialManager = remember(context) {
         runCatching { CredentialManager.create(context) }
             .onFailure { android.util.Log.e("AuthScreen", "CredentialManager.create failed", it) }
@@ -97,12 +99,12 @@ fun AuthScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(148.dp)
+                            .height(152.dp)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
-                                        MaterialTheme.colorScheme.primaryContainer,
-                                        MaterialTheme.colorScheme.secondaryContainer
+                                        extColors.heroCardContainer,
+                                        extColors.heroGradientStart
                                     )
                                 )
                             )
@@ -126,12 +128,12 @@ fun AuthScreen(
                                     text = "Med AS",
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    color = extColors.heroOnPrimary
                                 )
                                 Text(
-                                    text = "MBBS Theory & Exam Notes Cloud Sync",
+                                    text = "MBBS Theory, NEET-PG & Clinical Mastery",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    color = extColors.heroMutedInk
                                 )
                             }
                         }

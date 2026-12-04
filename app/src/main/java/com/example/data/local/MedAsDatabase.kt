@@ -29,13 +29,21 @@ import kotlinx.coroutines.launch
         FlashcardEntity::class,
         RevisionBookEntryEntity::class,
         PracticalVivaStationEntity::class,
-        TimedExamAttemptEntity::class
+        TimedExamAttemptEntity::class,
+        NeetPgQuestionAttemptEntity::class,
+        NeetPgMockAttemptEntity::class,
+        ClinicalCaseProgressEntity::class,
+        SpotterAttemptEntity::class,
+        PharmaMasteryEntity::class,
+        StudySessionLogEntity::class,
+        OfflineDownloadPackEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
     abstract fun medAsDao(): MedAsDao
+    abstract fun learningDao(): MedAsLearningDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -311,6 +319,129 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `neet_pg_question_attempts` (
+                        `question_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `topic_tag` TEXT NOT NULL DEFAULT '',
+                        `selected_option` INTEGER NOT NULL,
+                        `is_correct` INTEGER NOT NULL,
+                        `time_spent_sec` INTEGER NOT NULL DEFAULT 0,
+                        `attempted_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`question_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_neet_pg_question_attempts_subject_name` ON `neet_pg_question_attempts` (`subject_name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_neet_pg_question_attempts_attempted_at_epoch_ms` ON `neet_pg_question_attempts` (`attempted_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `neet_pg_mock_attempts` (
+                        `id` TEXT NOT NULL,
+                        `mode_title` TEXT NOT NULL,
+                        `subject_filter` TEXT NOT NULL,
+                        `total_questions` INTEGER NOT NULL,
+                        `correct_count` INTEGER NOT NULL,
+                        `wrong_count` INTEGER NOT NULL,
+                        `skipped_count` INTEGER NOT NULL,
+                        `score_marks` INTEGER NOT NULL,
+                        `max_marks` INTEGER NOT NULL,
+                        `duration_minutes` INTEGER NOT NULL,
+                        `completed_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_neet_pg_mock_attempts_completed_at_epoch_ms` ON `neet_pg_mock_attempts` (`completed_at_epoch_ms`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_neet_pg_mock_attempts_subject_filter` ON `neet_pg_mock_attempts` (`subject_filter`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `clinical_case_progress` (
+                        `case_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `current_step` INTEGER NOT NULL DEFAULT 0,
+                        `is_completed` INTEGER NOT NULL DEFAULT 0,
+                        `score_percent` INTEGER NOT NULL DEFAULT 0,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`case_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_clinical_case_progress_subject_name` ON `clinical_case_progress` (`subject_name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_clinical_case_progress_updated_at_epoch_ms` ON `clinical_case_progress` (`updated_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `spotter_attempts` (
+                        `spotter_id` TEXT NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `is_correct` INTEGER NOT NULL,
+                        `attempted_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`spotter_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_spotter_attempts_category` ON `spotter_attempts` (`category`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_spotter_attempts_attempted_at_epoch_ms` ON `spotter_attempts` (`attempted_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `pharma_mastery` (
+                        `drug_id` TEXT NOT NULL,
+                        `drug_class` TEXT NOT NULL,
+                        `is_mastered` INTEGER NOT NULL DEFAULT 0,
+                        `is_bookmarked` INTEGER NOT NULL DEFAULT 0,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`drug_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_pharma_mastery_drug_class` ON `pharma_mastery` (`drug_class`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `study_session_logs` (
+                        `id` TEXT NOT NULL,
+                        `module_type` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `duration_minutes` INTEGER NOT NULL,
+                        `logged_date_epoch_day` INTEGER NOT NULL,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_session_logs_logged_date_epoch_day` ON `study_session_logs` (`logged_date_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_session_logs_module_type` ON `study_session_logs` (`module_type`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `offline_download_packs` (
+                        `pack_id` TEXT NOT NULL,
+                        `pack_type` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `item_count` INTEGER NOT NULL,
+                        `cached_bytes_estimate` INTEGER NOT NULL,
+                        `downloaded_at_epoch_ms` INTEGER NOT NULL,
+                        `is_downloaded` INTEGER NOT NULL DEFAULT 1,
+                        PRIMARY KEY(`pack_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_offline_download_packs_subject_id` ON `offline_download_packs` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_offline_download_packs_pack_type` ON `offline_download_packs` (`pack_type`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -327,7 +458,14 @@ abstract class MedAsDatabase : RoomDatabase() {
                 MedAsDatabase::class.java,
                 "med_as_database.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                    MIGRATION_6_7
+                )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

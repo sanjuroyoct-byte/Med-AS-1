@@ -64,3 +64,22 @@ data class WrittenAnswerResultRoute(
 
 @Serializable
 data object MedSignAdminRoute
+
+@Serializable
+data object AnalyticsRoute
+
+@Serializable
+data object NeetPgRoute
+
+@Serializable
+data object ClinicalCasesRoute
+
+@Serializable
+data object MedicalSpottersRoute
+
+@Serializable
+data object PharmacologyRoute
+
+@Serializable
+data object OfflineDownloadsRoute
+

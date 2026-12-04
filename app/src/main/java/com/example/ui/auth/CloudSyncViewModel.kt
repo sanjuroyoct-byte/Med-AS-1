@@ -9,6 +9,8 @@ import com.example.data.firebase.CloudSyncSummary
 import com.example.data.firebase.CloudUserProfile
 import com.example.data.firebase.signOutGoogleAccount
 import com.example.data.local.MedAsDao
+import com.example.data.local.MedAsLearningDao
+import com.example.data.offline.NetworkConnectivityMonitor
 import com.example.data.preferences.StudentPreferencesDataStore
 import com.example.data.repository.SyllabusRepository
 import com.example.domain.model.UiState
@@ -20,6 +22,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,9 +32,13 @@ class CloudSyncViewModel(
     private val cloudRepository: CloudSyncRepository,
     private val syllabusRepository: SyllabusRepository,
     private val dao: MedAsDao,
+    private val learningDao: MedAsLearningDao? = null,
     private val prefsStore: StudentPreferencesDataStore,
-    private val currentUserId: String
+    private val currentUserId: String,
+    private val networkMonitor: NetworkConnectivityMonitor? = null
 ) : ViewModel() {
+
+    val isOnline: StateFlow<Boolean> = networkMonitor?.isOnline ?: MutableStateFlow(true)
 
     val cloudProfileState: StateFlow<UiState<CloudUserProfile?>> =
         cloudRepository.observeUserProfile(currentUserId)
@@ -56,11 +64,32 @@ class CloudSyncViewModel(
     private var activeSyncJob: Job? = null
 
     init {
-        syncNow(preferCloudProfileIfPresent = false)
+        if (isOnline.value) {
+            syncNow(preferCloudProfileIfPresent = false)
+        }
+        networkMonitor?.let { monitor ->
+            viewModelScope.launch {
+                monitor.isOnline
+                    .drop(1)
+                    .collect { connected ->
+                        if (connected) {
+                            Log.d(TAG, "Connectivity restored; auto-syncing offline study progress.")
+                            syncNow(preferCloudProfileIfPresent = false)
+                        }
+                    }
+            }
+        }
     }
 
     fun syncNow(preferCloudProfileIfPresent: Boolean = false) {
         if (activeSyncJob?.isActive == true) return
+        if (networkMonitor != null && !networkMonitor.refreshNow()) {
+            _syncSummary.value = _syncSummary.value.copy(
+                isSyncing = false,
+                statusMessage = "Offline mode active. Study progress will sync automatically when online."
+            )
+            return
+        }
         val handler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
             Log.e(TAG, "Uncaught exception during cloud sync", throwable)
             _syncSummary.value = _syncSummary.value.copy(
@@ -78,6 +107,7 @@ class CloudSyncViewModel(
                 userId = currentUserId,
                 syllabusRepository = syllabusRepository,
                 dao = dao,
+                learningDao = learningDao,
                 prefsStore = prefsStore,
                 preferCloudProfileIfPresent = preferCloudProfileIfPresent
             )
