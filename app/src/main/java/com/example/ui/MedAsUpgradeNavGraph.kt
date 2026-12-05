@@ -229,7 +229,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
                 aiEvaluator = container.strictTheoryAiEvaluator,
-                postTestRepo = container.postTestReviewRepository
+                postTestRepo = container.postTestReviewRepository,
+                parentRepo = container.parentMonitoringRepository
             )
         )
         AcademicAdminDashboardScreen(
@@ -261,7 +262,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
                 aiEvaluator = container.strictTheoryAiEvaluator,
-                postTestRepo = container.postTestReviewRepository
+                postTestRepo = container.postTestReviewRepository,
+                parentRepo = container.parentMonitoringRepository
             )
         )
         AdminEvaluationReviewScreen(
@@ -287,7 +289,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
                 isContactVerified = isContactVerified,
                 authProvider = provider,
                 repository = container.parentMonitoringRepository,
-                reviewRepository = container.parentDailyReviewRepository
+                reviewRepository = container.parentDailyReviewRepository,
+                academicRepository = container.academicManagementRepository
             )
         )
         ParentPortalScreen(

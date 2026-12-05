@@ -40,13 +40,17 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
@@ -120,6 +124,14 @@ class AcademicManagementRepository(
     private val postTestReviewDao: PostTestReviewDao? = null
 ) {
     private val appContext: Context? = context?.applicationContext
+
+    /**
+     * Optional hook wired by AppContainer to notify ParentDailyReviewRepository when a student
+     * completes daily topics or submits a daily theory test so linked parents on other phones
+     * immediately see completion status without exposing unpublished marks/answers.
+     */
+    @Volatile
+    var onDailyProgressUpdated: (suspend (studentUid: String, studentName: String, epochDay: Long, topicsDone: Boolean, testSubmitted: Boolean) -> Unit)? = null
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -359,6 +371,32 @@ class AcademicManagementRepository(
             reason = effectiveReason
         )
         pushScheduleTopicToCloud(updated)
+        if (!isAdmin) {
+            val dayTopics = dao.getScheduleTopicsForDaySync(updated.scheduledDateEpochDay).map { it.toDomain() }
+            val mandatoryTopics = dayTopics.filter { it.isMandatory }
+            val allMandatoryDone = mandatoryTopics.isNotEmpty() &&
+                mandatoryTopics.all { it.status == ScheduleTopicStatus.COMPLETED }
+            val testForDay = dao.getDailyTestForDaySync(updated.scheduledDateEpochDay)?.toDomain()
+            val dailyTestSubmitted = if (testForDay != null) {
+                dao.getSubmissionsForAssessmentAndStudentSync(testForDay.id, actorUid).any {
+                    it.status != SubmissionWorkflowStatus.IN_PROGRESS.name
+                }
+            } else {
+                false
+            }
+            val resolvedStudentName = runCatching {
+                Firebase.auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
+            }.getOrNull().orEmpty()
+            runCatching {
+                onDailyProgressUpdated?.invoke(
+                    actorUid,
+                    resolvedStudentName,
+                    updated.scheduledDateEpochDay,
+                    allMandatoryDone,
+                    dailyTestSubmitted
+                )
+            }
+        }
         Result.success(updated)
     }
 
@@ -1066,6 +1104,22 @@ class AcademicManagementRepository(
         )
         pushSubmissionToCloud(locked)
 
+        if (locked.assessmentKind == AssessmentKind.DAILY_THEORY_TEST) {
+            val dayTopics = dao.getScheduleTopicsForDaySync(locked.scheduledDateEpochDay)
+                .filter { it.assignedStudentUid == "ALL" || it.assignedStudentUid == locked.studentUid }
+            val mandatory = dayTopics.filter { it.isMandatory }
+            val allMandatoryDone = mandatory.isNotEmpty() && mandatory.all { it.status == ScheduleTopicStatus.COMPLETED.name }
+            runCatching {
+                onDailyProgressUpdated?.invoke(
+                    locked.studentUid,
+                    locked.studentName,
+                    locked.scheduledDateEpochDay,
+                    allMandatoryDone,
+                    true
+                )
+            }
+        }
+
         // Step 2: Run Strict AI Theory Evaluation Engine (Provisional only — requires Admin review!)
         val questions = getQuestionsForSubmission(locked)
         val underEval = locked.copy(status = SubmissionWorkflowStatus.UNDER_EVALUATION)
@@ -1719,6 +1773,224 @@ class AcademicManagementRepository(
         } catch (e: Exception) {
             Log.w(TAG, "Academic cloud sync skipped or partial: ${e.message}")
             Result.failure(e)
+        }
+    }
+
+    /**
+     * Strictly read-only sync for an actively linked Parent/Guardian phone.
+     * Pulls assigned schedules, daily tests, formal exams, and ONLY Admin-approved PUBLISHED submissions
+     * matching Firestore Security Rules (zero access to unpublished AI marks or drafts).
+     */
+    suspend fun syncLinkedStudentAcademicDataForParent(
+        linkedStudentUids: List<String>
+    ): Result<Int> = withContext(Dispatchers.IO) {
+        val firestore = db ?: return@withContext Result.success(0)
+        val cleanStudentUids = linkedStudentUids.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        if (cleanStudentUids.isEmpty()) return@withContext Result.success(0)
+        var syncedCount = 0
+
+        try {
+            // 1. Pull Daily Academic Schedules (ALL + each linked child)
+            val allScheduleDocs = runCatching {
+                firestore.collection("academicSchedules")
+                    .whereEqualTo("assignedStudentUid", "ALL").get().await().documents
+            }.getOrDefault(emptyList())
+            val childScheduleDocs = cleanStudentUids.flatMap { childUid ->
+                runCatching {
+                    firestore.collection("academicSchedules")
+                        .whereEqualTo("assignedStudentUid", childUid).get().await().documents
+                }.getOrDefault(emptyList())
+            }
+            (allScheduleDocs + childScheduleDocs).distinctBy { it.id }
+                .mapNotNull { doc -> parseScheduleTopicFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    val local = dao.getScheduleTopicByIdSync(remote.id)
+                    if (local == null || remote.lastModifiedAtEpochMs >= local.lastModifiedAtEpochMs) {
+                        dao.upsertScheduleTopic(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+                }
+
+            // 2. Pull Daily Theory Tests
+            val testDocs = runCatching {
+                firestore.collection("dailyTheoryTests").get().await().documents
+            }.getOrDefault(emptyList())
+            testDocs.mapNotNull { doc -> parseDailyTestFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    dao.upsertDailyTest(remote.copy(synced = true).toEntity())
+                    syncedCount++
+                }
+
+            // 3. Pull Formal Examinations (scheduled/published/reopened/cancelled)
+            val examDocs = runCatching {
+                firestore.collection("formalExaminations")
+                    .whereIn("lifecycleState", listOf("SCHEDULED", "PUBLISHED", "REOPENED", "CANCELLED"))
+                    .get().await().documents
+            }.getOrDefault(emptyList())
+            examDocs.mapNotNull { doc -> parseFormalExamFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    val local = dao.getFormalExamByIdSync(remote.id)
+                    if (local == null || remote.updatedAtEpochMs >= local.updatedAtEpochMs) {
+                        dao.upsertFormalExam(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+                }
+
+            // 4. Pull ONLY Admin-approved PUBLISHED Assessment Submissions for each linked child
+            cleanStudentUids.forEach { childUid ->
+                val subDocs = runCatching {
+                    firestore.collection("assessmentSubmissions")
+                        .whereEqualTo("studentUid", childUid)
+                        .whereEqualTo("isPublishedToStudent", true)
+                        .whereEqualTo("status", SubmissionWorkflowStatus.PUBLISHED.name)
+                        .get().await().documents
+                }.getOrDefault(emptyList())
+                subDocs.mapNotNull { doc -> parseSubmissionFromDoc(doc.id, doc.data) }
+                    .forEach { remote ->
+                        dao.upsertSubmission(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+            }
+
+            Result.success(syncedCount)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Parent academic sync partial: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Real-time Firestore listener so Admin schedules, Student submissions, and Admin-published marks
+     * appear live across Admin, Student, and Parent phones without manual reloads.
+     */
+    fun observeCloudAcademicRealtime(
+        isAdmin: Boolean,
+        linkedStudentUidsForParent: List<String> = emptyList()
+    ): Flow<Unit> = callbackFlow {
+        val firestore = db
+        val uid = auth?.currentUser?.uid
+        if (firestore == null || uid.isNullOrBlank()) {
+            trySend(Unit)
+            close()
+            return@callbackFlow
+        }
+
+        val registrations = mutableListOf<ListenerRegistration>()
+        val isParentMode = !isAdmin && linkedStudentUidsForParent.isNotEmpty()
+
+        fun upsertSchedules(docs: List<com.google.firebase.firestore.DocumentSnapshot>) {
+            val parsed = docs.mapNotNull { doc -> parseScheduleTopicFromDoc(doc.id, doc.data) }
+            if (parsed.isNotEmpty()) {
+                launch(Dispatchers.IO) {
+                    parsed.forEach { remote ->
+                        runCatching {
+                            val local = dao.getScheduleTopicByIdSync(remote.id)
+                            if (local == null || remote.lastModifiedAtEpochMs >= local.lastModifiedAtEpochMs) {
+                                dao.upsertScheduleTopic(remote.copy(synced = true).toEntity())
+                            }
+                        }
+                    }
+                    trySend(Unit)
+                }
+            }
+        }
+
+        fun upsertSubmissions(docs: List<com.google.firebase.firestore.DocumentSnapshot>) {
+            val parsed = docs.mapNotNull { doc -> parseSubmissionFromDoc(doc.id, doc.data) }
+            if (parsed.isNotEmpty()) {
+                launch(Dispatchers.IO) {
+                    parsed.forEach { remote ->
+                        runCatching {
+                            val local = dao.getSubmissionByIdSync(remote.id)
+                            if (local == null || remote.isPublishedToStudent || remote.status.ordinal >= SubmissionWorkflowStatus.fromRaw(local.status).ordinal) {
+                                dao.upsertSubmission(remote.copy(synced = true).toEntity())
+                            }
+                        }
+                    }
+                    trySend(Unit)
+                }
+            }
+        }
+
+        if (isAdmin) {
+            registrations += firestore.collection("academicSchedules").addSnapshotListener { snap, err ->
+                if (err != null) Log.w(TAG, "Realtime academicSchedules(admin): ${err.message}")
+                snap?.documents?.let(::upsertSchedules)
+            }
+            registrations += firestore.collection("assessmentSubmissions").addSnapshotListener { snap, err ->
+                if (err != null) Log.w(TAG, "Realtime assessmentSubmissions(admin): ${err.message}")
+                snap?.documents?.let(::upsertSubmissions)
+            }
+            registrations += firestore.collection("formalExaminations").addSnapshotListener { snap, err ->
+                if (err != null) Log.w(TAG, "Realtime formalExaminations(admin): ${err.message}")
+                val list = snap?.documents?.mapNotNull { parseFormalExamFromDoc(it.id, it.data) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        list.forEach { remote -> runCatching { dao.upsertFormalExam(remote.copy(synced = true).toEntity()) } }
+                        trySend(Unit)
+                    }
+                }
+            }
+        } else if (isParentMode) {
+            registrations += firestore.collection("academicSchedules")
+                .whereEqualTo("assignedStudentUid", "ALL")
+                .addSnapshotListener { snap, err ->
+                    if (err != null) Log.w(TAG, "Realtime academicSchedules(parent ALL): ${err.message}")
+                    snap?.documents?.let(::upsertSchedules)
+                }
+            linkedStudentUidsForParent.distinct().take(10).forEach { childUid ->
+                registrations += firestore.collection("academicSchedules")
+                    .whereEqualTo("assignedStudentUid", childUid)
+                    .addSnapshotListener { snap, err ->
+                        if (err != null) Log.w(TAG, "Realtime academicSchedules(parent child): ${err.message}")
+                        snap?.documents?.let(::upsertSchedules)
+                    }
+                registrations += firestore.collection("assessmentSubmissions")
+                    .whereEqualTo("studentUid", childUid)
+                    .whereEqualTo("isPublishedToStudent", true)
+                    .whereEqualTo("status", SubmissionWorkflowStatus.PUBLISHED.name)
+                    .addSnapshotListener { snap, err ->
+                        if (err != null) Log.w(TAG, "Realtime assessmentSubmissions(parent): ${err.message}")
+                        snap?.documents?.let(::upsertSubmissions)
+                    }
+            }
+        } else {
+            // Student mode
+            registrations += firestore.collection("academicSchedules")
+                .whereEqualTo("assignedStudentUid", "ALL")
+                .addSnapshotListener { snap, err ->
+                    if (err != null) Log.w(TAG, "Realtime academicSchedules(student ALL): ${err.message}")
+                    snap?.documents?.let(::upsertSchedules)
+                }
+            registrations += firestore.collection("academicSchedules")
+                .whereEqualTo("assignedStudentUid", uid)
+                .addSnapshotListener { snap, err ->
+                    if (err != null) Log.w(TAG, "Realtime academicSchedules(student): ${err.message}")
+                    snap?.documents?.let(::upsertSchedules)
+                }
+            registrations += firestore.collection("assessmentSubmissions")
+                .whereEqualTo("studentUid", uid)
+                .addSnapshotListener { snap, err ->
+                    if (err != null) Log.w(TAG, "Realtime assessmentSubmissions(student): ${err.message}")
+                    snap?.documents?.let(::upsertSubmissions)
+                }
+            registrations += firestore.collection("dailyTheoryTests")
+                .addSnapshotListener { snap, err ->
+                    if (err != null) Log.w(TAG, "Realtime dailyTheoryTests(student): ${err.message}")
+                    val list = snap?.documents?.mapNotNull { parseDailyTestFromDoc(it.id, it.data) }.orEmpty()
+                    if (list.isNotEmpty()) {
+                        launch(Dispatchers.IO) {
+                            list.forEach { remote -> runCatching { dao.upsertDailyTest(remote.copy(synced = true).toEntity()) } }
+                            trySend(Unit)
+                        }
+                    }
+                }
+        }
+
+        awaitClose {
+            registrations.forEach { reg -> runCatching { reg.remove() } }
         }
     }
 

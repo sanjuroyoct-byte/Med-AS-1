@@ -52,14 +52,19 @@ import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.StudentProfile
 import com.example.domain.model.StudentSharedDataCategory
 import com.example.domain.model.SubmissionWorkflowStatus
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
@@ -205,6 +210,11 @@ class ParentMonitoringRepository(
     fun observeActiveStudents(): Flow<List<StudentProfile>> =
         parentDao.observeActiveStudents().map { list -> list.map { it.toDomain() } }
 
+    fun observeStudentProfile(studentUid: String): Flow<StudentProfile?> =
+        parentDao.observeActiveStudents().map { list ->
+            list.firstOrNull { it.studentUid == studentUid }?.toDomain()
+        }
+
     fun observeParentProfile(parentUid: String): Flow<ParentProfile?> =
         parentDao.observeParentProfile(parentUid).map { it?.toDomain() }
 
@@ -302,7 +312,7 @@ class ParentMonitoringRepository(
     }
 
     /**
-     * Parent redeems a single-use cryptographic invitation code.
+     * Parent redeems a single-use cryptographic invitation code (works locally AND across devices via Firestore).
      * NEVER auto-approves; creates a PENDING link request requiring Admin verification.
      */
     suspend fun redeemInvitationCode(
@@ -323,8 +333,30 @@ class ParentMonitoringRepository(
                 throw IllegalArgumentException("Invalid invitation code format. Expected MEDP-XXXX-XXXX-XXXX.")
             }
             val hash = sha256Hex(normalized)
-            val invitation = parentDao.getInvitationByCodeHashSync(hash)
-                ?: throw IllegalArgumentException("Invitation code not recognized or already invalid.")
+            val db = firestoreOrNull()
+
+            // Look up locally first; if not present on this device (standard cross-device flow),
+            // fetch from the non-enumerable Firestore lookup collection parent_invitation_codes/{codeHash}.
+            var invitation = parentDao.getInvitationByCodeHashSync(hash)
+            var fetchedFromCloud = false
+            if (db != null) {
+                val remoteSnap = runCatching {
+                    db.collection("parent_invitation_codes").document(hash).get().await()
+                }.getOrNull()
+                if (remoteSnap != null && remoteSnap.exists()) {
+                    val parsed = parseInvitationDoc(remoteSnap)
+                    if (parsed != null) {
+                        invitation = parsed
+                        parentDao.upsertInvitation(parsed)
+                        fetchedFromCloud = true
+                    }
+                }
+            }
+            if (invitation == null) {
+                throw IllegalArgumentException(
+                    "Invitation code not recognized or already invalid. Verify the code with your institution's Administrator."
+                )
+            }
 
             val now = System.currentTimeMillis()
             val currentStatus = ParentInvitationStatus.fromCode(invitation.status)
@@ -339,7 +371,7 @@ class ParentMonitoringRepository(
                 throw IllegalStateException("This invitation code has expired. Request a new code from the administrator.")
             }
 
-            // Prevent duplicate active link or duplicate pending request
+            // Prevent duplicate active link or duplicate pending request (local + cloud)
             val existingLink = parentDao.getLinkForPairSync(parentUid, invitation.studentUid)
             if (existingLink != null && ParentStudentLinkStatus.fromCode(existingLink.status) == ParentStudentLinkStatus.ACTIVE) {
                 throw IllegalStateException("Your guardian account is already actively linked to ${invitation.studentName}.")
@@ -349,15 +381,39 @@ class ParentMonitoringRepository(
                 throw IllegalStateException("A verification request for ${invitation.studentName} is already pending administrator approval.")
             }
 
-            // Consume single-use invitation immediately to prevent replay attacks
+            if (db != null) {
+                val remoteLink = runCatching {
+                    db.collection("parent_student_links").document("${parentUid}_${invitation.studentUid}").get().await()
+                }.getOrNull()
+                if (remoteLink != null && remoteLink.exists() && remoteLink.getString("status") == ParentStudentLinkStatus.ACTIVE.name) {
+                    throw IllegalStateException("Your guardian account is already actively linked to ${invitation.studentName}.")
+                }
+            }
+
+            // Step 1: Consume single-use invitation immediately (atomically in Firestore when online)
             val redeemedInvitation = invitation.copy(
                 status = ParentInvitationStatus.REDEEMED.name,
                 redeemedByParentUid = parentUid,
                 redeemedAtEpochMs = now,
                 synced = false
             )
-            parentDao.upsertInvitation(redeemedInvitation)
 
+            var cloudRedeemSucceeded = false
+            if (db != null && fetchedFromCloud) {
+                // Must succeed in Firestore BEFORE creating parent_link_requests so Firestore Rules verify redemption
+                db.collection("parent_invitation_codes").document(hash).update(
+                    mapOf(
+                        "status" to ParentInvitationStatus.REDEEMED.name,
+                        "redeemedByParentUid" to parentUid,
+                        "redeemedAtEpochMs" to now,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+                cloudRedeemSucceeded = true
+            }
+            parentDao.upsertInvitation(redeemedInvitation.copy(synced = cloudRedeemSucceeded))
+
+            // Step 2: Create PENDING link request (Admin must approve)
             val requestId = "req_${UUID.randomUUID().toString().replace("-", "").take(16)}"
             val requestEntity = ParentLinkRequestEntity(
                 requestId = requestId,
@@ -376,6 +432,14 @@ class ParentMonitoringRepository(
                 synced = false
             )
             parentDao.upsertLinkRequest(requestEntity)
+
+            if (db != null) {
+                pushLinkRequestToCloud(
+                    entity = requestEntity,
+                    isNew = true,
+                    invitationCodeHash = hash
+                )
+            }
 
             logAudit(
                 action = "LINK_REQUEST_SUBMITTED",
@@ -459,7 +523,26 @@ class ParentMonitoringRepository(
             parentDao.upsertLink(linkEntity)
             val activeCount = parentDao.countActiveLinksForParentSync(request.parentUid)
             parentDao.updateParentActiveLinkCount(request.parentUid, activeCount, now)
+            // Keep parent_invitations record in sync as REDEEMED on admin side too
+            parentDao.getInvitationByIdSync(request.invitationId)?.let { inv ->
+                if (ParentInvitationStatus.fromCode(inv.status) == ParentInvitationStatus.ACTIVE) {
+                    val syncedInv = inv.copy(
+                        status = ParentInvitationStatus.REDEEMED.name,
+                        redeemedByParentUid = request.parentUid,
+                        redeemedAtEpochMs = request.requestedAtEpochMs,
+                        synced = false
+                    )
+                    parentDao.upsertInvitation(syncedInv)
+                    pushInvitationToCloud(syncedInv, isNew = false)
+                }
+            }
             pushLinkToCloud(linkEntity, isNew = true)
+            syncParentActiveLinkCountToCloud(
+                parentUid = request.parentUid,
+                parentName = request.parentName,
+                parentContact = request.parentVerifiedContact,
+                activeCount = activeCount
+            )
 
             logAudit(
                 action = "LINK_APPROVED",
@@ -503,6 +586,12 @@ class ParentMonitoringRepository(
             val activeCount = parentDao.countActiveLinksForParentSync(existing.parentUid)
             parentDao.updateParentActiveLinkCount(existing.parentUid, activeCount, now)
             pushLinkToCloud(updated, isNew = false)
+            syncParentActiveLinkCountToCloud(
+                parentUid = existing.parentUid,
+                parentName = existing.parentName,
+                parentContact = existing.parentVerifiedContact,
+                activeCount = activeCount
+            )
 
             logAudit(
                 action = "LINK_REVOKED",
@@ -1289,6 +1378,142 @@ class ParentMonitoringRepository(
     // CLOUD FIRESTORE SYNC (REAL DATABASE)
     // =========================================================================
 
+    /**
+     * Live real-time Firestore listeners so:
+     * - Admin phone immediately sees newly signed-in students, incoming parent link requests, active links & messages.
+     * - Parent phone immediately sees Admin approvals, revocations & Admin replies.
+     * - Student phone immediately sees linked guardians & profile updates.
+     */
+    fun observeCloudLinkingRealtime(
+        actorUid: String,
+        isAdmin: Boolean
+    ): Flow<Unit> = callbackFlow {
+        val db = firestoreOrNull()
+        if (db == null || actorUid.isBlank()) {
+            trySend(Unit)
+            close()
+            return@callbackFlow
+        }
+
+        val registrations = mutableListOf<ListenerRegistration>()
+
+        fun handleSnapshotError(collection: String, error: Throwable?) {
+            if (error != null) {
+                Log.w(TAG, "Realtime listener on $collection paused: ${error.message}")
+            }
+        }
+
+        if (isAdmin) {
+            registrations += db.collection("student_profiles").addSnapshotListener { snap, err ->
+                handleSnapshotError("student_profiles", err)
+                val list = snap?.documents?.mapNotNull { parseStudentDoc(it) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        runCatching { parentDao.upsertStudentProfiles(list) }
+                        trySend(Unit)
+                    }
+                }
+            }
+            registrations += db.collection("parent_invitations").addSnapshotListener { snap, err ->
+                handleSnapshotError("parent_invitations", err)
+                val list = snap?.documents?.mapNotNull { parseInvitationDoc(it) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        runCatching { parentDao.upsertInvitations(list) }
+                        trySend(Unit)
+                    }
+                }
+            }
+            registrations += db.collection("parent_link_requests").addSnapshotListener { snap, err ->
+                handleSnapshotError("parent_link_requests", err)
+                val list = snap?.documents?.mapNotNull { parseLinkRequestDoc(it) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        runCatching { parentDao.upsertLinkRequests(list) }
+                        trySend(Unit)
+                    }
+                }
+            }
+            registrations += db.collection("parent_student_links").addSnapshotListener { snap, err ->
+                handleSnapshotError("parent_student_links", err)
+                val list = snap?.documents?.mapNotNull { parseLinkDoc(it) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        runCatching { parentDao.upsertLinks(list) }
+                        trySend(Unit)
+                    }
+                }
+            }
+            registrations += db.collection("parent_admin_messages").addSnapshotListener { snap, err ->
+                handleSnapshotError("parent_admin_messages", err)
+                val list = snap?.documents?.mapNotNull { parseMessageDoc(it) }.orEmpty()
+                if (list.isNotEmpty()) {
+                    launch(Dispatchers.IO) {
+                        runCatching { parentDao.upsertMessages(list) }
+                        trySend(Unit)
+                    }
+                }
+            }
+        } else {
+            // Parent's own link requests
+            registrations += db.collection("parent_link_requests")
+                .whereEqualTo("parentUid", actorUid)
+                .addSnapshotListener { snap, err ->
+                    handleSnapshotError("parent_link_requests(parent)", err)
+                    val list = snap?.documents?.mapNotNull { parseLinkRequestDoc(it) }.orEmpty()
+                    if (list.isNotEmpty()) {
+                        launch(Dispatchers.IO) {
+                            runCatching { parentDao.upsertLinkRequests(list) }
+                            trySend(Unit)
+                        }
+                    }
+                }
+            // Links where actor is Parent
+            registrations += db.collection("parent_student_links")
+                .whereEqualTo("parentUid", actorUid)
+                .addSnapshotListener { snap, err ->
+                    handleSnapshotError("parent_student_links(parent)", err)
+                    val list = snap?.documents?.mapNotNull { parseLinkDoc(it) }.orEmpty()
+                    if (list.isNotEmpty()) {
+                        launch(Dispatchers.IO) {
+                            runCatching { parentDao.upsertLinks(list) }
+                            trySend(Unit)
+                        }
+                    }
+                }
+            // Links where actor is Student
+            registrations += db.collection("parent_student_links")
+                .whereEqualTo("studentUid", actorUid)
+                .addSnapshotListener { snap, err ->
+                    handleSnapshotError("parent_student_links(student)", err)
+                    val list = snap?.documents?.mapNotNull { parseLinkDoc(it) }.orEmpty()
+                    if (list.isNotEmpty()) {
+                        launch(Dispatchers.IO) {
+                            runCatching { parentDao.upsertLinks(list) }
+                            trySend(Unit)
+                        }
+                    }
+                }
+            // Parent-Admin messages
+            registrations += db.collection("parent_admin_messages")
+                .whereEqualTo("parentUid", actorUid)
+                .addSnapshotListener { snap, err ->
+                    handleSnapshotError("parent_admin_messages(parent)", err)
+                    val list = snap?.documents?.mapNotNull { parseMessageDoc(it) }.orEmpty()
+                    if (list.isNotEmpty()) {
+                        launch(Dispatchers.IO) {
+                            runCatching { parentDao.upsertMessages(list) }
+                            trySend(Unit)
+                        }
+                    }
+                }
+        }
+
+        awaitClose {
+            registrations.forEach { reg -> runCatching { reg.remove() } }
+        }
+    }
+
     suspend fun syncParentDataFromCloud(
         actorUid: String,
         isAdmin: Boolean
@@ -1304,11 +1529,11 @@ class ParentMonitoringRepository(
                     syncCollectionMessages(db, filterParentUid = null)
                 } else {
                     // Sync parent's own link requests, active links, notification prefs & messages
-                    syncCollectionLinkRequests(db, filterParentUid = actorUid)
-                    syncCollectionLinks(db, filterParentUid = actorUid, filterStudentUid = null)
-                    syncCollectionLinks(db, filterParentUid = null, filterStudentUid = actorUid)
-                    syncCollectionMessages(db, filterParentUid = actorUid)
-                    syncParentNotificationPrefsFromCloud(db, actorUid)
+                    runCatching { syncCollectionLinkRequests(db, filterParentUid = actorUid) }
+                    runCatching { syncCollectionLinks(db, filterParentUid = actorUid, filterStudentUid = null) }
+                    runCatching { syncCollectionLinks(db, filterParentUid = null, filterStudentUid = actorUid) }
+                    runCatching { syncCollectionMessages(db, filterParentUid = actorUid) }
+                    runCatching { syncParentNotificationPrefsFromCloud(db, actorUid) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -1318,53 +1543,131 @@ class ParentMonitoringRepository(
         }
     }
 
+    private fun parseStudentDoc(doc: DocumentSnapshot): StudentProfileEntity? {
+        val uid = doc.getString("studentUid") ?: doc.id
+        if (uid.isBlank()) return null
+        return StudentProfileEntity(
+            studentUid = uid,
+            studentCode = doc.getString("studentCode") ?: generateStudentCode(uid),
+            fullName = doc.getString("fullName") ?: "MBBS Student",
+            email = doc.getString("email") ?: "",
+            collegeName = doc.getString("collegeName") ?: "",
+            academicYearLabel = doc.getString("academicYear") ?: "MBBS",
+            batchLabel = "",
+            isActive = doc.getBoolean("active") ?: true,
+            createdAtEpochMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: System.currentTimeMillis(),
+            updatedAtEpochMs = doc.getTimestamp("updatedAt")?.toDate()?.time ?: System.currentTimeMillis(),
+            synced = true
+        )
+    }
+
+    private fun parseInvitationDoc(doc: DocumentSnapshot): ParentInvitationEntity? {
+        val id = doc.getString("invitationId") ?: doc.id
+        val studentUid = doc.getString("studentUid") ?: return null
+        val codeHash = doc.getString("codeHash") ?: return null
+        return ParentInvitationEntity(
+            invitationId = id,
+            studentUid = studentUid,
+            studentCode = doc.getString("studentCode") ?: "",
+            studentName = doc.getString("studentName") ?: "",
+            codeHash = codeHash,
+            codeHint = doc.getString("codeHint") ?: "MEDP-••••",
+            status = doc.getString("status") ?: ParentInvitationStatus.ACTIVE.name,
+            singleUse = true,
+            createdByAdminUid = doc.getString("createdByAdminUid") ?: "",
+            createdAtEpochMs = doc.getLong("createdAtEpochMs") ?: System.currentTimeMillis(),
+            expiresAtEpochMs = doc.getLong("expiresAtEpochMs") ?: System.currentTimeMillis(),
+            redeemedByParentUid = doc.getString("redeemedByParentUid"),
+            redeemedAtEpochMs = doc.getLong("redeemedAtEpochMs"),
+            revokedByAdminUid = doc.getString("revokedByAdminUid"),
+            revokedAtEpochMs = doc.getLong("revokedAtEpochMs"),
+            revokeReason = doc.getString("revokeReason") ?: "",
+            synced = true
+        )
+    }
+
+    private fun parseLinkRequestDoc(doc: DocumentSnapshot): ParentLinkRequestEntity? {
+        val id = doc.getString("requestId") ?: doc.id
+        val parentUid = doc.getString("parentUid") ?: return null
+        val studentUid = doc.getString("studentUid") ?: return null
+        return ParentLinkRequestEntity(
+            requestId = id,
+            invitationId = doc.getString("invitationId") ?: "",
+            invitationCodeHint = doc.getString("invitationCodeHint") ?: "",
+            parentUid = parentUid,
+            parentName = doc.getString("parentName") ?: "Parent",
+            parentVerifiedContact = doc.getString("verifiedContact") ?: "",
+            parentAuthProvider = ParentAuthProvider.EMAIL.name,
+            studentUid = studentUid,
+            studentCode = doc.getString("studentCode") ?: "",
+            studentName = doc.getString("studentName") ?: "",
+            relationship = doc.getString("relationship") ?: ParentRelationship.GUARDIAN.name,
+            status = doc.getString("status") ?: ParentLinkRequestStatus.PENDING.name,
+            requestedAtEpochMs = doc.getLong("requestedAtEpochMs") ?: System.currentTimeMillis(),
+            reviewedAtEpochMs = doc.getLong("reviewedAtEpochMs"),
+            reviewedByAdminUid = doc.getString("reviewedByAdminUid"),
+            reviewNotes = doc.getString("reviewNotes") ?: "",
+            synced = true
+        )
+    }
+
+    private fun parseLinkDoc(doc: DocumentSnapshot): ParentStudentLinkEntity? {
+        val linkId = doc.getString("linkId") ?: doc.id
+        val parentUid = doc.getString("parentUid") ?: return null
+        val studentUid = doc.getString("studentUid") ?: return null
+        return ParentStudentLinkEntity(
+            linkId = linkId,
+            parentUid = parentUid,
+            parentName = doc.getString("parentName") ?: "Guardian",
+            parentVerifiedContact = doc.getString("parentContact") ?: "",
+            studentUid = studentUid,
+            studentCode = doc.getString("studentCode") ?: "",
+            studentName = doc.getString("studentName") ?: "Student",
+            relationship = doc.getString("relationship") ?: ParentRelationship.GUARDIAN.name,
+            status = doc.getString("status") ?: ParentStudentLinkStatus.ACTIVE.name,
+            approvedByAdminUid = doc.getString("approvedByAdminUid") ?: "",
+            approvedAtEpochMs = doc.getLong("approvedAtEpochMs") ?: System.currentTimeMillis(),
+            sourceInvitationId = doc.getString("sourceInvitationId") ?: "",
+            sourceRequestId = doc.getString("sourceRequestId") ?: "",
+            revokedByAdminUid = doc.getString("revokedByAdminUid"),
+            revokedAtEpochMs = doc.getLong("revokedAtEpochMs"),
+            revokeReason = doc.getString("revokeReason") ?: "",
+            synced = true
+        )
+    }
+
+    private fun parseMessageDoc(doc: DocumentSnapshot): ParentAdminMessageEntity? {
+        val msgId = doc.getString("messageId") ?: doc.id
+        val parentUid = doc.getString("parentUid") ?: return null
+        val studentUid = doc.getString("studentUid") ?: return null
+        return ParentAdminMessageEntity(
+            messageId = msgId,
+            threadId = doc.getString("threadId") ?: "${parentUid}_${studentUid}",
+            parentUid = parentUid,
+            parentName = doc.getString("parentName") ?: "Guardian",
+            studentUid = studentUid,
+            studentName = doc.getString("studentName") ?: "Student",
+            senderUid = doc.getString("senderUid") ?: "",
+            senderRole = doc.getString("senderRole") ?: MedAsUserRole.PARENT.name,
+            senderName = doc.getString("senderName") ?: "",
+            subject = doc.getString("subject") ?: "",
+            body = doc.getString("body") ?: "",
+            createdAtEpochMs = doc.getLong("createdAtEpochMs") ?: System.currentTimeMillis(),
+            isReadByAdmin = doc.getBoolean("isReadByAdmin") ?: false,
+            isReadByParent = doc.getBoolean("isReadByParent") ?: false,
+            synced = true
+        )
+    }
+
     private suspend fun syncCollectionStudents(db: FirebaseFirestore) {
         val snap = db.collection("student_profiles").get().await()
-        val list = snap.documents.mapNotNull { doc ->
-            val uid = doc.getString("studentUid") ?: doc.id
-            StudentProfileEntity(
-                studentUid = uid,
-                studentCode = doc.getString("studentCode") ?: generateStudentCode(uid),
-                fullName = doc.getString("fullName") ?: "MBBS Student",
-                email = doc.getString("email") ?: "",
-                collegeName = doc.getString("collegeName") ?: "",
-                academicYearLabel = doc.getString("academicYear") ?: "MBBS",
-                batchLabel = "",
-                isActive = doc.getBoolean("active") ?: true,
-                createdAtEpochMs = doc.getTimestamp("createdAt")?.toDate()?.time ?: System.currentTimeMillis(),
-                updatedAtEpochMs = doc.getTimestamp("updatedAt")?.toDate()?.time ?: System.currentTimeMillis(),
-                synced = true
-            )
-        }
+        val list = snap.documents.mapNotNull { parseStudentDoc(it) }
         if (list.isNotEmpty()) parentDao.upsertStudentProfiles(list)
     }
 
     private suspend fun syncCollectionInvitations(db: FirebaseFirestore) {
         val snap = db.collection("parent_invitations").get().await()
-        val list = snap.documents.mapNotNull { doc ->
-            val id = doc.getString("invitationId") ?: doc.id
-            val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-            val codeHash = doc.getString("codeHash") ?: return@mapNotNull null
-            ParentInvitationEntity(
-                invitationId = id,
-                studentUid = studentUid,
-                studentCode = doc.getString("studentCode") ?: "",
-                studentName = doc.getString("studentName") ?: "",
-                codeHash = codeHash,
-                codeHint = doc.getString("codeHint") ?: "MEDP-••••",
-                status = doc.getString("status") ?: ParentInvitationStatus.ACTIVE.name,
-                singleUse = true,
-                createdByAdminUid = doc.getString("createdByAdminUid") ?: "",
-                createdAtEpochMs = doc.getLong("createdAtEpochMs") ?: System.currentTimeMillis(),
-                expiresAtEpochMs = doc.getLong("expiresAtEpochMs") ?: System.currentTimeMillis(),
-                redeemedByParentUid = doc.getString("redeemedByParentUid"),
-                redeemedAtEpochMs = doc.getLong("redeemedAtEpochMs"),
-                revokedByAdminUid = doc.getString("revokedByAdminUid"),
-                revokedAtEpochMs = doc.getLong("revokedAtEpochMs"),
-                revokeReason = doc.getString("revokeReason") ?: "",
-                synced = true
-            )
-        }
+        val list = snap.documents.mapNotNull { parseInvitationDoc(it) }
         if (list.isNotEmpty()) parentDao.upsertInvitations(list)
     }
 
@@ -1375,30 +1678,7 @@ class ParentMonitoringRepository(
             db.collection("parent_link_requests")
         }
         val snap = query.get().await()
-        val list = snap.documents.mapNotNull { doc ->
-            val id = doc.getString("requestId") ?: doc.id
-            val parentUid = doc.getString("parentUid") ?: return@mapNotNull null
-            val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-            ParentLinkRequestEntity(
-                requestId = id,
-                invitationId = doc.getString("invitationId") ?: "",
-                invitationCodeHint = doc.getString("invitationCodeHint") ?: "",
-                parentUid = parentUid,
-                parentName = doc.getString("parentName") ?: "Parent",
-                parentVerifiedContact = doc.getString("verifiedContact") ?: "",
-                parentAuthProvider = ParentAuthProvider.EMAIL.name,
-                studentUid = studentUid,
-                studentCode = doc.getString("studentCode") ?: "",
-                studentName = doc.getString("studentName") ?: "",
-                relationship = doc.getString("relationship") ?: ParentRelationship.GUARDIAN.name,
-                status = doc.getString("status") ?: ParentLinkRequestStatus.PENDING.name,
-                requestedAtEpochMs = doc.getLong("requestedAtEpochMs") ?: System.currentTimeMillis(),
-                reviewedAtEpochMs = doc.getLong("reviewedAtEpochMs"),
-                reviewedByAdminUid = doc.getString("reviewedByAdminUid"),
-                reviewNotes = doc.getString("reviewNotes") ?: "",
-                synced = true
-            )
-        }
+        val list = snap.documents.mapNotNull { parseLinkRequestDoc(it) }
         if (list.isNotEmpty()) parentDao.upsertLinkRequests(list)
     }
 
@@ -1413,30 +1693,7 @@ class ParentMonitoringRepository(
             else -> db.collection("parent_student_links")
         }
         val snap = query.get().await()
-        val list = snap.documents.mapNotNull { doc ->
-            val linkId = doc.getString("linkId") ?: doc.id
-            val parentUid = doc.getString("parentUid") ?: return@mapNotNull null
-            val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-            ParentStudentLinkEntity(
-                linkId = linkId,
-                parentUid = parentUid,
-                parentName = doc.getString("parentName") ?: "Guardian",
-                parentVerifiedContact = doc.getString("parentContact") ?: "",
-                studentUid = studentUid,
-                studentCode = doc.getString("studentCode") ?: "",
-                studentName = doc.getString("studentName") ?: "Student",
-                relationship = doc.getString("relationship") ?: ParentRelationship.GUARDIAN.name,
-                status = doc.getString("status") ?: ParentStudentLinkStatus.ACTIVE.name,
-                approvedByAdminUid = doc.getString("approvedByAdminUid") ?: "",
-                approvedAtEpochMs = doc.getLong("approvedAtEpochMs") ?: System.currentTimeMillis(),
-                sourceInvitationId = doc.getString("sourceInvitationId") ?: "",
-                sourceRequestId = doc.getString("sourceRequestId") ?: "",
-                revokedByAdminUid = doc.getString("revokedByAdminUid"),
-                revokedAtEpochMs = doc.getLong("revokedAtEpochMs"),
-                revokeReason = doc.getString("revokeReason") ?: "",
-                synced = true
-            )
-        }
+        val list = snap.documents.mapNotNull { parseLinkDoc(it) }
         if (list.isNotEmpty()) parentDao.upsertLinks(list)
     }
 
@@ -1447,28 +1704,7 @@ class ParentMonitoringRepository(
             db.collection("parent_admin_messages")
         }
         val snap = query.get().await()
-        val list = snap.documents.mapNotNull { doc ->
-            val msgId = doc.getString("messageId") ?: doc.id
-            val parentUid = doc.getString("parentUid") ?: return@mapNotNull null
-            val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-            ParentAdminMessageEntity(
-                messageId = msgId,
-                threadId = doc.getString("threadId") ?: "${parentUid}_${studentUid}",
-                parentUid = parentUid,
-                parentName = doc.getString("parentName") ?: "Guardian",
-                studentUid = studentUid,
-                studentName = doc.getString("studentName") ?: "Student",
-                senderUid = doc.getString("senderUid") ?: "",
-                senderRole = doc.getString("senderRole") ?: MedAsUserRole.PARENT.name,
-                senderName = doc.getString("senderName") ?: "",
-                subject = doc.getString("subject") ?: "",
-                body = doc.getString("body") ?: "",
-                createdAtEpochMs = doc.getLong("createdAtEpochMs") ?: System.currentTimeMillis(),
-                isReadByAdmin = doc.getBoolean("isReadByAdmin") ?: false,
-                isReadByParent = doc.getBoolean("isReadByParent") ?: false,
-                synced = true
-            )
-        }
+        val list = snap.documents.mapNotNull { parseMessageDoc(it) }
         if (list.isNotEmpty()) parentDao.upsertMessages(list)
     }
 
@@ -1494,39 +1730,99 @@ class ParentMonitoringRepository(
     private suspend fun pushParentProfileToCloud(entity: ParentProfileEntity) {
         val db = firestoreOrNull() ?: return
         runCatching {
-            val payload = hashMapOf<String, Any?>(
-                "parentUid" to entity.parentUid,
-                "fullName" to entity.fullName,
-                "verifiedEmail" to entity.email.ifBlank { null },
-                "verifiedPhone" to entity.phoneNumber.ifBlank { null },
-                "authProvider" to entity.authProvider,
-                "role" to MedAsUserRole.PARENT.name,
-                "activeLinkCount" to entity.activeLinkCount,
-                "createdAt" to FieldValue.serverTimestamp(),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            db.collection("parent_profiles").document(entity.parentUid)
-                .set(payload, SetOptions.merge()).await()
+            val docRef = db.collection("parent_profiles").document(entity.parentUid)
+            val exists = docRef.get().await().exists()
+            if (exists) {
+                val updates = hashMapOf<String, Any?>(
+                    "fullName" to entity.fullName.take(120),
+                    "verifiedEmail" to entity.email.ifBlank { null },
+                    "verifiedPhone" to entity.phoneNumber.ifBlank { null },
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.update(updates).await()
+            } else {
+                val payload = hashMapOf<String, Any?>(
+                    "parentUid" to entity.parentUid,
+                    "fullName" to entity.fullName.take(120),
+                    "verifiedEmail" to entity.email.ifBlank { null },
+                    "verifiedPhone" to entity.phoneNumber.ifBlank { null },
+                    "authProvider" to entity.authProvider,
+                    "role" to MedAsUserRole.PARENT.name,
+                    "activeLinkCount" to 0,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
             parentDao.upsertParentProfile(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_profile deferred: ${it.message}") }
+    }
+
+    private suspend fun syncParentActiveLinkCountToCloud(
+        parentUid: String,
+        parentName: String,
+        parentContact: String,
+        activeCount: Int
+    ) {
+        val db = firestoreOrNull() ?: return
+        runCatching {
+            val docRef = db.collection("parent_profiles").document(parentUid)
+            val snap = docRef.get().await()
+            if (snap.exists()) {
+                docRef.update(
+                    mapOf(
+                        "activeLinkCount" to activeCount.coerceIn(0, 50),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            } else {
+                val isEmail = parentContact.contains("@")
+                val payload = hashMapOf<String, Any?>(
+                    "parentUid" to parentUid,
+                    "fullName" to parentName.trim().ifBlank { "Parent / Guardian" }.take(120),
+                    "verifiedEmail" to if (isEmail) parentContact.trim().take(180) else null,
+                    "verifiedPhone" to if (!isEmail && parentContact.isNotBlank()) parentContact.trim().take(32) else null,
+                    "authProvider" to if (isEmail) ParentAuthProvider.EMAIL.name else ParentAuthProvider.PHONE.name,
+                    "role" to MedAsUserRole.PARENT.name,
+                    "activeLinkCount" to activeCount.coerceIn(0, 50),
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
+        }.onFailure { Log.w(TAG, "Cloud sync parent activeLinkCount deferred: ${it.message}") }
     }
 
     private suspend fun pushStudentProfileToCloud(entity: StudentProfileEntity) {
         val db = firestoreOrNull() ?: return
         runCatching {
-            val payload = hashMapOf<String, Any?>(
-                "studentUid" to entity.studentUid,
-                "studentCode" to entity.studentCode,
-                "fullName" to entity.fullName,
-                "email" to entity.email,
-                "academicYear" to entity.academicYearLabel.ifBlank { "MBBS" },
-                "collegeName" to entity.collegeName.ifBlank { null },
-                "active" to entity.isActive,
-                "createdAt" to FieldValue.serverTimestamp(),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            db.collection("student_profiles").document(entity.studentUid)
-                .set(payload, SetOptions.merge()).await()
+            val docRef = db.collection("student_profiles").document(entity.studentUid)
+            val exists = docRef.get().await().exists()
+            if (exists) {
+                val updates = hashMapOf<String, Any?>(
+                    "studentCode" to entity.studentCode.take(48),
+                    "fullName" to entity.fullName.take(120),
+                    "email" to entity.email.take(180),
+                    "academicYear" to entity.academicYearLabel.ifBlank { "MBBS" }.take(64),
+                    "collegeName" to entity.collegeName.ifBlank { null }?.take(160),
+                    "active" to entity.isActive,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.update(updates).await()
+            } else {
+                val payload = hashMapOf<String, Any?>(
+                    "studentUid" to entity.studentUid,
+                    "studentCode" to entity.studentCode.take(48),
+                    "fullName" to entity.fullName.take(120),
+                    "email" to entity.email.take(180),
+                    "academicYear" to entity.academicYearLabel.ifBlank { "MBBS" }.take(64),
+                    "collegeName" to entity.collegeName.ifBlank { null }?.take(160),
+                    "active" to entity.isActive,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
             parentDao.upsertStudentProfile(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push student_profile deferred: ${it.message}") }
     }
@@ -1534,13 +1830,18 @@ class ParentMonitoringRepository(
     private suspend fun pushInvitationToCloud(entity: ParentInvitationEntity, isNew: Boolean) {
         val db = firestoreOrNull() ?: return
         runCatching {
-            val payload = hashMapOf<String, Any?>(
+            val invRef = db.collection("parent_invitations").document(entity.invitationId)
+            val codeRef = db.collection("parent_invitation_codes").document(entity.codeHash)
+            val invExists = if (isNew) false else invRef.get().await().exists()
+            val codeExists = if (isNew) false else codeRef.get().await().exists()
+
+            val baseFields = hashMapOf<String, Any?>(
                 "invitationId" to entity.invitationId,
                 "studentUid" to entity.studentUid,
-                "studentName" to entity.studentName,
-                "studentCode" to entity.studentCode,
+                "studentName" to entity.studentName.take(120),
+                "studentCode" to entity.studentCode.take(48),
                 "codeHash" to entity.codeHash,
-                "codeHint" to entity.codeHint,
+                "codeHint" to entity.codeHint.take(32),
                 "status" to entity.status,
                 "expiresAtEpochMs" to entity.expiresAtEpochMs,
                 "createdByAdminUid" to entity.createdByAdminUid,
@@ -1552,37 +1853,67 @@ class ParentMonitoringRepository(
                 "revokeReason" to entity.revokeReason.ifBlank { null },
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (isNew) payload["createdAt"] = FieldValue.serverTimestamp()
-            db.collection("parent_invitations").document(entity.invitationId)
-                .set(payload, SetOptions.merge()).await()
+            val createPayload = HashMap(baseFields).apply {
+                this["createdAt"] = FieldValue.serverTimestamp()
+            }
+
+            if (invExists) {
+                invRef.update(baseFields).await()
+            } else {
+                invRef.set(createPayload).await()
+            }
+            if (codeExists) {
+                codeRef.update(baseFields).await()
+            } else {
+                codeRef.set(createPayload).await()
+            }
             parentDao.upsertInvitation(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_invitation deferred: ${it.message}") }
     }
 
-    private suspend fun pushLinkRequestToCloud(entity: ParentLinkRequestEntity, isNew: Boolean) {
+    private suspend fun pushLinkRequestToCloud(
+        entity: ParentLinkRequestEntity,
+        isNew: Boolean,
+        invitationCodeHash: String? = null
+    ) {
         val db = firestoreOrNull() ?: return
         runCatching {
-            val payload = hashMapOf<String, Any?>(
-                "requestId" to entity.requestId,
-                "invitationId" to entity.invitationId,
-                "invitationCodeHint" to entity.invitationCodeHint,
-                "parentUid" to entity.parentUid,
-                "parentName" to entity.parentName,
-                "verifiedContact" to entity.parentVerifiedContact,
-                "studentUid" to entity.studentUid,
-                "studentName" to entity.studentName,
-                "studentCode" to entity.studentCode,
-                "relationship" to entity.relationship,
-                "status" to entity.status,
-                "requestedAtEpochMs" to entity.requestedAtEpochMs,
-                "reviewedByAdminUid" to entity.reviewedByAdminUid,
-                "reviewedAtEpochMs" to entity.reviewedAtEpochMs,
-                "reviewNotes" to entity.reviewNotes.ifBlank { null },
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            if (isNew) payload["createdAt"] = FieldValue.serverTimestamp()
-            db.collection("parent_link_requests").document(entity.requestId)
-                .set(payload, SetOptions.merge()).await()
+            val docRef = db.collection("parent_link_requests").document(entity.requestId)
+            val exists = if (isNew) false else docRef.get().await().exists()
+            if (exists) {
+                val updates = hashMapOf<String, Any?>(
+                    "status" to entity.status,
+                    "reviewedByAdminUid" to entity.reviewedByAdminUid,
+                    "reviewedAtEpochMs" to entity.reviewedAtEpochMs,
+                    "reviewNotes" to entity.reviewNotes.ifBlank { null },
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.update(updates).await()
+            } else {
+                val payload = hashMapOf<String, Any?>(
+                    "requestId" to entity.requestId,
+                    "invitationId" to entity.invitationId,
+                    "invitationCodeHint" to entity.invitationCodeHint,
+                    "parentUid" to entity.parentUid,
+                    "parentName" to entity.parentName.take(120),
+                    "verifiedContact" to entity.parentVerifiedContact.take(180),
+                    "studentUid" to entity.studentUid,
+                    "studentName" to entity.studentName.take(120),
+                    "studentCode" to entity.studentCode.take(48),
+                    "relationship" to entity.relationship,
+                    "status" to entity.status,
+                    "requestedAtEpochMs" to entity.requestedAtEpochMs,
+                    "reviewedByAdminUid" to entity.reviewedByAdminUid,
+                    "reviewedAtEpochMs" to entity.reviewedAtEpochMs,
+                    "reviewNotes" to entity.reviewNotes.ifBlank { null },
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                if (!invitationCodeHash.isNullOrBlank()) {
+                    payload["invitationCodeHash"] = invitationCodeHash
+                }
+                docRef.set(payload).await()
+            }
             parentDao.upsertLinkRequest(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_link_request deferred: ${it.message}") }
     }
@@ -1590,27 +1921,40 @@ class ParentMonitoringRepository(
     private suspend fun pushLinkToCloud(entity: ParentStudentLinkEntity, isNew: Boolean) {
         val db = firestoreOrNull() ?: return
         runCatching {
-            val payload = hashMapOf<String, Any?>(
-                "linkId" to entity.linkId,
-                "parentUid" to entity.parentUid,
-                "parentName" to entity.parentName,
-                "parentContact" to entity.parentVerifiedContact,
-                "studentUid" to entity.studentUid,
-                "studentName" to entity.studentName,
-                "studentCode" to entity.studentCode,
-                "relationship" to entity.relationship,
-                "status" to entity.status,
-                "sourceRequestId" to entity.sourceRequestId,
-                "approvedByAdminUid" to entity.approvedByAdminUid,
-                "approvedAtEpochMs" to entity.approvedAtEpochMs,
-                "revokedByAdminUid" to entity.revokedByAdminUid,
-                "revokedAtEpochMs" to entity.revokedAtEpochMs,
-                "revokeReason" to entity.revokeReason.ifBlank { null },
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            if (isNew) payload["createdAt"] = FieldValue.serverTimestamp()
-            db.collection("parent_student_links").document(entity.linkId)
-                .set(payload, SetOptions.merge()).await()
+            val docRef = db.collection("parent_student_links").document(entity.linkId)
+            val exists = if (isNew) false else docRef.get().await().exists()
+            if (exists) {
+                val updates = hashMapOf<String, Any?>(
+                    "status" to entity.status,
+                    "revokedByAdminUid" to entity.revokedByAdminUid,
+                    "revokedAtEpochMs" to entity.revokedAtEpochMs,
+                    "revokeReason" to entity.revokeReason.ifBlank { null },
+                    "relationship" to entity.relationship,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.update(updates).await()
+            } else {
+                val payload = hashMapOf<String, Any?>(
+                    "linkId" to entity.linkId,
+                    "parentUid" to entity.parentUid,
+                    "parentName" to entity.parentName.take(120),
+                    "parentContact" to entity.parentVerifiedContact.take(180),
+                    "studentUid" to entity.studentUid,
+                    "studentName" to entity.studentName.take(120),
+                    "studentCode" to entity.studentCode.take(48),
+                    "relationship" to entity.relationship,
+                    "status" to entity.status,
+                    "sourceRequestId" to entity.sourceRequestId,
+                    "approvedByAdminUid" to entity.approvedByAdminUid,
+                    "approvedAtEpochMs" to entity.approvedAtEpochMs,
+                    "revokedByAdminUid" to entity.revokedByAdminUid,
+                    "revokedAtEpochMs" to entity.revokedAtEpochMs,
+                    "revokeReason" to entity.revokeReason.ifBlank { null },
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
             parentDao.upsertLink(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_student_link deferred: ${it.message}") }
     }
@@ -1637,7 +1981,7 @@ class ParentMonitoringRepository(
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             db.collection("parent_admin_messages").document(entity.messageId)
-                .set(payload, SetOptions.merge()).await()
+                .set(payload).await()
             parentDao.upsertMessage(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_admin_message deferred: ${it.message}") }
     }
@@ -1645,6 +1989,8 @@ class ParentMonitoringRepository(
     private suspend fun pushNotificationPrefsToCloud(entity: ParentNotificationPrefsEntity) {
         val db = firestoreOrNull() ?: return
         runCatching {
+            val docRef = db.collection("parent_notification_prefs").document(entity.parentUid)
+            val exists = docRef.get().await().exists()
             val payload = hashMapOf<String, Any>(
                 "parentUid" to entity.parentUid,
                 "dailyScheduleCompleted" to entity.dailyScheduleCompleted,
@@ -1655,11 +2001,14 @@ class ParentMonitoringRepository(
                 "overdueTopics" to entity.overdueTopics,
                 "weeklyReportAvailable" to entity.weeklyReportAvailable,
                 "updatedAtEpochMs" to entity.updatedAtEpochMs,
-                "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            db.collection("parent_notification_prefs").document(entity.parentUid)
-                .set(payload, SetOptions.merge()).await()
+            if (exists) {
+                docRef.update(payload).await()
+            } else {
+                payload["createdAt"] = FieldValue.serverTimestamp()
+                docRef.set(payload).await()
+            }
             parentDao.upsertNotificationPrefs(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_notification_prefs deferred: ${it.message}") }
     }

@@ -61,8 +61,8 @@ class CollegeExamRepository(
 
     private fun isBootstrappedSuperAdminUser(): Boolean {
         val user = auth.currentUser ?: return false
-        return user.isEmailVerified &&
-            user.email?.equals(PRIMARY_ADMIN_EMAIL, ignoreCase = true) == true
+        val email = user.email?.trim()?.lowercase() ?: return false
+        return user.isEmailVerified && email in BOOTSTRAP_ADMIN_EMAILS
     }
 
     fun observeAdminAccess(uid: String): Flow<AdminAccessState> {
@@ -1131,5 +1131,9 @@ class CollegeExamRepository(
     companion object {
         private const val TAG = "CollegeExamRepo"
         const val PRIMARY_ADMIN_EMAIL = "shanmukhmajji01@gmail.com"
+        val BOOTSTRAP_ADMIN_EMAILS = setOf(
+            "shanmukhmajji01@gmail.com",
+            "sanjuroyoct@gmail.com"
+        )
     }
 }

@@ -24,7 +24,9 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Publish
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
@@ -276,6 +278,159 @@ fun AcademicAdminDashboardScreen(
                                             Text("Preview Student View")
                                         }
                                     }
+                                }
+                            }
+                        }
+
+                        // Live Connected Students & Parent Linking Card
+                        item {
+                            MedAsSurfaceCard(
+                                containerColor = if (state.pendingParentLinkRequestsCount > 0) {
+                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
+                                borderColor = if (state.pendingParentLinkRequestsCount > 0) {
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Group,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Column {
+                                            Text(
+                                                text = "Connected Students & Parent Linking",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "Auto-synced live when students sign in on any device",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        shape = MaterialTheme.shapes.extraSmall
+                                    ) {
+                                        Text(
+                                            text = "${state.registeredStudents.size} Student(s)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    AdminKpiTile(
+                                        title = "Pending Parent Requests",
+                                        value = "${state.pendingParentLinkRequestsCount}",
+                                        subtitle = if (state.pendingParentLinkRequestsCount > 0) "Needs approval" else "All clear",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    AdminKpiTile(
+                                        title = "Active Guardian Links",
+                                        value = "${state.activeGuardianLinksCount}",
+                                        subtitle = "Read-only live sync",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+
+                                if (state.registeredStudents.isEmpty()) {
+                                    Text(
+                                        text = "No students have signed in yet. As soon as a student signs in on their MED SIGN phone, their profile appears here automatically.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else {
+                                    state.registeredStudents.take(6).forEach { student ->
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.weight(1f),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Person,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.secondary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Column {
+                                                    Text(
+                                                        text = student.fullName.ifBlank { "MBBS Student" },
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                    Text(
+                                                        text = buildString {
+                                                            append(student.studentCode.ifBlank { student.studentUid.take(8) })
+                                                            if (student.academicYearLabel.isNotBlank()) append(" • ${student.academicYearLabel}")
+                                                            if (student.email.isNotBlank()) append(" • ${student.email}")
+                                                        },
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                shape = MaterialTheme.shapes.extraSmall
+                                            ) {
+                                                Text(
+                                                    text = "Live",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (state.registeredStudents.size > 6) {
+                                        Text(
+                                            text = "+ ${state.registeredStudents.size - 6} more student(s) in Parent Governance",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+
+                                Button(
+                                    onClick = onOpenParentManagement,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        if (state.pendingParentLinkRequestsCount > 0) {
+                                            "Review ${state.pendingParentLinkRequestsCount} Pending Parent Request(s) & Invite Codes"
+                                        } else {
+                                            "Generate Parent Invite Code & Manage Links"
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -677,7 +832,9 @@ fun AcademicAdminDashboardScreen(
     }
 
     retakeDialogTarget?.let { exam ->
-        val defaultStudentUid = state.allSubmissions.firstOrNull { it.assessmentId == exam.id }?.studentUid ?: "local_student"
+        val defaultStudentUid = state.allSubmissions.firstOrNull { it.assessmentId == exam.id }?.studentUid
+            ?: state.registeredStudents.firstOrNull()?.studentUid
+            ?: "local_student"
         var studentUid by remember { mutableStateOf(defaultStudentUid) }
         var reason by remember { mutableStateOf("") }
         AlertDialog(
@@ -686,6 +843,27 @@ fun AcademicAdminDashboardScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Exam: ${exam.title}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    if (state.registeredStudents.isNotEmpty()) {
+                        Text(
+                            text = "Select Connected Student",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            state.registeredStudents.forEach { student ->
+                                FilterChip(
+                                    selected = studentUid == student.studentUid,
+                                    onClick = { studentUid = student.studentUid },
+                                    label = {
+                                        Text("${student.fullName.ifBlank { "Student" }} (${student.studentCode.ifBlank { student.studentUid.take(6) }})")
+                                    }
+                                )
+                            }
+                        }
+                    }
                     OutlinedTextField(
                         value = studentUid,
                         onValueChange = { studentUid = it },

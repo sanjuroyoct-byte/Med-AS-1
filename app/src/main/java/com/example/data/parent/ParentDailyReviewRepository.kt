@@ -27,14 +27,19 @@ import com.example.domain.model.ParentStudentLinkStatus
 import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.SubmissionWorkflowStatus
 import com.google.firebase.FirebaseApp
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -137,21 +142,26 @@ class ParentDailyReviewRepository(
                 )
             }
 
-            // Enforce backend precondition: Student must have completed required daily topics AND submitted daily theory test
+            // Enforce backend precondition: Student must have completed required daily topics AND submitted daily theory test.
+            // Also honors the student-synced daily_schedule_unlock_controls signal so parents on another phone can review
+            // as soon as the student submits (without ever exposing unpublished marks or answers).
+            val existingNextControl = parentDao.getUnlockControlSync(studentUid, academicEpochDay + 1L)
             val topics = academicDao.getScheduleTopicsForDaySync(academicEpochDay)
                 .filter { it.assignedStudentUid == "ALL" || it.assignedStudentUid == studentUid }
             val mandatoryTopics = topics.filter { it.isMandatory }
-            if (mandatoryTopics.isEmpty() || mandatoryTopics.any { it.status != ScheduleTopicStatus.COMPLETED.name }) {
+            val localMandatoryDone = mandatoryTopics.isNotEmpty() &&
+                mandatoryTopics.all { it.status == ScheduleTopicStatus.COMPLETED.name }
+            if (!localMandatoryDone && existingNextControl?.previousTopicsCompleted != true) {
                 throw IllegalStateException("Cannot submit review yet: student has not completed all mandatory scheduled topics for this day.")
             }
 
             val submissions = academicDao.getSubmissionsForStudentSync(studentUid)
-            val dailyTestSubmitted = submissions.any {
+            val localDailyTestSubmitted = submissions.any {
                 it.assessmentKind == AssessmentKind.DAILY_THEORY_TEST.name &&
                     it.scheduledDateEpochDay == academicEpochDay &&
                     it.status != SubmissionWorkflowStatus.IN_PROGRESS.name
             }
-            if (!dailyTestSubmitted) {
+            if (!localDailyTestSubmitted && existingNextControl?.previousDailyTestSubmitted != true) {
                 throw IllegalStateException("Cannot submit review yet: student has not submitted the required Daily Theory Test for this day.")
             }
 
@@ -477,27 +487,30 @@ class ParentDailyReviewRepository(
             it.scheduledDateEpochDay == prevDay &&
                 (it.assignedStudentUid == "ALL" || it.assignedStudentUid == studentUid)
         }
+        val control = studentControls.firstOrNull { it.targetEpochDay == targetEpochDay }
         val prevMandatory = prevDayTopics.filter { it.isMandatory }
-        val prevTopicsDone = prevMandatory.isNotEmpty() &&
-            prevMandatory.all { it.status == ScheduleTopicStatus.COMPLETED.name }
+        val prevTopicsDone = (prevMandatory.isNotEmpty() &&
+            prevMandatory.all { it.status == ScheduleTopicStatus.COMPLETED.name }) ||
+            control?.previousTopicsCompleted == true
 
         val prevDailyTestSub = studentSubmissions.firstOrNull {
             it.assessmentKind == AssessmentKind.DAILY_THEORY_TEST.name &&
                 it.scheduledDateEpochDay == prevDay &&
                 it.status != SubmissionWorkflowStatus.IN_PROGRESS.name
         }
-        val prevTestSubmitted = prevDailyTestSub != null
+        val prevTestSubmitted = prevDailyTestSub != null || control?.previousDailyTestSubmitted == true
 
         val prevReview = studentReviews.firstOrNull { it.academicEpochDay == prevDay }?.toDomain()
-        val reviewSubmitted = prevReview != null
+        val reviewSubmitted = prevReview != null || control?.parentReviewSubmitted == true
 
-        val control = studentControls.firstOrNull { it.targetEpochDay == targetEpochDay }
         val overrideActive = control?.adminOverrideActive == true
 
         // Gate applies when the student has at least 1 active linked guardian AND previous day had mandatory topics
         val gateEnforced = hasActiveGuardian && prevMandatory.isNotEmpty()
 
-        val testSubmitMs = prevDailyTestSub?.submittedAtEpochMs ?: prevDailyTestSub?.startedAtEpochMs
+        val testSubmitMs = prevDailyTestSub?.submittedAtEpochMs
+            ?: prevDailyTestSub?.startedAtEpochMs
+            ?: control?.takeIf { it.previousDailyTestSubmitted }?.updatedAtEpochMs
         val graceDeadlineMs = if (prevTopicsDone && prevTestSubmitted && testSubmitMs != null) {
             testSubmitMs + policy.gracePeriodHours * 3_600_000L
         } else null
@@ -634,6 +647,7 @@ class ParentDailyReviewRepository(
             studentSubmissions.filter { it.assessmentKind == AssessmentKind.DAILY_THEORY_TEST.name }
                 .forEach { add(it.scheduledDateEpochDay) }
             studentReviews.forEach { add(it.academicEpochDay) }
+            studentControls.forEach { add(it.previousAcademicEpochDay) }
         }.sortedDescending().take(21)
 
         return candidateDays.map { epochDay ->
@@ -641,15 +655,19 @@ class ParentDailyReviewRepository(
             val mandatoryTopics = dayTopics.filter { it.isMandatory }
             val completedCount = dayTopics.count { it.status == ScheduleTopicStatus.COMPLETED.name }
             val mandatoryCompleted = mandatoryTopics.count { it.status == ScheduleTopicStatus.COMPLETED.name }
-            val allMandatoryDone = mandatoryTopics.isNotEmpty() && mandatoryCompleted == mandatoryTopics.size
+            val nextDayControlEntity = studentControls.firstOrNull { it.targetEpochDay == epochDay + 1L }
+            val allMandatoryDone = (mandatoryTopics.isNotEmpty() && mandatoryCompleted == mandatoryTopics.size) ||
+                (nextDayControlEntity?.previousTopicsCompleted == true)
 
             val dailySub = studentSubmissions.firstOrNull {
                 it.assessmentKind == AssessmentKind.DAILY_THEORY_TEST.name &&
                     it.scheduledDateEpochDay == epochDay &&
                     it.status != SubmissionWorkflowStatus.IN_PROGRESS.name
             }
-            val testSubmitted = dailySub != null
-            val testSubmitMs = dailySub?.submittedAtEpochMs ?: dailySub?.startedAtEpochMs
+            val testSubmitted = dailySub != null || (nextDayControlEntity?.previousDailyTestSubmitted == true)
+            val testSubmitMs = dailySub?.submittedAtEpochMs
+                ?: dailySub?.startedAtEpochMs
+                ?: if (nextDayControlEntity?.previousDailyTestSubmitted == true) nextDayControlEntity.updatedAtEpochMs else null
 
             // STRICT SECURITY: Show ONLY published, admin-approved marks; NEVER unpublished AI evaluation or draft marks!
             val publishedSummary = if (
@@ -663,7 +681,7 @@ class ParentDailyReviewRepository(
             } else null
 
             val submittedReview = studentReviews.firstOrNull { it.academicEpochDay == epochDay }?.toDomain()
-            val nextDayControl = studentControls.firstOrNull { it.targetEpochDay == epochDay + 1L }?.toDomain()
+            val nextDayControl = nextDayControlEntity?.toDomain()
 
             val graceDeadlineMs = if (allMandatoryDone && testSubmitted && testSubmitMs != null) {
                 testSubmitMs + policy.gracePeriodHours * 3_600_000L
@@ -868,6 +886,176 @@ class ParentDailyReviewRepository(
     // CLOUD FIRESTORE SYNC
     // =========================================================================
 
+    /**
+     * Records student's daily topics & daily theory test completion signal in daily_schedule_unlock_controls
+     * so linked parents on other devices immediately see that today is ready for their Daily Satisfaction Review
+     * (without exposing unpublished marks or student answers).
+     */
+    suspend fun recordStudentDailyCompletionSignal(
+        studentUid: String,
+        studentName: String,
+        academicEpochDay: Long,
+        topicsCompleted: Boolean,
+        dailyTestSubmitted: Boolean,
+        nowMs: Long = System.currentTimeMillis()
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val targetEpochDay = academicEpochDay + 1L
+            val existing = parentDao.getUnlockControlSync(studentUid, targetEpochDay)
+            val updated = DailyScheduleUnlockControlEntity(
+                controlId = buildUnlockControlId(studentUid, targetEpochDay),
+                studentUid = studentUid,
+                studentName = studentName.ifBlank { existing?.studentName ?: "MBBS Student" },
+                previousAcademicEpochDay = academicEpochDay,
+                targetEpochDay = targetEpochDay,
+                previousTopicsCompleted = topicsCompleted || (existing?.previousTopicsCompleted == true),
+                previousDailyTestSubmitted = dailyTestSubmitted || (existing?.previousDailyTestSubmitted == true),
+                parentReviewSubmitted = existing?.parentReviewSubmitted ?: false,
+                parentReviewId = existing?.parentReviewId,
+                adminOverrideActive = existing?.adminOverrideActive ?: false,
+                overrideByAdminUid = existing?.overrideByAdminUid,
+                overrideByAdminName = existing?.overrideByAdminName ?: "",
+                overrideReason = existing?.overrideReason ?: "",
+                overrideAtEpochMs = existing?.overrideAtEpochMs,
+                updatedAtEpochMs = nowMs,
+                synced = false
+            )
+            parentDao.upsertUnlockControl(updated)
+            pushStudentCompletionControlToCloud(updated)
+        }
+    }
+
+    /**
+     * Real-time Firestore listener for parent daily reviews, next-day unlock controls, and policy config.
+     */
+    fun observeCloudReviewsRealtime(
+        actorUid: String,
+        isAdmin: Boolean,
+        linkedStudentUids: List<String> = emptyList()
+    ): Flow<Unit> = callbackFlow {
+        val db = firestoreOrNull()
+        if (db == null || actorUid.isBlank()) {
+            trySend(Unit)
+            close()
+            return@callbackFlow
+        }
+
+        val registrations = mutableListOf<ListenerRegistration>()
+
+        registrations += db.collection("parent_review_settings").document("default")
+            .addSnapshotListener { doc, err ->
+                if (err != null) Log.w(TAG, "Realtime parent_review_settings: ${err.message}")
+                if (doc != null && doc.exists()) {
+                    launch(Dispatchers.IO) {
+                        runCatching {
+                            parentDao.upsertReviewPolicyConfig(
+                                ParentReviewConfigEntity(
+                                    policyId = "default",
+                                    gracePeriodHours = (doc.getLong("gracePeriodHours") ?: 12L).toInt().coerceIn(1, 72),
+                                    lowRatingThreshold = (doc.getLong("lowRatingThreshold") ?: 2L).toInt().coerceIn(1, 3),
+                                    updatedByAdminUid = doc.getString("updatedByAdminUid") ?: "",
+                                    updatedAtEpochMs = doc.getLong("updatedAtEpochMs") ?: 0L,
+                                    synced = true
+                                )
+                            )
+                        }
+                        trySend(Unit)
+                    }
+                }
+            }
+
+        val studentScope = linkedStudentUids.map { it.trim() }.filter { it.isNotBlank() }.distinct().ifEmpty { listOf(actorUid) }.take(10)
+
+        val reviewQuery = if (isAdmin) {
+            db.collection("parent_daily_reviews")
+        } else {
+            db.collection("parent_daily_reviews").whereIn("studentUid", studentScope)
+        }
+        registrations += reviewQuery.addSnapshotListener { snap, err ->
+            if (err != null) Log.w(TAG, "Realtime parent_daily_reviews: ${err.message}")
+            val list = snap?.documents?.mapNotNull { parseReviewDoc(it) }.orEmpty()
+            if (list.isNotEmpty()) {
+                launch(Dispatchers.IO) {
+                    runCatching { parentDao.upsertDailyReviews(list) }
+                    trySend(Unit)
+                }
+            }
+        }
+
+        val controlQuery = if (isAdmin) {
+            db.collection("daily_schedule_unlock_controls")
+        } else {
+            db.collection("daily_schedule_unlock_controls").whereIn("studentUid", studentScope)
+        }
+        registrations += controlQuery.addSnapshotListener { snap, err ->
+            if (err != null) Log.w(TAG, "Realtime daily_schedule_unlock_controls: ${err.message}")
+            val list = snap?.documents?.mapNotNull { parseUnlockControlDoc(it) }.orEmpty()
+            if (list.isNotEmpty()) {
+                launch(Dispatchers.IO) {
+                    runCatching { parentDao.upsertUnlockControls(list) }
+                    trySend(Unit)
+                }
+            }
+        }
+
+        awaitClose {
+            registrations.forEach { reg -> runCatching { reg.remove() } }
+        }
+    }
+
+    private fun parseReviewDoc(doc: DocumentSnapshot): ParentDailyReviewEntity? {
+        val studentUid = doc.getString("studentUid") ?: return null
+        val day = doc.getLong("academicEpochDay") ?: return null
+        return ParentDailyReviewEntity(
+            reviewId = doc.getString("reviewId") ?: doc.id,
+            studentUid = studentUid,
+            studentName = doc.getString("studentName") ?: "Student",
+            studentCode = doc.getString("studentCode") ?: "",
+            academicEpochDay = day,
+            parentUid = doc.getString("parentUid") ?: "",
+            parentName = doc.getString("parentName") ?: "Parent",
+            parentRelationship = doc.getString("parentRelationship") ?: ParentRelationship.GUARDIAN.name,
+            starRating = (doc.getLong("starRating") ?: 5L).toInt().coerceIn(1, 5),
+            feedback = doc.getString("feedback") ?: "",
+            submittedAtEpochMs = doc.getLong("submittedAtEpochMs") ?: System.currentTimeMillis(),
+            isLowRating = doc.getBoolean("isLowRating") ?: false,
+            adminLowRatingReviewed = doc.getBoolean("adminLowRatingReviewed") ?: false,
+            adminLowRatingReviewNote = doc.getString("adminLowRatingReviewNote") ?: "",
+            adminReviewedByUid = doc.getString("adminReviewedByUid"),
+            adminReviewedAtEpochMs = doc.getLong("adminReviewedAtEpochMs"),
+            isAdminCorrected = doc.getBoolean("isAdminCorrected") ?: false,
+            originalStarRating = doc.getLong("originalStarRating")?.toInt(),
+            originalFeedback = doc.getString("originalFeedback"),
+            correctionReason = doc.getString("correctionReason") ?: "",
+            correctedByAdminUid = doc.getString("correctedByAdminUid"),
+            correctedAtEpochMs = doc.getLong("correctedAtEpochMs"),
+            synced = true
+        )
+    }
+
+    private fun parseUnlockControlDoc(doc: DocumentSnapshot): DailyScheduleUnlockControlEntity? {
+        val studentUid = doc.getString("studentUid") ?: return null
+        val targetDay = doc.getLong("targetEpochDay") ?: return null
+        return DailyScheduleUnlockControlEntity(
+            controlId = doc.getString("controlId") ?: doc.id,
+            studentUid = studentUid,
+            studentName = doc.getString("studentName") ?: "Student",
+            previousAcademicEpochDay = doc.getLong("previousAcademicEpochDay") ?: (targetDay - 1L),
+            targetEpochDay = targetDay,
+            previousTopicsCompleted = doc.getBoolean("previousTopicsCompleted") ?: false,
+            previousDailyTestSubmitted = doc.getBoolean("previousDailyTestSubmitted") ?: false,
+            parentReviewSubmitted = doc.getBoolean("parentReviewSubmitted") ?: false,
+            parentReviewId = doc.getString("parentReviewId"),
+            adminOverrideActive = doc.getBoolean("adminOverrideActive") ?: false,
+            overrideByAdminUid = doc.getString("overrideByAdminUid"),
+            overrideByAdminName = doc.getString("overrideByAdminName") ?: "",
+            overrideReason = doc.getString("overrideReason") ?: "",
+            overrideAtEpochMs = doc.getLong("overrideAtEpochMs"),
+            updatedAtEpochMs = doc.getLong("updatedAtEpochMs") ?: System.currentTimeMillis(),
+            synced = true
+        )
+    }
+
     suspend fun syncReviewsFromCloud(actorUid: String, isAdmin: Boolean): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -899,35 +1087,7 @@ class ParentDailyReviewRepository(
                             .whereIn("studentUid", linkedStudentUids.take(10))
                             .get().await()
                     }
-                    val reviews = reviewSnap.documents.mapNotNull { doc ->
-                        val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-                        val day = doc.getLong("academicEpochDay") ?: return@mapNotNull null
-                        ParentDailyReviewEntity(
-                            reviewId = doc.getString("reviewId") ?: doc.id,
-                            studentUid = studentUid,
-                            studentName = doc.getString("studentName") ?: "Student",
-                            studentCode = doc.getString("studentCode") ?: "",
-                            academicEpochDay = day,
-                            parentUid = doc.getString("parentUid") ?: "",
-                            parentName = doc.getString("parentName") ?: "Parent",
-                            parentRelationship = doc.getString("parentRelationship") ?: ParentRelationship.GUARDIAN.name,
-                            starRating = (doc.getLong("starRating") ?: 5L).toInt().coerceIn(1, 5),
-                            feedback = doc.getString("feedback") ?: "",
-                            submittedAtEpochMs = doc.getLong("submittedAtEpochMs") ?: System.currentTimeMillis(),
-                            isLowRating = doc.getBoolean("isLowRating") ?: false,
-                            adminLowRatingReviewed = doc.getBoolean("adminLowRatingReviewed") ?: false,
-                            adminLowRatingReviewNote = doc.getString("adminLowRatingReviewNote") ?: "",
-                            adminReviewedByUid = doc.getString("adminReviewedByUid"),
-                            adminReviewedAtEpochMs = doc.getLong("adminReviewedAtEpochMs"),
-                            isAdminCorrected = doc.getBoolean("isAdminCorrected") ?: false,
-                            originalStarRating = doc.getLong("originalStarRating")?.toInt(),
-                            originalFeedback = doc.getString("originalFeedback"),
-                            correctionReason = doc.getString("correctionReason") ?: "",
-                            correctedByAdminUid = doc.getString("correctedByAdminUid"),
-                            correctedAtEpochMs = doc.getLong("correctedAtEpochMs"),
-                            synced = true
-                        )
-                    }
+                    val reviews = reviewSnap.documents.mapNotNull { parseReviewDoc(it) }
                     if (reviews.isNotEmpty()) parentDao.upsertDailyReviews(reviews)
 
                     // Sync unlock controls
@@ -941,28 +1101,7 @@ class ParentDailyReviewRepository(
                             .whereIn("studentUid", linkedStudentUids.take(10))
                             .get().await()
                     }
-                    val controls = ctrlSnap.documents.mapNotNull { doc ->
-                        val studentUid = doc.getString("studentUid") ?: return@mapNotNull null
-                        val targetDay = doc.getLong("targetEpochDay") ?: return@mapNotNull null
-                        DailyScheduleUnlockControlEntity(
-                            controlId = doc.getString("controlId") ?: doc.id,
-                            studentUid = studentUid,
-                            studentName = doc.getString("studentName") ?: "Student",
-                            previousAcademicEpochDay = doc.getLong("previousAcademicEpochDay") ?: (targetDay - 1L),
-                            targetEpochDay = targetDay,
-                            previousTopicsCompleted = doc.getBoolean("previousTopicsCompleted") ?: false,
-                            previousDailyTestSubmitted = doc.getBoolean("previousDailyTestSubmitted") ?: false,
-                            parentReviewSubmitted = doc.getBoolean("parentReviewSubmitted") ?: false,
-                            parentReviewId = doc.getString("parentReviewId"),
-                            adminOverrideActive = doc.getBoolean("adminOverrideActive") ?: false,
-                            overrideByAdminUid = doc.getString("overrideByAdminUid"),
-                            overrideByAdminName = doc.getString("overrideByAdminName") ?: "",
-                            overrideReason = doc.getString("overrideReason") ?: "",
-                            overrideAtEpochMs = doc.getLong("overrideAtEpochMs"),
-                            updatedAtEpochMs = doc.getLong("updatedAtEpochMs") ?: System.currentTimeMillis(),
-                            synced = true
-                        )
-                    }
+                    val controls = ctrlSnap.documents.mapNotNull { parseUnlockControlDoc(it) }
                     if (controls.isNotEmpty()) parentDao.upsertUnlockControls(controls)
                 } catch (e: CancellationException) {
                     throw e
@@ -975,6 +1114,8 @@ class ParentDailyReviewRepository(
     private suspend fun pushDailyReviewToCloud(entity: ParentDailyReviewEntity, isNew: Boolean) {
         val db = firestoreOrNull() ?: return
         runCatching {
+            val docRef = db.collection("parent_daily_reviews").document(entity.reviewId)
+            val exists = if (isNew) false else docRef.get().await().exists()
             val payload = hashMapOf<String, Any?>(
                 "reviewId" to entity.reviewId,
                 "studentUid" to entity.studentUid,
@@ -985,7 +1126,7 @@ class ParentDailyReviewRepository(
                 "parentName" to entity.parentName,
                 "parentRelationship" to entity.parentRelationship,
                 "starRating" to entity.starRating,
-                "feedback" to entity.feedback,
+                "feedback" to entity.feedback.take(1000),
                 "submittedAtEpochMs" to entity.submittedAtEpochMs,
                 "isLowRating" to entity.isLowRating,
                 "adminLowRatingReviewed" to entity.adminLowRatingReviewed,
@@ -1000,16 +1141,64 @@ class ParentDailyReviewRepository(
                 "correctedAtEpochMs" to entity.correctedAtEpochMs,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            if (isNew) payload["createdAt"] = FieldValue.serverTimestamp()
-            db.collection("parent_daily_reviews").document(entity.reviewId)
-                .set(payload, SetOptions.merge()).await()
+            if (exists) {
+                docRef.update(payload).await()
+            } else {
+                payload["createdAt"] = FieldValue.serverTimestamp()
+                docRef.set(payload).await()
+            }
             parentDao.upsertDailyReview(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push parent_daily_review deferred: ${it.message}") }
+    }
+
+    private suspend fun pushStudentCompletionControlToCloud(entity: DailyScheduleUnlockControlEntity) {
+        val db = firestoreOrNull() ?: return
+        runCatching {
+            val docRef = db.collection("daily_schedule_unlock_controls").document(entity.controlId)
+            val exists = docRef.get().await().exists()
+            if (exists) {
+                docRef.update(
+                    mapOf(
+                        "studentName" to entity.studentName,
+                        "previousTopicsCompleted" to entity.previousTopicsCompleted,
+                        "previousDailyTestSubmitted" to entity.previousDailyTestSubmitted,
+                        "isUnlocked" to entity.toDomain().isUnlocked,
+                        "updatedAtEpochMs" to entity.updatedAtEpochMs,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            } else {
+                val payload = hashMapOf<String, Any?>(
+                    "controlId" to entity.controlId,
+                    "studentUid" to entity.studentUid,
+                    "studentName" to entity.studentName,
+                    "previousAcademicEpochDay" to entity.previousAcademicEpochDay,
+                    "targetEpochDay" to entity.targetEpochDay,
+                    "previousTopicsCompleted" to entity.previousTopicsCompleted,
+                    "previousDailyTestSubmitted" to entity.previousDailyTestSubmitted,
+                    "parentReviewSubmitted" to false,
+                    "parentReviewId" to null,
+                    "adminOverrideActive" to false,
+                    "overrideByAdminUid" to null,
+                    "overrideByAdminName" to "",
+                    "overrideReason" to "",
+                    "overrideAtEpochMs" to null,
+                    "isUnlocked" to false,
+                    "updatedAtEpochMs" to entity.updatedAtEpochMs,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                docRef.set(payload).await()
+            }
+            parentDao.upsertUnlockControl(entity.copy(synced = true))
+        }.onFailure { Log.w(TAG, "Cloud push student completion signal deferred: ${it.message}") }
     }
 
     private suspend fun pushUnlockControlToCloud(entity: DailyScheduleUnlockControlEntity) {
         val db = firestoreOrNull() ?: return
         runCatching {
+            val docRef = db.collection("daily_schedule_unlock_controls").document(entity.controlId)
+            val exists = docRef.get().await().exists()
             val payload = hashMapOf<String, Any?>(
                 "controlId" to entity.controlId,
                 "studentUid" to entity.studentUid,
@@ -1027,11 +1216,14 @@ class ParentDailyReviewRepository(
                 "overrideAtEpochMs" to entity.overrideAtEpochMs,
                 "isUnlocked" to entity.toDomain().isUnlocked,
                 "updatedAtEpochMs" to entity.updatedAtEpochMs,
-                "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-            db.collection("daily_schedule_unlock_controls").document(entity.controlId)
-                .set(payload, SetOptions.merge()).await()
+            if (exists) {
+                docRef.update(payload).await()
+            } else {
+                payload["createdAt"] = FieldValue.serverTimestamp()
+                docRef.set(payload).await()
+            }
             parentDao.upsertUnlockControl(entity.copy(synced = true))
         }.onFailure { Log.w(TAG, "Cloud push unlock_control deferred: ${it.message}") }
     }

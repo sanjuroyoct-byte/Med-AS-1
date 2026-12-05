@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.academic.AcademicManagementRepository
 import com.example.data.parent.ParentDailyReviewRepository
 import com.example.data.parent.ParentMonitoringRepository
 import com.example.data.pdf.ParentWeeklyReportPdfExporter
@@ -26,8 +27,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -62,7 +67,8 @@ class ParentPortalViewModel(
     private val isContactVerified: Boolean,
     private val authProvider: ParentAuthProvider,
     private val repository: ParentMonitoringRepository,
-    private val reviewRepository: ParentDailyReviewRepository
+    private val reviewRepository: ParentDailyReviewRepository,
+    private val academicRepository: AcademicManagementRepository? = null
 ) : ViewModel() {
 
     private val _selectedStudentUid = MutableStateFlow<String?>(null)
@@ -80,6 +86,7 @@ class ParentPortalViewModel(
     init {
         initializeParentAccount()
         observePortalStreams()
+        observeCloudRealtime()
     }
 
     private fun initializeParentAccount() {
@@ -93,6 +100,43 @@ class ParentPortalViewModel(
                 isContactVerified = isContactVerified
             )
             syncNow()
+        }
+    }
+
+    private fun observeCloudRealtime() {
+        // Real-time listener for parent link requests, approved/revoked links, and admin replies
+        viewModelScope.launch {
+            repository.observeCloudLinkingRealtime(actorUid = parentUid, isAdmin = false).collect {}
+        }
+        // Whenever the parent's active linked students change (e.g., Admin approves a link),
+        // immediately pull & subscribe to those students' schedules, daily tests, formal exams,
+        // published results (never unpublished!), and daily review controls.
+        viewModelScope.launch {
+            repository.observeActiveLinksForParent(parentUid)
+                .map { links -> links.map { it.studentUid }.distinct().sorted() }
+                .distinctUntilChanged()
+                .flatMapLatest { linkedUids ->
+                    if (linkedUids.isEmpty()) {
+                        flowOf(Unit)
+                    } else {
+                        academicRepository?.syncLinkedStudentAcademicDataForParent(linkedUids)
+                        reviewRepository.syncReviewsFromCloud(actorUid = parentUid, isAdmin = false)
+                        val streams = buildList {
+                            academicRepository?.let {
+                                add(it.observeCloudAcademicRealtime(isAdmin = false, linkedStudentUidsForParent = linkedUids))
+                            }
+                            add(
+                                reviewRepository.observeCloudReviewsRealtime(
+                                    actorUid = parentUid,
+                                    isAdmin = false,
+                                    linkedStudentUids = linkedUids
+                                )
+                            )
+                        }
+                        if (streams.isEmpty()) flowOf(Unit) else merge(*streams.toTypedArray())
+                    }
+                }
+                .collect {}
         }
     }
 
@@ -161,6 +205,12 @@ class ParentPortalViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true) }
             repository.syncParentDataFromCloud(actorUid = parentUid, isAdmin = false)
+            val linkedStudentUids = runCatching {
+                repository.observeActiveLinksForParent(parentUid).first().map { it.studentUid }.distinct()
+            }.getOrDefault(_uiState.value.activeLinks.map { it.studentUid }.distinct())
+            if (linkedStudentUids.isNotEmpty()) {
+                academicRepository?.syncLinkedStudentAcademicDataForParent(linkedStudentUids)
+            }
             reviewRepository.syncReviewsFromCloud(actorUid = parentUid, isAdmin = false)
             _uiState.update { it.copy(isSyncing = false) }
         }
@@ -456,7 +506,8 @@ class ParentPortalViewModel(
         private val isContactVerified: Boolean,
         private val authProvider: ParentAuthProvider,
         private val repository: ParentMonitoringRepository,
-        private val reviewRepository: ParentDailyReviewRepository
+        private val reviewRepository: ParentDailyReviewRepository,
+        private val academicRepository: AcademicManagementRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -468,7 +519,8 @@ class ParentPortalViewModel(
                 isContactVerified = isContactVerified,
                 authProvider = authProvider,
                 repository = repository,
-                reviewRepository = reviewRepository
+                reviewRepository = reviewRepository,
+                academicRepository = academicRepository
             ) as T
         }
     }

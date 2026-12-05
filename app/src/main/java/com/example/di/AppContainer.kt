@@ -98,7 +98,17 @@ class AppContainer(context: Context) {
             dao = database.academicAssessmentDao(),
             aiEvaluator = strictTheoryAiEvaluator,
             postTestReviewDao = database.postTestReviewDao()
-        )
+        ).also { repo ->
+            repo.onDailyProgressUpdated = { studentUid, studentName, epochDay, topicsDone, testSubmitted ->
+                parentDailyReviewRepository.recordStudentDailyCompletionSignal(
+                    studentUid = studentUid,
+                    studentName = studentName,
+                    academicEpochDay = epochDay,
+                    topicsCompleted = topicsDone,
+                    dailyTestSubmitted = testSubmitted
+                )
+            }
+        }
     }
 
     val postTestReviewRepository: com.example.data.academic.PostTestReviewRepository by lazy {

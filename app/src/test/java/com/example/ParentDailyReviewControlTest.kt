@@ -555,4 +555,40 @@ class ParentDailyReviewControlTest {
         assertEquals(1, analytics.ratingDistribution[5])
         assertEquals(1, analytics.feedbackTrends.size)
     }
+
+    @Test
+    fun crossDeviceCompletionSignal_enablesParentReviewWithoutUnpublishedSubmissionLeak() = runBlocking {
+        setupStudentAndGuardians(includeFather = false)
+        // Simulate Parent phone: mandatory topic completed & synced, student submitted daily test on Student phone
+        // (which synced a safe completion flag in daily_schedule_unlock_controls) — ZERO unpublished submission rows exist on Parent phone!
+        seedMandatoryTopic("t1_remote", day1, ScheduleTopicStatus.COMPLETED)
+        reviewRepo.recordStudentDailyCompletionSignal(
+            studentUid = studentUid,
+            studentName = "Aarav Sharma",
+            academicEpochDay = day1,
+            topicsCompleted = true,
+            dailyTestSubmitted = true
+        )
+
+        val now = System.currentTimeMillis()
+        // Parent summary sees daily test submitted WITHOUT any unpublished marks
+        val summaries = reviewRepo.getParentDailyReviewSummariesSync(motherUid, studentUid, todayEpochDay = day1, nowMs = now).getOrThrow()
+        val day1Summary = summaries.first { it.academicEpochDay == day1 }
+        assertTrue("Parent phone must see dailyTestSubmitted from synced control signal", day1Summary.dailyTestSubmitted)
+        assertNull("No unpublished marks may ever be shown", day1Summary.publishedScoreSummary)
+
+        // Parent submits Daily Satisfaction Review from Parent phone -> unlocks Day 2 for Student phone!
+        val review = reviewRepo.submitParentDailyReview(
+            parentUid = motherUid,
+            studentUid = studentUid,
+            academicEpochDay = day1,
+            starRating = 5,
+            feedback = "Reviewed remotely from parent phone."
+        ).getOrThrow()
+        assertEquals(5, review.starRating)
+
+        val gate = reviewRepo.evaluateNextDayScheduleGateSync(studentUid, day2, nowMs = now)
+        assertTrue("Day 2 must unlock after remote parent satisfaction review", gate.isUnlocked)
+        assertTrue(gate.parentReviewSubmitted)
+    }
 }

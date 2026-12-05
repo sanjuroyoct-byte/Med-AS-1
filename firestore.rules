@@ -1588,6 +1588,7 @@ service cloud.firestore {
       return data.requestId == requestId &&
              isValidId(data.invitationId) &&
              data.invitationCodeHint is string && data.invitationCodeHint.size() >= 4 && data.invitationCodeHint.size() <= 32 &&
+             isOptionalString(data, 'invitationCodeHash', 64) &&
              isValidId(data.parentUid) &&
              data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 120 &&
              data.verifiedContact is string && data.verifiedContact.size() >= 5 && data.verifiedContact.size() <= 180 &&
@@ -1640,9 +1641,10 @@ service cloud.firestore {
       allow list: if isActiveAdmin();
 
       allow create: if isValidId(parentUid) &&
-                       isVerifiedContact() &&
-                       request.auth.uid == parentUid &&
-                       incoming().activeLinkCount == 0 &&
+                       (
+                         isActiveAdmin() ||
+                         (isVerifiedContact() && request.auth.uid == parentUid && incoming().activeLinkCount == 0)
+                       ) &&
                        incoming().keys().hasAll(['parentUid', 'fullName', 'authProvider', 'role', 'activeLinkCount', 'createdAt', 'updatedAt']) &&
                        incoming().keys().hasOnly(['parentUid', 'fullName', 'verifiedEmail', 'verifiedPhone', 'authProvider', 'role', 'activeLinkCount', 'createdAt', 'updatedAt']) &&
                        isValidParentProfile(incoming(), parentUid) &&
@@ -1715,6 +1717,45 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 8b. Non-Enumerable Parent Invitation Code Lookup (keyed by 64-char SHA-256 hash)
+    // Parents CANNOT list codes; they can only get & atomically redeem the exact hash of a valid Admin code.
+    match /parent_invitation_codes/{codeHash} {
+      allow list: if false;
+      allow get: if codeHash.matches('^[a-f0-9]{64}$') && (isActiveAdmin() || isVerifiedContact());
+
+      allow create: if isActiveAdmin() &&
+                       codeHash.matches('^[a-f0-9]{64}$') &&
+                       incoming().codeHash == codeHash &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().createdByAdminUid == request.auth.uid &&
+                       incoming().keys().hasAll(['invitationId', 'studentUid', 'studentName', 'studentCode', 'codeHash', 'codeHint', 'status', 'expiresAtEpochMs', 'createdByAdminUid', 'createdAtEpochMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['invitationId', 'studentUid', 'studentName', 'studentCode', 'codeHash', 'codeHint', 'status', 'expiresAtEpochMs', 'createdByAdminUid', 'createdAtEpochMs', 'redeemedByParentUid', 'redeemedAtEpochMs', 'revokedByAdminUid', 'revokedAtEpochMs', 'revokeReason', 'createdAt', 'updatedAt']) &&
+                       isValidParentInvitation(incoming(), incoming().invitationId) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if codeHash.matches('^[a-f0-9]{64}$') &&
+                       incoming().invitationId == existing().invitationId &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().codeHash == existing().codeHash &&
+                       isValidParentInvitation(incoming(), incoming().invitationId) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       (
+                         isActiveAdmin() ||
+                         (
+                           isVerifiedContact() &&
+                           existing().status == 'ACTIVE' &&
+                           incoming().status == 'REDEEMED' &&
+                           incoming().redeemedByParentUid == request.auth.uid &&
+                           incoming().redeemedAtEpochMs is int &&
+                           incoming().redeemedAtEpochMs > 0 &&
+                           request.time.toMillis() < existing().expiresAtEpochMs &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'redeemedByParentUid', 'redeemedAtEpochMs', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
     // 9. Parent Link Requests (Parents read own requests ONLY; Admin approves/rejects; Parents CANNOT self-approve)
     match /parent_link_requests/{requestId} {
       allow get: if isValidId(requestId) && (
@@ -1723,14 +1764,30 @@ service cloud.firestore {
       );
       allow list: if isActiveAdmin() || (isVerifiedContact() && existing().parentUid == request.auth.uid);
 
-      // Creation occurs via trusted backend Cloud Function (Admin SDK) or Admin; clients cannot forge unverified requests directly.
-      allow create: if isActiveAdmin() &&
-                       isValidId(requestId) &&
+      // Admin or verified Parent who just redeemed a valid Admin-issued code hash may create a PENDING request.
+      allow create: if isValidId(requestId) &&
                        incoming().status == 'PENDING' &&
                        incoming().keys().hasAll(['requestId', 'invitationId', 'invitationCodeHint', 'parentUid', 'parentName', 'verifiedContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'requestedAtEpochMs', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['requestId', 'invitationId', 'invitationCodeHint', 'parentUid', 'parentName', 'verifiedContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'requestedAtEpochMs', 'reviewedByAdminUid', 'reviewedAtEpochMs', 'reviewNotes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['requestId', 'invitationId', 'invitationCodeHint', 'invitationCodeHash', 'parentUid', 'parentName', 'verifiedContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'requestedAtEpochMs', 'reviewedByAdminUid', 'reviewedAtEpochMs', 'reviewNotes', 'createdAt', 'updatedAt']) &&
                        isValidParentLinkRequest(incoming(), requestId) &&
-                       isValidCreateTimestamps(incoming());
+                       isValidCreateTimestamps(incoming()) &&
+                       (
+                         isActiveAdmin() ||
+                         (
+                           isVerifiedContact() &&
+                           incoming().parentUid == request.auth.uid &&
+                           (!('reviewedByAdminUid' in incoming()) || incoming().reviewedByAdminUid == null) &&
+                           (!('reviewedAtEpochMs' in incoming()) || incoming().reviewedAtEpochMs == null) &&
+                           ('invitationCodeHash' in incoming()) &&
+                           incoming().invitationCodeHash is string &&
+                           incoming().invitationCodeHash.matches('^[a-f0-9]{64}$') &&
+                           exists(/databases/$(database)/documents/parent_invitation_codes/$(incoming().invitationCodeHash)) &&
+                           get(/databases/$(database)/documents/parent_invitation_codes/$(incoming().invitationCodeHash)).data.status == 'REDEEMED' &&
+                           get(/databases/$(database)/documents/parent_invitation_codes/$(incoming().invitationCodeHash)).data.redeemedByParentUid == request.auth.uid &&
+                           get(/databases/$(database)/documents/parent_invitation_codes/$(incoming().invitationCodeHash)).data.studentUid == incoming().studentUid &&
+                           get(/databases/$(database)/documents/parent_invitation_codes/$(incoming().invitationCodeHash)).data.invitationId == incoming().invitationId
+                         )
+                       );
 
       allow update: if isActiveAdmin() &&
                        isValidId(requestId) &&
@@ -1985,14 +2042,22 @@ service cloud.firestore {
         (isVerifiedContact() && isActiveParentForStudent(existing().studentUid))
       );
 
-      // Admins may create/override unlock controls; an active guardian may only record unlock
-      // after their deterministic daily review document exists, and can never toggle adminOverrideActive.
+      // Admins may create/override unlock controls; Students may record completion of previous day's
+      // topics & daily theory test (never parentReviewSubmitted or adminOverrideActive); an active
+      // guardian may record unlock only after their deterministic daily review document exists.
       allow create: if isValidId(controlId) &&
                        isValidScheduleUnlockControl(incoming(), controlId) &&
                        (
                          (
                            isActiveAdmin() &&
                            (!incoming().adminOverrideActive || (incoming().overrideReason is string && incoming().overrideReason.size() > 0))
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           !isParentOnlyAccount() &&
+                           incoming().studentUid == request.auth.uid &&
+                           incoming().parentReviewSubmitted == false &&
+                           incoming().adminOverrideActive == false
                          ) ||
                          (
                            isVerifiedContact() &&
@@ -2012,6 +2077,17 @@ service cloud.firestore {
                          (
                            isActiveAdmin() &&
                            (!incoming().adminOverrideActive || (incoming().overrideReason is string && incoming().overrideReason.size() > 0))
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           !isParentOnlyAccount() &&
+                           existing().studentUid == request.auth.uid &&
+                           incoming().parentReviewSubmitted == existing().parentReviewSubmitted &&
+                           incoming().adminOverrideActive == existing().adminOverrideActive &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'studentName', 'previousTopicsCompleted', 'previousDailyTestSubmitted',
+                             'isUnlocked', 'updatedAtEpochMs', 'updatedAt'
+                           ])
                          ) ||
                          (
                            isVerifiedContact() &&

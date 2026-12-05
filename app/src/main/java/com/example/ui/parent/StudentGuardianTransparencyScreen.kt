@@ -10,24 +10,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +45,7 @@ import com.example.data.parent.ParentMonitoringRepository
 import com.example.domain.model.ParentStudentLinkStatus
 import com.example.ui.components.MedAsSurfaceCard
 import com.example.ui.components.MedAsTopAppBar
+import kotlinx.coroutines.launch
 
 @Composable
 fun StudentGuardianTransparencyScreen(
@@ -44,9 +54,17 @@ fun StudentGuardianTransparencyScreen(
     repository: ParentMonitoringRepository,
     onNavigateBack: () -> Unit
 ) {
+    val studentProfile by remember(studentUid) {
+        repository.observeStudentProfile(studentUid)
+    }.collectAsStateWithLifecycle(initialValue = null)
+
     val links by remember(studentUid) {
         repository.observeLinksForStudent(studentUid)
     }.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val clipboardManager = LocalClipboardManager.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val disclosures = remember(repository) { repository.getStudentSharingDisclosures() }
     val activeLinks = links.filter { it.status == ParentStudentLinkStatus.ACTIVE }
@@ -59,7 +77,8 @@ fun StudentGuardianTransparencyScreen(
                 subtitle = "Academic Integrity Transparency",
                 onNavigateBack = onNavigateBack
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -68,6 +87,79 @@ fun StudentGuardianTransparencyScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item {
+                MedAsSurfaceCard(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+                    borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.CloudDone,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "Automatically Synced with MED SIGN Admin",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Student Code: ${studentProfile?.studentCode?.ifBlank { "Syncing..." } ?: "Syncing..."}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = "Live Sync",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Your account appears automatically in your MED SIGN Admin's connected student list. To link a Parent or Guardian, your Admin generates a one-time invitation code for your profile and approves their request.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    val codeToCopy = studentProfile?.studentCode?.takeIf { it.isNotBlank() }
+                    if (codeToCopy != null) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                clipboardManager.setText(AnnotatedString(codeToCopy))
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("Copied Student Code: $codeToCopy")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Copy Student Code ($codeToCopy)")
+                        }
+                    }
+                }
+            }
+
             item {
                 MedAsSurfaceCard {
                     Row(
@@ -87,7 +179,7 @@ fun StudentGuardianTransparencyScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Student: $studentName • ${activeLinks.size} active authorized guardian(s)",
+                                text = "Student: ${studentProfile?.fullName?.ifBlank { studentName } ?: studentName} • ${activeLinks.size} active authorized guardian(s)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

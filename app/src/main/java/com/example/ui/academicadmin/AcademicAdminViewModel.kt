@@ -8,6 +8,7 @@ import com.example.data.academic.AcademicManagementRepository
 import com.example.data.academic.PostTestReviewRepository
 import com.example.data.ai.StrictTheoryAiEvaluator
 import com.example.data.college.CollegeExamRepository
+import com.example.data.parent.ParentMonitoringRepository
 import com.example.domain.model.AcademicAuditLogItem
 import com.example.domain.model.AdminAccessState
 import com.example.domain.model.AdminQuestionMarkOverride
@@ -19,7 +20,10 @@ import com.example.domain.model.EvaluationVersionRecord
 import com.example.domain.model.FormalExamDisplayStatus
 import com.example.domain.model.FormalExamLifecycle
 import com.example.domain.model.FormalExamination
+import com.example.domain.model.ParentLinkRequestStatus
+import com.example.domain.model.ParentStudentLinkStatus
 import com.example.domain.model.ScheduleTopicStatus
+import com.example.domain.model.StudentProfile
 import com.example.domain.model.SubmissionWorkflowStatus
 import com.example.domain.model.TheoryQuestionType
 import com.google.firebase.Firebase
@@ -58,6 +62,9 @@ data class AcademicAdminUiState(
     val missedFormalExamsCount: Int = 0,
     val subjectPerformance: List<SubjectPerformanceRow> = emptyList(),
     val weakTopics: List<String> = emptyList(),
+    val registeredStudents: List<StudentProfile> = emptyList(),
+    val pendingParentLinkRequestsCount: Int = 0,
+    val activeGuardianLinksCount: Int = 0,
     val isBusy: Boolean = false,
     val busyLabel: String = "",
     val statusMessage: String? = null,
@@ -68,7 +75,8 @@ class AcademicAdminViewModel(
     private val repo: AcademicManagementRepository,
     private val collegeRepo: CollegeExamRepository,
     private val aiEvaluator: StrictTheoryAiEvaluator,
-    private val postTestRepo: PostTestReviewRepository? = null
+    private val postTestRepo: PostTestReviewRepository? = null,
+    private val parentRepo: ParentMonitoringRepository? = null
 ) : ViewModel() {
 
     private val isBusy = MutableStateFlow(false)
@@ -112,11 +120,29 @@ class AcademicAdminViewModel(
         val error: String?
     )
 
+    private data class RosterSummary(
+        val students: List<StudentProfile>,
+        val pendingRequestsCount: Int,
+        val activeLinksCount: Int
+    )
+
+    private val rosterFlow = combine(
+        parentRepo?.observeActiveStudents() ?: flowOf(emptyList()),
+        parentRepo?.observeAllLinkRequests() ?: flowOf(emptyList()),
+        parentRepo?.observeAllLinks() ?: flowOf(emptyList())
+    ) { students, requests, links ->
+        RosterSummary(
+            students = students,
+            pendingRequestsCount = requests.count { it.status == ParentLinkRequestStatus.PENDING },
+            activeLinksCount = links.count { it.status == ParentStudentLinkStatus.ACTIVE }
+        )
+    }
+
     private val feedbackFlow = combine(isBusy, busyLabel, statusMessage, errorMessage) { b, l, s, e ->
         Feedback(b, l, s, e)
     }
 
-    val uiState: StateFlow<AcademicAdminUiState> = combine(coreFlow, feedbackFlow) { core, fb ->
+    val uiState: StateFlow<AcademicAdminUiState> = combine(coreFlow, feedbackFlow, rosterFlow) { core, fb, roster ->
         val today = AcademicDateUtils.todayEpochDay()
         val now = System.currentTimeMillis()
         val todayTopics = core.topics.filter { it.scheduledDateEpochDay == today }
@@ -187,6 +213,9 @@ class AcademicAdminViewModel(
             missedFormalExamsCount = missedFormal,
             subjectPerformance = subjectPerf,
             weakTopics = weakTopics,
+            registeredStudents = roster.students,
+            pendingParentLinkRequestsCount = roster.pendingRequestsCount,
+            activeGuardianLinksCount = roster.activeLinksCount,
             isBusy = fb.busy,
             busyLabel = fb.label,
             statusMessage = fb.status,
@@ -201,6 +230,7 @@ class AcademicAdminViewModel(
     init {
         viewModelScope.launch {
             repo.syncAllWithCloud(true)
+            parentRepo?.syncParentDataFromCloud(actorUid = currentUid, isAdmin = true)
         }
     }
 
@@ -212,11 +242,13 @@ class AcademicAdminViewModel(
     fun syncNow() {
         viewModelScope.launch {
             isBusy.value = true
-            busyLabel.value = "Syncing academic records..."
-            val res = repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
+            busyLabel.value = "Syncing academic & student roster records..."
+            val isAdmin = uiState.value.adminAccess.isAdmin
+            val res = repo.syncAllWithCloud(isAdmin)
+            parentRepo?.syncParentDataFromCloud(actorUid = currentUid, isAdmin = isAdmin)
             isBusy.value = false
             busyLabel.value = ""
-            res.onSuccess { statusMessage.value = "Synchronized $it academic record(s)." }
+            res.onSuccess { statusMessage.value = "Synchronized $it academic record(s) & student roster." }
                 .onFailure { errorMessage.value = it.localizedMessage ?: "Offline sync pending." }
         }
     }
@@ -435,11 +467,12 @@ class AcademicAdminViewModel(
         private val repo: AcademicManagementRepository,
         private val collegeRepo: CollegeExamRepository,
         private val aiEvaluator: StrictTheoryAiEvaluator,
-        private val postTestRepo: PostTestReviewRepository? = null
+        private val postTestRepo: PostTestReviewRepository? = null,
+        private val parentRepo: ParentMonitoringRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AcademicAdminViewModel(repo, collegeRepo, aiEvaluator, postTestRepo) as T
+            return AcademicAdminViewModel(repo, collegeRepo, aiEvaluator, postTestRepo, parentRepo) as T
         }
     }
 }

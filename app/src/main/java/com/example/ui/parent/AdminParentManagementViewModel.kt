@@ -15,10 +15,16 @@ import com.example.domain.model.ParentInvitation
 import com.example.domain.model.ParentLinkRequest
 import com.example.domain.model.ParentStudentLink
 import com.example.domain.model.StudentProfile
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -38,6 +44,7 @@ data class AdminParentManagementUiState(
     val errorMessage: String? = null
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AdminParentManagementViewModel(
     private val adminUid: String,
     private val adminName: String,
@@ -53,6 +60,7 @@ class AdminParentManagementViewModel(
     init {
         observeAdminAccess()
         observeData()
+        observeAdminCloudRealtime()
     }
 
     private fun observeAdminAccess() {
@@ -63,6 +71,25 @@ class AdminParentManagementViewModel(
                     syncNow()
                 }
             }
+        }
+    }
+
+    private fun observeAdminCloudRealtime() {
+        viewModelScope.launch {
+            collegeRepo.observeAdminAccess(adminUid)
+                .map { it.isAdmin }
+                .distinctUntilChanged()
+                .flatMapLatest { isAdmin ->
+                    if (!isAdmin) {
+                        flowOf(Unit)
+                    } else {
+                        merge(
+                            repository.observeCloudLinkingRealtime(actorUid = adminUid, isAdmin = true),
+                            reviewRepository.observeCloudReviewsRealtime(actorUid = adminUid, isAdmin = true)
+                        )
+                    }
+                }
+                .collect {}
         }
     }
 

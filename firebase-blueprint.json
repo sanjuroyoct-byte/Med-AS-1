@@ -1016,6 +1016,7 @@
         "requestId": { "type": "string", "maxLength": 128 },
         "invitationId": { "type": "string", "maxLength": 128 },
         "invitationCodeHint": { "type": "string", "maxLength": 32 },
+        "invitationCodeHash": { "type": "string", "maxLength": 64 },
         "parentUid": { "type": "string", "maxLength": 128 },
         "parentName": { "type": "string", "maxLength": 120 },
         "verifiedContact": { "type": "string", "maxLength": 180 },
@@ -1245,6 +1246,10 @@
     "/parent_invitations/{invitationId}": {
       "schema": { "$ref": "#/entities/ParentInvitationDoc" },
       "description": "Admin-managed single-use, 24-hour expiring invitation records storing SHA-256 code hashes."
+    },
+    "/parent_invitation_codes/{codeHash}": {
+      "schema": { "$ref": "#/entities/ParentInvitationDoc" },
+      "description": "Non-enumerable SHA-256 code-hash lookup index enabling verified parents on any device to redeem Admin-issued single-use invitation codes."
     },
     "/parent_link_requests/{requestId}": {
       "schema": { "$ref": "#/entities/ParentLinkRequestDoc" },

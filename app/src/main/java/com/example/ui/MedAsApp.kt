@@ -151,6 +151,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 
 private data class TopLevelDestination(
     val labelRes: Int,
@@ -332,15 +333,31 @@ fun MedAsApp(container: AppContainer) {
             val isParentSession = storedRoleName == MedAsUserRole.PARENT.name && !isAdminSession
 
             // Register student_profiles ONLY for Student sessions (never register Admin or Parent sessions as students)
-            LaunchedEffect(activeUser.uid, currentPrefs.studentName, currentPrefs.universityName, adminAccess.isAdmin, isParentSession, isAdminSession) {
+            LaunchedEffect(
+                activeUser.uid,
+                currentPrefs.studentName,
+                currentPrefs.universityName,
+                currentPrefs.activeYearId,
+                adminAccess.isAdmin,
+                isParentSession,
+                isAdminSession
+            ) {
                 if (!isParentSession && !isAdminSession) {
                     val resolvedName = currentPrefs.studentName.ifBlank { activeUser.displayName ?: "MBBS Student" }
+                    val yearLabel = when (currentPrefs.activeYearId) {
+                        "year_1" -> "MBBS Year 1"
+                        "year_2" -> "MBBS Year 2"
+                        "year_3_part_1" -> "MBBS Year 3 Part 1"
+                        "year_3_part_2" -> "MBBS Year 3 Part 2"
+                        else -> "MBBS"
+                    }
                     container.parentMonitoringRepository.registerOrSyncStudentProfile(
                         studentUid = activeUser.uid,
                         studentCode = "",
                         fullName = resolvedName,
                         email = activeUser.email.orEmpty(),
-                        collegeName = currentPrefs.universityName
+                        collegeName = currentPrefs.universityName,
+                        academicYearLabel = yearLabel
                     )
                 }
                 container.parentMonitoringRepository.syncParentDataFromCloud(
@@ -351,6 +368,32 @@ fun MedAsApp(container: AppContainer) {
                     actorUid = activeUser.uid,
                     isAdmin = adminAccess.isAdmin
                 )
+                if (!isParentSession) {
+                    container.academicManagementRepository.syncAllWithCloud(
+                        isAdmin = adminAccess.isAdmin
+                    )
+                }
+            }
+
+            // Real-time Firestore snapshot listeners keep Student, Admin, and Parent phones in live sync
+            LaunchedEffect(activeUser.uid, adminAccess.isAdmin, isParentSession) {
+                launch {
+                    container.parentMonitoringRepository
+                        .observeCloudLinkingRealtime(actorUid = activeUser.uid, isAdmin = adminAccess.isAdmin)
+                        .collect {}
+                }
+                if (!isParentSession) {
+                    launch {
+                        container.academicManagementRepository
+                            .observeCloudAcademicRealtime(isAdmin = adminAccess.isAdmin)
+                            .collect {}
+                    }
+                    launch {
+                        container.parentDailyReviewRepository
+                            .observeCloudReviewsRealtime(actorUid = activeUser.uid, isAdmin = adminAccess.isAdmin)
+                            .collect {}
+                    }
+                }
             }
 
             val navController = rememberNavController()
