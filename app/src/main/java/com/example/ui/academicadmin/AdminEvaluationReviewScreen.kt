@@ -1,0 +1,500 @@
+package com.example.ui.academicadmin
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Publish
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.data.academic.AcademicDateUtils
+import com.example.domain.model.AdminQuestionMarkOverride
+import com.example.domain.model.AssessmentQuestion
+import com.example.ui.components.MedAsSurfaceCard
+import com.example.ui.components.MedAsTopAppBar
+import com.example.ui.components.formatMarks
+import kotlin.math.abs
+
+@Composable
+fun AdminEvaluationReviewScreen(
+    submissionId: String,
+    viewModel: AcademicAdminViewModel,
+    onNavigateBack: () -> Unit
+) {
+    val adminState by viewModel.uiState.collectAsState()
+    val submission by remember(submissionId) { viewModel.observeSubmissionById(submissionId) }.collectAsState(initial = null)
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var questions by remember(submissionId) { mutableStateOf<List<AssessmentQuestion>>(emptyList()) }
+
+    val editedMarks = remember(submissionId) { mutableStateMapOf<String, String>() }
+    val editedRemarks = remember(submissionId) { mutableStateMapOf<String, String>() }
+    var overallAdminRemarks by remember(submissionId) { mutableStateOf("") }
+    var modificationReason by remember(submissionId) { mutableStateOf("") }
+
+    LaunchedEffect(submission?.id, submission?.aiEvaluation?.evaluatedAtEpochMs, submission?.adminReview?.reviewedAtEpochMs) {
+        val sub = submission ?: return@LaunchedEffect
+        val loadedQs = viewModel.loadQuestionsForSubmission(sub)
+        questions = loadedQs
+        val aiMap = sub.aiEvaluation?.questionEvaluations?.associateBy { it.questionId }.orEmpty()
+        val ovMap = sub.adminReview?.questionOverrides?.associateBy { it.questionId }.orEmpty()
+        loadedQs.forEach { q ->
+            if (!editedMarks.containsKey(q.id)) {
+                val initial = ovMap[q.id]?.finalApprovedMarks ?: aiMap[q.id]?.aiMarksAwarded ?: 0.0
+                editedMarks[q.id] = formatMarks(initial)
+            }
+            if (!editedRemarks.containsKey(q.id)) {
+                editedRemarks[q.id] = ovMap[q.id]?.adminRemarks.orEmpty()
+            }
+        }
+        if (overallAdminRemarks.isBlank() && !sub.adminReview?.overallAdminRemarks.isNullOrBlank()) {
+            overallAdminRemarks = sub.adminReview!!.overallAdminRemarks
+        }
+    }
+
+    LaunchedEffect(adminState.statusMessage, adminState.errorMessage) {
+        val msg = adminState.errorMessage ?: adminState.statusMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+            viewModel.clearMessages()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            MedAsTopAppBar(
+                title = "Evaluation Review & Publication",
+                subtitle = submission?.assessmentTitle ?: "Loading submission...",
+                onNavigateBack = onNavigateBack
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        if (!adminState.adminAccess.isAdmin) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                MedAsSurfaceCard {
+                    Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Text("Administrator Access Required", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Button(onClick = onNavigateBack) { Text("Back") }
+                }
+            }
+            return@Scaffold
+        }
+
+        val sub = submission
+        if (sub == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator()
+            }
+            return@Scaffold
+        }
+
+        val aiById = sub.aiEvaluation?.questionEvaluations?.associateBy { it.questionId }.orEmpty()
+        val answerById = sub.answers.associateBy { it.questionId }
+
+        val computedFinalTotal = questions.sumOf { q ->
+            val v = editedMarks[q.id]?.toDoubleOrNull() ?: 0.0
+            v.coerceIn(0.0, q.maxMarks.toDouble())
+        }
+        val anyOverrideFromAi = questions.any { q ->
+            val aiVal = aiById[q.id]?.aiMarksAwarded ?: 0.0
+            val edVal = editedMarks[q.id]?.toDoubleOrNull() ?: 0.0
+            abs(edVal - aiVal) > 0.001
+        }
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (adminState.isBusy) {
+                item {
+                    MedAsSurfaceCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            Text(adminState.busyLabel.ifBlank { "Working..." })
+                        }
+                    }
+                }
+            }
+
+            // Submission Header & Provisional vs Final Marks Banner
+            item {
+                MedAsSurfaceCard(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                ) {
+                    Text(
+                        text = "${sub.assessmentKind.label} • ${sub.subjectName}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(sub.assessmentTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Student: ${sub.studentName} (${sub.studentUid}) • Receipt: ${sub.receiptCode.ifBlank { "In Progress" }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Submitted: ${sub.submittedAtEpochMs?.let { AcademicDateUtils.formatDateTime(it) } ?: "Draft"} • Status: ${sub.status.label}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("AI PROVISIONAL MARKS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                text = sub.aiProvisionalMarks?.let { "${formatMarks(it)} / ${sub.maxMarks}" } ?: "Pending AI",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("FINAL APPROVED MARKS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                            Text(
+                                text = "${formatMarks(computedFinalTotal)} / ${sub.maxMarks}",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    }
+                    if (sub.aiEvaluation?.unreadableImageWarning == true) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
+                                Text(
+                                    "AI flagged unreadable or unclear handwritten regions. Inspect sheets carefully or request clearer upload.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.rerunAiEvaluation(sub.id) },
+                        enabled = !adminState.isBusy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (sub.aiEvaluation == null || sub.aiEvaluation.pendingOnlineAi) "Run Strict AI Evaluation" else "Re-run Strict AI Evaluation")
+                    }
+                }
+            }
+
+            // General Uploaded Answer Sheets List
+            if (sub.uploadedSheets.isNotEmpty()) {
+                item {
+                    MedAsSurfaceCard {
+                        Text("Uploaded Answer Booklet Sheets (${sub.uploadedSheets.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        sub.uploadedSheets.sortedBy { it.pageOrder }.forEach { sheet ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
+                                Text("Page ${sheet.pageOrder}: ${sheet.fileName} (${sheet.mimeType})", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Question-by-Question Review & Editable Final Marks
+            itemsIndexed(questions, key = { _, q -> q.id }) { idx, q ->
+                val studentAns = answerById[q.id]
+                val qAi = aiById[q.id]
+                val markStr = editedMarks[q.id] ?: "0"
+                val remarkStr = editedRemarks[q.id] ?: ""
+
+                MedAsSurfaceCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Question ${idx + 1} • ${q.resolvedType.label}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text("Max: ${q.maxMarks} Marks", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    }
+                    Text(q.questionText, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    // Student's Original Typed Answer
+                    Text("Student Typed Answer:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = studentAns?.typedAnswer?.takeIf { it.isNotBlank() } ?: "[No typed answer submitted]",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+
+                    // Question-specific uploaded sheets
+                    if (!studentAns?.attachedPages.isNullOrEmpty()) {
+                        Text("Question Attached Sheets:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        studentAns!!.attachedPages.sortedBy { it.pageOrder }.forEach { p ->
+                            Text("  • Page ${p.pageOrder}: ${p.fileName}", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+
+                    // AI Extracted Handwritten Text & Unreadable Warnings
+                    if (qAi != null && qAi.extractedHandwrittenText.isNotBlank()) {
+                        Text("Extracted Handwritten Text (AI OCR):", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(qAi.extractedHandwrittenText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
+                        }
+                    }
+                    if (qAi != null && (qAi.unreadableFlags.isNotEmpty() || qAi.needsClearerImage)) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Unreadable Flags: ${qAi.unreadableFlags.joinToString("; ").ifBlank { "Clearer scan recommended" }}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
+
+                    // AI Provisional Rubric Evaluation
+                    if (qAi != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("AI Provisional Assessment", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                text = "AI: ${formatMarks(qAi.aiMarksAwarded)} / ${q.maxMarks}",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        qAi.rubricBreakdown.forEach { rc ->
+                            Text(
+                                text = "• ${rc.criterionTitle}: ${formatMarks(rc.awardedMarks)}/${formatMarks(rc.maxMarks)} — ${rc.justification}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        if (qAi.correctPoints.isNotEmpty()) {
+                            Text("Correct Points: ${qAi.correctPoints.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                        }
+                        if (qAi.missingPoints.isNotEmpty()) {
+                            Text("Missing Points: ${qAi.missingPoints.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                        if (qAi.incorrectStatements.isNotEmpty()) {
+                            Text("Factual Errors: ${qAi.incorrectStatements.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                        if (qAi.deductionExplanation.isNotBlank()) {
+                            Text("Deduction Basis: ${qAi.deductionExplanation}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (qAi.uncertainJudgments.isNotEmpty()) {
+                            Text("AI Uncertainty Note: ${qAi.uncertainJudgments.joinToString("; ")}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        }
+                        val modelAns = qAi.modelAnswer.ifBlank { q.modelAnswer }
+                        if (modelAns.isNotBlank()) {
+                            Text("Model Answer: $modelAns", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    // Administrator Final Mark Override Controls
+                    Text("Administrator Final Mark Decision", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = markStr,
+                            onValueChange = { editedMarks[q.id] = it },
+                            label = { Text("Final Marks (0..${q.maxMarks})") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.weight(0.45f)
+                        )
+                        OutlinedTextField(
+                            value = remarkStr,
+                            onValueChange = { editedRemarks[q.id] = it },
+                            label = { Text("Question Admin Remarks") },
+                            modifier = Modifier.weight(0.55f)
+                        )
+                    }
+                }
+            }
+
+            // Final Approval, Audit Reason & Publish Actions
+            item {
+                MedAsSurfaceCard {
+                    Text("Final Approval & Publication Controls", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(
+                        value = overallAdminRemarks,
+                        onValueChange = { overallAdminRemarks = it },
+                        label = { Text("Overall Administrator Remarks (Visible to Student upon Publication)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2
+                    )
+                    OutlinedTextField(
+                        value = modificationReason,
+                        onValueChange = { modificationReason = it },
+                        label = {
+                            Text(
+                                if (anyOverrideFromAi || sub.isPublishedToStudent) {
+                                    "Audit Reason for Mark Override / Revision (Required)"
+                                } else {
+                                    "Audit Note (Optional when accepting AI provisional marks)"
+                                }
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2
+                    )
+
+                    val canSubmitReview = !adminState.isBusy &&
+                        (!(anyOverrideFromAi || sub.isPublishedToStudent) || modificationReason.trim().isNotBlank())
+
+                    val buildOverrides = {
+                        questions.map { q ->
+                            val aiVal = aiById[q.id]?.aiMarksAwarded ?: 0.0
+                            val finalVal = (editedMarks[q.id]?.toDoubleOrNull() ?: 0.0).coerceIn(0.0, q.maxMarks.toDouble())
+                            AdminQuestionMarkOverride(
+                                questionId = q.id,
+                                aiProvisionalMarks = aiVal,
+                                finalApprovedMarks = finalVal,
+                                adminRemarks = editedRemarks[q.id].orEmpty().trim(),
+                                overrideReason = if (abs(finalVal - aiVal) > 0.001) modificationReason.trim() else ""
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.saveAdminReview(
+                                    submissionId = sub.id,
+                                    overrides = buildOverrides(),
+                                    overallRemarks = overallAdminRemarks,
+                                    publishToStudent = false,
+                                    modificationReason = modificationReason
+                                )
+                            },
+                            enabled = canSubmitReview,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Save Approved")
+                        }
+                        Button(
+                            onClick = {
+                                viewModel.saveAdminReview(
+                                    submissionId = sub.id,
+                                    overrides = buildOverrides(),
+                                    overallRemarks = overallAdminRemarks,
+                                    publishToStudent = true,
+                                    modificationReason = modificationReason
+                                )
+                            },
+                            enabled = canSubmitReview,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Filled.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Approve & Publish")
+                        }
+                    }
+                    if (sub.isPublishedToStudent) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = "Currently Published to Student (${formatMarks(sub.finalApprovedMarks ?: 0.0)} / ${sub.maxMarks}). Any revision requires an audit reason.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    }
+                }
+            }
+
+            item { Spacer(Modifier.height(32.dp)) }
+        }
+    }
+}

@@ -62,7 +62,11 @@ import com.example.ui.components.LoadingStateView
 import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.StatMetricCard
 import com.example.ui.components.StatusBadge
-import java.time.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -483,8 +487,8 @@ private fun CreateExamCard(
 ) {
     var examType by remember { mutableStateOf(CollegeExamType.FIRST_INTERNAL) }
     var title by remember { mutableStateOf("") }
-    var startDateStr by remember { mutableStateOf(LocalDate.now().plusDays(14).toString()) }
-    var endDateStr by remember { mutableStateOf(LocalDate.now().plusDays(24).toString()) }
+    var startDateStr by remember { mutableStateOf(formatEpochDay(todayEpochDay() + 14L)) }
+    var endDateStr by remember { mutableStateOf(formatEpochDay(todayEpochDay() + 24L)) }
     var summary by remember { mutableStateOf("") }
     var publishNow by remember { mutableStateOf(true) }
 
@@ -514,7 +518,7 @@ private fun CreateExamCard(
             }
             Button(
                 onClick = {
-                    val startEpoch = parseEpochDayOrDefault(startDateStr, LocalDate.now().plusDays(14).toEpochDay())
+                    val startEpoch = parseEpochDayOrDefault(startDateStr, todayEpochDay() + 14L)
                     val endEpoch = parseEpochDayOrDefault(endDateStr, startEpoch + 10)
                     onSaveExam(
                         years.firstOrNull()?.id ?: "year_3",
@@ -546,7 +550,7 @@ private fun SubjectExamDateCard(
     onSaveSubject: (String, String, Long, Int, Boolean, Boolean) -> Unit
 ) {
     var subjectName by remember { mutableStateOf("Community Medicine (PSM)") }
-    var dateStr by remember { mutableStateOf(LocalDate.now().plusDays(18).toString()) }
+    var dateStr by remember { mutableStateOf(formatEpochDay(todayEpochDay() + 18L)) }
     var maxMarks by remember { mutableStateOf("100") }
 
     Card(
@@ -569,7 +573,7 @@ private fun SubjectExamDateCard(
                     onSaveSubject(
                         sid,
                         subjectName,
-                        parseEpochDayOrDefault(dateStr, LocalDate.now().plusDays(18).toEpochDay()),
+                        parseEpochDayOrDefault(dateStr, todayEpochDay() + 18L),
                         maxMarks.toIntOrNull() ?: 100,
                         true,
                         true
@@ -590,8 +594,36 @@ private fun SubjectExamDateCard(
     }
 }
 
+private const val MILLIS_PER_DAY = 86_400_000L
+
+private fun utcIsoDateFormat(): SimpleDateFormat =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+        isLenient = false
+    }
+
+private fun todayEpochDay(): Long {
+    val local = Calendar.getInstance()
+    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(
+            local.get(Calendar.YEAR),
+            local.get(Calendar.MONTH),
+            local.get(Calendar.DAY_OF_MONTH),
+            0,
+            0,
+            0
+        )
+        set(Calendar.MILLISECOND, 0)
+    }
+    return utc.timeInMillis / MILLIS_PER_DAY
+}
+
 internal fun parseEpochDayOrDefault(raw: String, fallback: Long): Long =
-    runCatching { LocalDate.parse(raw.trim()).toEpochDay() }.getOrDefault(fallback)
+    runCatching {
+        val parsed = utcIsoDateFormat().parse(raw.trim()) ?: return@runCatching fallback
+        parsed.time / MILLIS_PER_DAY
+    }.getOrDefault(fallback)
 
 internal fun formatEpochDay(epochDay: Long): String =
-    runCatching { LocalDate.ofEpochDay(epochDay).toString() }.getOrDefault("Day $epochDay")
+    runCatching { utcIsoDateFormat().format(Date(epochDay * MILLIS_PER_DAY)) }.getOrDefault("Day $epochDay")

@@ -1,0 +1,1938 @@
+package com.example.data.academic
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import com.example.R
+import com.example.data.ai.StrictTheoryAiEvaluator
+import com.example.data.local.AcademicAssessmentDao
+import com.example.data.local.AcademicAuditLogEntity
+import com.example.data.local.DailyScheduleTopicEntity
+import com.example.data.local.DailyTheoryTestEntity
+import com.example.data.local.FormalExaminationEntity
+import com.example.data.local.AssessmentSubmissionEntity
+import com.example.data.notifications.StudyReminderScheduler
+import com.example.domain.model.AcademicAuditLogItem
+import com.example.domain.model.AdminEvaluationReview
+import com.example.domain.model.AdminQuestionMarkOverride
+import com.example.domain.model.AssessmentAiEvaluationReport
+import com.example.domain.model.AssessmentKind
+import com.example.domain.model.AssessmentQuestion
+import com.example.domain.model.AssessmentSubmission
+import com.example.domain.model.DailyScheduleTopic
+import com.example.domain.model.DailyTheoryTest
+import com.example.domain.model.DayScheduleSummary
+import com.example.domain.model.FormalExamLifecycle
+import com.example.domain.model.FormalExamination
+import com.example.domain.model.ScheduleTopicStatus
+import com.example.domain.model.StudentQuestionAnswer
+import com.example.domain.model.SubmissionWorkflowStatus
+import com.example.domain.model.TheoryQuestionType
+import com.example.domain.model.UploadedSheetPage
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+object AcademicDateUtils {
+    private const val DAY_MS = 86_400_000L
+
+    fun todayEpochDay(nowMs: Long = System.currentTimeMillis()): Long {
+        val offset = TimeZone.getDefault().getOffset(nowMs)
+        return (nowMs + offset) / DAY_MS
+    }
+
+    fun epochDayToStartMs(epochDay: Long): Long {
+        val cal = Calendar.getInstance().apply {
+            val utcMidnight = epochDay * DAY_MS
+            val approxOffset = TimeZone.getDefault().getOffset(utcMidnight)
+            timeInMillis = utcMidnight - approxOffset
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return cal.timeInMillis
+    }
+
+    fun epochDayAndTimeToMs(epochDay: Long, hour: Int, minute: Int): Long {
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = epochDayToStartMs(epochDay)
+            set(Calendar.HOUR_OF_DAY, hour.coerceIn(0, 23))
+            set(Calendar.MINUTE, minute.coerceIn(0, 59))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return cal.timeInMillis
+    }
+
+    fun formatEpochDay(epochDay: Long, pattern: String = "EEE, dd MMM yyyy"): String {
+        val sdf = SimpleDateFormat(pattern, Locale.getDefault())
+        return sdf.format(Date(epochDayToStartMs(epochDay)))
+    }
+
+    fun formatDateTime(epochMs: Long, pattern: String = "dd MMM yyyy, hh:mm a"): String {
+        val sdf = SimpleDateFormat(pattern, Locale.getDefault())
+        return sdf.format(Date(epochMs))
+    }
+
+    fun formatTime(epochMs: Long): String {
+        val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        return sdf.format(Date(epochMs))
+    }
+}
+
+class AcademicManagementRepository(
+    private val context: Context?,
+    private val dao: AcademicAssessmentDao,
+    private val aiEvaluator: StrictTheoryAiEvaluator,
+    private val enableCloudSync: Boolean = true
+) {
+    private val appContext: Context? = context?.applicationContext
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        encodeDefaults = true
+    }
+
+    private val db: FirebaseFirestore? by lazy {
+        val ctx = appContext
+        if (!enableCloudSync || ctx == null) null
+        else runCatching {
+            FirebaseFirestore.getInstance(ctx.getString(R.string.firestore_database_id))
+        }.getOrNull()
+    }
+
+    private val auth: FirebaseAuth? by lazy {
+        if (!enableCloudSync) null else runCatching { Firebase.auth }.getOrNull()
+    }
+
+    private val storage: FirebaseStorage? by lazy {
+        if (!enableCloudSync) null else runCatching { FirebaseStorage.getInstance() }.getOrNull()
+    }
+
+    fun currentUidOrLocal(): String = auth?.currentUser?.uid ?: "local_student"
+
+    fun currentDisplayNameOrDefault(): String =
+        auth?.currentUser?.displayName?.takeIf { it.isNotBlank() }
+            ?: auth?.currentUser?.email?.substringBefore("@")
+            ?: "MBBS Student"
+
+    // =========================================================================
+    // MODULE 1: DAILY ACADEMIC SCHEDULE
+    // =========================================================================
+
+    fun observeAllScheduleTopics(): Flow<List<DailyScheduleTopic>> =
+        dao.observeAllScheduleTopics().map { list -> list.map { it.toDomain() } }
+
+    fun observeScheduleTopicsForDay(epochDay: Long): Flow<List<DailyScheduleTopic>> =
+        dao.observeScheduleTopicsForDay(epochDay).map { list -> list.map { it.toDomain() } }
+
+    fun observeDaySummary(epochDay: Long, todayEpochDay: Long = AcademicDateUtils.todayEpochDay()): Flow<DayScheduleSummary> =
+        observeScheduleTopicsForDay(epochDay).map { topics ->
+            buildDaySummary(epochDay, topics, todayEpochDay)
+        }
+
+    fun buildDaySummary(
+        epochDay: Long,
+        topics: List<DailyScheduleTopic>,
+        todayEpochDay: Long = AcademicDateUtils.todayEpochDay()
+    ): DayScheduleSummary {
+        var completed = 0
+        var inProgress = 0
+        var overdue = 0
+        var pending = 0
+        var mandatoryTotal = 0
+        var mandatoryCompleted = 0
+
+        topics.forEach { t ->
+            if (t.isMandatory) {
+                mandatoryTotal++
+                if (t.status == ScheduleTopicStatus.COMPLETED) mandatoryCompleted++
+            }
+            when (t.effectiveStatus(todayEpochDay)) {
+                ScheduleTopicStatus.COMPLETED -> completed++
+                ScheduleTopicStatus.IN_PROGRESS -> inProgress++
+                ScheduleTopicStatus.OVERDUE -> overdue++
+                ScheduleTopicStatus.NOT_STARTED -> pending++
+            }
+        }
+        val total = topics.size
+        val pct = if (total == 0) 0 else ((completed * 100.0) / total).roundToInt().coerceIn(0, 100)
+        // Strict requirement: Daily Theory Test unlocks ONLY when EVERY mandatory topic for that day is COMPLETED.
+        val unlocked = mandatoryTotal > 0 && mandatoryCompleted == mandatoryTotal
+        return DayScheduleSummary(
+            epochDay = epochDay,
+            topics = topics,
+            totalCount = total,
+            completedCount = completed,
+            inProgressCount = inProgress,
+            overdueCount = overdue,
+            pendingCount = pending,
+            mandatoryTotalCount = mandatoryTotal,
+            mandatoryCompletedCount = mandatoryCompleted,
+            progressPercent = pct,
+            isDailyTestUnlocked = unlocked
+        )
+    }
+
+    suspend fun saveScheduleTopic(
+        topic: DailyScheduleTopic,
+        actorUid: String,
+        isAdmin: Boolean,
+        reason: String
+    ): Result<DailyScheduleTopic> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can create or modify assigned academic schedules."))
+        }
+        if (topic.topicTitle.isBlank() || topic.subjectName.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("Subject and topic title are required."))
+        }
+        val now = System.currentTimeMillis()
+        val existing = dao.getScheduleTopicByIdSync(topic.id)
+        val cleanId = topic.id.ifBlank { "sched_${topic.scheduledDateEpochDay}_${UUID.randomUUID().toString().take(8)}" }
+        val normalized = topic.copy(
+            id = cleanId,
+            expectedMinutes = topic.expectedMinutes.coerceIn(5, 600),
+            lastModifiedAtEpochMs = now,
+            lastModifiedByUid = actorUid,
+            lastModificationReason = reason.trim().ifBlank { if (existing == null) "Created by Administrator" else "Updated by Administrator" },
+            createdByAdminUid = topic.createdByAdminUid.ifBlank { actorUid },
+            synced = false
+        )
+        dao.upsertScheduleTopic(normalized.toEntity())
+        applyReminderForTopic(normalized)
+        recordAuditLog(
+            entityType = "SCHEDULE_TOPIC",
+            entityId = normalized.id,
+            action = if (existing == null) "CREATED" else "UPDATED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = existing?.let { "${it.subjectName}: ${it.topicTitle} (${it.status})" } ?: "",
+            newValue = "${normalized.subjectName}: ${normalized.topicTitle} (${normalized.status.name})",
+            reason = normalized.lastModificationReason
+        )
+        pushScheduleTopicToCloud(normalized)
+        Result.success(normalized)
+    }
+
+    suspend fun deleteScheduleTopic(
+        topicId: String,
+        actorUid: String,
+        isAdmin: Boolean,
+        reason: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can delete scheduled topics."))
+        }
+        val existing = dao.getScheduleTopicByIdSync(topicId)
+            ?: return@withContext Result.failure(IllegalArgumentException("Scheduled topic not found."))
+        dao.deleteScheduleTopic(topicId)
+        appContext?.let { StudyReminderScheduler.cancelTaskReminder(it, "sched_$topicId") }
+        recordAuditLog(
+            entityType = "SCHEDULE_TOPIC",
+            entityId = topicId,
+            action = "DELETED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = "${existing.subjectName} — ${existing.topicTitle}",
+            newValue = "DELETED",
+            reason = reason.trim().ifBlank { "Removed from schedule by Administrator" }
+        )
+        runCatching { db?.collection("academicSchedules")?.document(topicId)?.delete()?.await() }
+        Result.success(Unit)
+    }
+
+    suspend fun rescheduleTopic(
+        topicId: String,
+        newEpochDay: Long,
+        actorUid: String,
+        isAdmin: Boolean,
+        reason: String
+    ): Result<DailyScheduleTopic> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can reschedule topics."))
+        }
+        val cleanReason = reason.trim()
+        if (cleanReason.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("Please provide a reason for rescheduling."))
+        }
+        val existing = dao.getScheduleTopicByIdSync(topicId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Topic not found."))
+        val now = System.currentTimeMillis()
+        val updated = existing.copy(
+            scheduledDateEpochDay = newEpochDay,
+            lastModifiedAtEpochMs = now,
+            lastModifiedByUid = actorUid,
+            lastModificationReason = cleanReason,
+            synced = false
+        )
+        dao.upsertScheduleTopic(updated.toEntity())
+        recordAuditLog(
+            entityType = "SCHEDULE_TOPIC",
+            entityId = topicId,
+            action = "RESCHEDULED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = AcademicDateUtils.formatEpochDay(existing.scheduledDateEpochDay),
+            newValue = AcademicDateUtils.formatEpochDay(newEpochDay),
+            reason = cleanReason
+        )
+        pushScheduleTopicToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun updateTopicStatus(
+        topicId: String,
+        newStatus: ScheduleTopicStatus,
+        reason: String,
+        actorUid: String,
+        isAdmin: Boolean
+    ): Result<DailyScheduleTopic> = withContext(Dispatchers.IO) {
+        val existing = dao.getScheduleTopicByIdSync(topicId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Topic not found."))
+        val cleanReason = reason.trim()
+        // Prevent accidental silent status changes, especially unchecking/reopening a completed topic
+        if (existing.status == ScheduleTopicStatus.COMPLETED && newStatus != ScheduleTopicStatus.COMPLETED && cleanReason.isBlank()) {
+            return@withContext Result.failure(
+                IllegalArgumentException("A modification reason is required to reopen or revert a completed topic.")
+            )
+        }
+        val effectiveReason = cleanReason.ifBlank {
+            when (newStatus) {
+                ScheduleTopicStatus.COMPLETED -> "Marked completed after studying topic"
+                ScheduleTopicStatus.IN_PROGRESS -> "Started studying topic"
+                else -> "Status updated to ${newStatus.label}"
+            }
+        }
+        val now = System.currentTimeMillis()
+        val updated = existing.copy(
+            status = newStatus,
+            completedAtEpochMs = if (newStatus == ScheduleTopicStatus.COMPLETED) now else null,
+            completedByUid = if (newStatus == ScheduleTopicStatus.COMPLETED) actorUid else null,
+            lastModifiedAtEpochMs = now,
+            lastModifiedByUid = actorUid,
+            lastModificationReason = effectiveReason,
+            synced = false
+        )
+        dao.upsertScheduleTopic(updated.toEntity())
+        recordAuditLog(
+            entityType = "SCHEDULE_TOPIC",
+            entityId = topicId,
+            action = if (existing.status == ScheduleTopicStatus.COMPLETED && newStatus != ScheduleTopicStatus.COMPLETED) "REOPENED" else "STATUS_CHANGED",
+            actorUid = actorUid,
+            actorRole = if (isAdmin) "ADMIN" else "STUDENT",
+            previousValue = existing.status.name,
+            newValue = newStatus.name,
+            reason = effectiveReason
+        )
+        pushScheduleTopicToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun toggleTopicReminder(
+        topicId: String,
+        enabled: Boolean,
+        hour: Int,
+        minute: Int,
+        actorUid: String
+    ): Result<DailyScheduleTopic> = withContext(Dispatchers.IO) {
+        val existing = dao.getScheduleTopicByIdSync(topicId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Topic not found."))
+        val updated = existing.copy(
+            reminderEnabled = enabled,
+            reminderHour = hour.coerceIn(0, 23),
+            reminderMinute = minute.coerceIn(0, 59),
+            lastModifiedAtEpochMs = System.currentTimeMillis(),
+            lastModifiedByUid = actorUid,
+            lastModificationReason = if (enabled) "Schedule reminder enabled" else "Schedule reminder disabled",
+            synced = false
+        )
+        dao.upsertScheduleTopic(updated.toEntity())
+        applyReminderForTopic(updated)
+        pushScheduleTopicToCloud(updated)
+        Result.success(updated)
+    }
+
+    private fun applyReminderForTopic(topic: DailyScheduleTopic) {
+        val ctx = appContext ?: return
+        val reminderKey = "sched_${topic.id}"
+        if (topic.reminderEnabled && topic.status != ScheduleTopicStatus.COMPLETED) {
+            StudyReminderScheduler.scheduleTaskReminder(
+                context = ctx,
+                taskId = reminderKey,
+                title = "${topic.topicTitle} (${topic.chapterTitle})",
+                subjectName = topic.subjectName,
+                hour = topic.reminderHour,
+                minute = topic.reminderMinute
+            )
+        } else {
+            StudyReminderScheduler.cancelTaskReminder(ctx, reminderKey)
+        }
+    }
+
+    // =========================================================================
+    // MODULE 2: DAILY THEORY ASSESSMENT
+    // =========================================================================
+
+    fun observeAllDailyTests(): Flow<List<DailyTheoryTest>> =
+        dao.observeAllDailyTests().map { list -> list.map { it.toDomain() } }
+
+    fun observeDailyTestForDay(epochDay: Long): Flow<DailyTheoryTest?> =
+        dao.observeDailyTestForDay(epochDay).map { it?.toDomain() }
+
+    suspend fun generateAndSaveDailyTest(
+        epochDay: Long,
+        totalMarks: Int,
+        passingMarks: Int,
+        durationMinutes: Int,
+        questionCount: Int,
+        allowedTypes: List<TheoryQuestionType>,
+        instructions: String,
+        adminUid: String,
+        isAdmin: Boolean
+    ): Result<DailyTheoryTest> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can configure or regenerate Daily Theory Tests."))
+        }
+        val topics = dao.getScheduleTopicsForDaySync(epochDay).map { it.toDomain() }
+        if (topics.isEmpty()) {
+            return@withContext Result.failure(
+                IllegalStateException("No topics are scheduled for ${AcademicDateUtils.formatEpochDay(epochDay)}. Add Daily Schedule topics first.")
+            )
+        }
+
+        val previousStems = dao.getAllDailyTestsSync().flatMap { entity ->
+            entity.toDomain().questions.map { it.questionText }
+        }
+        val safeTotal = totalMarks.coerceIn(5, 200)
+        val safePassing = passingMarks.coerceIn(0, safeTotal)
+        val safeDuration = durationMinutes.coerceIn(10, 240)
+        val safeCount = questionCount.coerceIn(1, 20)
+
+        val generatedQuestions = aiEvaluator.generateDailyTheoryQuestions(
+            topics = topics,
+            questionCount = safeCount,
+            totalMarks = safeTotal,
+            allowedTypes = allowedTypes,
+            previouslyAskedStems = previousStems
+        )
+        if (generatedQuestions.isEmpty()) {
+            return@withContext Result.failure(IllegalStateException("Unable to generate daily test questions."))
+        }
+
+        val testId = "dtt_$epochDay"
+        val subjects = topics.map { it.subjectName }.distinct()
+        val test = DailyTheoryTest(
+            id = testId,
+            scheduledDateEpochDay = epochDay,
+            title = "Daily Theory Assessment — ${AcademicDateUtils.formatEpochDay(epochDay, "dd MMM yyyy")}",
+            subjectNames = subjects,
+            topicIds = topics.map { it.id },
+            topicTitles = topics.map { "${it.subjectName}: ${it.topicTitle}" },
+            totalMarks = generatedQuestions.sumOf { it.maxMarks },
+            passingMarks = safePassing.coerceAtMost(generatedQuestions.sumOf { it.maxMarks }),
+            durationMinutes = safeDuration,
+            questionCount = generatedQuestions.size,
+            instructions = instructions.trim().ifBlank { defaultDailyTestInstructions(safeDuration, generatedQuestions.sumOf { it.maxMarks }) },
+            questions = generatedQuestions,
+            configuredByAdminUid = adminUid,
+            createdAtEpochMs = System.currentTimeMillis(),
+            synced = false
+        )
+        dao.upsertDailyTest(test.toEntity())
+        recordAuditLog(
+            entityType = "DAILY_THEORY_TEST",
+            entityId = test.id,
+            action = "CONFIGURED",
+            actorUid = adminUid,
+            actorRole = "ADMIN",
+            previousValue = "",
+            newValue = "${test.questionCount} Qs / ${test.totalMarks} Marks / ${test.durationMinutes} min",
+            reason = "Configured from ${topics.size} scheduled topic(s) for ${AcademicDateUtils.formatEpochDay(epochDay)}"
+        )
+        pushDailyTestToCloud(test)
+        Result.success(test)
+    }
+
+    suspend fun saveCustomDailyTest(
+        test: DailyTheoryTest,
+        adminUid: String,
+        isAdmin: Boolean
+    ): Result<DailyTheoryTest> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can modify Daily Theory Tests."))
+        }
+        if (test.questions.isEmpty()) {
+            return@withContext Result.failure(IllegalArgumentException("At least one theory question is required."))
+        }
+        val recalculatedTotal = test.questions.sumOf { it.maxMarks }
+        val normalized = test.copy(
+            id = test.id.ifBlank { "dtt_${test.scheduledDateEpochDay}" },
+            totalMarks = recalculatedTotal,
+            passingMarks = test.passingMarks.coerceIn(0, recalculatedTotal),
+            questionCount = test.questions.size,
+            configuredByAdminUid = adminUid,
+            createdAtEpochMs = if (test.createdAtEpochMs > 0) test.createdAtEpochMs else System.currentTimeMillis(),
+            synced = false
+        )
+        dao.upsertDailyTest(normalized.toEntity())
+        recordAuditLog(
+            entityType = "DAILY_THEORY_TEST",
+            entityId = normalized.id,
+            action = "UPDATED",
+            actorUid = adminUid,
+            actorRole = "ADMIN",
+            previousValue = "",
+            newValue = "${normalized.questionCount} Qs / ${normalized.totalMarks} Marks",
+            reason = "Administrator updated daily theory test questions & rubric"
+        )
+        pushDailyTestToCloud(normalized)
+        Result.success(normalized)
+    }
+
+    suspend fun startOrResumeDailyTest(
+        epochDay: Long,
+        studentUid: String,
+        studentName: String,
+        isAdmin: Boolean = false
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val topics = dao.getScheduleTopicsForDaySync(epochDay).map { it.toDomain() }
+        val summary = buildDaySummary(epochDay, topics)
+        if (!summary.isDailyTestUnlocked) {
+            val remaining = (summary.mandatoryTotalCount - summary.mandatoryCompletedCount).coerceAtLeast(0)
+            return@withContext Result.failure(
+                IllegalStateException(
+                    if (summary.mandatoryTotalCount == 0) {
+                        "No mandatory topics are scheduled for this day yet."
+                    } else {
+                        "Daily Theory Test is locked. Complete all $remaining remaining mandatory topic(s) in Daily Schedule first."
+                    }
+                )
+            )
+        }
+
+        // Load configured test or auto-generate strictly from today's completed topics if none configured yet
+        var test = dao.getDailyTestForDaySync(epochDay)?.toDomain()
+        if (test == null) {
+            val prevStems = dao.getAllDailyTestsSync().flatMap { it.toDomain().questions.map { q -> q.questionText } }
+            val defaultCount = topics.size.coerceIn(2, 5)
+            val defaultTotal = defaultCount * 5
+            val generated = aiEvaluator.generateDailyTheoryQuestions(
+                topics = topics,
+                questionCount = defaultCount,
+                totalMarks = defaultTotal,
+                allowedTypes = listOf(
+                    TheoryQuestionType.SHORT_ANSWER,
+                    TheoryQuestionType.STRUCTURED,
+                    TheoryQuestionType.CLINICAL_CASE
+                ),
+                previouslyAskedStems = prevStems
+            )
+            test = DailyTheoryTest(
+                id = "dtt_$epochDay",
+                scheduledDateEpochDay = epochDay,
+                title = "Daily Theory Assessment — ${AcademicDateUtils.formatEpochDay(epochDay, "dd MMM yyyy")}",
+                subjectNames = topics.map { it.subjectName }.distinct(),
+                topicIds = topics.map { it.id },
+                topicTitles = topics.map { "${it.subjectName}: ${it.topicTitle}" },
+                totalMarks = generated.sumOf { it.maxMarks },
+                passingMarks = (generated.sumOf { it.maxMarks } / 2).coerceAtLeast(1),
+                durationMinutes = (defaultCount * 10).coerceIn(25, 90),
+                questionCount = generated.size,
+                instructions = defaultDailyTestInstructions((defaultCount * 10).coerceIn(25, 90), generated.sumOf { it.maxMarks }),
+                questions = generated,
+                configuredByAdminUid = if (isAdmin) studentUid else "auto_schedule_engine",
+                createdAtEpochMs = System.currentTimeMillis(),
+                synced = false
+            )
+            dao.upsertDailyTest(test.toEntity())
+            if (isAdmin) pushDailyTestToCloud(test)
+        }
+
+        val existingAttempts = dao.getSubmissionsForAssessmentAndStudentSync(test.id, studentUid).map { it.toDomain() }
+        val active = existingAttempts.firstOrNull { it.status == SubmissionWorkflowStatus.IN_PROGRESS }
+        if (active != null) return@withContext Result.success(active)
+
+        val submitted = existingAttempts.firstOrNull()
+        if (submitted != null) {
+            // Prevent unauthorized editing after final submission
+            return@withContext Result.success(submitted)
+        }
+
+        val now = System.currentTimeMillis()
+        val submission = AssessmentSubmission(
+            id = "sub_dtt_${epochDay}_${UUID.randomUUID().toString().take(8)}",
+            assessmentKind = AssessmentKind.DAILY_THEORY_TEST,
+            assessmentId = test.id,
+            assessmentTitle = test.title,
+            subjectName = test.subjectNames.joinToString(", ").ifBlank { "MBBS Theory" },
+            scheduledDateEpochDay = epochDay,
+            studentUid = studentUid,
+            studentName = studentName,
+            attemptNumber = 1,
+            status = SubmissionWorkflowStatus.IN_PROGRESS,
+            startedAtEpochMs = now,
+            answers = test.questions.map { q -> StudentQuestionAnswer(questionId = q.id) },
+            maxMarks = test.totalMarks,
+            isPublishedToStudent = false,
+            synced = false
+        )
+        dao.upsertSubmission(submission.toEntity())
+        pushSubmissionToCloud(submission)
+        Result.success(submission)
+    }
+
+    // =========================================================================
+    // MODULE 3: SEPARATE FORMAL EXAMINATION CENTRE
+    // =========================================================================
+
+    fun observeAllFormalExams(): Flow<List<FormalExamination>> =
+        dao.observeAllFormalExams().map { list -> list.map { it.toDomain() } }
+
+    fun observeFormalExamById(examId: String): Flow<FormalExamination?> =
+        dao.observeFormalExamById(examId).map { it?.toDomain() }
+
+    suspend fun saveFormalExam(
+        exam: FormalExamination,
+        actorUid: String,
+        isAdmin: Boolean,
+        reason: String
+    ): Result<FormalExamination> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can create or manage Formal Examinations."))
+        }
+        if (exam.title.isBlank() || exam.subjectName.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("Examination title and subject are required."))
+        }
+        if (exam.windowEndEpochMs < exam.windowStartEpochMs) {
+            return@withContext Result.failure(IllegalArgumentException("Examination end time must be after start time."))
+        }
+        if (exam.lifecycle != FormalExamLifecycle.DRAFT && exam.questions.isEmpty()) {
+            return@withContext Result.failure(IllegalArgumentException("Add at least one question before scheduling or publishing a Formal Examination."))
+        }
+        val now = System.currentTimeMillis()
+        val existing = dao.getFormalExamByIdSync(exam.id)
+        val cleanId = exam.id.ifBlank { "fexam_${UUID.randomUUID().toString().take(10)}" }
+        val totalQMarks = exam.questions.sumOf { it.maxMarks }.takeIf { it > 0 } ?: exam.maxMarks
+        val normalized = exam.copy(
+            id = cleanId,
+            maxMarks = totalQMarks,
+            passingMarks = exam.passingMarks.coerceIn(0, totalQMarks),
+            durationMinutes = exam.durationMinutes.coerceIn(10, 360),
+            instructions = exam.instructions.trim().ifBlank {
+                defaultFormalExamInstructions(exam.subjectName, exam.durationMinutes, totalQMarks, exam.passingMarks)
+            },
+            createdByAdminUid = exam.createdByAdminUid.ifBlank { actorUid },
+            createdAtEpochMs = if (exam.createdAtEpochMs > 0) exam.createdAtEpochMs else now,
+            updatedAtEpochMs = now,
+            synced = false
+        )
+        dao.upsertFormalExam(normalized.toEntity())
+        recordAuditLog(
+            entityType = "FORMAL_EXAM",
+            entityId = normalized.id,
+            action = if (existing == null) "CREATED" else "UPDATED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = existing?.lifecycleState ?: "",
+            newValue = "${normalized.lifecycle.name} (${normalized.questions.size} Qs, ${normalized.maxMarks} Marks)",
+            reason = reason.trim().ifBlank { "Formal examination saved by Administrator" }
+        )
+        pushFormalExamToCloud(normalized)
+        Result.success(normalized)
+    }
+
+    suspend fun updateFormalExamLifecycle(
+        examId: String,
+        newLifecycle: FormalExamLifecycle,
+        reason: String,
+        actorUid: String,
+        isAdmin: Boolean
+    ): Result<FormalExamination> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can update Formal Examination status."))
+        }
+        val cleanReason = reason.trim()
+        if ((newLifecycle == FormalExamLifecycle.CANCELLED || newLifecycle == FormalExamLifecycle.REOPENED) && cleanReason.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("A recorded reason is required to cancel or reopen an examination."))
+        }
+        val existing = dao.getFormalExamByIdSync(examId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Formal Examination not found."))
+        if (newLifecycle in listOf(FormalExamLifecycle.SCHEDULED, FormalExamLifecycle.PUBLISHED) && existing.questions.isEmpty()) {
+            return@withContext Result.failure(IllegalArgumentException("Cannot publish an examination with zero questions."))
+        }
+        val updated = existing.copy(
+            lifecycle = newLifecycle,
+            statusReason = cleanReason.ifBlank { "Status updated to ${newLifecycle.label}" },
+            updatedAtEpochMs = System.currentTimeMillis(),
+            synced = false
+        )
+        dao.upsertFormalExam(updated.toEntity())
+        recordAuditLog(
+            entityType = "FORMAL_EXAM",
+            entityId = examId,
+            action = "LIFECYCLE_${newLifecycle.name}",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = existing.lifecycle.name,
+            newValue = newLifecycle.name,
+            reason = updated.statusReason
+        )
+        pushFormalExamToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun authorizeFormalExamRetake(
+        examId: String,
+        studentUid: String,
+        reason: String,
+        actorUid: String,
+        isAdmin: Boolean
+    ): Result<FormalExamination> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can authorize retakes."))
+        }
+        val cleanReason = reason.trim()
+        if (cleanReason.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("Please enter an official reason for authorizing a retake."))
+        }
+        val existing = dao.getFormalExamByIdSync(examId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Formal Examination not found."))
+        val updatedUids = (existing.allowRetakeForUids + studentUid).distinct()
+        val updated = existing.copy(
+            allowRetakeForUids = updatedUids,
+            statusReason = cleanReason,
+            updatedAtEpochMs = System.currentTimeMillis(),
+            synced = false
+        )
+        dao.upsertFormalExam(updated.toEntity())
+        recordAuditLog(
+            entityType = "FORMAL_EXAM",
+            entityId = examId,
+            action = "RETAKE_AUTHORIZED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = existing.allowRetakeForUids.joinToString(","),
+            newValue = updatedUids.joinToString(","),
+            reason = "Authorized retake for $studentUid: $cleanReason"
+        )
+        pushFormalExamToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun deleteFormalExam(
+        examId: String,
+        actorUid: String,
+        isAdmin: Boolean,
+        reason: String
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can delete Formal Examinations."))
+        }
+        val existing = dao.getFormalExamByIdSync(examId)
+            ?: return@withContext Result.failure(IllegalArgumentException("Formal Examination not found."))
+        dao.deleteFormalExam(examId)
+        recordAuditLog(
+            entityType = "FORMAL_EXAM",
+            entityId = examId,
+            action = "DELETED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = existing.title,
+            newValue = "DELETED",
+            reason = reason.trim().ifBlank { "Deleted by Administrator" }
+        )
+        runCatching { db?.collection("formalExaminations")?.document(examId)?.delete()?.await() }
+        Result.success(Unit)
+    }
+
+    suspend fun startOrResumeFormalExam(
+        examId: String,
+        studentUid: String,
+        studentName: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val exam = dao.getFormalExamByIdSync(examId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Formal Examination not found."))
+
+        if (exam.lifecycle == FormalExamLifecycle.DRAFT) {
+            return@withContext Result.failure(IllegalStateException("This examination has not been published yet."))
+        }
+        if (exam.lifecycle == FormalExamLifecycle.CANCELLED) {
+            return@withContext Result.failure(IllegalStateException("This examination was cancelled: ${exam.statusReason.ifBlank { "See administrator notice" }}"))
+        }
+
+        val existingAttempts = dao.getSubmissionsForAssessmentAndStudentSync(exam.id, studentUid).map { it.toDomain() }
+        val active = existingAttempts.firstOrNull { it.status == SubmissionWorkflowStatus.IN_PROGRESS }
+        if (active != null) return@withContext Result.success(active)
+
+        val retakeAuthorized = studentUid in exam.allowRetakeForUids
+        if (existingAttempts.isNotEmpty() && !retakeAuthorized) {
+            return@withContext Result.failure(
+                IllegalStateException("You have already submitted this examination. Multiple submissions are locked unless a retake is authorized by the Administrator.")
+            )
+        }
+
+        val withinWindow = nowMs in exam.windowStartEpochMs..exam.windowEndEpochMs
+        if (!withinWindow && exam.lifecycle != FormalExamLifecycle.REOPENED && !retakeAuthorized) {
+            return@withContext if (nowMs < exam.windowStartEpochMs) {
+                Result.failure(
+                    IllegalStateException("Examination opens on ${AcademicDateUtils.formatDateTime(exam.windowStartEpochMs)}.")
+                )
+            } else {
+                Result.failure(
+                    IllegalStateException("The authorized examination window closed on ${AcademicDateUtils.formatDateTime(exam.windowEndEpochMs)}. Contact Administrator if reopening is required.")
+                )
+            }
+        }
+
+        val attemptNo = (existingAttempts.maxOfOrNull { it.attemptNumber } ?: 0) + 1
+        val submission = AssessmentSubmission(
+            id = "sub_fexam_${exam.id.take(16)}_${attemptNo}_${UUID.randomUUID().toString().take(6)}",
+            assessmentKind = AssessmentKind.FORMAL_EXAM,
+            assessmentId = exam.id,
+            assessmentTitle = exam.title,
+            subjectName = exam.subjectName,
+            scheduledDateEpochDay = exam.examDateEpochDay,
+            studentUid = studentUid,
+            studentName = studentName,
+            attemptNumber = attemptNo,
+            status = SubmissionWorkflowStatus.IN_PROGRESS,
+            startedAtEpochMs = nowMs,
+            answers = exam.questions.map { q -> StudentQuestionAnswer(questionId = q.id) },
+            maxMarks = exam.maxMarks,
+            isPublishedToStudent = false,
+            synced = false
+        )
+        dao.upsertSubmission(submission.toEntity())
+        pushSubmissionToCloud(submission)
+        Result.success(submission)
+    }
+
+    // =========================================================================
+    // SUBMISSIONS, AUTO-SAVE, HANDWRITTEN SHEET UPLOADS & AI EVALUATION
+    // =========================================================================
+
+    fun observeAllSubmissions(): Flow<List<AssessmentSubmission>> =
+        dao.observeAllSubmissions().map { list -> list.map { it.toDomain() } }
+
+    fun observeSubmissionsForStudent(studentUid: String): Flow<List<AssessmentSubmission>> =
+        dao.observeSubmissionsForStudent(studentUid).map { list -> list.map { it.toDomain() } }
+
+    fun observeSubmissionById(submissionId: String): Flow<AssessmentSubmission?> =
+        dao.observeSubmissionById(submissionId).map { it?.toDomain() }
+
+    suspend fun getQuestionsForSubmission(submission: AssessmentSubmission): List<AssessmentQuestion> =
+        withContext(Dispatchers.IO) {
+            when (submission.assessmentKind) {
+                AssessmentKind.DAILY_THEORY_TEST ->
+                    dao.getDailyTestByIdSync(submission.assessmentId)?.toDomain()?.questions.orEmpty()
+                AssessmentKind.FORMAL_EXAM ->
+                    dao.getFormalExamByIdSync(submission.assessmentId)?.toDomain()?.questions.orEmpty()
+            }
+        }
+
+    suspend fun saveDraftAnswer(
+        submissionId: String,
+        questionId: String,
+        typedAnswer: String
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        if (current.status != SubmissionWorkflowStatus.IN_PROGRESS) {
+            return@withContext Result.failure(SecurityException("This assessment is already submitted and locked against editing."))
+        }
+        val now = System.currentTimeMillis()
+        val existingList = current.answers.toMutableList()
+        val idx = existingList.indexOfFirst { it.questionId == questionId }
+        if (idx >= 0) {
+            existingList[idx] = existingList[idx].copy(typedAnswer = typedAnswer, lastSavedAtEpochMs = now)
+        } else {
+            existingList.add(StudentQuestionAnswer(questionId = questionId, typedAnswer = typedAnswer, lastSavedAtEpochMs = now))
+        }
+        val updated = current.copy(answers = existingList, synced = false)
+        dao.upsertSubmission(updated.toEntity())
+        Result.success(updated)
+    }
+
+    suspend fun attachAnswerSheetPage(
+        submissionId: String,
+        questionId: String?,
+        sourceUri: Uri,
+        displayName: String,
+        mimeType: String
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        if (current.status != SubmissionWorkflowStatus.IN_PROGRESS) {
+            return@withContext Result.failure(SecurityException("Cannot attach sheets after final submission."))
+        }
+        val ctx = appContext
+            ?: return@withContext Result.failure(IllegalStateException("Context unavailable to copy answer sheet."))
+
+        val safeName = displayName.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank {
+            if (mimeType == "application/pdf") "answer_sheet.pdf" else "answer_page.jpg"
+        }
+        val dir = File(ctx.filesDir, "assessment_sheets/$submissionId").apply { mkdirs() }
+        val localFile = File(dir, "${System.currentTimeMillis()}_$safeName")
+
+        runCatching {
+            ctx.contentResolver.openInputStream(sourceUri)?.use { input ->
+                FileOutputStream(localFile).use { output ->
+                    input.copyTo(output)
+                }
+            } ?: throw IllegalStateException("Unable to read selected file.")
+        }.onFailure { err ->
+            return@withContext Result.failure(err)
+        }
+
+        if (localFile.length() > 15L * 1024L * 1024L) {
+            localFile.delete()
+            return@withContext Result.failure(IllegalArgumentException("File exceeds 15 MB limit. Please upload a smaller image or PDF."))
+        }
+
+        val localUriStr = Uri.fromFile(localFile).toString()
+        var storagePath = ""
+        var downloadUrl = ""
+
+        // Best-effort Firebase Storage upload when online & signed in
+        val signedUid = auth?.currentUser?.uid
+        if (signedUid != null && storage != null) {
+            runCatching {
+                val path = "assessmentSheets/$signedUid/$submissionId/${localFile.name}"
+                val ref = storage!!.reference.child(path)
+                ref.putFile(Uri.fromFile(localFile)).await()
+                storagePath = path
+                downloadUrl = ref.downloadUrl.await().toString()
+            }.onFailure {
+                Log.w(TAG, "Offline or storage upload deferred; local sheet copy preserved safely", it)
+            }
+        }
+
+        val nextOrder = if (questionId == null) {
+            (current.uploadedSheets.maxOfOrNull { it.pageOrder } ?: 0) + 1
+        } else {
+            val qAns = current.answers.firstOrNull { it.questionId == questionId }
+            (qAns?.attachedPages?.maxOfOrNull { it.pageOrder } ?: 0) + 1
+        }
+
+        val newPage = UploadedSheetPage(
+            pageOrder = nextOrder,
+            fileName = safeName,
+            mimeType = mimeType,
+            localUri = localUriStr,
+            storagePath = storagePath,
+            downloadUrl = downloadUrl
+        )
+
+        val updated = if (questionId == null) {
+            current.copy(uploadedSheets = current.uploadedSheets + newPage, synced = false)
+        } else {
+            val list = current.answers.toMutableList()
+            val idx = list.indexOfFirst { it.questionId == questionId }
+            if (idx >= 0) {
+                list[idx] = list[idx].copy(
+                    attachedPages = list[idx].attachedPages + newPage,
+                    lastSavedAtEpochMs = System.currentTimeMillis()
+                )
+            } else {
+                list.add(
+                    StudentQuestionAnswer(
+                        questionId = questionId,
+                        attachedPages = listOf(newPage),
+                        lastSavedAtEpochMs = System.currentTimeMillis()
+                    )
+                )
+            }
+            current.copy(answers = list, synced = false)
+        }
+
+        dao.upsertSubmission(updated.toEntity())
+        Result.success(updated)
+    }
+
+    suspend fun removeAnswerSheetPage(
+        submissionId: String,
+        questionId: String?,
+        pageOrder: Int
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        if (current.status != SubmissionWorkflowStatus.IN_PROGRESS) {
+            return@withContext Result.failure(SecurityException("Cannot modify sheets after final submission."))
+        }
+        val updated = if (questionId == null) {
+            val remaining = current.uploadedSheets.filterNot { it.pageOrder == pageOrder }
+                .mapIndexed { idx, p -> p.copy(pageOrder = idx + 1) }
+            current.copy(uploadedSheets = remaining, synced = false)
+        } else {
+            val list = current.answers.map { ans ->
+                if (ans.questionId != questionId) ans
+                else ans.copy(
+                    attachedPages = ans.attachedPages.filterNot { it.pageOrder == pageOrder }
+                        .mapIndexed { idx, p -> p.copy(pageOrder = idx + 1) }
+                )
+            }
+            current.copy(answers = list, synced = false)
+        }
+        dao.upsertSubmission(updated.toEntity())
+        Result.success(updated)
+    }
+
+    suspend fun submitAssessmentAndEvaluate(
+        submissionId: String
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        if (current.status != SubmissionWorkflowStatus.IN_PROGRESS) {
+            return@withContext Result.failure(IllegalStateException("This submission has already been finalized."))
+        }
+        val now = System.currentTimeMillis()
+        val prefix = if (current.assessmentKind == AssessmentKind.DAILY_THEORY_TEST) "DTT" else "FEX"
+        val receipt = "MEDAS-$prefix-${abs(submissionId.hashCode() % 900000 + 100000)}"
+
+        // Step 1: Lock submission immediately in Room so answers are permanently preserved
+        val locked = current.copy(
+            status = SubmissionWorkflowStatus.SUBMITTED,
+            submittedAtEpochMs = now,
+            receiptCode = receipt,
+            isPublishedToStudent = false,
+            synced = false
+        )
+        dao.upsertSubmission(locked.toEntity())
+
+        // If Formal Exam retake was used, consume retake authorization so retake is single-use
+        if (locked.assessmentKind == AssessmentKind.FORMAL_EXAM) {
+            dao.getFormalExamByIdSync(locked.assessmentId)?.toDomain()?.let { exam ->
+                if (locked.studentUid in exam.allowRetakeForUids) {
+                    val consumed = exam.copy(
+                        allowRetakeForUids = exam.allowRetakeForUids.filterNot { it == locked.studentUid },
+                        updatedAtEpochMs = now,
+                        synced = false
+                    )
+                    dao.upsertFormalExam(consumed.toEntity())
+                    pushFormalExamToCloud(consumed)
+                }
+            }
+        }
+
+        recordAuditLog(
+            entityType = "ASSESSMENT_SUBMISSION",
+            entityId = locked.id,
+            action = "SUBMITTED",
+            actorUid = locked.studentUid,
+            actorRole = "STUDENT",
+            previousValue = SubmissionWorkflowStatus.IN_PROGRESS.name,
+            newValue = "SUBMITTED (Receipt: $receipt)",
+            reason = "Final student submission locked"
+        )
+        pushSubmissionToCloud(locked)
+
+        // Step 2: Run Strict AI Theory Evaluation Engine (Provisional only — requires Admin review!)
+        val questions = getQuestionsForSubmission(locked)
+        val underEval = locked.copy(status = SubmissionWorkflowStatus.UNDER_EVALUATION)
+        dao.upsertSubmission(underEval.toEntity())
+
+        val aiReport = aiEvaluator.evaluateSubmission(
+            questions = questions,
+            answers = locked.answers,
+            generalUploadedSheets = locked.uploadedSheets,
+            subjectName = locked.subjectName
+        )
+
+        val evaluated = underEval.copy(
+            status = if (aiReport.pendingOnlineAi) SubmissionWorkflowStatus.UNDER_EVALUATION else SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL,
+            aiEvaluation = aiReport,
+            aiProvisionalMarks = if (aiReport.pendingOnlineAi) null else aiReport.totalAiMarks,
+            isPublishedToStudent = false, // Strictly awaits Administrator review & publication!
+            synced = false
+        )
+        dao.upsertSubmission(evaluated.toEntity())
+        pushSubmissionToCloud(evaluated)
+        Result.success(evaluated)
+    }
+
+    // =========================================================================
+    // MODULE 5: ADMINISTRATOR EVALUATION REVIEW & PUBLICATION
+    // =========================================================================
+
+    suspend fun rerunAiEvaluation(
+        submissionId: String,
+        actorUid: String,
+        isAdmin: Boolean
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can re-run AI evaluation."))
+        }
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        val questions = getQuestionsForSubmission(current)
+        val aiReport = aiEvaluator.evaluateSubmission(
+            questions = questions,
+            answers = current.answers,
+            generalUploadedSheets = current.uploadedSheets,
+            subjectName = current.subjectName
+        )
+        val updated = current.copy(
+            status = if (current.isPublishedToStudent) {
+                current.status
+            } else if (aiReport.pendingOnlineAi) {
+                SubmissionWorkflowStatus.UNDER_EVALUATION
+            } else {
+                SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL
+            },
+            aiEvaluation = aiReport,
+            aiProvisionalMarks = if (aiReport.pendingOnlineAi) current.aiProvisionalMarks else aiReport.totalAiMarks,
+            synced = false
+        )
+        dao.upsertSubmission(updated.toEntity())
+        recordAuditLog(
+            entityType = "ASSESSMENT_SUBMISSION",
+            entityId = submissionId,
+            action = "AI_EVALUATION_RERUN",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = current.aiProvisionalMarks?.toString() ?: "None",
+            newValue = if (aiReport.pendingOnlineAi) "Pending Online AI" else "${aiReport.totalAiMarks} / ${aiReport.totalMaxMarks} (Provisional)",
+            reason = "Administrator triggered AI theory evaluation"
+        )
+        pushSubmissionToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun saveAdminEvaluationReview(
+        submissionId: String,
+        overrides: List<AdminQuestionMarkOverride>,
+        overallRemarks: String,
+        publishToStudent: Boolean,
+        actorUid: String,
+        actorName: String,
+        isAdmin: Boolean,
+        modificationReason: String
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can approve marks or publish results."))
+        }
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+        val questions = getQuestionsForSubmission(current)
+        val maxByQuestionId = questions.associate { it.id to it.maxMarks.toDouble() }
+
+        val sanitizedOverrides = overrides.map { ov ->
+            val qMax = maxByQuestionId[ov.questionId] ?: current.maxMarks.toDouble()
+            ov.copy(
+                finalApprovedMarks = ((ov.finalApprovedMarks.coerceIn(0.0, qMax)) * 2.0).roundToInt() / 2.0
+            )
+        }
+
+        val anyOverrideFromAi = sanitizedOverrides.any { abs(it.finalApprovedMarks - it.aiProvisionalMarks) > 0.001 }
+        val cleanReason = modificationReason.trim()
+        if ((anyOverrideFromAi || current.isPublishedToStudent) && cleanReason.isBlank()) {
+            return@withContext Result.failure(
+                IllegalArgumentException("Please enter an audit reason whenever modifying AI provisional marks or updating published marks.")
+            )
+        }
+
+        val now = System.currentTimeMillis()
+        val totalFinal = ((sanitizedOverrides.sumOf { it.finalApprovedMarks }) * 2.0).roundToInt() / 2.0
+        val totalMax = (questions.sumOf { it.maxMarks }.takeIf { it > 0 } ?: current.maxMarks).toDouble()
+
+        val review = AdminEvaluationReview(
+            reviewerUid = actorUid,
+            reviewerName = actorName.ifBlank { "Administrator" },
+            reviewedAtEpochMs = now,
+            publishedAtEpochMs = if (publishToStudent) now else current.adminReview?.publishedAtEpochMs,
+            overallAdminRemarks = overallRemarks.trim(),
+            totalFinalMarks = totalFinal.coerceIn(0.0, totalMax),
+            totalMaxMarks = totalMax,
+            questionOverrides = sanitizedOverrides
+        )
+
+        val updated = current.copy(
+            status = if (publishToStudent) SubmissionWorkflowStatus.PUBLISHED else SubmissionWorkflowStatus.EVALUATED_APPROVED,
+            adminReview = review,
+            finalApprovedMarks = review.totalFinalMarks,
+            isPublishedToStudent = publishToStudent,
+            synced = false
+        )
+        dao.upsertSubmission(updated.toEntity())
+
+        recordAuditLog(
+            entityType = "ASSESSMENT_SUBMISSION",
+            entityId = submissionId,
+            action = if (publishToStudent) "APPROVED_AND_PUBLISHED" else "APPROVED_DRAFT",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = "AI Provisional: ${current.aiProvisionalMarks ?: "N/A"}, Prev Final: ${current.finalApprovedMarks ?: "None"}",
+            newValue = "Final Approved: ${review.totalFinalMarks} / ${review.totalMaxMarks} (Published: $publishToStudent)",
+            reason = cleanReason.ifBlank { "Administrator reviewed and approved evaluation" }
+        )
+        pushSubmissionToCloud(updated)
+        Result.success(updated)
+    }
+
+    // =========================================================================
+    // AUDIT LOGS
+    // =========================================================================
+
+    fun observeRecentAuditLogs(limit: Int = 150): Flow<List<AcademicAuditLogItem>> =
+        dao.observeRecentAuditLogs(limit).map { list -> list.map { it.toDomain() } }
+
+    private suspend fun recordAuditLog(
+        entityType: String,
+        entityId: String,
+        action: String,
+        actorUid: String,
+        actorRole: String,
+        previousValue: String,
+        newValue: String,
+        reason: String
+    ) {
+        val now = System.currentTimeMillis()
+        val logItem = AcademicAuditLogEntity(
+            id = "aud_${now}_${UUID.randomUUID().toString().take(8)}",
+            entityType = entityType.take(64),
+            entityId = entityId.take(128),
+            action = action.take(64),
+            actorUid = actorUid.take(128),
+            actorRole = actorRole,
+            previousValue = previousValue.take(1000),
+            newValue = newValue.take(1000),
+            reason = reason.take(1000),
+            timestampEpochMs = now,
+            synced = false
+        )
+        dao.insertAuditLog(logItem)
+        pushAuditLogToCloud(logItem)
+    }
+
+    // =========================================================================
+    // BIDIRECTIONAL FIRESTORE CLOUD SYNC
+    // =========================================================================
+
+    suspend fun syncAllWithCloud(isAdmin: Boolean): Result<Int> = withContext(Dispatchers.IO) {
+        val firestore = db ?: return@withContext Result.success(0)
+        val uid = auth?.currentUser?.uid ?: return@withContext Result.success(0)
+        var syncedCount = 0
+
+        try {
+            // 1. Push unsynced local records first
+            dao.getAllScheduleTopicsSync().filter { !it.synced }.forEach { entity ->
+                if (pushScheduleTopicToCloud(entity.toDomain())) syncedCount++
+            }
+            if (isAdmin) {
+                dao.getAllDailyTestsSync().filter { !it.synced }.forEach { entity ->
+                    if (pushDailyTestToCloud(entity.toDomain())) syncedCount++
+                }
+                dao.getAllFormalExamsSync().filter { !it.synced }.forEach { entity ->
+                    if (pushFormalExamToCloud(entity.toDomain())) syncedCount++
+                }
+            }
+            dao.getUnsyncedSubmissionsSync().forEach { entity ->
+                if (pushSubmissionToCloud(entity.toDomain())) syncedCount++
+            }
+            dao.getUnsyncedAuditLogsSync().forEach { entity ->
+                if (pushAuditLogToCloud(entity)) syncedCount++
+            }
+
+            // 2. Pull Daily Academic Schedules
+            val scheduleDocs = if (isAdmin) {
+                firestore.collection("academicSchedules").get().await().documents
+            } else {
+                val allDocs = firestore.collection("academicSchedules")
+                    .whereEqualTo("assignedStudentUid", "ALL").get().await().documents
+                val mineDocs = firestore.collection("academicSchedules")
+                    .whereEqualTo("assignedStudentUid", uid).get().await().documents
+                (allDocs + mineDocs).distinctBy { it.id }
+            }
+            scheduleDocs.mapNotNull { doc -> parseScheduleTopicFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    val local = dao.getScheduleTopicByIdSync(remote.id)
+                    if (local == null || remote.lastModifiedAtEpochMs >= local.lastModifiedAtEpochMs) {
+                        dao.upsertScheduleTopic(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+                }
+
+            // 3. Pull Daily Theory Tests
+            val testDocs = firestore.collection("dailyTheoryTests").get().await().documents
+            testDocs.mapNotNull { doc -> parseDailyTestFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    dao.upsertDailyTest(remote.copy(synced = true).toEntity())
+                    syncedCount++
+                }
+
+            // 4. Pull Formal Examinations
+            val examDocs = if (isAdmin) {
+                firestore.collection("formalExaminations").get().await().documents
+            } else {
+                firestore.collection("formalExaminations")
+                    .whereIn("lifecycleState", listOf("SCHEDULED", "PUBLISHED", "REOPENED", "CANCELLED"))
+                    .get().await().documents
+            }
+            examDocs.mapNotNull { doc -> parseFormalExamFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    val local = dao.getFormalExamByIdSync(remote.id)
+                    if (local == null || remote.updatedAtEpochMs >= local.updatedAtEpochMs) {
+                        dao.upsertFormalExam(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+                }
+
+            // 5. Pull Assessment Submissions
+            val subDocs = if (isAdmin) {
+                firestore.collection("assessmentSubmissions").get().await().documents
+            } else {
+                firestore.collection("assessmentSubmissions")
+                    .whereEqualTo("studentUid", uid)
+                    .get().await().documents
+            }
+            subDocs.mapNotNull { doc -> parseSubmissionFromDoc(doc.id, doc.data) }
+                .forEach { remote ->
+                    val local = dao.getSubmissionByIdSync(remote.id)
+                    // Prefer published/admin-reviewed remote or newer status progression
+                    if (local == null || remote.isPublishedToStudent || remote.status.ordinal >= SubmissionWorkflowStatus.fromRaw(local.status).ordinal) {
+                        dao.upsertSubmission(remote.copy(synced = true).toEntity())
+                        syncedCount++
+                    }
+                }
+
+            // 6. Pull Audit Logs (Admin only)
+            if (isAdmin) {
+                val logDocs = firestore.collection("academicAuditLogs").get().await().documents
+                logDocs.mapNotNull { doc -> parseAuditLogFromDoc(doc.id, doc.data) }
+                    .forEach { remote ->
+                        dao.insertAuditLog(remote)
+                        syncedCount++
+                    }
+            }
+
+            Result.success(syncedCount)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Academic cloud sync skipped or partial: ${e.message}")
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun pushScheduleTopicToCloud(topic: DailyScheduleTopic): Boolean {
+        val firestore = db ?: return false
+        if (auth?.currentUser == null) return false
+        return runCatching {
+            val ref = firestore.collection("academicSchedules").document(topic.id)
+            val exists = ref.get().await().exists()
+            val data = mutableMapOf<String, Any?>(
+                "scheduledDateEpochDay" to topic.scheduledDateEpochDay,
+                "subjectId" to topic.subjectId,
+                "subjectName" to topic.subjectName,
+                "chapterTitle" to topic.chapterTitle,
+                "topicTitle" to topic.topicTitle,
+                "subtopics" to topic.subtopics,
+                "expectedMinutes" to topic.expectedMinutes,
+                "isMandatory" to topic.isMandatory,
+                "status" to topic.status.name,
+                "completedAtEpochMs" to topic.completedAtEpochMs,
+                "completedByUid" to topic.completedByUid,
+                "lastModifiedAtEpochMs" to topic.lastModifiedAtEpochMs,
+                "lastModifiedByUid" to topic.lastModifiedByUid,
+                "lastModificationReason" to topic.lastModificationReason,
+                "reminderEnabled" to topic.reminderEnabled,
+                "reminderHour" to topic.reminderHour,
+                "reminderMinute" to topic.reminderMinute,
+                "orderIndex" to topic.orderIndex,
+                "assignedStudentUid" to topic.assignedStudentUid,
+                "createdByAdminUid" to topic.createdByAdminUid,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (!exists) {
+                data["createdAt"] = FieldValue.serverTimestamp()
+                ref.set(data).await()
+            } else {
+                ref.set(data, SetOptions.merge()).await()
+            }
+            dao.markScheduleTopicsSynced(listOf(topic.id))
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred schedule sync for ${topic.id}: ${it.message}")
+            false
+        }
+    }
+
+    private suspend fun pushDailyTestToCloud(test: DailyTheoryTest): Boolean {
+        val firestore = db ?: return false
+        if (auth?.currentUser == null) return false
+        return runCatching {
+            val ref = firestore.collection("dailyTheoryTests").document(test.id)
+            val exists = ref.get().await().exists()
+            val data = mutableMapOf<String, Any?>(
+                "scheduledDateEpochDay" to test.scheduledDateEpochDay,
+                "title" to test.title,
+                "subjectNames" to test.subjectNames,
+                "topicIds" to test.topicIds,
+                "topicTitles" to test.topicTitles,
+                "totalMarks" to test.totalMarks,
+                "passingMarks" to test.passingMarks,
+                "durationMinutes" to test.durationMinutes,
+                "questionCount" to test.questionCount,
+                "instructions" to test.instructions,
+                "questions" to test.questions.map { it.toMap() },
+                "configuredByAdminUid" to test.configuredByAdminUid,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (!exists) {
+                data["createdAt"] = FieldValue.serverTimestamp()
+                ref.set(data).await()
+            } else {
+                ref.set(data, SetOptions.merge()).await()
+            }
+            dao.markDailyTestSynced(test.id)
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred daily test sync for ${test.id}: ${it.message}")
+            false
+        }
+    }
+
+    private suspend fun pushFormalExamToCloud(exam: FormalExamination): Boolean {
+        val firestore = db ?: return false
+        if (auth?.currentUser == null) return false
+        return runCatching {
+            val ref = firestore.collection("formalExaminations").document(exam.id)
+            val exists = ref.get().await().exists()
+            val data = mutableMapOf<String, Any?>(
+                "title" to exam.title,
+                "subjectId" to exam.subjectId,
+                "subjectName" to exam.subjectName,
+                "examDateEpochDay" to exam.examDateEpochDay,
+                "windowStartEpochMs" to exam.windowStartEpochMs,
+                "windowEndEpochMs" to exam.windowEndEpochMs,
+                "durationMinutes" to exam.durationMinutes,
+                "maxMarks" to exam.maxMarks,
+                "passingMarks" to exam.passingMarks,
+                "instructions" to exam.instructions,
+                "questions" to exam.questions.map { it.toMap() },
+                "lifecycleState" to exam.lifecycle.name,
+                "statusReason" to exam.statusReason,
+                "allowRetakeForUids" to exam.allowRetakeForUids,
+                "createdByAdminUid" to exam.createdByAdminUid,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (!exists) {
+                data["createdAt"] = FieldValue.serverTimestamp()
+                ref.set(data).await()
+            } else {
+                ref.set(data, SetOptions.merge()).await()
+            }
+            dao.markFormalExamSynced(exam.id)
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred formal exam sync for ${exam.id}: ${it.message}")
+            false
+        }
+    }
+
+    private suspend fun pushSubmissionToCloud(submission: AssessmentSubmission): Boolean {
+        val firestore = db ?: return false
+        if (auth?.currentUser == null) return false
+        return runCatching {
+            val ref = firestore.collection("assessmentSubmissions").document(submission.id)
+            val exists = ref.get().await().exists()
+            val data = mutableMapOf<String, Any?>(
+                "assessmentKind" to submission.assessmentKind.name,
+                "assessmentId" to submission.assessmentId,
+                "assessmentTitle" to submission.assessmentTitle,
+                "subjectName" to submission.subjectName,
+                "scheduledDateEpochDay" to submission.scheduledDateEpochDay,
+                "studentUid" to submission.studentUid,
+                "studentName" to submission.studentName,
+                "attemptNumber" to submission.attemptNumber,
+                "status" to submission.status.name,
+                "startedAtEpochMs" to submission.startedAtEpochMs,
+                "submittedAtEpochMs" to submission.submittedAtEpochMs,
+                "receiptCode" to submission.receiptCode,
+                "answers" to submission.answers.map { ans ->
+                    mapOf(
+                        "questionId" to ans.questionId,
+                        "typedAnswer" to ans.typedAnswer,
+                        "lastSavedAtEpochMs" to ans.lastSavedAtEpochMs,
+                        "attachedPages" to ans.attachedPages.map { it.toMap() }
+                    )
+                },
+                "uploadedSheets" to submission.uploadedSheets.map { it.toMap() },
+                "aiEvaluation" to submission.aiEvaluation?.let { mapOf("json" to json.encodeToString(AssessmentAiEvaluationReport.serializer(), it)) },
+                "adminReview" to submission.adminReview?.let { mapOf("json" to json.encodeToString(AdminEvaluationReview.serializer(), it)) },
+                "maxMarks" to submission.maxMarks,
+                "aiProvisionalMarks" to submission.aiProvisionalMarks,
+                "finalApprovedMarks" to submission.finalApprovedMarks,
+                "isPublishedToStudent" to submission.isPublishedToStudent,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (!exists) {
+                data["createdAt"] = FieldValue.serverTimestamp()
+                ref.set(data).await()
+            } else {
+                ref.set(data, SetOptions.merge()).await()
+            }
+            dao.markSubmissionSynced(submission.id)
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred submission sync for ${submission.id}: ${it.message}")
+            false
+        }
+    }
+
+    private suspend fun pushAuditLogToCloud(log: AcademicAuditLogEntity): Boolean {
+        val firestore = db ?: return false
+        val signedUid = auth?.currentUser?.uid ?: return false
+        return runCatching {
+            val ref = firestore.collection("academicAuditLogs").document(log.id)
+            val data = mapOf(
+                "entityType" to log.entityType,
+                "entityId" to log.entityId,
+                "action" to log.action,
+                "actorUid" to signedUid,
+                "actorRole" to log.actorRole,
+                "previousValue" to log.previousValue,
+                "newValue" to log.newValue,
+                "reason" to log.reason,
+                "timestampEpochMs" to log.timestampEpochMs,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            ref.set(data).await()
+            dao.markAuditLogsSynced(listOf(log.id))
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred audit log sync for ${log.id}: ${it.message}")
+            false
+        }
+    }
+
+    // =========================================================================
+    // SERIALIZATION & DOCUMENT MAPPERS
+    // =========================================================================
+
+    private fun DailyScheduleTopicEntity.toDomain(): DailyScheduleTopic = DailyScheduleTopic(
+        id = id,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        subjectId = subjectId,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        topicTitle = topicTitle,
+        subtopics = decodeStringList(subtopicsJson),
+        expectedMinutes = expectedMinutes,
+        isMandatory = isMandatory,
+        status = ScheduleTopicStatus.fromRaw(status),
+        completedAtEpochMs = completedAtEpochMs,
+        completedByUid = completedByUid,
+        lastModifiedAtEpochMs = lastModifiedAtEpochMs,
+        lastModifiedByUid = lastModifiedByUid,
+        lastModificationReason = lastModificationReason,
+        reminderEnabled = reminderEnabled,
+        reminderHour = reminderHour,
+        reminderMinute = reminderMinute,
+        orderIndex = orderIndex,
+        assignedStudentUid = assignedStudentUid,
+        createdByAdminUid = createdByAdminUid,
+        synced = synced
+    )
+
+    private fun DailyScheduleTopic.toEntity(): DailyScheduleTopicEntity = DailyScheduleTopicEntity(
+        id = id,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        subjectId = subjectId,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        topicTitle = topicTitle,
+        subtopicsJson = json.encodeToString(ListSerializer(String.serializer()), subtopics),
+        expectedMinutes = expectedMinutes,
+        isMandatory = isMandatory,
+        status = status.name,
+        completedAtEpochMs = completedAtEpochMs,
+        completedByUid = completedByUid,
+        lastModifiedAtEpochMs = lastModifiedAtEpochMs,
+        lastModifiedByUid = lastModifiedByUid,
+        lastModificationReason = lastModificationReason,
+        reminderEnabled = reminderEnabled,
+        reminderHour = reminderHour,
+        reminderMinute = reminderMinute,
+        orderIndex = orderIndex,
+        assignedStudentUid = assignedStudentUid,
+        createdByAdminUid = createdByAdminUid,
+        synced = synced
+    )
+
+    private fun DailyTheoryTestEntity.toDomain(): DailyTheoryTest = DailyTheoryTest(
+        id = id,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        title = title,
+        subjectNames = decodeStringList(subjectNamesJson),
+        topicIds = decodeStringList(topicIdsJson),
+        topicTitles = decodeStringList(topicTitlesJson),
+        totalMarks = totalMarks,
+        passingMarks = passingMarks,
+        durationMinutes = durationMinutes,
+        questionCount = questionCount,
+        instructions = instructions,
+        questions = runCatching { json.decodeFromString(ListSerializer(AssessmentQuestion.serializer()), questionsJson) }.getOrDefault(emptyList()),
+        configuredByAdminUid = configuredByAdminUid,
+        createdAtEpochMs = createdAtEpochMs,
+        synced = synced
+    )
+
+    private fun DailyTheoryTest.toEntity(): DailyTheoryTestEntity = DailyTheoryTestEntity(
+        id = id,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        title = title,
+        subjectNamesJson = json.encodeToString(ListSerializer(String.serializer()), subjectNames),
+        topicIdsJson = json.encodeToString(ListSerializer(String.serializer()), topicIds),
+        topicTitlesJson = json.encodeToString(ListSerializer(String.serializer()), topicTitles),
+        totalMarks = totalMarks,
+        passingMarks = passingMarks,
+        durationMinutes = durationMinutes,
+        questionCount = questionCount,
+        instructions = instructions,
+        questionsJson = json.encodeToString(ListSerializer(AssessmentQuestion.serializer()), questions),
+        configuredByAdminUid = configuredByAdminUid,
+        createdAtEpochMs = createdAtEpochMs,
+        synced = synced
+    )
+
+    private fun FormalExaminationEntity.toDomain(): FormalExamination = FormalExamination(
+        id = id,
+        title = title,
+        subjectId = subjectId,
+        subjectName = subjectName,
+        examDateEpochDay = examDateEpochDay,
+        windowStartEpochMs = windowStartEpochMs,
+        windowEndEpochMs = windowEndEpochMs,
+        durationMinutes = durationMinutes,
+        maxMarks = maxMarks,
+        passingMarks = passingMarks,
+        instructions = instructions,
+        questions = runCatching { json.decodeFromString(ListSerializer(AssessmentQuestion.serializer()), questionsJson) }.getOrDefault(emptyList()),
+        lifecycle = FormalExamLifecycle.fromRaw(lifecycleState),
+        statusReason = statusReason,
+        allowRetakeForUids = decodeStringList(allowRetakeUidsJson),
+        createdByAdminUid = createdByAdminUid,
+        createdAtEpochMs = createdAtEpochMs,
+        updatedAtEpochMs = updatedAtEpochMs,
+        synced = synced
+    )
+
+    private fun FormalExamination.toEntity(): FormalExaminationEntity = FormalExaminationEntity(
+        id = id,
+        title = title,
+        subjectId = subjectId,
+        subjectName = subjectName,
+        examDateEpochDay = examDateEpochDay,
+        windowStartEpochMs = windowStartEpochMs,
+        windowEndEpochMs = windowEndEpochMs,
+        durationMinutes = durationMinutes,
+        maxMarks = maxMarks,
+        passingMarks = passingMarks,
+        instructions = instructions,
+        questionsJson = json.encodeToString(ListSerializer(AssessmentQuestion.serializer()), questions),
+        lifecycleState = lifecycle.name,
+        statusReason = statusReason,
+        allowRetakeUidsJson = json.encodeToString(ListSerializer(String.serializer()), allowRetakeForUids),
+        createdByAdminUid = createdByAdminUid,
+        createdAtEpochMs = createdAtEpochMs,
+        updatedAtEpochMs = updatedAtEpochMs,
+        synced = synced
+    )
+
+    private fun AssessmentSubmissionEntity.toDomain(): AssessmentSubmission = AssessmentSubmission(
+        id = id,
+        assessmentKind = AssessmentKind.fromRaw(assessmentKind),
+        assessmentId = assessmentId,
+        assessmentTitle = assessmentTitle,
+        subjectName = subjectName,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        studentUid = studentUid,
+        studentName = studentName,
+        attemptNumber = attemptNumber,
+        status = SubmissionWorkflowStatus.fromRaw(status),
+        startedAtEpochMs = startedAtEpochMs,
+        submittedAtEpochMs = submittedAtEpochMs,
+        receiptCode = receiptCode,
+        answers = runCatching { json.decodeFromString(ListSerializer(StudentQuestionAnswer.serializer()), answersJson) }.getOrDefault(emptyList()),
+        uploadedSheets = runCatching { json.decodeFromString(ListSerializer(UploadedSheetPage.serializer()), uploadedSheetsJson) }.getOrDefault(emptyList()),
+        aiEvaluation = aiEvaluationJson?.let { runCatching { json.decodeFromString(AssessmentAiEvaluationReport.serializer(), it) }.getOrNull() },
+        adminReview = adminReviewJson?.let { runCatching { json.decodeFromString(AdminEvaluationReview.serializer(), it) }.getOrNull() },
+        maxMarks = maxMarks,
+        aiProvisionalMarks = aiProvisionalMarks,
+        finalApprovedMarks = finalApprovedMarks,
+        isPublishedToStudent = isPublishedToStudent,
+        synced = synced
+    )
+
+    private fun AssessmentSubmission.toEntity(): AssessmentSubmissionEntity = AssessmentSubmissionEntity(
+        id = id,
+        assessmentKind = assessmentKind.name,
+        assessmentId = assessmentId,
+        assessmentTitle = assessmentTitle,
+        subjectName = subjectName,
+        scheduledDateEpochDay = scheduledDateEpochDay,
+        studentUid = studentUid,
+        studentName = studentName,
+        attemptNumber = attemptNumber,
+        status = status.name,
+        startedAtEpochMs = startedAtEpochMs,
+        submittedAtEpochMs = submittedAtEpochMs,
+        receiptCode = receiptCode,
+        answersJson = json.encodeToString(ListSerializer(StudentQuestionAnswer.serializer()), answers),
+        uploadedSheetsJson = json.encodeToString(ListSerializer(UploadedSheetPage.serializer()), uploadedSheets),
+        aiEvaluationJson = aiEvaluation?.let { json.encodeToString(AssessmentAiEvaluationReport.serializer(), it) },
+        adminReviewJson = adminReview?.let { json.encodeToString(AdminEvaluationReview.serializer(), it) },
+        maxMarks = maxMarks,
+        aiProvisionalMarks = aiProvisionalMarks,
+        finalApprovedMarks = finalApprovedMarks,
+        isPublishedToStudent = isPublishedToStudent,
+        synced = synced
+    )
+
+    private fun AcademicAuditLogEntity.toDomain(): AcademicAuditLogItem = AcademicAuditLogItem(
+        id = id,
+        entityType = entityType,
+        entityId = entityId,
+        action = action,
+        actorUid = actorUid,
+        actorRole = actorRole,
+        previousValue = previousValue,
+        newValue = newValue,
+        reason = reason,
+        timestampEpochMs = timestampEpochMs,
+        synced = synced
+    )
+
+    private fun decodeStringList(raw: String): List<String> =
+        runCatching { json.decodeFromString(ListSerializer(String.serializer()), raw) }.getOrDefault(emptyList())
+
+    private fun AssessmentQuestion.toMap(): Map<String, Any> = mapOf(
+        "json" to json.encodeToString(AssessmentQuestion.serializer(), this)
+    )
+
+    private fun UploadedSheetPage.toMap(): Map<String, Any> = mapOf(
+        "pageOrder" to pageOrder,
+        "fileName" to fileName,
+        "mimeType" to mimeType,
+        "localUri" to localUri,
+        "storagePath" to storagePath,
+        "downloadUrl" to downloadUrl
+    )
+
+    private fun parseScheduleTopicFromDoc(id: String, data: Map<String, Any>?): DailyScheduleTopic? {
+        if (data == null) return null
+        return runCatching {
+            DailyScheduleTopic(
+                id = id,
+                scheduledDateEpochDay = (data["scheduledDateEpochDay"] as? Number)?.toLong() ?: return null,
+                subjectId = data["subjectId"] as? String ?: "general",
+                subjectName = data["subjectName"] as? String ?: return null,
+                chapterTitle = data["chapterTitle"] as? String ?: "",
+                topicTitle = data["topicTitle"] as? String ?: return null,
+                subtopics = (data["subtopics"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                expectedMinutes = (data["expectedMinutes"] as? Number)?.toInt() ?: 45,
+                isMandatory = data["isMandatory"] as? Boolean ?: true,
+                status = ScheduleTopicStatus.fromRaw(data["status"] as? String),
+                completedAtEpochMs = (data["completedAtEpochMs"] as? Number)?.toLong(),
+                completedByUid = data["completedByUid"] as? String,
+                lastModifiedAtEpochMs = (data["lastModifiedAtEpochMs"] as? Number)?.toLong() ?: 0L,
+                lastModifiedByUid = data["lastModifiedByUid"] as? String ?: "",
+                lastModificationReason = data["lastModificationReason"] as? String ?: "",
+                reminderEnabled = data["reminderEnabled"] as? Boolean ?: false,
+                reminderHour = (data["reminderHour"] as? Number)?.toInt() ?: 19,
+                reminderMinute = (data["reminderMinute"] as? Number)?.toInt() ?: 0,
+                orderIndex = (data["orderIndex"] as? Number)?.toInt() ?: 0,
+                assignedStudentUid = data["assignedStudentUid"] as? String ?: "ALL",
+                createdByAdminUid = data["createdByAdminUid"] as? String ?: "",
+                synced = true
+            )
+        }.getOrNull()
+    }
+
+    private fun parseDailyTestFromDoc(id: String, data: Map<String, Any>?): DailyTheoryTest? {
+        if (data == null) return null
+        return runCatching {
+            val rawQuestions = (data["questions"] as? List<*>)?.mapNotNull { item ->
+                val map = item as? Map<*, *> ?: return@mapNotNull null
+                val rawJson = map["json"] as? String ?: return@mapNotNull null
+                runCatching { json.decodeFromString(AssessmentQuestion.serializer(), rawJson) }.getOrNull()
+            } ?: emptyList()
+            DailyTheoryTest(
+                id = id,
+                scheduledDateEpochDay = (data["scheduledDateEpochDay"] as? Number)?.toLong() ?: return null,
+                title = data["title"] as? String ?: return null,
+                subjectNames = (data["subjectNames"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                topicIds = (data["topicIds"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                topicTitles = (data["topicTitles"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                totalMarks = (data["totalMarks"] as? Number)?.toInt() ?: 25,
+                passingMarks = (data["passingMarks"] as? Number)?.toInt() ?: 13,
+                durationMinutes = (data["durationMinutes"] as? Number)?.toInt() ?: 45,
+                questionCount = (data["questionCount"] as? Number)?.toInt() ?: rawQuestions.size,
+                instructions = data["instructions"] as? String ?: "",
+                questions = rawQuestions,
+                configuredByAdminUid = data["configuredByAdminUid"] as? String ?: "",
+                createdAtEpochMs = System.currentTimeMillis(),
+                synced = true
+            )
+        }.getOrNull()
+    }
+
+    private fun parseFormalExamFromDoc(id: String, data: Map<String, Any>?): FormalExamination? {
+        if (data == null) return null
+        return runCatching {
+            val rawQuestions = (data["questions"] as? List<*>)?.mapNotNull { item ->
+                val map = item as? Map<*, *> ?: return@mapNotNull null
+                val rawJson = map["json"] as? String ?: return@mapNotNull null
+                runCatching { json.decodeFromString(AssessmentQuestion.serializer(), rawJson) }.getOrNull()
+            } ?: emptyList()
+            FormalExamination(
+                id = id,
+                title = data["title"] as? String ?: return null,
+                subjectId = data["subjectId"] as? String ?: "general",
+                subjectName = data["subjectName"] as? String ?: return null,
+                examDateEpochDay = (data["examDateEpochDay"] as? Number)?.toLong() ?: 0L,
+                windowStartEpochMs = (data["windowStartEpochMs"] as? Number)?.toLong() ?: 0L,
+                windowEndEpochMs = (data["windowEndEpochMs"] as? Number)?.toLong() ?: 0L,
+                durationMinutes = (data["durationMinutes"] as? Number)?.toInt() ?: 180,
+                maxMarks = (data["maxMarks"] as? Number)?.toInt() ?: 100,
+                passingMarks = (data["passingMarks"] as? Number)?.toInt() ?: 50,
+                instructions = data["instructions"] as? String ?: "",
+                questions = rawQuestions,
+                lifecycle = FormalExamLifecycle.fromRaw(data["lifecycleState"] as? String),
+                statusReason = data["statusReason"] as? String ?: "",
+                allowRetakeForUids = (data["allowRetakeForUids"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                createdByAdminUid = data["createdByAdminUid"] as? String ?: "",
+                createdAtEpochMs = System.currentTimeMillis(),
+                updatedAtEpochMs = System.currentTimeMillis(),
+                synced = true
+            )
+        }.getOrNull()
+    }
+
+    private fun parseSubmissionFromDoc(id: String, data: Map<String, Any>?): AssessmentSubmission? {
+        if (data == null) return null
+        return runCatching {
+            val answers = (data["answers"] as? List<*>)?.mapNotNull { raw ->
+                val map = raw as? Map<*, *> ?: return@mapNotNull null
+                val pages = (map["attachedPages"] as? List<*>)?.mapNotNull { p -> parsePageMap(p as? Map<*, *>) } ?: emptyList()
+                StudentQuestionAnswer(
+                    questionId = map["questionId"] as? String ?: return@mapNotNull null,
+                    typedAnswer = map["typedAnswer"] as? String ?: "",
+                    attachedPages = pages,
+                    lastSavedAtEpochMs = (map["lastSavedAtEpochMs"] as? Number)?.toLong() ?: 0L
+                )
+            } ?: emptyList()
+            val sheets = (data["uploadedSheets"] as? List<*>)?.mapNotNull { parsePageMap(it as? Map<*, *>) } ?: emptyList()
+            val aiEval = (data["aiEvaluation"] as? Map<*, *>)?.get("json")?.let { raw ->
+                runCatching { json.decodeFromString(AssessmentAiEvaluationReport.serializer(), raw as String) }.getOrNull()
+            }
+            val adminRev = (data["adminReview"] as? Map<*, *>)?.get("json")?.let { raw ->
+                runCatching { json.decodeFromString(AdminEvaluationReview.serializer(), raw as String) }.getOrNull()
+            }
+            AssessmentSubmission(
+                id = id,
+                assessmentKind = AssessmentKind.fromRaw(data["assessmentKind"] as? String),
+                assessmentId = data["assessmentId"] as? String ?: return null,
+                assessmentTitle = data["assessmentTitle"] as? String ?: "",
+                subjectName = data["subjectName"] as? String ?: "",
+                scheduledDateEpochDay = (data["scheduledDateEpochDay"] as? Number)?.toLong() ?: 0L,
+                studentUid = data["studentUid"] as? String ?: return null,
+                studentName = data["studentName"] as? String ?: "MBBS Student",
+                attemptNumber = (data["attemptNumber"] as? Number)?.toInt() ?: 1,
+                status = SubmissionWorkflowStatus.fromRaw(data["status"] as? String),
+                startedAtEpochMs = (data["startedAtEpochMs"] as? Number)?.toLong() ?: 0L,
+                submittedAtEpochMs = (data["submittedAtEpochMs"] as? Number)?.toLong(),
+                receiptCode = data["receiptCode"] as? String ?: "",
+                answers = answers,
+                uploadedSheets = sheets,
+                aiEvaluation = aiEval,
+                adminReview = adminRev,
+                maxMarks = (data["maxMarks"] as? Number)?.toInt() ?: 25,
+                aiProvisionalMarks = (data["aiProvisionalMarks"] as? Number)?.toDouble(),
+                finalApprovedMarks = (data["finalApprovedMarks"] as? Number)?.toDouble(),
+                isPublishedToStudent = data["isPublishedToStudent"] as? Boolean ?: false,
+                synced = true
+            )
+        }.getOrNull()
+    }
+
+    private fun parsePageMap(map: Map<*, *>?): UploadedSheetPage? {
+        if (map == null) return null
+        return UploadedSheetPage(
+            pageOrder = (map["pageOrder"] as? Number)?.toInt() ?: 1,
+            fileName = map["fileName"] as? String ?: "sheet.jpg",
+            mimeType = map["mimeType"] as? String ?: "image/jpeg",
+            localUri = map["localUri"] as? String ?: "",
+            storagePath = map["storagePath"] as? String ?: "",
+            downloadUrl = map["downloadUrl"] as? String ?: ""
+        )
+    }
+
+    private fun parseAuditLogFromDoc(id: String, data: Map<String, Any>?): AcademicAuditLogEntity? {
+        if (data == null) return null
+        return AcademicAuditLogEntity(
+            id = id,
+            entityType = data["entityType"] as? String ?: return null,
+            entityId = data["entityId"] as? String ?: return null,
+            action = data["action"] as? String ?: return null,
+            actorUid = data["actorUid"] as? String ?: "",
+            actorRole = data["actorRole"] as? String ?: "ADMIN",
+            previousValue = data["previousValue"] as? String ?: "",
+            newValue = data["newValue"] as? String ?: "",
+            reason = data["reason"] as? String ?: "",
+            timestampEpochMs = (data["timestampEpochMs"] as? Number)?.toLong() ?: 0L,
+            synced = true
+        )
+    }
+
+    private fun defaultDailyTestInstructions(durationMinutes: Int, totalMarks: Int): String =
+        "1. This Daily Theory Assessment is strictly scoped to today's completed MBBS schedule topics.\n" +
+            "2. Total Marks: $totalMarks | Duration: $durationMinutes minutes.\n" +
+            "3. You may type structured answers directly or upload clear photographs / PDF of handwritten answer sheets in page order.\n" +
+            "4. Answers auto-save while in progress. Once submitted, editing is locked.\n" +
+            "5. Provisional AI rubric evaluation is reviewed and approved by the Administrator before official result publication."
+
+    private fun defaultFormalExamInstructions(
+        subjectName: String,
+        durationMinutes: Int,
+        maxMarks: Int,
+        passingMarks: Int
+    ): String =
+        "OFFICIAL MBBS FORMAL EXAMINATION — $subjectName\n" +
+            "1. Maximum Marks: $maxMarks | Passing Marks: $passingMarks | Duration: $durationMinutes minutes.\n" +
+            "2. Answer all questions systematically with clear headings, standard medical terminology, and labelled diagrams where relevant.\n" +
+            "3. For handwritten sheets, write question numbers clearly at the top of each answer and upload clear, well-lit pages in strict order.\n" +
+            "4. Only one final submission is permitted unless an official retake is authorized by the Administrator.\n" +
+            "5. Final marks are official only after Administrator review and publication."
+
+    private companion object {
+        const val TAG = "AcademicMgmtRepo"
+    }
+}

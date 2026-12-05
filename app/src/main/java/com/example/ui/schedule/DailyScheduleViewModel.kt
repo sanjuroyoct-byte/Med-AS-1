@@ -1,0 +1,375 @@
+package com.example.ui.schedule
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.example.data.academic.AcademicDateUtils
+import com.example.data.academic.AcademicManagementRepository
+import com.example.data.college.CollegeExamRepository
+import com.example.domain.model.AcademicAuditLogItem
+import com.example.domain.model.AdminAccessState
+import com.example.domain.model.DailyScheduleTopic
+import com.example.domain.model.DailyTheoryTest
+import com.example.domain.model.DayScheduleSummary
+import com.example.domain.model.ScheduleTopicStatus
+import com.example.domain.model.TheoryQuestionType
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+data class DailyScheduleUiState(
+    val todayEpochDay: Long = AcademicDateUtils.todayEpochDay(),
+    val selectedEpochDay: Long = AcademicDateUtils.todayEpochDay(),
+    val selectedSubjectFilter: String = "ALL",
+    val daySummary: DayScheduleSummary = DayScheduleSummary(
+        epochDay = AcademicDateUtils.todayEpochDay(),
+        topics = emptyList(),
+        totalCount = 0,
+        completedCount = 0,
+        inProgressCount = 0,
+        overdueCount = 0,
+        pendingCount = 0,
+        mandatoryTotalCount = 0,
+        mandatoryCompletedCount = 0,
+        progressPercent = 0,
+        isDailyTestUnlocked = false
+    ),
+    val filteredTopics: List<DailyScheduleTopic> = emptyList(),
+    val availableSubjects: List<String> = emptyList(),
+    val weeklyCompletionPercent: Int = 0,
+    val weeklyCompletedCount: Int = 0,
+    val weeklyTotalCount: Int = 0,
+    val overallCompletionPercent: Int = 0,
+    val overallCompletedCount: Int = 0,
+    val overallTotalCount: Int = 0,
+    val totalOverdueAcrossAllDays: Int = 0,
+    val recentCompletedHistory: List<DailyScheduleTopic> = emptyList(),
+    val recentAuditLogs: List<AcademicAuditLogItem> = emptyList(),
+    val configuredDailyTest: DailyTheoryTest? = null,
+    val adminAccess: AdminAccessState = AdminAccessState(),
+    val isBusy: Boolean = false,
+    val statusMessage: String? = null,
+    val errorMessage: String? = null
+)
+
+class DailyScheduleViewModel(
+    private val repo: AcademicManagementRepository,
+    private val collegeRepo: CollegeExamRepository
+) : ViewModel() {
+
+    private val selectedEpochDay = MutableStateFlow(AcademicDateUtils.todayEpochDay())
+    private val selectedSubjectFilter = MutableStateFlow("ALL")
+    private val isBusy = MutableStateFlow(false)
+    private val statusMessage = MutableStateFlow<String?>(null)
+    private val errorMessage = MutableStateFlow<String?>(null)
+
+    private val currentUid: String
+        get() = runCatching { Firebase.auth.currentUser?.uid }.getOrNull() ?: repo.currentUidOrLocal()
+
+    private val adminAccessFlow = collegeRepo.observeAdminAccess(
+        runCatching { Firebase.auth.currentUser?.uid }.getOrNull().orEmpty()
+    )
+
+    private data class CoreScheduleBundle(
+        val allTopics: List<DailyScheduleTopic>,
+        val allDailyTests: List<DailyTheoryTest>,
+        val auditLogs: List<AcademicAuditLogItem>,
+        val adminAccess: AdminAccessState
+    )
+
+    private val coreBundleFlow = combine(
+        repo.observeAllScheduleTopics(),
+        repo.observeAllDailyTests(),
+        repo.observeRecentAuditLogs(40),
+        adminAccessFlow
+    ) { topics, tests, logs, access ->
+        CoreScheduleBundle(topics, tests, logs, access)
+    }
+
+    private data class FeedbackState(
+        val busy: Boolean,
+        val status: String?,
+        val error: String?
+    )
+
+    private val feedbackFlow = combine(isBusy, statusMessage, errorMessage) { b, s, e ->
+        FeedbackState(b, s, e)
+    }
+
+    val uiState: StateFlow<DailyScheduleUiState> = combine(
+        selectedEpochDay,
+        selectedSubjectFilter,
+        coreBundleFlow,
+        feedbackFlow
+    ) { epochDay, subjectFilter, bundle, feedback ->
+        val today = AcademicDateUtils.todayEpochDay()
+        val dayTopics = bundle.allTopics.filter { it.scheduledDateEpochDay == epochDay }
+        val daySummary = repo.buildDaySummary(epochDay, dayTopics, today)
+
+        val subjects = bundle.allTopics.map { it.subjectName }.distinct().sorted()
+        val filtered = if (subjectFilter == "ALL") {
+            dayTopics
+        } else {
+            dayTopics.filter { it.subjectName.equals(subjectFilter, ignoreCase = true) }
+        }
+
+        // Weekly window: selectedDay - 6 .. selectedDay
+        val weekStart = epochDay - 6
+        val weekTopics = bundle.allTopics.filter { it.scheduledDateEpochDay in weekStart..epochDay }
+        val weekDone = weekTopics.count { it.status == ScheduleTopicStatus.COMPLETED }
+        val weekPct = if (weekTopics.isEmpty()) 0 else ((weekDone * 100.0) / weekTopics.size).roundToInt()
+
+        val overallDone = bundle.allTopics.count { it.status == ScheduleTopicStatus.COMPLETED }
+        val overallPct = if (bundle.allTopics.isEmpty()) 0 else ((overallDone * 100.0) / bundle.allTopics.size).roundToInt()
+        val totalOverdue = bundle.allTopics.count { it.effectiveStatus(today) == ScheduleTopicStatus.OVERDUE }
+
+        val history = bundle.allTopics
+            .filter { it.completedAtEpochMs != null }
+            .sortedByDescending { it.completedAtEpochMs ?: 0L }
+            .take(20)
+
+        val configuredTest = bundle.allDailyTests.firstOrNull { it.scheduledDateEpochDay == epochDay }
+
+        DailyScheduleUiState(
+            todayEpochDay = today,
+            selectedEpochDay = epochDay,
+            selectedSubjectFilter = subjectFilter,
+            daySummary = daySummary,
+            filteredTopics = filtered,
+            availableSubjects = subjects,
+            weeklyCompletionPercent = weekPct,
+            weeklyCompletedCount = weekDone,
+            weeklyTotalCount = weekTopics.size,
+            overallCompletionPercent = overallPct,
+            overallCompletedCount = overallDone,
+            overallTotalCount = bundle.allTopics.size,
+            totalOverdueAcrossAllDays = totalOverdue,
+            recentCompletedHistory = history,
+            recentAuditLogs = bundle.auditLogs.filter { it.entityType == "SCHEDULE_TOPIC" }.take(15),
+            configuredDailyTest = configuredTest,
+            adminAccess = bundle.adminAccess,
+            isBusy = feedback.busy,
+            statusMessage = feedback.status,
+            errorMessage = feedback.error
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = DailyScheduleUiState()
+    )
+
+    init {
+        viewModelScope.launch {
+            repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
+        }
+    }
+
+    fun selectDay(epochDay: Long) {
+        selectedEpochDay.value = epochDay
+    }
+
+    fun shiftDay(delta: Long) {
+        selectedEpochDay.value = selectedEpochDay.value + delta
+    }
+
+    fun goToToday() {
+        selectedEpochDay.value = AcademicDateUtils.todayEpochDay()
+    }
+
+    fun selectSubjectFilter(subject: String) {
+        selectedSubjectFilter.value = subject
+    }
+
+    fun clearMessages() {
+        statusMessage.value = null
+        errorMessage.value = null
+    }
+
+    fun syncNow() {
+        viewModelScope.launch {
+            isBusy.value = true
+            val res = repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
+            isBusy.value = false
+            res.onSuccess { count ->
+                statusMessage.value = "Schedule synchronized ($count update(s))."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Cloud sync unavailable offline."
+            }
+        }
+    }
+
+    fun updateTopicStatus(topicId: String, newStatus: ScheduleTopicStatus, reason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val res = repo.updateTopicStatus(
+                topicId = topicId,
+                newStatus = newStatus,
+                reason = reason,
+                actorUid = currentUid,
+                isAdmin = uiState.value.adminAccess.isAdmin
+            )
+            isBusy.value = false
+            res.onSuccess { updated ->
+                statusMessage.value = "Topic updated to ${updated.status.label} (audit recorded)."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Failed to update topic status."
+            }
+        }
+    }
+
+    fun toggleReminder(topicId: String, enabled: Boolean, hour: Int, minute: Int) {
+        viewModelScope.launch {
+            val res = repo.toggleTopicReminder(
+                topicId = topicId,
+                enabled = enabled,
+                hour = hour,
+                minute = minute,
+                actorUid = currentUid
+            )
+            res.onSuccess {
+                statusMessage.value = if (enabled) {
+                    "Reminder set for %02d:%02d.".format(hour, minute)
+                } else {
+                    "Schedule reminder cancelled."
+                }
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Unable to update reminder."
+            }
+        }
+    }
+
+    fun saveTopicAsAdmin(
+        existingId: String?,
+        subjectName: String,
+        chapterTitle: String,
+        topicTitle: String,
+        subtopicsCsv: String,
+        expectedMinutes: Int,
+        isMandatory: Boolean,
+        reason: String
+    ) {
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val subtopics = subtopicsCsv.split(",", "\n").map { it.trim() }.filter { it.isNotBlank() }
+            val epochDay = selectedEpochDay.value
+            val subjectId = subjectName.trim().lowercase().replace(Regex("[^a-z0-9]+"), "_")
+            val topic = DailyScheduleTopic(
+                id = existingId.orEmpty(),
+                scheduledDateEpochDay = epochDay,
+                subjectId = subjectId.ifBlank { "mbbs_subject" },
+                subjectName = subjectName.trim(),
+                chapterTitle = chapterTitle.trim(),
+                topicTitle = topicTitle.trim(),
+                subtopics = subtopics,
+                expectedMinutes = expectedMinutes,
+                isMandatory = isMandatory,
+                orderIndex = uiState.value.daySummary.totalCount,
+                createdByAdminUid = currentUid
+            )
+            val res = repo.saveScheduleTopic(
+                topic = topic,
+                actorUid = currentUid,
+                isAdmin = uiState.value.adminAccess.isAdmin,
+                reason = reason
+            )
+            isBusy.value = false
+            res.onSuccess {
+                statusMessage.value = if (existingId.isNullOrBlank()) {
+                    "Topic added to ${AcademicDateUtils.formatEpochDay(epochDay)}."
+                } else {
+                    "Scheduled topic updated."
+                }
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Unable to save topic."
+            }
+        }
+    }
+
+    fun rescheduleTopicAsAdmin(topicId: String, newEpochDay: Long, reason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val res = repo.rescheduleTopic(
+                topicId = topicId,
+                newEpochDay = newEpochDay,
+                actorUid = currentUid,
+                isAdmin = uiState.value.adminAccess.isAdmin,
+                reason = reason
+            )
+            isBusy.value = false
+            res.onSuccess {
+                statusMessage.value = "Topic rescheduled to ${AcademicDateUtils.formatEpochDay(newEpochDay)}."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Unable to reschedule topic."
+            }
+        }
+    }
+
+    fun deleteTopicAsAdmin(topicId: String, reason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val res = repo.deleteScheduleTopic(
+                topicId = topicId,
+                actorUid = currentUid,
+                isAdmin = uiState.value.adminAccess.isAdmin,
+                reason = reason
+            )
+            isBusy.value = false
+            res.onSuccess {
+                statusMessage.value = "Topic deleted from schedule."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Unable to delete topic."
+            }
+        }
+    }
+
+    fun generateDailyTestAsAdmin(
+        totalMarks: Int,
+        passingMarks: Int,
+        durationMinutes: Int,
+        questionCount: Int,
+        types: List<TheoryQuestionType>,
+        instructions: String
+    ) {
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val res = repo.generateAndSaveDailyTest(
+                epochDay = selectedEpochDay.value,
+                totalMarks = totalMarks,
+                passingMarks = passingMarks,
+                durationMinutes = durationMinutes,
+                questionCount = questionCount,
+                allowedTypes = types,
+                instructions = instructions,
+                adminUid = currentUid,
+                isAdmin = uiState.value.adminAccess.isAdmin
+            )
+            isBusy.value = false
+            res.onSuccess { test ->
+                statusMessage.value = "Daily Theory Test ready (${test.questionCount} Qs, ${test.totalMarks} Marks)."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Failed to generate Daily Theory Test."
+            }
+        }
+    }
+
+    class Factory(
+        private val repo: AcademicManagementRepository,
+        private val collegeRepo: CollegeExamRepository
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return DailyScheduleViewModel(repo, collegeRepo) as T
+        }
+    }
+}

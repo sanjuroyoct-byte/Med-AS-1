@@ -18,8 +18,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Brightness4
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,6 +46,7 @@ import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.ModuleActionCard
 import com.example.ui.components.OnlineConnectivityBadge
 import com.example.ui.components.SectionHeaderRow
 import com.example.ui.components.StatMetricCard
@@ -68,6 +73,10 @@ fun HomeScreen(
     onOpenPharmacology: () -> Unit = {},
     onOpenOfflineDownloads: () -> Unit = {},
     onOpenMedSignAdmin: (() -> Unit)? = null,
+    onOpenDailySchedule: () -> Unit = {},
+    onOpenDailyTheoryTest: () -> Unit = {},
+    onOpenFormalExamCentre: () -> Unit = {},
+    onOpenAcademicAdmin: (() -> Unit)? = null,
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -200,6 +209,69 @@ fun HomeScreen(
                                 testTag = "home_pending_revisions_card",
                                 modifier = Modifier.weight(1f)
                             )
+                        }
+                    }
+
+                    // Official Academic Schedule & Examinations Suite
+                    item {
+                        SectionHeaderRow(
+                            title = "Academic Schedule & Examinations",
+                            subtitle = "Daily MBBS schedule, unlocked theory tests & formal examination centre"
+                        )
+                    }
+
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ModuleActionCard(
+                                    title = "Daily Schedule",
+                                    subtitle = "Assigned topics & unlock tracker",
+                                    icon = Icons.Filled.CalendarMonth,
+                                    accentColor = extColors.chartNavy,
+                                    onClick = onOpenDailySchedule,
+                                    testTag = "home_daily_schedule_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                ModuleActionCard(
+                                    title = "Daily Theory Test",
+                                    subtitle = "Topic-locked MBBS theory exam",
+                                    icon = Icons.Filled.Assignment,
+                                    accentColor = extColors.chartTeal,
+                                    onClick = onOpenDailyTheoryTest,
+                                    testTag = "home_daily_theory_test_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ModuleActionCard(
+                                    title = "Formal Exam Centre",
+                                    subtitle = "Official timetable & results",
+                                    icon = Icons.Filled.School,
+                                    accentColor = extColors.chartNavy,
+                                    onClick = onOpenFormalExamCentre,
+                                    testTag = "home_formal_exam_centre_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (onOpenAcademicAdmin != null) {
+                                    ModuleActionCard(
+                                        title = "Academic Admin",
+                                        subtitle = "Schedules, exams & AI review",
+                                        icon = Icons.Filled.AdminPanelSettings,
+                                        accentColor = extColors.chartAmber,
+                                        onClick = onOpenAcademicAdmin,
+                                        testTag = "home_academic_admin_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
 

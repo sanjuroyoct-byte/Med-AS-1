@@ -1,6 +1,9 @@
 package com.example.data.analytics
 
+import com.example.data.academic.AcademicDateUtils
+import com.example.data.local.AssessmentSubmissionEntity
 import com.example.data.local.ClinicalCaseProgressEntity
+import com.example.data.local.DailyScheduleTopicEntity
 import com.example.data.local.FlashcardEntity
 import com.example.data.local.NeetPgMockAttemptEntity
 import com.example.data.local.NeetPgQuestionAttemptEntity
@@ -9,6 +12,8 @@ import com.example.data.local.SmartExamNoteEntity
 import com.example.data.local.SpotterAttemptEntity
 import com.example.data.local.StudySessionLogEntity
 import com.example.data.local.TimedExamAttemptEntity
+import com.example.domain.model.AssessmentAiEvaluationReport
+import com.example.domain.model.AssessmentKind
 import com.example.domain.model.CoverageOverview
 import com.example.domain.model.Stage4StudySummary
 import com.example.domain.model.StudentPreferences
@@ -16,6 +21,7 @@ import com.example.domain.model.Subject
 import com.example.ui.components.DailyHoursBarDatum
 import com.example.ui.components.SubjectBarDatum
 import com.example.ui.components.TrendPointDatum
+import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -88,10 +94,21 @@ data class MedAsAnalyticsSnapshot(
     val weeklyHoursBars: List<DailyHoursBarDatum>,
     val testHistory: List<TestHistoryEntry>,
     val recommendations: List<StudyRecommendation>,
-    val recentActivities: List<RecentActivityItem>
+    val recentActivities: List<RecentActivityItem>,
+    val dailyScheduleCompletionPercent: Int = 0,
+    val weeklyScheduleCompletionPercent: Int = 0,
+    val overallScheduleCompletionPercent: Int = 0,
+    val averagePublishedExamPercent: Int = 0,
+    val publishedAssessmentsCount: Int = 0,
+    val scoreTrendDeltaPercent: Int = 0,
+    val examinationReadinessLabel: String = "Developing",
+    val repeatedMistakes: List<String> = emptyList(),
+    val publishedSubjectScores: List<SubjectBarDatum> = emptyList()
 )
 
 object AnalyticsAggregator {
+
+    private val analyticsJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
     fun compute(
         preferences: StudentPreferences,
@@ -107,7 +124,9 @@ object AnalyticsAggregator {
         pharmaMastery: List<PharmaMasteryEntity>,
         studyLogs: List<StudySessionLogEntity>,
         recentNotes: List<SmartExamNoteEntity>,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        scheduleTopics: List<DailyScheduleTopicEntity> = emptyList(),
+        publishedAssessments: List<AssessmentSubmissionEntity> = emptyList()
     ): MedAsAnalyticsSnapshot {
         val totalQ = coverage.totalImportedQuestions.coerceAtLeast(1)
         val theoryCompletionPct = ((coverage.completedAnswers * 100f) / totalQ).roundToInt().coerceIn(0, 100)
@@ -250,15 +269,106 @@ object AnalyticsAggregator {
                 completedAtEpochMs = m.completedAtEpochMs
             )
         }
-        val allHistory = (theoryEntries + pgEntries).sortedByDescending { it.completedAtEpochMs }
+        // Published Daily Theory Tests & Formal Examinations (official approved marks only)
+        val officialPublished = publishedAssessments.filter { it.isPublishedToStudent }
+        val officialEntries = officialPublished.map { sub ->
+            val marks = sub.finalApprovedMarks ?: 0.0
+            val max = sub.maxMarks.coerceAtLeast(1).toDouble()
+            val pct = ((marks * 100.0) / max).roundToInt().coerceIn(0, 100)
+            val kind = if (sub.assessmentKind == AssessmentKind.FORMAL_EXAM.name) "Formal Exam" else "Daily Theory Test"
+            TestHistoryEntry(
+                id = sub.id,
+                title = sub.assessmentTitle,
+                kindLabel = kind,
+                scoreText = "${"%.1f".format(marks).removeSuffix(".0")}/${sub.maxMarks} Approved",
+                percent = pct,
+                durationLabel = sub.subjectName,
+                completedAtEpochMs = sub.submittedAtEpochMs ?: sub.startedAtEpochMs
+            )
+        }
+
+        val allHistory = (officialEntries + theoryEntries + pgEntries).sortedByDescending { it.completedAtEpochMs }
         val trendPoints = allHistory
-            .take(6)
+            .take(8)
             .reversed()
             .mapIndexed { idx, entry ->
                 val shortLabel = runCatching { dateFormat.format(Date(entry.completedAtEpochMs)) }
                     .getOrDefault("T${idx + 1}")
                 TrendPointDatum(label = shortLabel, percent = entry.percent)
             }
+
+        val trendDelta = if (trendPoints.size >= 2) {
+            trendPoints.last().percent - trendPoints.first().percent
+        } else 0
+
+        val avgPublishedExamPct = if (officialEntries.isNotEmpty()) {
+            officialEntries.map { it.percent }.average().roundToInt().coerceIn(0, 100)
+        } else 0
+
+        val publishedSubjectBars = officialPublished
+            .groupBy { it.subjectName.ifBlank { "General MBBS" } }
+            .map { (subj, subs) ->
+                val avg = subs.map { sub ->
+                    val m = sub.finalApprovedMarks ?: 0.0
+                    ((m * 100.0) / sub.maxMarks.coerceAtLeast(1).toDouble()).coerceIn(0.0, 100.0)
+                }.average().roundToInt()
+                SubjectBarDatum(
+                    shortCode = subj.take(4).uppercase(Locale.ROOT),
+                    label = subj,
+                    percent = avg,
+                    detailText = "${subs.size} graded"
+                )
+            }.sortedByDescending { it.percent }
+
+        // Repeated mistakes aggregated from missingPoints & incorrectStatements in published assessments
+        val mistakeFreq = mutableMapOf<String, Int>()
+        officialPublished.forEach { sub ->
+            val rawAi = sub.aiEvaluationJson ?: return@forEach
+            val report = runCatching {
+                analyticsJson.decodeFromString(AssessmentAiEvaluationReport.serializer(), rawAi)
+            }.getOrNull() ?: return@forEach
+            report.questionEvaluations.forEach { qe ->
+                (qe.missingPoints + qe.incorrectStatements).forEach { pt ->
+                    val normalized = pt.trim().take(120)
+                    if (normalized.isNotBlank()) {
+                        mistakeFreq[normalized] = (mistakeFreq[normalized] ?: 0) + 1
+                    }
+                }
+            }
+        }
+        val repeatedMistakes = mistakeFreq.entries
+            .sortedByDescending { it.value }
+            .take(6)
+            .map { (text, count) -> if (count > 1) "$text (${count}x)" else text }
+
+        // Schedule completion percentages (Daily, Weekly, Overall)
+        val localTodayDay = AcademicDateUtils.todayEpochDay(nowMs)
+        val todaySched = scheduleTopics.filter { it.scheduledDateEpochDay == localTodayDay }
+        val dailySchedPct = if (todaySched.isEmpty()) 0 else {
+            ((todaySched.count { it.status == "COMPLETED" } * 100.0) / todaySched.size).roundToInt()
+        }
+        val weekSched = scheduleTopics.filter { it.scheduledDateEpochDay in (localTodayDay - 6)..localTodayDay }
+        val weeklySchedPct = if (weekSched.isEmpty()) 0 else {
+            ((weekSched.count { it.status == "COMPLETED" } * 100.0) / weekSched.size).roundToInt()
+        }
+        val overallSchedPct = if (scheduleTopics.isEmpty()) 0 else {
+            ((scheduleTopics.count { it.status == "COMPLETED" } * 100.0) / scheduleTopics.size).roundToInt()
+        }
+
+        val combinedReadiness = if (officialEntries.isNotEmpty() || scheduleTopics.isNotEmpty()) {
+            (
+                readiness * 0.45f +
+                    (if (officialEntries.isNotEmpty()) avgPublishedExamPct else readiness) * 0.35f +
+                    (if (scheduleTopics.isNotEmpty()) overallSchedPct else readiness) * 0.20f
+                ).roundToInt().coerceIn(0, 100)
+        } else readiness
+
+        val readinessLabel = when {
+            combinedReadiness >= 75 -> "Examination Ready"
+            combinedReadiness >= 50 -> "Steady Progress"
+            combinedReadiness >= 25 -> "Developing"
+            else -> "Needs Focused Revision"
+        }
 
         // Daily & 7-Day Study Hours
         val todayEpochDay = nowMs / 86_400_000L
@@ -303,7 +413,7 @@ object AnalyticsAggregator {
         )
 
         return MedAsAnalyticsSnapshot(
-            overallReadinessPercent = readiness,
+            overallReadinessPercent = combinedReadiness,
             theoryCompletionPercent = theoryCompletionPct,
             highYieldCompletionPercent = highYieldPct,
             neetPgAccuracyPercent = neetAccPct,
@@ -322,7 +432,16 @@ object AnalyticsAggregator {
             weeklyHoursBars = weeklyHoursBars,
             testHistory = allHistory,
             recommendations = recommendations,
-            recentActivities = activities
+            recentActivities = activities,
+            dailyScheduleCompletionPercent = dailySchedPct,
+            weeklyScheduleCompletionPercent = weeklySchedPct,
+            overallScheduleCompletionPercent = overallSchedPct,
+            averagePublishedExamPercent = avgPublishedExamPct,
+            publishedAssessmentsCount = officialEntries.size,
+            scoreTrendDeltaPercent = trendDelta,
+            examinationReadinessLabel = readinessLabel,
+            repeatedMistakes = repeatedMistakes,
+            publishedSubjectScores = publishedSubjectBars
         )
     }
 

@@ -59,19 +59,37 @@ class CollegeExamRepository(
     private fun requireUid(): String =
         auth.currentUser?.uid ?: throw IllegalStateException("Google Sign-In required.")
 
+    private fun isBootstrappedSuperAdminUser(): Boolean {
+        val user = auth.currentUser ?: return false
+        return user.isEmailVerified &&
+            user.email?.equals(PRIMARY_ADMIN_EMAIL, ignoreCase = true) == true
+    }
+
     fun observeAdminAccess(uid: String): Flow<AdminAccessState> {
         if (uid.isBlank()) return flowOf(AdminAccessState())
         val path = "admins/$uid"
+        val bootstrapped = isBootstrappedSuperAdminUser()
         return db.collection("admins").document(uid)
             .snapshots()
             .map { snap ->
                 if (!snap.exists()) {
-                    AdminAccessState(
-                        uid = uid,
-                        email = auth.currentUser?.email,
-                        isAdmin = false,
-                        statusNote = "Standard Student Account"
-                    )
+                    if (bootstrapped) {
+                        AdminAccessState(
+                            uid = uid,
+                            email = auth.currentUser?.email,
+                            isAdmin = true,
+                            role = AdminRoleType.SUPER_ADMIN,
+                            assignedCollegeIds = emptyList(),
+                            statusNote = "Verified Super Admin"
+                        )
+                    } else {
+                        AdminAccessState(
+                            uid = uid,
+                            email = auth.currentUser?.email,
+                            isAdmin = false,
+                            statusNote = "Standard Student Account"
+                        )
+                    }
                 } else {
                     val data = snap.data.orEmpty()
                     val active = data["active"] as? Boolean ?: false
@@ -79,13 +97,15 @@ class CollegeExamRepository(
                     val colleges = (data["assignedCollegeIds"] as? List<*>)
                         ?.mapNotNull { it as? String }
                         .orEmpty()
+                    val effectiveAdmin = (active && role != null) || bootstrapped
+                    val effectiveRole = if (active && role != null) role else if (bootstrapped) AdminRoleType.SUPER_ADMIN else null
                     AdminAccessState(
                         uid = uid,
                         email = data["email"] as? String ?: auth.currentUser?.email,
-                        isAdmin = active && role != null,
-                        role = role,
+                        isAdmin = effectiveAdmin,
+                        role = effectiveRole,
                         assignedCollegeIds = colleges,
-                        statusNote = if (active && role != null) "${role.label} Verified" else "Inactive Admin Role"
+                        statusNote = if (effectiveAdmin && effectiveRole != null) "${effectiveRole.label} Verified" else "Inactive Admin Role"
                     )
                 }
             }
@@ -94,12 +114,22 @@ class CollegeExamRepository(
                 if (fsErr == null && error is CancellationException) throw error
                 fsErr?.let { handleFirestoreError(it, OperationType.GET, path) }
                 emit(
-                    AdminAccessState(
-                        uid = uid,
-                        email = auth.currentUser?.email,
-                        isAdmin = false,
-                        statusNote = fsErr?.localizedMessage ?: "Admin verification unavailable"
-                    )
+                    if (bootstrapped) {
+                        AdminAccessState(
+                            uid = uid,
+                            email = auth.currentUser?.email,
+                            isAdmin = true,
+                            role = AdminRoleType.SUPER_ADMIN,
+                            statusNote = "Verified Super Admin (Offline)"
+                        )
+                    } else {
+                        AdminAccessState(
+                            uid = uid,
+                            email = auth.currentUser?.email,
+                            isAdmin = false,
+                            statusNote = fsErr?.localizedMessage ?: "Admin verification unavailable"
+                        )
+                    }
                 )
             }
     }
@@ -1098,7 +1128,8 @@ class CollegeExamRepository(
             .filterIsInstance<FirebaseFirestoreException>()
             .firstOrNull()
 
-    private companion object {
-        const val TAG = "CollegeExamRepo"
+    companion object {
+        private const val TAG = "CollegeExamRepo"
+        const val PRIMARY_ADMIN_EMAIL = "shanmukhmajji01@gmail.com"
     }
 }

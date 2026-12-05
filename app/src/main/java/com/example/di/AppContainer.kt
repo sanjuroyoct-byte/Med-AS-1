@@ -88,6 +88,18 @@ class AppContainer(context: Context) {
         )
     }
 
+    val strictTheoryAiEvaluator: com.example.data.ai.StrictTheoryAiEvaluator by lazy {
+        com.example.data.ai.StrictTheoryAiEvaluator(appContext)
+    }
+
+    val academicManagementRepository: com.example.data.academic.AcademicManagementRepository by lazy {
+        com.example.data.academic.AcademicManagementRepository(
+            context = appContext,
+            dao = database.academicAssessmentDao(),
+            aiEvaluator = strictTheoryAiEvaluator
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

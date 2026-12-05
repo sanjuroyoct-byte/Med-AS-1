@@ -91,11 +91,16 @@ import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
 import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
+import com.example.data.academic.AcademicDateUtils
+import com.example.ui.navigation.AcademicAdminDashboardRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ChapterDetailRoute
 import com.example.ui.navigation.ClinicalCasesRoute
 import com.example.ui.navigation.CollegeExamPrepRoute
 import com.example.ui.navigation.CoverageRoute
+import com.example.ui.navigation.DailyScheduleRoute
+import com.example.ui.navigation.DailyTheoryTestRoute
+import com.example.ui.navigation.FormalExamCentreRoute
 import com.example.ui.navigation.HomeRoute
 import com.example.ui.navigation.MedSignAdminRoute
 import com.example.ui.navigation.MedicalSpottersRoute
@@ -572,6 +577,18 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenMedSignAdmin = if (adminAccess.isAdmin) {
                                     { navController.navigate(MedSignAdminRoute) }
                                 } else null,
+                                onOpenDailySchedule = {
+                                    navController.navigate(DailyScheduleRoute)
+                                },
+                                onOpenDailyTheoryTest = {
+                                    navController.navigate(DailyTheoryTestRoute(AcademicDateUtils.todayEpochDay()))
+                                },
+                                onOpenFormalExamCentre = {
+                                    navController.navigate(FormalExamCentreRoute)
+                                },
+                                onOpenAcademicAdmin = if (adminAccess.isAdmin) {
+                                    { navController.navigate(AcademicAdminDashboardRoute) }
+                                } else null,
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )
@@ -743,6 +760,7 @@ fun MedAsApp(container: AppContainer) {
                                 signedInDisplayName = activeUser.displayName,
                                 adminAccess = adminAccess,
                                 onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
+                                onOpenAcademicAdmin = { navController.navigate(AcademicAdminDashboardRoute) },
                                 onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
                                 onSignOut = {
                                     manualSignOutRequested = true

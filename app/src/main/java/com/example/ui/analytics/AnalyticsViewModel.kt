@@ -30,7 +30,8 @@ data class AnalyticsUiData(
 class AnalyticsViewModel(
     private val repository: SyllabusRepository,
     private val dao: MedAsDao,
-    private val learningDao: MedAsLearningDao
+    private val learningDao: MedAsLearningDao,
+    private val academicDao: com.example.data.local.AcademicAssessmentDao? = null
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -64,11 +65,19 @@ class AnalyticsViewModel(
         LocalBundleB(spotters, pharma, logs, notes)
     }
 
+    private val academicMetricsFlow = combine(
+        academicDao?.observeAllScheduleTopics() ?: kotlinx.coroutines.flow.flowOf(emptyList()),
+        academicDao?.observeAllSubmissions() ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    ) { topics, submissions ->
+        topics to submissions
+    }
+
     val uiState: StateFlow<UiState<AnalyticsUiData>> = combine(
         coreFlow,
         localMetricsFlow,
-        activityMetricsFlow
-    ) { core, partA, partB ->
+        activityMetricsFlow,
+        academicMetricsFlow
+    ) { core, partA, partB, academicPair ->
         val snapshot = AnalyticsAggregator.compute(
             preferences = core.prefs,
             subjects = core.subjects,
@@ -82,7 +91,9 @@ class AnalyticsViewModel(
             spotterAttempts = partB.spotters,
             pharmaMastery = partB.pharma,
             studyLogs = partB.logs,
-            recentNotes = partB.notes
+            recentNotes = partB.notes,
+            scheduleTopics = academicPair.first,
+            publishedAssessments = academicPair.second
         )
         AnalyticsUiData(
             dailyTargetHours = core.prefs.dailyTargetHours,
@@ -148,11 +159,12 @@ class AnalyticsViewModel(
     class Factory(
         private val repository: SyllabusRepository,
         private val dao: MedAsDao,
-        private val learningDao: MedAsLearningDao
+        private val learningDao: MedAsLearningDao,
+        private val academicDao: com.example.data.local.AcademicAssessmentDao? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AnalyticsViewModel(repository, dao, learningDao) as T
+            return AnalyticsViewModel(repository, dao, learningDao, academicDao) as T
         }
     }
 }

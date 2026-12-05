@@ -61,7 +61,9 @@ private fun ensureFirebaseAppReady(context: Context): Boolean {
 
 internal fun resolveWebClientId(context: Context): String? {
     return try {
-        context.getString(R.string.default_web_client_id).trim().takeIf {
+        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        if (resId == 0) return null
+        context.getString(resId).trim().takeIf {
             it.isNotEmpty() && !it.equals("placeholder", ignoreCase = true)
         }
     } catch (t: Throwable) {

@@ -87,6 +87,7 @@ fun SettingsScreen(
     signedInDisplayName: String? = null,
     adminAccess: AdminAccessState? = null,
     onOpenMedSignAdmin: () -> Unit = {},
+    onOpenAcademicAdmin: () -> Unit = {},
     onOpenCollegeExamPrep: () -> Unit = {},
     onSignOut: () -> Unit = {},
     onReopenOnboarding: () -> Unit,
@@ -406,6 +407,14 @@ fun SettingsScreen(
                                             modifier = Modifier.testTag("settings_medsign_admin_button")
                                         ) {
                                             Text("Open Med-Sign Admin")
+                                        }
+                                        if (adminAccess.isAdmin) {
+                                            Button(
+                                                onClick = onOpenAcademicAdmin,
+                                                modifier = Modifier.testTag("settings_academic_admin_button")
+                                            ) {
+                                                Text("Academic Admin Console")
+                                            }
                                         }
                                         OutlinedButton(
                                             onClick = {

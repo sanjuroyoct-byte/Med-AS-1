@@ -34,12 +34,36 @@ service firebase.storage {
                       request.resource.contentType.matches('application/pdf|image/.*|text/.*');
     }
 
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'shanmukhmajji01@gmail.com';
+    }
+
+    function isActiveAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() &&
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active == true
+      );
+    }
+
     // Student private handwritten answer sheets (images & scanned PDFs)
     match /colleges/{collegeId}/answerSubmissions/{studentUid}/{submissionId}/{fileName} {
-      allow read: if isSignedIn() && (request.auth.uid == studentUid || isCollegeAdmin(collegeId));
+      allow read: if isSignedIn() && (request.auth.uid == studentUid || isCollegeAdmin(collegeId) || isBootstrappedAdmin());
       allow write: if isSignedIn() &&
                       request.auth.uid == studentUid &&
                       isCollegeMember(collegeId) &&
+                      request.resource != null &&
+                      request.resource.size <= 15 * 1024 * 1024 &&
+                      request.resource.contentType.matches('image/.*|application/pdf');
+    }
+
+    // Daily Theory Test & Formal Examination handwritten answer sheets
+    match /assessmentSheets/{studentUid}/{submissionId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == studentUid || isActiveAdmin());
+      allow write: if isSignedIn() &&
+                      request.auth.uid == studentUid &&
                       request.resource != null &&
                       request.resource.size <= 15 * 1024 * 1024 &&
                       request.resource.contentType.matches('image/.*|application/pdf');

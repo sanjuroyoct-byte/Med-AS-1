@@ -142,13 +142,13 @@ fun AnalyticsScreen(
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = "Overall Academic Readiness",
+                                            text = "Overall Academic Readiness • ${snap.examinationReadinessLabel}",
                                             style = MaterialTheme.typography.titleMedium,
                                             color = extColors.heroOnPrimary,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Theory: ${snap.theoryCompletionPercent}% • High-Yield: ${snap.highYieldCompletionPercent}%\nRevision: ${snap.revisionCompletionPercent}% • PG MCQ: ${snap.neetPgAccuracyPercent}%",
+                                            text = "Theory: ${snap.theoryCompletionPercent}% • High-Yield: ${snap.highYieldCompletionPercent}%\nSchedule: ${snap.overallScheduleCompletionPercent}% • Graded Exams Avg: ${snap.averagePublishedExamPercent}%",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = extColors.heroMutedInk
                                         )
@@ -160,6 +160,98 @@ fun AnalyticsScreen(
                                         progressColor = extColors.heroAccent,
                                         textColor = extColors.heroOnPrimary
                                     )
+                                }
+                            }
+                        }
+
+                        // Daily & Weekly Academic Schedule + Official Exam Performance Report
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                StatMetricCard(
+                                    label = "Graded Exam Avg",
+                                    value = "${snap.averagePublishedExamPercent}%",
+                                    subtitle = "${snap.publishedAssessmentsCount} published • Trend ${if (snap.scoreTrendDeltaPercent >= 0) "+" else ""}${snap.scoreTrendDeltaPercent}%",
+                                    icon = Icons.Filled.TrendingUp,
+                                    accentColor = extColors.chartNavy,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                StatMetricCard(
+                                    label = "Schedule Syllabus",
+                                    value = "${snap.overallScheduleCompletionPercent}%",
+                                    subtitle = "Today ${snap.dailyScheduleCompletionPercent}% • Week ${snap.weeklyScheduleCompletionPercent}%",
+                                    icon = Icons.Filled.CheckCircle,
+                                    accentColor = extColors.chartTeal,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        if (snap.publishedSubjectScores.isNotEmpty()) {
+                            item {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.medium,
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text(
+                                            text = "Official Theory & Formal Exam Subject Marks",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        SubjectPerformanceBarChart(items = snap.publishedSubjectScores)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (snap.repeatedMistakes.isNotEmpty()) {
+                            item {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.medium,
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.WarningAmber,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Text(
+                                                text = "Repeated Mistakes & Missing Key Points",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                        snap.repeatedMistakes.forEach { mistake ->
+                                            Text(
+                                                text = "• $mistake",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

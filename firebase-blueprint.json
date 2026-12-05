@@ -740,6 +740,214 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AcademicScheduleTopic": {
+      "title": "AcademicScheduleTopic",
+      "description": "Administrator-assigned daily MBBS academic schedule topic with status tracking and audit metadata.",
+      "type": "object",
+      "properties": {
+        "scheduledDateEpochDay": { "type": "integer" },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "chapterTitle": { "type": "string", "maxLength": 200 },
+        "topicTitle": { "type": "string", "maxLength": 300 },
+        "subtopics": { "type": "array" },
+        "expectedMinutes": { "type": "integer" },
+        "isMandatory": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "OVERDUE"] },
+        "completedAtEpochMs": { "type": "integer" },
+        "completedByUid": { "type": "string", "maxLength": 128 },
+        "lastModifiedAtEpochMs": { "type": "integer" },
+        "lastModifiedByUid": { "type": "string", "maxLength": 128 },
+        "lastModificationReason": { "type": "string", "maxLength": 500 },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderHour": { "type": "integer" },
+        "reminderMinute": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "assignedStudentUid": { "type": "string", "maxLength": 128 },
+        "createdByAdminUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scheduledDateEpochDay",
+        "subjectId",
+        "subjectName",
+        "chapterTitle",
+        "topicTitle",
+        "subtopics",
+        "expectedMinutes",
+        "isMandatory",
+        "status",
+        "lastModifiedAtEpochMs",
+        "lastModifiedByUid",
+        "lastModificationReason",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "orderIndex",
+        "assignedStudentUid",
+        "createdByAdminUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyTheoryTestDoc": {
+      "title": "DailyTheoryTestDoc",
+      "description": "Day-scoped MBBS theory test strictly generated from scheduled topics for that date.",
+      "type": "object",
+      "properties": {
+        "scheduledDateEpochDay": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 200 },
+        "subjectNames": { "type": "array" },
+        "topicIds": { "type": "array" },
+        "topicTitles": { "type": "array" },
+        "totalMarks": { "type": "integer" },
+        "passingMarks": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "questionCount": { "type": "integer" },
+        "instructions": { "type": "string", "maxLength": 4000 },
+        "questions": { "type": "array" },
+        "configuredByAdminUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scheduledDateEpochDay",
+        "title",
+        "subjectNames",
+        "topicIds",
+        "topicTitles",
+        "totalMarks",
+        "passingMarks",
+        "durationMinutes",
+        "questionCount",
+        "instructions",
+        "questions",
+        "configuredByAdminUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FormalExaminationDoc": {
+      "title": "FormalExaminationDoc",
+      "description": "Official scheduled formal examination managed separately from Daily Theory Assessments.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "subjectId": { "type": "string", "maxLength": 64 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "examDateEpochDay": { "type": "integer" },
+        "windowStartEpochMs": { "type": "integer" },
+        "windowEndEpochMs": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "maxMarks": { "type": "integer" },
+        "passingMarks": { "type": "integer" },
+        "instructions": { "type": "string", "maxLength": 5000 },
+        "questions": { "type": "array" },
+        "lifecycleState": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "REOPENED", "CANCELLED"] },
+        "statusReason": { "type": "string", "maxLength": 1000 },
+        "allowRetakeForUids": { "type": "array" },
+        "createdByAdminUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subjectId",
+        "subjectName",
+        "examDateEpochDay",
+        "windowStartEpochMs",
+        "windowEndEpochMs",
+        "durationMinutes",
+        "maxMarks",
+        "passingMarks",
+        "instructions",
+        "questions",
+        "lifecycleState",
+        "statusReason",
+        "allowRetakeForUids",
+        "createdByAdminUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssessmentSubmissionDoc": {
+      "title": "AssessmentSubmissionDoc",
+      "description": "Student answer submission (typed & handwritten sheets) with provisional AI evaluation and admin-approved published marks.",
+      "type": "object",
+      "properties": {
+        "assessmentKind": { "type": "string", "enum": ["DAILY_THEORY_TEST", "FORMAL_EXAM"] },
+        "assessmentId": { "type": "string", "maxLength": 128 },
+        "assessmentTitle": { "type": "string", "maxLength": 200 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "scheduledDateEpochDay": { "type": "integer" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "attemptNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["IN_PROGRESS", "SUBMITTED", "UNDER_EVALUATION", "AI_EVALUATED_PROVISIONAL", "EVALUATED_APPROVED", "PUBLISHED"] },
+        "startedAtEpochMs": { "type": "integer" },
+        "submittedAtEpochMs": { "type": "integer" },
+        "receiptCode": { "type": "string", "maxLength": 64 },
+        "answers": { "type": "array" },
+        "uploadedSheets": { "type": "array" },
+        "aiEvaluation": { "type": "object" },
+        "adminReview": { "type": "object" },
+        "maxMarks": { "type": "integer" },
+        "aiProvisionalMarks": { "type": "number" },
+        "finalApprovedMarks": { "type": "number" },
+        "isPublishedToStudent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "assessmentKind",
+        "assessmentId",
+        "assessmentTitle",
+        "subjectName",
+        "scheduledDateEpochDay",
+        "studentUid",
+        "studentName",
+        "attemptNumber",
+        "status",
+        "startedAtEpochMs",
+        "receiptCode",
+        "answers",
+        "uploadedSheets",
+        "maxMarks",
+        "isPublishedToStudent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademicAuditLogDoc": {
+      "title": "AcademicAuditLogDoc",
+      "description": "Immutable academic audit trail recording schedule updates, completion changes, mark overrides, retakes, and result publications.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 64 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["ADMIN", "STUDENT", "SYSTEM_AI"] },
+        "previousValue": { "type": "string", "maxLength": 1000 },
+        "newValue": { "type": "string", "maxLength": 1000 },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "timestampEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "entityType",
+        "entityId",
+        "action",
+        "actorUid",
+        "actorRole",
+        "previousValue",
+        "newValue",
+        "reason",
+        "timestampEpochMs",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -826,6 +1034,26 @@
     "/colleges/{collegeId}/answerSubmissions/{submissionId}": {
       "schema": { "$ref": "#/entities/HandwrittenAnswerSubmission" },
       "description": "Student handwritten answer submissions, AI suggestions, and official human evaluations."
+    },
+    "/academicSchedules/{topicId}": {
+      "schema": { "$ref": "#/entities/AcademicScheduleTopic" },
+      "description": "Administrator-managed daily MBBS academic schedule topics with student completion tracking."
+    },
+    "/dailyTheoryTests/{testId}": {
+      "schema": { "$ref": "#/entities/DailyTheoryTestDoc" },
+      "description": "Daily theory tests linked to scheduled topics for a specific date."
+    },
+    "/formalExaminations/{examId}": {
+      "schema": { "$ref": "#/entities/FormalExaminationDoc" },
+      "description": "Official scheduled formal examinations separate from Daily Theory Assessments."
+    },
+    "/assessmentSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssessmentSubmissionDoc" },
+      "description": "Student submissions for Daily Theory Tests and Formal Examinations with AI provisional and admin-approved evaluations."
+    },
+    "/academicAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AcademicAuditLogDoc" },
+      "description": "Append-only academic audit trail for schedule modifications, status updates, mark overrides, and publications."
     }
   }
 }

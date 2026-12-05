@@ -83,3 +83,21 @@ data object PharmacologyRoute
 @Serializable
 data object OfflineDownloadsRoute
 
+@Serializable
+data object DailyScheduleRoute
+
+@Serializable
+data class DailyTheoryTestRoute(
+    val epochDay: Long
+)
+
+@Serializable
+data object FormalExamCentreRoute
+
+@Serializable
+data object AcademicAdminDashboardRoute
+
+@Serializable
+data class AdminEvaluationReviewRoute(
+    val submissionId: String
+)

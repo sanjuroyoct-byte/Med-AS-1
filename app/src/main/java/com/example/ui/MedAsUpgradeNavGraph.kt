@@ -4,14 +4,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.example.di.AppContainer
+import com.example.ui.academicadmin.AcademicAdminDashboardScreen
+import com.example.ui.academicadmin.AcademicAdminViewModel
+import com.example.ui.academicadmin.AdminEvaluationReviewScreen
 import com.example.ui.analytics.AnalyticsScreen
 import com.example.ui.analytics.AnalyticsViewModel
 import com.example.ui.auth.CloudSyncViewModel
 import com.example.ui.clinical.ClinicalCasesScreen
 import com.example.ui.clinical.ClinicalCasesViewModel
+import com.example.ui.dailytest.DailyTheoryTestScreen
+import com.example.ui.dailytest.DailyTheoryTestViewModel
+import com.example.ui.formalexam.FormalExamCentreScreen
+import com.example.ui.formalexam.FormalExamCentreViewModel
+import com.example.ui.navigation.AcademicAdminDashboardRoute
+import com.example.ui.navigation.AdminEvaluationReviewRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ClinicalCasesRoute
+import com.example.ui.navigation.DailyScheduleRoute
+import com.example.ui.navigation.DailyTheoryTestRoute
+import com.example.ui.navigation.FormalExamCentreRoute
 import com.example.ui.navigation.MedicalSpottersRoute
 import com.example.ui.navigation.NeetPgRoute
 import com.example.ui.navigation.OfflineDownloadsRoute
@@ -22,6 +35,8 @@ import com.example.ui.offline.OfflineDownloadsScreen
 import com.example.ui.offline.OfflineDownloadsViewModel
 import com.example.ui.pharma.PharmacologyScreen
 import com.example.ui.pharma.PharmacologyViewModel
+import com.example.ui.schedule.DailyScheduleScreen
+import com.example.ui.schedule.DailyScheduleViewModel
 import com.example.ui.spotters.MedicalSpottersScreen
 import com.example.ui.spotters.MedicalSpottersViewModel
 
@@ -34,13 +49,15 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
     val repository = container.syllabusRepository
     val dao = container.database.medAsDao()
     val learningDao = container.database.learningDao()
+    val academicDao = container.database.academicAssessmentDao()
 
     composable<AnalyticsRoute> {
         val vm: AnalyticsViewModel = viewModel(
             factory = AnalyticsViewModel.Factory(
                 repository = repository,
                 dao = dao,
-                learningDao = learningDao
+                learningDao = learningDao,
+                academicDao = academicDao
             )
         )
         AnalyticsScreen(
@@ -105,4 +122,102 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             onNavigateBack = { navController.popBackStack() }
         )
     }
+
+    composable<DailyScheduleRoute> {
+        val vm: DailyScheduleViewModel = viewModel(
+            factory = DailyScheduleViewModel.Factory(
+                repo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        DailyScheduleScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() },
+            onOpenDailyTheoryTest = { epochDay ->
+                navController.navigate(DailyTheoryTestRoute(epochDay))
+            },
+            onOpenAdminConsole = {
+                navController.navigate(AcademicAdminDashboardRoute)
+            }
+        )
+    }
+
+    composable<DailyTheoryTestRoute> { backStackEntry ->
+        val route: DailyTheoryTestRoute = backStackEntry.toRoute()
+        val vm: DailyTheoryTestViewModel = viewModel(
+            factory = DailyTheoryTestViewModel.Factory(
+                epochDay = route.epochDay,
+                repo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        DailyTheoryTestScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() },
+            onOpenDailySchedule = {
+                navController.navigate(DailyScheduleRoute) {
+                    launchSingleTop = true
+                }
+            },
+            onOpenAdminReview = { submissionId ->
+                navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            }
+        )
+    }
+
+    composable<FormalExamCentreRoute> {
+        val vm: FormalExamCentreViewModel = viewModel(
+            factory = FormalExamCentreViewModel.Factory(
+                repo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        FormalExamCentreScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() },
+            onOpenAdminConsole = {
+                navController.navigate(AcademicAdminDashboardRoute)
+            },
+            onOpenAdminReview = { submissionId ->
+                navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            }
+        )
+    }
+
+    composable<AcademicAdminDashboardRoute> {
+        val vm: AcademicAdminViewModel = viewModel(
+            factory = AcademicAdminViewModel.Factory(
+                repo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository,
+                aiEvaluator = container.strictTheoryAiEvaluator
+            )
+        )
+        AcademicAdminDashboardScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() },
+            onOpenDailySchedule = {
+                navController.navigate(DailyScheduleRoute)
+            },
+            onOpenEvaluationReview = { submissionId ->
+                navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            }
+        )
+    }
+
+    composable<AdminEvaluationReviewRoute> { backStackEntry ->
+        val route: AdminEvaluationReviewRoute = backStackEntry.toRoute()
+        val vm: AcademicAdminViewModel = viewModel(
+            factory = AcademicAdminViewModel.Factory(
+                repo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository,
+                aiEvaluator = container.strictTheoryAiEvaluator
+            )
+        )
+        AdminEvaluationReviewScreen(
+            submissionId = route.submissionId,
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
 }
+

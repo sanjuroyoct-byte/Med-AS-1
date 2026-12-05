@@ -36,14 +36,20 @@ import kotlinx.coroutines.launch
         SpotterAttemptEntity::class,
         PharmaMasteryEntity::class,
         StudySessionLogEntity::class,
-        OfflineDownloadPackEntity::class
+        OfflineDownloadPackEntity::class,
+        DailyScheduleTopicEntity::class,
+        DailyTheoryTestEntity::class,
+        FormalExaminationEntity::class,
+        AssessmentSubmissionEntity::class,
+        AcademicAuditLogEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
     abstract fun medAsDao(): MedAsDao
     abstract fun learningDao(): MedAsLearningDao
+    abstract fun academicAssessmentDao(): AcademicAssessmentDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -442,6 +448,154 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_schedule_topics` (
+                        `id` TEXT NOT NULL,
+                        `scheduled_date_epoch_day` INTEGER NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `chapter_title` TEXT NOT NULL,
+                        `topic_title` TEXT NOT NULL,
+                        `subtopics_json` TEXT NOT NULL DEFAULT '[]',
+                        `expected_minutes` INTEGER NOT NULL DEFAULT 45,
+                        `is_mandatory` INTEGER NOT NULL DEFAULT 1,
+                        `status` TEXT NOT NULL DEFAULT 'NOT_STARTED',
+                        `completed_at_epoch_ms` INTEGER,
+                        `completed_by_uid` TEXT,
+                        `last_modified_at_epoch_ms` INTEGER NOT NULL,
+                        `last_modified_by_uid` TEXT NOT NULL DEFAULT '',
+                        `last_modification_reason` TEXT NOT NULL DEFAULT '',
+                        `reminder_enabled` INTEGER NOT NULL DEFAULT 0,
+                        `reminder_hour` INTEGER NOT NULL DEFAULT 19,
+                        `reminder_minute` INTEGER NOT NULL DEFAULT 0,
+                        `order_index` INTEGER NOT NULL DEFAULT 0,
+                        `assigned_student_uid` TEXT NOT NULL DEFAULT 'ALL',
+                        `created_by_admin_uid` TEXT NOT NULL DEFAULT '',
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_topics_scheduled_date_epoch_day` ON `daily_schedule_topics` (`scheduled_date_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_topics_subject_id` ON `daily_schedule_topics` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_topics_status` ON `daily_schedule_topics` (`status`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_theory_tests` (
+                        `id` TEXT NOT NULL,
+                        `scheduled_date_epoch_day` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subject_names_json` TEXT NOT NULL DEFAULT '[]',
+                        `topic_ids_json` TEXT NOT NULL DEFAULT '[]',
+                        `topic_titles_json` TEXT NOT NULL DEFAULT '[]',
+                        `total_marks` INTEGER NOT NULL DEFAULT 25,
+                        `passing_marks` INTEGER NOT NULL DEFAULT 13,
+                        `duration_minutes` INTEGER NOT NULL DEFAULT 45,
+                        `question_count` INTEGER NOT NULL DEFAULT 4,
+                        `instructions` TEXT NOT NULL DEFAULT '',
+                        `questions_json` TEXT NOT NULL DEFAULT '[]',
+                        `configured_by_admin_uid` TEXT NOT NULL DEFAULT '',
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_daily_theory_tests_scheduled_date_epoch_day` ON `daily_theory_tests` (`scheduled_date_epoch_day`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `formal_examinations` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `exam_date_epoch_day` INTEGER NOT NULL,
+                        `window_start_epoch_ms` INTEGER NOT NULL,
+                        `window_end_epoch_ms` INTEGER NOT NULL,
+                        `duration_minutes` INTEGER NOT NULL DEFAULT 180,
+                        `max_marks` INTEGER NOT NULL DEFAULT 100,
+                        `passing_marks` INTEGER NOT NULL DEFAULT 50,
+                        `instructions` TEXT NOT NULL DEFAULT '',
+                        `questions_json` TEXT NOT NULL DEFAULT '[]',
+                        `lifecycle_state` TEXT NOT NULL DEFAULT 'DRAFT',
+                        `status_reason` TEXT NOT NULL DEFAULT '',
+                        `allow_retake_uids_json` TEXT NOT NULL DEFAULT '[]',
+                        `created_by_admin_uid` TEXT NOT NULL DEFAULT '',
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_formal_examinations_exam_date_epoch_day` ON `formal_examinations` (`exam_date_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_formal_examinations_lifecycle_state` ON `formal_examinations` (`lifecycle_state`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_formal_examinations_subject_id` ON `formal_examinations` (`subject_id`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `assessment_submissions` (
+                        `id` TEXT NOT NULL,
+                        `assessment_kind` TEXT NOT NULL,
+                        `assessment_id` TEXT NOT NULL,
+                        `assessment_title` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `scheduled_date_epoch_day` INTEGER NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `attempt_number` INTEGER NOT NULL DEFAULT 1,
+                        `status` TEXT NOT NULL DEFAULT 'IN_PROGRESS',
+                        `started_at_epoch_ms` INTEGER NOT NULL,
+                        `submitted_at_epoch_ms` INTEGER,
+                        `receipt_code` TEXT NOT NULL DEFAULT '',
+                        `answers_json` TEXT NOT NULL DEFAULT '[]',
+                        `uploaded_sheets_json` TEXT NOT NULL DEFAULT '[]',
+                        `ai_evaluation_json` TEXT,
+                        `admin_review_json` TEXT,
+                        `max_marks` INTEGER NOT NULL DEFAULT 25,
+                        `ai_provisional_marks` REAL,
+                        `final_approved_marks` REAL,
+                        `is_published_to_student` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assessment_submissions_assessment_kind` ON `assessment_submissions` (`assessment_kind`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assessment_submissions_assessment_id` ON `assessment_submissions` (`assessment_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assessment_submissions_student_uid` ON `assessment_submissions` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assessment_submissions_status` ON `assessment_submissions` (`status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_assessment_submissions_scheduled_date_epoch_day` ON `assessment_submissions` (`scheduled_date_epoch_day`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `academic_audit_logs` (
+                        `id` TEXT NOT NULL,
+                        `entity_type` TEXT NOT NULL,
+                        `entity_id` TEXT NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `actor_uid` TEXT NOT NULL,
+                        `actor_role` TEXT NOT NULL,
+                        `previous_value` TEXT NOT NULL DEFAULT '',
+                        `new_value` TEXT NOT NULL DEFAULT '',
+                        `reason` TEXT NOT NULL DEFAULT '',
+                        `timestamp_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_academic_audit_logs_entity_type` ON `academic_audit_logs` (`entity_type`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_academic_audit_logs_entity_id` ON `academic_audit_logs` (`entity_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_academic_audit_logs_timestamp_epoch_ms` ON `academic_audit_logs` (`timestamp_epoch_ms`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -464,7 +618,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_3_4,
                     MIGRATION_4_5,
                     MIGRATION_5_6,
-                    MIGRATION_6_7
+                    MIGRATION_6_7,
+                    MIGRATION_7_8
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
