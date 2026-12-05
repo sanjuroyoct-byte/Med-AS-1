@@ -66,6 +66,7 @@ enum class SubmissionWorkflowStatus(val label: String) {
     SUBMITTED("Submitted"),
     UNDER_EVALUATION("Under Evaluation"),
     AI_EVALUATED_PROVISIONAL("AI Provisional"),
+    REJECTED_FOR_REVALUATION("AI Rejected — Needs Review"),
     EVALUATED_APPROVED("Approved"),
     PUBLISHED("Published");
 
@@ -155,7 +156,9 @@ data class UploadedSheetPage(
     val mimeType: String,
     val localUri: String = "",
     val storagePath: String = "",
-    val downloadUrl: String = ""
+    val downloadUrl: String = "",
+    val sha256Checksum: String = "",
+    val uploadedAtEpochMs: Long = 0L
 )
 
 @Serializable
@@ -182,9 +185,12 @@ data class QuestionAiEvaluation(
     val aiMarksAwarded: Double,
     val rubricBreakdown: List<RubricComponentScore> = emptyList(),
     val correctPoints: List<String> = emptyList(),
+    val equivalentWordingAccepted: List<String> = emptyList(),
     val missingPoints: List<String> = emptyList(),
     val incorrectStatements: List<String> = emptyList(),
+    val contradictions: List<String> = emptyList(),
     val irrelevantContent: List<String> = emptyList(),
+    val detailedExplanation: String = "",
     val deductionExplanation: String = "",
     val modelAnswer: String = "",
     val textbookReference: String = "",
@@ -284,6 +290,7 @@ data class FormalExamination(
                 SubmissionWorkflowStatus.SUBMITTED -> FormalExamDisplayStatus.SUBMITTED
                 SubmissionWorkflowStatus.UNDER_EVALUATION -> FormalExamDisplayStatus.UNDER_EVALUATION
                 SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL -> FormalExamDisplayStatus.UNDER_EVALUATION
+                SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION -> FormalExamDisplayStatus.UNDER_EVALUATION
                 SubmissionWorkflowStatus.EVALUATED_APPROVED -> FormalExamDisplayStatus.EVALUATED
                 SubmissionWorkflowStatus.PUBLISHED -> FormalExamDisplayStatus.PUBLISHED
             }
@@ -323,6 +330,9 @@ data class AssessmentSubmission(
     val aiProvisionalMarks: Double? = null,
     val finalApprovedMarks: Double? = null,
     val isPublishedToStudent: Boolean = false,
+    val originalSubmissionChecksum: String = "",
+    val evaluationVersion: Int = 0,
+    val publishedAtEpochMs: Long? = null,
     val synced: Boolean = false
 )
 

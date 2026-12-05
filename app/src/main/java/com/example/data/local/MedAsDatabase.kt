@@ -56,9 +56,11 @@ import kotlinx.coroutines.launch
         StudyMaterialPackageEntity::class,
         StudyMaterialVersionEntity::class,
         StudioFlashcardEntity::class,
-        StudentTopicMaterialProgressEntity::class
+        StudentTopicMaterialProgressEntity::class,
+        EvaluationVersionEntity::class,
+        MistakeNotebookEntryEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -67,6 +69,7 @@ abstract class MedAsDatabase : RoomDatabase() {
     abstract fun academicAssessmentDao(): AcademicAssessmentDao
     abstract fun parentLinkingDao(): ParentLinkingDao
     abstract fun aiNotesStudioDao(): AiNotesStudioDao
+    abstract fun postTestReviewDao(): PostTestReviewDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -1025,6 +1028,83 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `assessment_submissions` ADD COLUMN `original_submission_checksum` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `assessment_submissions` ADD COLUMN `evaluation_version` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `assessment_submissions` ADD COLUMN `published_at_epoch_ms` INTEGER")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `evaluation_versions` (
+                        `version_id` TEXT NOT NULL,
+                        `submission_id` TEXT NOT NULL,
+                        `version_number` INTEGER NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `actor_uid` TEXT NOT NULL,
+                        `actor_name` TEXT NOT NULL DEFAULT '',
+                        `actor_role` TEXT NOT NULL DEFAULT 'ADMIN',
+                        `ai_provisional_marks` REAL,
+                        `final_approved_marks` REAL,
+                        `max_marks` REAL NOT NULL DEFAULT 0.0,
+                        `is_published` INTEGER NOT NULL DEFAULT 0,
+                        `reason` TEXT NOT NULL DEFAULT '',
+                        `overall_remarks` TEXT NOT NULL DEFAULT '',
+                        `question_overrides_json` TEXT NOT NULL DEFAULT '[]',
+                        `timestamp_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`version_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_evaluation_versions_submission_id` ON `evaluation_versions` (`submission_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_evaluation_versions_version_number` ON `evaluation_versions` (`version_number`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_evaluation_versions_timestamp_epoch_ms` ON `evaluation_versions` (`timestamp_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mistake_notebook_entries` (
+                        `entry_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `submission_id` TEXT NOT NULL,
+                        `assessment_kind` TEXT NOT NULL,
+                        `assessment_title` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `chapter_title` TEXT NOT NULL DEFAULT '',
+                        `topic_title` TEXT NOT NULL DEFAULT '',
+                        `question_id` TEXT NOT NULL,
+                        `question_text` TEXT NOT NULL,
+                        `max_marks` REAL NOT NULL,
+                        `awarded_marks` REAL NOT NULL,
+                        `original_submitted_answer` TEXT NOT NULL DEFAULT '',
+                        `correct_points_json` TEXT NOT NULL DEFAULT '[]',
+                        `missing_points_json` TEXT NOT NULL DEFAULT '[]',
+                        `incorrect_statements_json` TEXT NOT NULL DEFAULT '[]',
+                        `contradictions_json` TEXT NOT NULL DEFAULT '[]',
+                        `detailed_explanation` TEXT NOT NULL DEFAULT '',
+                        `model_answer` TEXT NOT NULL DEFAULT '',
+                        `textbook_reference` TEXT NOT NULL DEFAULT '',
+                        `improvement_suggestions_json` TEXT NOT NULL DEFAULT '[]',
+                        `mastery_status` TEXT NOT NULL DEFAULT 'NEEDS_REVISION',
+                        `revision_count` INTEGER NOT NULL DEFAULT 0,
+                        `retry_attempts_json` TEXT NOT NULL DEFAULT '[]',
+                        `personal_revision_notes` TEXT NOT NULL DEFAULT '',
+                        `last_revised_at_epoch_ms` INTEGER,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`entry_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mistake_notebook_entries_student_uid` ON `mistake_notebook_entries` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mistake_notebook_entries_submission_id` ON `mistake_notebook_entries` (`submission_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mistake_notebook_entries_subject_name` ON `mistake_notebook_entries` (`subject_name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mistake_notebook_entries_mastery_status` ON `mistake_notebook_entries` (`mastery_status`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_mistake_notebook_entries_student_uid_submission_id_question_id` ON `mistake_notebook_entries` (`student_uid`, `submission_id`, `question_id`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -1052,7 +1132,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_8_9,
                     MIGRATION_9_10,
                     MIGRATION_10_11,
-                    MIGRATION_11_12
+                    MIGRATION_11_12,
+                    MIGRATION_12_13
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

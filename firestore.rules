@@ -1283,15 +1283,19 @@ service cloud.firestore {
              data.attemptNumber is int && data.attemptNumber >= 1 && data.attemptNumber <= 50 &&
              data.status is string && data.status in [
                'IN_PROGRESS', 'SUBMITTED', 'UNDER_EVALUATION',
-               'AI_EVALUATED_PROVISIONAL', 'EVALUATED_APPROVED', 'PUBLISHED'
+               'AI_EVALUATED_PROVISIONAL', 'REJECTED_FOR_REVALUATION',
+               'EVALUATED_APPROVED', 'PUBLISHED'
              ] &&
              data.startedAtEpochMs is int && data.startedAtEpochMs >= 0 &&
              isOptionalInt(data, 'submittedAtEpochMs') &&
              data.receiptCode is string && data.receiptCode.size() <= 64 &&
              data.answers is list && data.answers.size() <= 60 &&
              data.uploadedSheets is list && data.uploadedSheets.size() <= 60 &&
+             isOptionalString(data, 'originalSubmissionChecksum', 128) &&
              isOptionalMap(data, 'aiEvaluation') &&
              isOptionalMap(data, 'adminReview') &&
+             isOptionalInt(data, 'evaluationVersion') &&
+             isOptionalInt(data, 'publishedAtEpochMs') &&
              data.maxMarks is int && data.maxMarks >= 1 && data.maxMarks <= 500 &&
              isOptionalNumber(data, 'aiProvisionalMarks') &&
              isOptionalNumber(data, 'finalApprovedMarks') &&
@@ -1457,9 +1461,10 @@ service cloud.firestore {
                          'assessmentKind', 'assessmentId', 'assessmentTitle', 'subjectName',
                          'scheduledDateEpochDay', 'studentUid', 'studentName', 'attemptNumber',
                          'status', 'startedAtEpochMs', 'submittedAtEpochMs', 'receiptCode',
-                         'answers', 'uploadedSheets', 'aiEvaluation', 'adminReview', 'maxMarks',
-                         'aiProvisionalMarks', 'finalApprovedMarks', 'isPublishedToStudent',
-                         'createdAt', 'updatedAt'
+                         'answers', 'uploadedSheets', 'originalSubmissionChecksum',
+                         'aiEvaluation', 'adminReview', 'evaluationVersion', 'publishedAtEpochMs',
+                         'maxMarks', 'aiProvisionalMarks', 'finalApprovedMarks',
+                         'isPublishedToStudent', 'createdAt', 'updatedAt'
                        ]) &&
                        isValidAssessmentSubmission(incoming()) &&
                        isValidCreateTimestamps(incoming());
@@ -1471,11 +1476,15 @@ service cloud.firestore {
                        incoming().assessmentId == existing().assessmentId &&
                        incoming().assessmentKind == existing().assessmentKind &&
                        (
-                         // Tier 1: Admin reviews AI provisional evaluation, overrides final marks, and publishes results
+                         // Tier 1: Admin reviews AI provisional evaluation, overrides/rejects, and publishes results
+                         // Original student answers, uploadedSheets, and originalSubmissionChecksum remain STRICTLY IMMUTABLE.
                          (
                            isActiveAdmin() &&
+                           incoming().answers == existing().answers &&
+                           incoming().uploadedSheets == existing().uploadedSheets &&
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'status', 'aiEvaluation', 'adminReview', 'aiProvisionalMarks',
+                             'status', 'aiEvaluation', 'adminReview', 'evaluationVersion',
+                             'publishedAtEpochMs', 'aiProvisionalMarks',
                              'finalApprovedMarks', 'isPublishedToStudent', 'updatedAt'
                            ])
                          ) ||
@@ -1488,8 +1497,9 @@ service cloud.firestore {
                            incoming().status in ['IN_PROGRESS', 'SUBMITTED', 'UNDER_EVALUATION', 'AI_EVALUATED_PROVISIONAL'] &&
                            incoming().isPublishedToStudent == false &&
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'answers', 'uploadedSheets', 'status', 'submittedAtEpochMs',
-                             'receiptCode', 'aiEvaluation', 'aiProvisionalMarks', 'updatedAt'
+                             'answers', 'uploadedSheets', 'originalSubmissionChecksum',
+                             'status', 'submittedAtEpochMs', 'receiptCode',
+                             'aiEvaluation', 'aiProvisionalMarks', 'evaluationVersion', 'updatedAt'
                            ])
                          ) ||
                          // Tier 3: Student's client attaches AI provisional evaluation result immediately after submit without editing answers
@@ -1500,13 +1510,16 @@ service cloud.firestore {
                            existing().status in ['SUBMITTED', 'UNDER_EVALUATION'] &&
                            incoming().status in ['UNDER_EVALUATION', 'AI_EVALUATED_PROVISIONAL'] &&
                            incoming().isPublishedToStudent == false &&
+                           incoming().answers == existing().answers &&
+                           incoming().uploadedSheets == existing().uploadedSheets &&
                            incoming().diff(existing()).affectedKeys().hasOnly([
-                             'status', 'aiEvaluation', 'aiProvisionalMarks', 'updatedAt'
+                             'status', 'aiEvaluation', 'aiProvisionalMarks', 'evaluationVersion', 'updatedAt'
                            ])
                          )
                        );
 
-      allow delete: if isActiveAdmin() && isValidId(submissionId);
+      // Preserve original student submissions permanently; never allow deletion.
+      allow delete: if false;
     }
 
     // 5. Immutable Academic Audit Logs
@@ -2093,6 +2106,52 @@ service cloud.firestore {
                                incoming().progressId == (request.auth.uid + '_' + incoming().packageId) &&
                                incoming().notesRevised is bool &&
                                incoming().flashcardsReviewedCount is int && incoming().flashcardsReviewedCount >= 0;
+
+      allow delete: if false;
+    }
+
+    // 21. Immutable Evaluation Versions (Admin audit trail for AI runs, mark overrides, rejections & publications)
+    match /evaluationVersions/{versionId} {
+      allow get, list: if isActiveAdmin();
+
+      allow create: if isValidId(versionId) &&
+                       (
+                         isActiveAdmin() ||
+                         (isSignedIn() && !isParentOnlyAccount() && incoming().action == 'AI_PROVISIONAL_GENERATED')
+                       ) &&
+                       incoming().versionId == versionId &&
+                       incoming().submissionId is string && incoming().submissionId.size() >= 1 &&
+                       incoming().versionNumber is int && incoming().versionNumber >= 1 &&
+                       incoming().action in [
+                         'AI_PROVISIONAL_GENERATED', 'ADMIN_APPROVED_DRAFT', 'ADMIN_MODIFIED_MARKS',
+                         'ADMIN_REJECTED_AI', 'ADMIN_PUBLISHED', 'ADMIN_REVISED_PUBLISHED', 'ADMIN_UNPUBLISHED'
+                       ] &&
+                       incoming().isPublished is bool;
+
+      allow update, delete: if false;
+    }
+
+    // 22. Student Mistake Notebook & Revision Tracking
+    // Students can read/update only their own mistake notebook entries (never parents or other students).
+    // Actively linked Parents and Admins have strict READ-ONLY access to published mistake entries.
+    match /student_mistake_notebook/{entryId} {
+      allow get, list: if isActiveAdmin() || (
+        isSignedIn() && existing().studentUid == request.auth.uid
+      ) || (
+        isVerifiedContact() &&
+        isActiveParentForStudent(existing().studentUid) &&
+        exists(/databases/$(database)/documents/assessmentSubmissions/$(existing().submissionId)) &&
+        get(/databases/$(database)/documents/assessmentSubmissions/$(existing().submissionId)).data.isPublishedToStudent == true &&
+        get(/databases/$(database)/documents/assessmentSubmissions/$(existing().submissionId)).data.status == 'PUBLISHED'
+      );
+
+      allow create, update: if isValidId(entryId) &&
+                               isSignedIn() &&
+                               !isParentOnlyAccount() &&
+                               incoming().studentUid == request.auth.uid &&
+                               incoming().entryId == entryId &&
+                               incoming().masteryStatus in ['NEEDS_REVISION', 'IN_REVISION', 'MASTERED'] &&
+                               incoming().revisionCount is int && incoming().revisionCount >= 0;
 
       allow delete: if false;
     }

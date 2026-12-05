@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,7 +102,8 @@ fun SubmissionReceiptCard(
 fun StudentEvaluationResultSection(
     submission: AssessmentSubmission,
     questions: List<AssessmentQuestion>,
-    passingMarks: Int
+    passingMarks: Int,
+    onOpenFullPostTestReview: ((String) -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SubmissionReceiptCard(submission = submission)
@@ -203,20 +206,34 @@ fun StudentEvaluationResultSection(
                 )
                 Text(text = summary, style = MaterialTheme.typography.bodySmall)
             }
+            if (onOpenFullPostTestReview != null) {
+                Spacer(Modifier.height(6.dp))
+                Button(
+                    onClick = { onOpenFullPostTestReview(submission.id) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.FactCheck, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Open Answer Paper, Mistake Notebook & Retry")
+                }
+            }
         }
 
         // Per-question detailed feedback
         val aiById = submission.aiEvaluation?.questionEvaluations?.associateBy { it.questionId }.orEmpty()
         val overrideById = submission.adminReview?.questionOverrides?.associateBy { it.questionId }.orEmpty()
+        val answerById = submission.answers.associateBy { it.questionId }
 
         questions.forEachIndexed { idx, question ->
             val qAi = aiById[question.id]
             val qOverride = overrideById[question.id]
+            val qAns = answerById[question.id]
             val approvedMarks = qOverride?.finalApprovedMarks ?: qAi?.aiMarksAwarded ?: 0.0
 
             PublishedQuestionFeedbackCard(
                 index = idx + 1,
                 question = question,
+                originalSubmittedAnswer = qAns?.typedAnswer.orEmpty(),
                 approvedMarks = approvedMarks,
                 adminRemarks = qOverride?.adminRemarks.orEmpty(),
                 aiEval = qAi
@@ -229,6 +246,7 @@ fun StudentEvaluationResultSection(
 private fun PublishedQuestionFeedbackCard(
     index: Int,
     question: AssessmentQuestion,
+    originalSubmittedAnswer: String,
     approvedMarks: Double,
     adminRemarks: String,
     aiEval: QuestionAiEvaluation?
@@ -264,6 +282,24 @@ private fun PublishedQuestionFeedbackCard(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
+            }
+        }
+
+        if (originalSubmittedAnswer.isNotBlank()) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(10.dp)) {
+                    Text(
+                        text = "Your Original Submitted Answer",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(text = originalSubmittedAnswer, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
 
@@ -312,11 +348,20 @@ private fun PublishedQuestionFeedbackCard(
             if (aiEval.correctPoints.isNotEmpty()) {
                 BulletFeedbackBlock(title = "Correct Points Covered", items = aiEval.correctPoints, isWarning = false)
             }
+            if (aiEval.equivalentWordingAccepted.isNotEmpty()) {
+                BulletFeedbackBlock(title = "Equivalent Medical Wording Credited", items = aiEval.equivalentWordingAccepted, isWarning = false)
+            }
             if (aiEval.missingPoints.isNotEmpty()) {
                 BulletFeedbackBlock(title = "Missing Essential MBBS Points", items = aiEval.missingPoints, isWarning = true)
             }
             if (aiEval.incorrectStatements.isNotEmpty()) {
                 BulletFeedbackBlock(title = "Factually Incorrect Statements", items = aiEval.incorrectStatements, isWarning = true)
+            }
+            if (aiEval.contradictions.isNotEmpty()) {
+                BulletFeedbackBlock(title = "Contradictions Flagged", items = aiEval.contradictions, isWarning = true)
+            }
+            if (aiEval.detailedExplanation.isNotBlank()) {
+                Text("Detailed Explanation: ${aiEval.detailedExplanation}", style = MaterialTheme.typography.bodySmall)
             }
             if (aiEval.deductionExplanation.isNotBlank()) {
                 Text("Deduction Explanation: ${aiEval.deductionExplanation}", style = MaterialTheme.typography.bodySmall)

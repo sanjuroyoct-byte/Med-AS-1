@@ -1157,9 +1157,9 @@ class ParentMonitoringRepository(
                 val markTag = when (rec.markStatus) {
                     ParentMarkStatus.ADMIN_APPROVED_PUBLISHED ->
                         "Admin-Approved: ${formatScore(rec.finalApprovedMarks)}/${rec.maxMarks}"
-                    ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW ->
-                        "AI Provisional: ${formatScore(rec.aiProvisionalMarks)}/${rec.maxMarks} (awaiting Admin review)"
-                    ParentMarkStatus.SUBMITTED_UNDER_EVALUATION -> "Submitted for evaluation"
+                    ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW,
+                    ParentMarkStatus.SUBMITTED_UNDER_EVALUATION ->
+                        "Submitted • Pending Admin Review & Publication"
                 }
                 alerts += ParentAcademicNotification(
                     id = "notif_daily_sub_${rec.submissionId}",
@@ -1754,32 +1754,32 @@ class ParentMonitoringRepository(
 
     private fun AssessmentSubmission.toParentAssessmentRecord(): ParentAssessmentRecord {
         val isApproved = isPublishedToStudent &&
-            (status == SubmissionWorkflowStatus.PUBLISHED || status == SubmissionWorkflowStatus.EVALUATED_APPROVED) &&
+            status == SubmissionWorkflowStatus.PUBLISHED &&
             finalApprovedMarks != null
 
-        val markStatus = when {
-            isApproved -> ParentMarkStatus.ADMIN_APPROVED_PUBLISHED
-            aiProvisionalMarks != null || status == SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL ->
-                ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW
-            else -> ParentMarkStatus.SUBMITTED_UNDER_EVALUATION
+        val markStatus = if (isApproved) {
+            ParentMarkStatus.ADMIN_APPROVED_PUBLISHED
+        } else {
+            ParentMarkStatus.SUBMITTED_UNDER_EVALUATION
         }
 
-        val effectiveMarks = when (markStatus) {
-            ParentMarkStatus.ADMIN_APPROVED_PUBLISHED -> finalApprovedMarks
-            ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW -> aiProvisionalMarks
-            ParentMarkStatus.SUBMITTED_UNDER_EVALUATION -> null
-        }
+        // Strict privacy & integrity rule: NEVER expose provisional AI marks or unpublished evaluations to parents.
+        val effectiveMarks = if (isApproved) finalApprovedMarks else null
 
         val pct = if (effectiveMarks != null && maxMarks > 0) {
             ((effectiveMarks * 100.0) / maxMarks).roundToInt().coerceIn(0, 100)
         } else null
 
-        val missingPoints = aiEvaluation?.questionEvaluations
-            ?.flatMap { it.missingPoints + it.incorrectStatements }
-            ?.map { it.trim() }
-            ?.filter { it.isNotEmpty() }
-            ?.distinct()
-            .orEmpty()
+        val missingPoints = if (isApproved) {
+            aiEvaluation?.questionEvaluations
+                ?.flatMap { it.missingPoints + it.incorrectStatements + it.contradictions }
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.distinct()
+                .orEmpty()
+        } else {
+            emptyList()
+        }
 
         return ParentAssessmentRecord(
             submissionId = id,
@@ -1788,7 +1788,7 @@ class ParentMonitoringRepository(
             subjectName = subjectName,
             scheduledDateEpochDay = scheduledDateEpochDay,
             markStatus = markStatus,
-            aiProvisionalMarks = aiProvisionalMarks,
+            aiProvisionalMarks = null,
             finalApprovedMarks = if (isApproved) finalApprovedMarks else null,
             maxMarks = maxMarks,
             effectivePercentage = pct,

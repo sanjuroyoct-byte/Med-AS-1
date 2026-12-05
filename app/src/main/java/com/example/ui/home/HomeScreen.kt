@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -83,6 +84,7 @@ fun HomeScreen(
     onOpenGuardianSharing: () -> Unit = {},
     onOpenApprovedNotesStudio: () -> Unit = {},
     onOpenAdminNotesStudio: (() -> Unit)? = null,
+    onOpenPostTestReview: () -> Unit = {},
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -321,11 +323,20 @@ fun HomeScreen(
                                     )
                                 }
                             }
-                            if (onOpenAdminNotesStudio != null) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ModuleActionCard(
+                                    title = "Post-Test Review & Mistakes",
+                                    subtitle = "Answer papers, AI analysis & retries",
+                                    icon = Icons.Filled.Assignment,
+                                    accentColor = extColors.chartNavy,
+                                    onClick = onOpenPostTestReview,
+                                    testTag = "home_post_test_review_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (onOpenAdminNotesStudio != null) {
                                     ModuleActionCard(
                                         title = "Parent / Guardian Portal",
                                         subtitle = "Read-only monitoring & reports",
@@ -335,6 +346,23 @@ fun HomeScreen(
                                         testTag = "home_parent_portal_card",
                                         modifier = Modifier.weight(1f)
                                     )
+                                } else {
+                                    ModuleActionCard(
+                                        title = "Analytics & Trends",
+                                        subtitle = "Subject scores & exam readiness",
+                                        icon = Icons.Filled.Assessment,
+                                        accentColor = extColors.chartTeal,
+                                        onClick = onOpenAnalytics,
+                                        testTag = "home_analytics_trends_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                            if (onOpenAdminNotesStudio != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
                                     ModuleActionCard(
                                         title = "Guardian Privacy",
                                         subtitle = "Shared academic transparency",
@@ -344,6 +372,7 @@ fun HomeScreen(
                                         testTag = "home_guardian_privacy_card",
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }

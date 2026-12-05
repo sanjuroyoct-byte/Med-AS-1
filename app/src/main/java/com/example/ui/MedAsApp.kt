@@ -113,6 +113,7 @@ import com.example.ui.navigation.OfflineDownloadsRoute
 import com.example.ui.navigation.OnboardingRoute
 import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
+import com.example.ui.navigation.PostTestReviewRoute
 import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
@@ -648,6 +649,9 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenAdminNotesStudio = if (adminAccess.isAdmin) {
                                     { navController.navigate(AdminNotesStudioRoute) }
                                 } else null,
+                                onOpenPostTestReview = {
+                                    navController.navigate(PostTestReviewRoute())
+                                },
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )

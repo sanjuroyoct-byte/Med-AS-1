@@ -1131,34 +1131,103 @@ const HTML_PAGE = `<!doctype html>
             subject: 'ENT',
             studentName: 'MBBS Student',
             submittedAt: '2 days ago · 04:18 PM',
+            publishedAt: 'Yesterday · 11:05 AM',
+            checksum: 'a4f91e30c82b7d14',
+            evaluationVersion: 2,
             maxMarks: 25,
             passingMarks: 12.5,
             aiMarks: 20.5,
             finalMarks: 21.0,
             status: 'PUBLISHED',
             adminReason: 'Awarded +0.5 for neat labelled tympanic membrane diagram.',
+            sheets: [
+              { pageOrder: 1, fileName: 'ENT_PreInternal_Page1_TympanicMembrane.jpg', mimeType: 'image/jpeg', sha256: '9f84b2c1d0', ocrSnippet: 'Tympanic membrane has 3 layers: outer stratified squamous epithelium, middle fibrous layer (radiating + circular), inner mucosal layer. Nerve supply: auriculotemporal (V3), Arnold nerve (X), Jacobson nerve (IX).' },
+              { pageOrder: 2, fileName: 'ENT_PreInternal_Page2_ASOM_Management.pdf', mimeType: 'application/pdf', sha256: '3c17e9a4b8', ocrSnippet: 'ASOM stages: (1) Tubal occlusion (2) Presuppuration (3) Suppuration (4) Resolution/Complication. Treatment: Oral Amoxicillin, analgesics, nasal decongestants, myringotomy when drum bulges with severe pain.' },
+            ],
+            versions: [
+              { version: 1, action: 'AI Provisional Generated', actor: 'Strict MBBS AI Evaluator', role: 'SYSTEM_AI', aiMarks: 20.5, finalMarks: null, reason: 'Provisional rubric evaluation completed (hidden from student & parent).', time: '2 days ago · 04:20 PM' },
+              { version: 2, action: 'Approved & Published', actor: 'Administrator', role: 'ADMIN', aiMarks: 20.5, finalMarks: 21.0, reason: 'Awarded +0.5 for neat labelled tympanic membrane diagram.', time: 'Yesterday · 11:05 AM' },
+            ],
             questionResults: [
               {
+                id: 'hq1',
+                topic: 'Tympanic Membrane Anatomy',
                 prompt: 'Describe the layers, blood supply, and nerve supply of the Tympanic Membrane.',
+                studentAnswer: 'Tympanic membrane consists of outer epithelial, middle fibrous, and inner mucosal layers. Lateral surface supplied by auriculotemporal nerve (V3) and Arnold nerve (X); medial surface by tympanic branch of IX. Cone of light seen anteriorly.',
                 maxMarks: 10,
                 aiMarks: 8.5,
                 finalMarks: 9.0,
-                correctPoints: ['Outer epithelial, middle fibrous, inner mucosal layers identified', 'Auriculotemporal and Arnold nerve supply accurate'],
-                missingPoints: ['Mentioned cone of light location briefly without quadrant detail'],
-                modelAnswer: 'Three layers: outer stratified squamous, middle fibrous (radiating + circular, absent in pars flaccida), inner ciliated columnar/cuboidal mucosa. Sensory supply: auriculotemporal (V3), auricular branch of vagus (X) laterally; tympanic branch of glossopharyngeal (IX) medially.',
+                correctPoints: ['Outer epithelial, middle fibrous, inner mucosal layers identified', 'Auriculotemporal (V3) and Arnold nerve (X) lateral supply accurate'],
+                equivalentWording: ['"tympanic branch of IX" credited as Jacobson nerve'],
+                missingPoints: ['Cone of light anteroinferior quadrant detail omitted', 'Deep auricular & anterior tympanic arterial supply not enumerated'],
+                incorrectStatements: [],
+                contradictions: [],
+                detailedExplanation: 'Strong anatomical structure and nerve supply coverage. Half a mark was initially deducted for omitting the specific anteroinferior quadrant of the cone of light and arterial branches; Admin added +0.5 for the accurately labelled diagram.',
+                improvementSuggestions: ['Always specify anteroinferior quadrant for the cone of light', 'Add 2-line arterial supply (deep auricular + anterior tympanic arteries)'],
+                textbookReference: 'Dhingra — Diseases of Ear, Nose and Throat, Ch. 1',
+                modelAnswer: 'Three layers: outer stratified squamous, middle fibrous (radiating + circular, absent in pars flaccida), inner ciliated columnar/cuboidal mucosa. Cone of light: anteroinferior quadrant. Arterial supply: deep auricular (outer) & anterior tympanic/stylomastoid (inner). Sensory supply: auriculotemporal (V3), auricular branch of vagus (X) laterally; tympanic branch of glossopharyngeal (IX) medially.',
               },
               {
+                id: 'hq2',
+                topic: 'Acute Suppurative Otitis Media (ASOM)',
                 prompt: 'Classify Otitis Media and outline management of Acute Suppurative Otitis Media (ASOM).',
+                studentAnswer: 'Otitis media includes ASOM, CSOM, and OME. ASOM stages are tubal occlusion, presuppuration, suppuration, and resolution. Manage with oral amoxicillin, analgesics, decongestants, and myringotomy if bulging drum with persistent severe pain.',
                 maxMarks: 15,
                 aiMarks: 12.0,
                 finalMarks: 12.0,
                 correctPoints: ['All 4 stages of ASOM sequenced properly', 'Amoxicillin first-line therapy and myringotomy indications listed'],
-                missingPoints: ['Duration of antibiotic course (7–10 days) omitted'],
-                modelAnswer: 'Stages: tubal occlusion, presuppuration, suppuration, resolution/complication. Management: oral amoxicillin (40–50 mg/kg/day) or amoxicillin-clavulanate, nasal decongestants, analgesics, dry mopping, and myringotomy if bulging drum with persistent severe pain.',
+                equivalentWording: ['"OME" credited as Otitis Media with Effusion'],
+                missingPoints: ['Duration of antibiotic course (7–10 days) and pediatric dosage (40–50 mg/kg/day) omitted', 'Dry mopping & ear toilet steps not mentioned'],
+                incorrectStatements: ['Omitted explicit distinction between safe (tubotympanic) and unsafe (atticoantral) CSOM in classification'],
+                contradictions: [],
+                detailedExplanation: 'Clear staging and surgical indication for myringotomy, but 3 marks deducted because MBBS theory rubrics require explicit antibiotic dose/duration and complete CSOM sub-classification.',
+                improvementSuggestions: ['Memorize exact first-line antibiotic dosing & 7–10 day duration', 'Draw a quick tree diagram for Otitis Media classification'],
+                textbookReference: 'Dhingra — Diseases of Ear, Nose and Throat, Ch. 11',
+                modelAnswer: 'Stages: tubal occlusion, presuppuration, suppuration, resolution/complication. Management: oral amoxicillin (40–50 mg/kg/day for 7–10 days) or amoxicillin-clavulanate, nasal decongestants, analgesics, dry mopping, and myringotomy if bulging drum with persistent severe pain.',
               },
             ],
           },
         ],
+        mistakeNotebook: [
+          {
+            id: 'mst_sub_hist_1_hq1',
+            submissionId: 'sub_hist_1',
+            assessmentTitle: 'ENT — Pre-Internal Theory Examination',
+            subject: 'ENT',
+            topic: 'Tympanic Membrane Anatomy',
+            prompt: 'Describe the layers, blood supply, and nerve supply of the Tympanic Membrane.',
+            awardedMarks: 9.0,
+            maxMarks: 10,
+            missingPoints: ['Cone of light anteroinferior quadrant detail omitted', 'Deep auricular & anterior tympanic arterial supply not enumerated'],
+            incorrectStatements: [],
+            modelAnswer: 'Outer stratified squamous, middle fibrous (absent in pars flaccida), inner mucosal. Cone of light: anteroinferior quadrant. Blood supply: deep auricular (outer) & anterior tympanic (inner).',
+            masteryStatus: 'NEEDS_REVISION',
+            revisionCount: 0,
+            retryAttempts: [],
+            personalNotes: '',
+          },
+          {
+            id: 'mst_sub_hist_1_hq2',
+            submissionId: 'sub_hist_1',
+            assessmentTitle: 'ENT — Pre-Internal Theory Examination',
+            subject: 'ENT',
+            topic: 'Acute Suppurative Otitis Media (ASOM)',
+            prompt: 'Classify Otitis Media and outline management of Acute Suppurative Otitis Media (ASOM).',
+            awardedMarks: 12.0,
+            maxMarks: 15,
+            missingPoints: ['Duration of antibiotic course (7–10 days) and pediatric dosage (40–50 mg/kg/day) omitted', 'Dry mopping & ear toilet steps not mentioned'],
+            incorrectStatements: ['Omitted explicit distinction between safe (tubotympanic) and unsafe (atticoantral) CSOM in classification'],
+            modelAnswer: 'Amoxicillin 40–50 mg/kg/day for 7–10 days, analgesics, nasal decongestants, dry mopping, myringotomy for bulging TM with persistent pain.',
+            masteryStatus: 'IN_REVISION',
+            revisionCount: 1,
+            retryAttempts: [],
+            personalNotes: 'Remember SAFE = Tubotympanic, UNSAFE = Atticoantral (cholesteatoma).',
+          },
+        ],
+        postTestReviewSubId: 'sub_hist_1',
+        postTestReviewTab: 'results',
+        answerPaperViewMode: 'original',
+        retryingMistakeId: null,
         reviewingSubmissionId: null,
         auditLogs: [
           { time: '08:15 AM', actor: 'Student', action: 'Marked ENT topic "Anatomy of Middle Ear & Medial Wall" as Completed.' },
@@ -2432,17 +2501,18 @@ const HTML_PAGE = `<!doctype html>
         if (state.reviewingSubmissionId) {
           const sub = state.submissions.find((s) => s.id === state.reviewingSubmissionId);
           if (sub) {
+            if (!Array.isArray(sub.versions)) sub.versions = [];
             const reasonIn = el('input', {
               className: 'm-input',
               value: sub.adminReason || '',
-              placeholder: 'Mandatory override / approval note',
+              placeholder: 'Mandatory reason for override, rejection, or withdrawal',
             });
 
             body.append(
               el('div', { className: 'm-card m-card-tight' },
                 el('div', { className: 'm-row-between' },
                   el('div', {},
-                    el('p', { className: 'm-kicker', text: 'Admin Evaluation Review' }),
+                    el('p', { className: 'm-kicker', text: 'Admin Evaluation Review · v' + (sub.evaluationVersion || 1) }),
                     el('h3', { className: 'm-h3', text: sub.title }),
                   ),
                   el('button', {
@@ -2453,14 +2523,31 @@ const HTML_PAGE = `<!doctype html>
                   }),
                 ),
                 el('div', { className: 'm-meta' },
-                  el('span', { className: 'm-mono', text: 'AI: ' + sub.aiMarks + '/' + sub.maxMarks }),
+                  el('span', { className: 'm-mono', text: 'AI Provisional: ' + sub.aiMarks + '/' + sub.maxMarks }),
                   el('span', { text: '·' }),
                   el('span', { className: 'm-mono m-state-ok', text: 'Final: ' + sub.finalMarks + '/' + sub.maxMarks }),
                   el('span', { text: '·' }),
                   el('span', { text: sub.status.replace(/_/g, ' ') }),
                 ),
+                el('p', { className: 'm-text', text: 'Original Submission Locked (SHA-256: ' + (sub.checksum || 'verified') + ') · Never overwritten during evaluation.' }),
               ),
             );
+
+            // Original Uploaded Answer Sheets inspection for Admin
+            if (Array.isArray(sub.sheets) && sub.sheets.length > 0) {
+              const sheetCard = el('div', { className: 'm-card m-card-tight' },
+                el('h3', { className: 'm-h3', text: 'Original Answer Sheets (' + sub.sheets.length + ' · Page Order Preserved)' }),
+              );
+              for (const sh of sub.sheets) {
+                sheetCard.append(
+                  el('div', { style: { paddingTop: '6px', borderTop: '1px solid var(--m-border)' } },
+                    el('strong', { style: { fontSize: '12px' }, text: 'Page ' + sh.pageOrder + ': ' + sh.fileName + ' (' + sh.mimeType + ')' }),
+                    sh.ocrSnippet ? el('p', { className: 'm-text', text: 'OCR Extract: ' + sh.ocrSnippet }) : null,
+                  ),
+                );
+              }
+              body.append(sheetCard);
+            }
 
             sub.questionResults.forEach((qr, idx) => {
               const markIn = el('input', {
@@ -2479,39 +2566,174 @@ const HTML_PAGE = `<!doctype html>
 
               body.append(
                 el('div', { className: 'm-card m-card-tight' },
-                  el('span', { className: 'm-kicker', text: 'Q' + (idx + 1) + ' · AI Awarded ' + qr.aiMarks + ' / ' + qr.maxMarks }),
+                  el('span', { className: 'm-kicker', text: 'Q' + (idx + 1) + ' · AI Provisional ' + qr.aiMarks + ' / ' + qr.maxMarks }),
                   el('p', { style: { margin: 0, fontSize: '13px', fontWeight: '600' }, text: qr.prompt }),
-                  qr.studentAnswer ? el('p', { className: 'm-text', text: 'Student Answer: ' + qr.studentAnswer }) : null,
-                  el('p', { className: 'm-text', text: 'Missing: ' + (qr.missingPoints || []).join('; ') }),
-                  el('div', {}, el('label', { className: 'm-label', text: 'Override Marks (Max ' + qr.maxMarks + ')' }), markIn),
+                  qr.studentAnswer ? el('p', { className: 'm-text', text: 'Original Student Answer: ' + qr.studentAnswer }) : null,
+                  qr.correctPoints && qr.correctPoints.length ? el('p', { className: 'm-state-ok', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Correct: ' + qr.correctPoints.join('; ') }) : null,
+                  qr.equivalentWording && qr.equivalentWording.length ? el('p', { className: 'm-state-ok', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Equivalent Wording: ' + qr.equivalentWording.join('; ') }) : null,
+                  qr.missingPoints && qr.missingPoints.length ? el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Missing: ' + qr.missingPoints.join('; ') }) : null,
+                  qr.incorrectStatements && qr.incorrectStatements.length ? el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Factual Errors: ' + qr.incorrectStatements.join('; ') }) : null,
+                  qr.detailedExplanation ? el('p', { className: 'm-text', text: 'AI Explanation: ' + qr.detailedExplanation }) : null,
+                  el('div', {}, el('label', { className: 'm-label', text: 'Admin Final Marks (Max ' + qr.maxMarks + ')' }), markIn),
                 ),
               );
             });
 
             body.append(
               el('div', { className: 'm-card' },
-                el('label', { className: 'm-label', text: 'Administrator Review / Override Reason' }),
+                el('label', { className: 'm-label', text: 'Mandatory Audit Reason (for Mark Override, Rejection, or Withdrawal)' }),
                 reasonIn,
-                el('button', {
-                  type: 'button',
-                  className: 'm-btn',
-                  text: 'Approve & Publish Final Result',
-                  onClick: () => {
-                    sub.adminReason = reasonIn.value.trim() || 'Verified against MBBS marking rubric.';
-                    sub.finalMarks = Math.round(sub.questionResults.reduce((a, b) => a + b.finalMarks, 0) * 2) / 2;
-                    sub.status = 'PUBLISHED';
-                    state.auditLogs.unshift({
-                      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                      actor: 'Administrator',
-                      action: 'Published "' + sub.title + '" (' + sub.finalMarks + '/' + sub.maxMarks + '). Reason: ' + sub.adminReason,
-                    });
-                    showToast('Final result published to Student Performance History!');
-                    state.reviewingSubmissionId = null;
-                    renderMobile();
-                  },
-                }),
+                el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                  el('button', {
+                    type: 'button',
+                    className: 'm-btn',
+                    style: { flex: '1' },
+                    text: 'Approve & Publish',
+                    onClick: () => {
+                      const computed = Math.round(sub.questionResults.reduce((a, b) => a + b.finalMarks, 0) * 2) / 2;
+                      const modified = Math.abs(computed - sub.aiMarks) > 0.01;
+                      const reason = reasonIn.value.trim();
+                      if ((modified || sub.status === 'PUBLISHED') && reason.length < 5) {
+                        showToast('Mandatory audit reason (min 5 chars) required for mark overrides or revisions.');
+                        return;
+                      }
+                      sub.adminReason = reason || 'Verified against MBBS marking rubric.';
+                      sub.finalMarks = computed;
+                      sub.status = 'PUBLISHED';
+                      sub.publishedAt = nowTimeStr();
+                      sub.evaluationVersion = (sub.evaluationVersion || 1) + 1;
+                      sub.versions.unshift({
+                        version: sub.evaluationVersion,
+                        action: modified ? 'Modified & Published' : 'Approved & Published',
+                        actor: 'Administrator',
+                        role: 'ADMIN',
+                        aiMarks: sub.aiMarks,
+                        finalMarks: sub.finalMarks,
+                        reason: sub.adminReason,
+                        time: nowTimeStr(),
+                      });
+                      // Auto-populate Mistake Notebook entries for any missed questions
+                      sub.questionResults.forEach((qr, i) => {
+                        if (qr.finalMarks < qr.maxMarks || (qr.missingPoints && qr.missingPoints.length)) {
+                          const mid = 'mst_' + sub.id + '_' + (qr.id || ('q' + i));
+                          if (!state.mistakeNotebook.some((m) => m.id === mid)) {
+                            state.mistakeNotebook.unshift({
+                              id: mid,
+                              submissionId: sub.id,
+                              assessmentTitle: sub.title,
+                              subject: sub.subject,
+                              topic: qr.topic || sub.subject,
+                              prompt: qr.prompt,
+                              awardedMarks: qr.finalMarks,
+                              maxMarks: qr.maxMarks,
+                              missingPoints: qr.missingPoints || [],
+                              incorrectStatements: qr.incorrectStatements || [],
+                              modelAnswer: qr.modelAnswer || '',
+                              masteryStatus: 'NEEDS_REVISION',
+                              revisionCount: 0,
+                              retryAttempts: [],
+                              personalNotes: '',
+                            });
+                          }
+                        }
+                      });
+                      state.auditLogs.unshift({
+                        time: nowTimeStr(),
+                        actor: 'Administrator',
+                        action: 'Published v' + sub.evaluationVersion + ' "' + sub.title + '" (' + sub.finalMarks + '/' + sub.maxMarks + '). Reason: ' + sub.adminReason,
+                      });
+                      showToast('Official result published to Student & Linked Parents!');
+                      state.reviewingSubmissionId = null;
+                      renderMobile();
+                    },
+                  }),
+                  el('button', {
+                    type: 'button',
+                    className: 'm-btn m-btn-secondary',
+                    text: 'Reject AI Eval',
+                    onClick: () => {
+                      const reason = reasonIn.value.trim();
+                      if (reason.length < 5) {
+                        showToast('Enter a mandatory rejection reason (min 5 chars) first.');
+                        return;
+                      }
+                      sub.status = 'REJECTED_FOR_REVALUATION';
+                      sub.adminReason = reason;
+                      sub.evaluationVersion = (sub.evaluationVersion || 1) + 1;
+                      sub.versions.unshift({
+                        version: sub.evaluationVersion,
+                        action: 'Admin Rejected AI Evaluation',
+                        actor: 'Administrator',
+                        role: 'ADMIN',
+                        aiMarks: sub.aiMarks,
+                        finalMarks: null,
+                        reason,
+                        time: nowTimeStr(),
+                      });
+                      state.auditLogs.unshift({
+                        time: nowTimeStr(),
+                        actor: 'Administrator',
+                        action: 'Rejected AI evaluation for "' + sub.title + '". Reason: ' + reason,
+                      });
+                      showToast('AI evaluation rejected & logged. Original answer sheets preserved.');
+                      renderMobile();
+                    },
+                  }),
+                ),
+                sub.status === 'PUBLISHED'
+                  ? el('button', {
+                      type: 'button',
+                      className: 'm-btn m-btn-secondary m-btn-sm',
+                      style: { marginTop: '6px' },
+                      text: 'Withdraw Publication (Hide from Student & Parent)',
+                      onClick: () => {
+                        const reason = reasonIn.value.trim();
+                        if (reason.length < 5) {
+                          showToast('Enter a mandatory withdrawal reason (min 5 chars).');
+                          return;
+                        }
+                        sub.status = 'EVALUATED_APPROVED';
+                        sub.evaluationVersion = (sub.evaluationVersion || 1) + 1;
+                        sub.versions.unshift({
+                          version: sub.evaluationVersion,
+                          action: 'Publication Withdrawn',
+                          actor: 'Administrator',
+                          role: 'ADMIN',
+                          aiMarks: sub.aiMarks,
+                          finalMarks: sub.finalMarks,
+                          reason,
+                          time: nowTimeStr(),
+                        });
+                        state.auditLogs.unshift({
+                          time: nowTimeStr(),
+                          actor: 'Administrator',
+                          action: 'Withdrew publication for "' + sub.title + '". Reason: ' + reason,
+                        });
+                        showToast('Publication withdrawn and recorded in immutable version history.');
+                        renderMobile();
+                      },
+                    })
+                  : null,
               ),
             );
+
+            // Evaluation Version History Card
+            const verCard = el('div', { className: 'm-card m-card-tight' },
+              el('h3', { className: 'm-h3', text: 'Evaluation Version History (' + sub.versions.length + ')' }),
+            );
+            for (const ver of sub.versions) {
+              verCard.append(
+                el('div', { style: { paddingTop: '6px', borderTop: '1px solid var(--m-border)' } },
+                  el('div', { className: 'm-row-between' },
+                    el('strong', { style: { fontSize: '12px' }, text: 'v' + ver.version + ' · ' + ver.action }),
+                    el('span', { className: 'm-mono', style: { fontSize: '11px' }, text: ver.time }),
+                  ),
+                  el('p', { className: 'm-text', text: ver.actor + ' (' + ver.role + ') · Final: ' + (ver.finalMarks !== null ? ver.finalMarks + '/' + sub.maxMarks : 'Unpublished') }),
+                  ver.reason ? el('p', { className: 'm-text', text: 'Reason: ' + ver.reason }) : null,
+                ),
+              );
+            }
+            body.append(verCard);
             return;
           }
         }
@@ -2684,6 +2906,235 @@ const HTML_PAGE = `<!doctype html>
               el('span', { text: sub.submittedAt }),
             ),
             sub.adminReason ? el('p', { className: 'm-text', text: 'Examiner Note: ' + sub.adminReason }) : null,
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              style: { marginTop: '4px' },
+              text: 'Open Answer Paper, Mistake Analysis & Retry',
+              onClick: () => {
+                state.postTestReviewSubId = sub.id;
+                state.postTestReviewTab = 'paper';
+                renderMobile();
+              },
+            }),
+          ),
+        );
+      }
+
+      // Full 5-Section Student Post-Test Review & Mistake Notebook Module
+      renderPostTestReviewPanel(body, false);
+    }
+
+    function renderPostTestReviewPanel(body, isParentReadOnly) {
+      const published = state.submissions.filter((s) => s.status === 'PUBLISHED');
+      const hiddenUnpub = state.submissions.filter((s) => s.status !== 'PUBLISHED').length;
+
+      body.append(
+        el('div', { className: 'm-card m-card-tight', style: { borderColor: 'var(--m-accent)' } },
+          el('p', { className: 'm-kicker', text: isParentReadOnly ? 'GUARDIAN READ-ONLY · PUBLISHED ONLY' : 'POST-TEST REVIEW & MISTAKE NOTEBOOK' }),
+          el('h3', { className: 'm-h3', text: isParentReadOnly ? 'Published Answer Papers & Mistake Analysis' : 'Answer Paper, Mistake Notebook & Trends' }),
+          isParentReadOnly
+            ? el('p', { className: 'm-text', text: 'Provisional AI marks & unpublished evaluations (' + hiddenUnpub + ') are strictly hidden. Read-only access enforced.' })
+            : el('p', { className: 'm-text', text: 'Inspect original locked answer sheets, question-wise AI mistake analysis, retry missed questions safely, and track revision mastery.' }),
+          el('div', { style: { display: 'flex', gap: '5px', overflowX: 'auto', marginTop: '6px' } },
+            ...[
+              ['results', 'Results'],
+              ['paper', 'Answer Paper'],
+              ['questions', 'Q-Review'],
+              ['mistakes', 'Mistakes (' + state.mistakeNotebook.filter((m) => m.masteryStatus !== 'MASTERED').length + ')'],
+              ['trends', 'Performance'],
+            ].map(([tid, tlabel]) =>
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.postTestReviewTab === tid ? '' : 'm-btn-secondary'),
+                style: { whiteSpace: 'nowrap' },
+                text: tlabel,
+                onClick: () => { state.postTestReviewTab = tid; renderMobile(); },
+              }),
+            ),
+          ),
+        ),
+      );
+
+      if (published.length === 0) {
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('p', { className: 'm-text', text: 'No administrator-published results available yet. Unpublished or provisional evaluations remain hidden until official publication.' }),
+          ),
+        );
+        return;
+      }
+
+      const activeSub = published.find((s) => s.id === state.postTestReviewSubId) || published[0];
+      state.postTestReviewSubId = activeSub.id;
+
+      if (state.postTestReviewTab === 'results') {
+        const pct = Math.round((activeSub.finalMarks / Math.max(1, activeSub.maxMarks)) * 100);
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('div', { className: 'm-row-between' },
+              el('strong', { style: { fontSize: '13px' }, text: activeSub.title }),
+              el('span', { className: 'm-mono m-state-ok', text: activeSub.finalMarks + '/' + activeSub.maxMarks + ' (' + pct + '%)' }),
+            ),
+            el('p', { className: 'm-text', text: 'Admin-Approved Official Marks · Published ' + (activeSub.publishedAt || activeSub.submittedAt) + ' · v' + (activeSub.evaluationVersion || 1) }),
+            el('p', { className: 'm-text', text: 'Original Submission Integrity Lock: SHA-256 ' + (activeSub.checksum || 'a4f91e30c82b') }),
+            activeSub.adminReason ? el('p', { className: 'm-text', text: 'Examiner Remarks: ' + activeSub.adminReason }) : null,
+          ),
+        );
+      } else if (state.postTestReviewTab === 'paper') {
+        const sheets = Array.isArray(activeSub.sheets) ? activeSub.sheets : [];
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('div', { style: { display: 'flex', gap: '6px', marginBottom: '6px' } },
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.answerPaperViewMode === 'original' ? '' : 'm-btn-secondary'),
+                style: { flex: '1' },
+                text: 'Original Answer Paper',
+                onClick: () => { state.answerPaperViewMode = 'original'; renderMobile(); },
+              }),
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.answerPaperViewMode === 'evaluated' ? '' : 'm-btn-secondary'),
+                style: { flex: '1' },
+                text: 'Evaluated Paper Overlay',
+                onClick: () => { state.answerPaperViewMode = 'evaluated'; renderMobile(); },
+              }),
+            ),
+            el('p', { className: 'm-text', text: 'Locked Original Sheets (' + sheets.length + ' files, page order preserved · SHA-256 verified):' }),
+            ...sheets.map((sh) =>
+              el('div', { style: { padding: '8px', marginTop: '6px', borderRadius: '8px', border: '1px solid var(--m-border)', background: 'var(--m-bg)' } },
+                el('strong', { style: { fontSize: '12px' }, text: 'Page ' + sh.pageOrder + ' · ' + sh.fileName }),
+                el('p', { className: 'm-text', text: 'Type: ' + sh.mimeType + ' · Hash: ' + sh.sha256 }),
+                state.answerPaperViewMode === 'evaluated' && sh.ocrSnippet
+                  ? el('p', { className: 'm-text', style: { fontFamily: 'monospace', marginTop: '4px' }, text: '[Evaluated OCR] ' + sh.ocrSnippet })
+                  : el('p', { className: 'm-text', style: { marginTop: '4px' }, text: 'Original untouched handwritten/PDF page preserved permanently.' }),
+              ),
+            ),
+            ...activeSub.questionResults.map((qr, i) =>
+              el('div', { style: { paddingTop: '8px', marginTop: '6px', borderTop: '1px solid var(--m-border)' } },
+                el('div', { className: 'm-row-between' },
+                  el('strong', { style: { fontSize: '12px' }, text: 'Q' + (i + 1) + ' Original Answer' }),
+                  state.answerPaperViewMode === 'evaluated'
+                    ? el('span', { className: 'm-mono m-state-ok', text: qr.finalMarks + '/' + qr.maxMarks })
+                    : null,
+                ),
+                el('p', { className: 'm-text', text: qr.studentAnswer || '(Submitted via attached handwritten sheet)' }),
+              ),
+            ),
+          ),
+        );
+      } else if (state.postTestReviewTab === 'questions') {
+        activeSub.questionResults.forEach((qr, idx) => {
+          body.append(
+            el('div', { className: 'm-card m-card-tight' },
+              el('div', { className: 'm-row-between' },
+                el('span', { className: 'm-kicker', text: 'Question ' + (idx + 1) + ' · ' + (qr.topic || activeSub.subject) }),
+                el('span', { className: 'm-mono m-state-ok', text: qr.finalMarks + ' / ' + qr.maxMarks }),
+              ),
+              el('p', { style: { margin: '2px 0', fontSize: '12.5px', fontWeight: '600' }, text: qr.prompt }),
+              qr.studentAnswer ? el('p', { className: 'm-text', text: 'Submitted Answer: ' + qr.studentAnswer }) : null,
+              qr.correctPoints && qr.correctPoints.length ? el('p', { className: 'm-state-ok', style: { fontSize: '11.5px', margin: '2px 0' }, text: '✓ Correct: ' + qr.correctPoints.join('; ') }) : null,
+              qr.equivalentWording && qr.equivalentWording.length ? el('p', { className: 'm-state-ok', style: { fontSize: '11.5px', margin: '2px 0' }, text: '✓ Equivalent Wording Credited: ' + qr.equivalentWording.join('; ') }) : null,
+              qr.missingPoints && qr.missingPoints.length ? el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', margin: '2px 0' }, text: '✕ Missing Points: ' + qr.missingPoints.join('; ') }) : null,
+              qr.incorrectStatements && qr.incorrectStatements.length ? el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', margin: '2px 0' }, text: '✕ Incorrect Statements: ' + qr.incorrectStatements.join('; ') }) : null,
+              qr.detailedExplanation ? el('p', { className: 'm-text', text: 'AI Mistake Explanation: ' + qr.detailedExplanation }) : null,
+              qr.modelAnswer ? el('p', { className: 'm-text', text: 'Model Answer: ' + qr.modelAnswer }) : null,
+              qr.improvementSuggestions && qr.improvementSuggestions.length ? el('p', { className: 'm-text', text: 'Improvements: ' + qr.improvementSuggestions.join(' · ') }) : null,
+            ),
+          );
+        });
+      } else if (state.postTestReviewTab === 'mistakes') {
+        for (const m of state.mistakeNotebook) {
+          const isRetrying = !isParentReadOnly && state.retryingMistakeId === m.id;
+          const retryInput = isRetrying
+            ? el('textarea', { className: 'm-textarea', placeholder: 'Write your improved MBBS retry answer (original exam paper stays locked)...' })
+            : null;
+          body.append(
+            el('div', { className: 'm-card m-card-tight' },
+              el('div', { className: 'm-row-between' },
+                el('span', { className: 'm-kicker', text: m.subject + ' · ' + m.topic }),
+                el('span', {
+                  className: m.masteryStatus === 'MASTERED' ? 'm-state-ok' : 'm-state-warn',
+                  text: m.masteryStatus.replace(/_/g, ' '),
+                }),
+              ),
+              el('p', { style: { margin: '2px 0', fontSize: '12.5px', fontWeight: '600' }, text: m.prompt }),
+              el('p', { className: 'm-text', text: 'Score: ' + m.awardedMarks + '/' + m.maxMarks + ' · Revisions: ' + m.revisionCount + ' · Retries: ' + m.retryAttempts.length }),
+              m.missingPoints.length ? el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Missing: ' + m.missingPoints.join('; ') }) : null,
+              m.retryAttempts.length ? el('p', { className: 'm-state-ok', style: { fontSize: '11.5px', margin: '2px 0' }, text: 'Latest Retry: ' + m.retryAttempts[m.retryAttempts.length - 1].text }) : null,
+              isRetrying
+                ? el('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' } },
+                    retryInput,
+                    el('div', { style: { display: 'flex', gap: '6px' } },
+                      el('button', {
+                        type: 'button',
+                        className: 'm-btn m-btn-sm',
+                        style: { flex: '1' },
+                        text: 'Submit Practice Retry',
+                        onClick: () => {
+                          const txt = retryInput.value.trim();
+                          if (txt.length < 10) {
+                            showToast('Write at least 10 characters for your practice retry.');
+                            return;
+                          }
+                          m.retryAttempts.push({ time: nowTimeStr(), text: txt });
+                          m.revisionCount += 1;
+                          m.masteryStatus = 'MASTERED';
+                          state.retryingMistakeId = null;
+                          showToast('Practice retry saved! Original submission remains untouched.');
+                          renderMobile();
+                        },
+                      }),
+                      el('button', {
+                        type: 'button',
+                        className: 'm-btn m-btn-sm m-btn-secondary',
+                        text: 'Cancel',
+                        onClick: () => { state.retryingMistakeId = null; renderMobile(); },
+                      }),
+                    ),
+                  )
+                : (!isParentReadOnly
+                    ? el('div', { style: { display: 'flex', gap: '6px', marginTop: '6px' } },
+                        el('button', {
+                          type: 'button',
+                          className: 'm-btn m-btn-sm',
+                          style: { flex: '1' },
+                          text: 'Retry Wrong Question',
+                          onClick: () => { state.retryingMistakeId = m.id; renderMobile(); },
+                        }),
+                        el('button', {
+                          type: 'button',
+                          className: 'm-btn m-btn-sm m-btn-secondary',
+                          text: m.masteryStatus === 'MASTERED' ? 'Re-open' : 'Mark Mastered',
+                          onClick: () => {
+                            m.masteryStatus = m.masteryStatus === 'MASTERED' ? 'IN_REVISION' : 'MASTERED';
+                            m.revisionCount += 1;
+                            showToast('Revision tracker updated (' + m.masteryStatus.replace(/_/g, ' ') + ').');
+                            renderMobile();
+                          },
+                        }),
+                      )
+                    : el('p', { className: 'm-text', text: 'Read-only guardian view (retry & editing restricted to student).' })),
+            ),
+          );
+        }
+      } else if (state.postTestReviewTab === 'trends') {
+        const avgPct = Math.round(published.reduce((a, s) => a + (s.finalMarks / Math.max(1, s.maxMarks)) * 100, 0) / published.length);
+        const mastered = state.mistakeNotebook.filter((m) => m.masteryStatus === 'MASTERED').length;
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('h3', { className: 'm-h3', text: 'Published Performance & Topic Weaknesses' }),
+            el('p', { className: 'm-text', text: 'Published Average: ' + avgPct + '% across ' + published.length + ' official test(s) · Mistakes Mastered: ' + mastered + '/' + state.mistakeNotebook.length }),
+            ...state.mistakeNotebook.map((m) =>
+              el('div', { style: { paddingTop: '6px', borderTop: '1px solid var(--m-border)' } },
+                el('div', { className: 'm-row-between' },
+                  el('strong', { style: { fontSize: '12px' }, text: m.subject + ' — ' + m.topic }),
+                  el('span', { className: 'm-mono m-state-warn', text: Math.round((m.awardedMarks / Math.max(1, m.maxMarks)) * 100) + '%' }),
+                ),
+                el('p', { className: 'm-text', text: 'Missing concepts: ' + m.missingPoints.length + ' · Factual errors: ' + m.incorrectStatements.length }),
+              ),
+            ),
           ),
         );
       }
@@ -4038,6 +4489,7 @@ const HTML_PAGE = `<!doctype html>
       const tomorrowGate = getTomorrowUnlockGate();
       const subTabs = [
         ['overview', 'Dashboard'],
+        ['posttest', 'Answer Papers'],
         ['dailyreview', tomorrowGate.readyForParentReview ? 'Daily Review (1)' : 'Daily Review'],
         ['analytics', 'Analytics'],
         ['weekly', 'Reports'],
@@ -4057,6 +4509,11 @@ const HTML_PAGE = `<!doctype html>
           ),
         ),
       );
+
+      if (state.parentSubTab === 'posttest') {
+        renderPostTestReviewPanel(body, true);
+        return;
+      }
 
       if (state.parentSubTab === 'overview') {
         if (tomorrowGate.readyForParentReview) {
@@ -4099,12 +4556,26 @@ const HTML_PAGE = `<!doctype html>
           el('div', { className: 'm-card m-card-tight' },
             el('h3', { className: 'm-h3', text: 'Published Daily Test & Formal Exam Results' }),
             ...published.map((sub) =>
-              el('div', { className: 'm-row-between', style: { padding: '6px 0', borderBottom: '1px solid var(--m-border)' } },
-                el('div', {},
-                  el('div', { style: { fontSize: '12.5px', fontWeight: '600' }, text: sub.title }),
-                  el('div', { className: 'm-text', text: (sub.kind === 'DAILY_TEST' ? 'Daily Test' : 'Formal Exam') + ' · Official Published: ' + sub.finalMarks + '/' + sub.maxMarks }),
+              el('div', { style: { padding: '6px 0', borderBottom: '1px solid var(--m-border)' } },
+                el('div', { className: 'm-row-between' },
+                  el('div', {},
+                    el('div', { style: { fontSize: '12.5px', fontWeight: '600' }, text: sub.title }),
+                    el('div', { className: 'm-text', text: (sub.kind === 'DAILY_TEST' ? 'Daily Test' : 'Formal Exam') + ' · Official Published: ' + sub.finalMarks + '/' + sub.maxMarks }),
+                  ),
+                  el('span', { className: 'm-state-ok', text: 'Published' }),
                 ),
-                el('span', { className: 'm-state-ok', text: 'Published' }),
+                el('button', {
+                  type: 'button',
+                  className: 'm-btn m-btn-sm m-btn-secondary',
+                  style: { marginTop: '4px' },
+                  text: 'View Answer Paper & Mistake Analysis',
+                  onClick: () => {
+                    state.postTestReviewSubId = sub.id;
+                    state.postTestReviewTab = 'paper';
+                    state.parentSubTab = 'posttest';
+                    renderMobile();
+                  },
+                }),
               ),
             ),
             el('p', {

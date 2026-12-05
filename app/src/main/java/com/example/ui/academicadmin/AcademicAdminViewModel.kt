@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.academic.AcademicDateUtils
 import com.example.data.academic.AcademicManagementRepository
+import com.example.data.academic.PostTestReviewRepository
 import com.example.data.ai.StrictTheoryAiEvaluator
 import com.example.data.college.CollegeExamRepository
 import com.example.domain.model.AcademicAuditLogItem
@@ -14,6 +15,7 @@ import com.example.domain.model.AssessmentKind
 import com.example.domain.model.AssessmentQuestion
 import com.example.domain.model.AssessmentSubmission
 import com.example.domain.model.DailyScheduleTopic
+import com.example.domain.model.EvaluationVersionRecord
 import com.example.domain.model.FormalExamDisplayStatus
 import com.example.domain.model.FormalExamLifecycle
 import com.example.domain.model.FormalExamination
@@ -22,10 +24,12 @@ import com.example.domain.model.SubmissionWorkflowStatus
 import com.example.domain.model.TheoryQuestionType
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -63,7 +67,8 @@ data class AcademicAdminUiState(
 class AcademicAdminViewModel(
     private val repo: AcademicManagementRepository,
     private val collegeRepo: CollegeExamRepository,
-    private val aiEvaluator: StrictTheoryAiEvaluator
+    private val aiEvaluator: StrictTheoryAiEvaluator,
+    private val postTestRepo: PostTestReviewRepository? = null
 ) : ViewModel() {
 
     private val isBusy = MutableStateFlow(false)
@@ -374,6 +379,53 @@ class AcademicAdminViewModel(
         }
     }
 
+    fun rejectAiEvaluation(submissionId: String, rejectionReason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            busyLabel.value = "Rejecting provisional AI evaluation..."
+            val res = repo.rejectAiEvaluation(
+                submissionId = submissionId,
+                rejectionReason = rejectionReason,
+                actorUid = currentUid,
+                actorName = currentAdminName,
+                isAdmin = uiState.value.adminAccess.isAdmin
+            )
+            isBusy.value = false
+            busyLabel.value = ""
+            res.onSuccess {
+                statusMessage.value = "Provisional AI evaluation rejected and logged. You may re-run AI or enter manual marks."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Failed to reject AI evaluation."
+            }
+        }
+    }
+
+    fun withdrawPublishedResult(submissionId: String, withdrawalReason: String) {
+        viewModelScope.launch {
+            isBusy.value = true
+            busyLabel.value = "Withdrawing published result..."
+            val res = repo.withdrawPublishedResult(
+                submissionId = submissionId,
+                withdrawReason = withdrawalReason,
+                actorUid = currentUid,
+                actorName = currentAdminName,
+                isAdmin = uiState.value.adminAccess.isAdmin
+            )
+            isBusy.value = false
+            busyLabel.value = ""
+            res.onSuccess {
+                statusMessage.value = "Result publication withdrawn from student & parent views and recorded in audit trail."
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Failed to withdraw publication."
+            }
+        }
+    }
+
+    fun observeEvaluationVersions(submissionId: String): Flow<List<EvaluationVersionRecord>> {
+        val ptr = postTestRepo ?: return flowOf(emptyList())
+        return ptr.observeEvaluationVersionsForAdmin(submissionId, uiState.value.adminAccess.isAdmin)
+    }
+
     suspend fun loadQuestionsForSubmission(submission: AssessmentSubmission): List<AssessmentQuestion> =
         repo.getQuestionsForSubmission(submission)
 
@@ -382,11 +434,12 @@ class AcademicAdminViewModel(
     class Factory(
         private val repo: AcademicManagementRepository,
         private val collegeRepo: CollegeExamRepository,
-        private val aiEvaluator: StrictTheoryAiEvaluator
+        private val aiEvaluator: StrictTheoryAiEvaluator,
+        private val postTestRepo: PostTestReviewRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AcademicAdminViewModel(repo, collegeRepo, aiEvaluator) as T
+            return AcademicAdminViewModel(repo, collegeRepo, aiEvaluator, postTestRepo) as T
         }
     }
 }

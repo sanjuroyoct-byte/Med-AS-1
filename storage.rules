@@ -59,14 +59,40 @@ service firebase.storage {
                       request.resource.contentType.matches('image/.*|application/pdf');
     }
 
+    function isActiveParentForStudent(studentUid) {
+      return isSignedIn() &&
+             (
+               request.auth.token.email_verified == true ||
+               ('phone_number' in request.auth.token && request.auth.token.phone_number is string && request.auth.token.phone_number.size() >= 6)
+             ) &&
+             firestore.exists(/databases/(default)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)) &&
+             firestore.get(/databases/(default)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.status == 'ACTIVE' &&
+             firestore.get(/databases/(default)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.parentUid == request.auth.uid &&
+             firestore.get(/databases/(default)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.studentUid == studentUid;
+    }
+
+    function isPublishedSubmissionForStudent(submissionId, studentUid) {
+      return firestore.exists(/databases/(default)/documents/assessmentSubmissions/$(submissionId)) &&
+             firestore.get(/databases/(default)/documents/assessmentSubmissions/$(submissionId)).data.studentUid == studentUid &&
+             firestore.get(/databases/(default)/documents/assessmentSubmissions/$(submissionId)).data.isPublishedToStudent == true &&
+             firestore.get(/databases/(default)/documents/assessmentSubmissions/$(submissionId)).data.status == 'PUBLISHED';
+    }
+
     // Daily Theory Test & Formal Examination handwritten answer sheets
+    // Original sheets are permanently preserved (create-only, never overwritten or deleted).
+    // Actively linked Parents have read-only access ONLY after Admin publishes the submission.
     match /assessmentSheets/{studentUid}/{submissionId}/{fileName} {
-      allow read: if isSignedIn() && (request.auth.uid == studentUid || isActiveAdmin());
-      allow write: if isSignedIn() &&
-                      request.auth.uid == studentUid &&
-                      request.resource != null &&
-                      request.resource.size <= 15 * 1024 * 1024 &&
-                      request.resource.contentType.matches('image/.*|application/pdf');
+      allow read: if isSignedIn() && (
+        request.auth.uid == studentUid ||
+        isActiveAdmin() ||
+        (isActiveParentForStudent(studentUid) && isPublishedSubmissionForStudent(submissionId, studentUid))
+      );
+      allow create: if isSignedIn() &&
+                       request.auth.uid == studentUid &&
+                       request.resource != null &&
+                       request.resource.size <= 15 * 1024 * 1024 &&
+                       request.resource.contentType.matches('image/.*|application/pdf');
+      allow update, delete: if false;
     }
 
     // MED SIGN AI Notes Studio — Original uploaded handwritten/printed notes, images & PDFs

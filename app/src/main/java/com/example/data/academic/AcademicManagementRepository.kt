@@ -9,7 +9,10 @@ import com.example.data.local.AcademicAssessmentDao
 import com.example.data.local.AcademicAuditLogEntity
 import com.example.data.local.DailyScheduleTopicEntity
 import com.example.data.local.DailyTheoryTestEntity
+import com.example.data.local.EvaluationVersionEntity
 import com.example.data.local.FormalExaminationEntity
+import com.example.data.local.MistakeNotebookEntryEntity
+import com.example.data.local.PostTestReviewDao
 import com.example.data.local.AssessmentSubmissionEntity
 import com.example.data.notifications.StudyReminderScheduler
 import com.example.domain.model.AcademicAuditLogItem
@@ -22,8 +25,11 @@ import com.example.domain.model.AssessmentSubmission
 import com.example.domain.model.DailyScheduleTopic
 import com.example.domain.model.DailyTheoryTest
 import com.example.domain.model.DayScheduleSummary
+import com.example.domain.model.EvaluationVersionAction
+import com.example.domain.model.EvaluationVersionRecord
 import com.example.domain.model.FormalExamLifecycle
 import com.example.domain.model.FormalExamination
+import com.example.domain.model.MistakeMasteryStatus
 import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.StudentQuestionAnswer
 import com.example.domain.model.SubmissionWorkflowStatus
@@ -39,6 +45,7 @@ import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -47,6 +54,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -108,7 +116,8 @@ class AcademicManagementRepository(
     private val context: Context?,
     private val dao: AcademicAssessmentDao,
     private val aiEvaluator: StrictTheoryAiEvaluator,
-    private val enableCloudSync: Boolean = true
+    private val enableCloudSync: Boolean = true,
+    private val postTestReviewDao: PostTestReviewDao? = null
 ) {
     private val appContext: Context? = context?.applicationContext
 
@@ -940,13 +949,16 @@ class AcademicManagementRepository(
             (qAns?.attachedPages?.maxOfOrNull { it.pageOrder } ?: 0) + 1
         }
 
+        val sheetHash = sha256Hex(localFile.readBytes())
         val newPage = UploadedSheetPage(
             pageOrder = nextOrder,
             fileName = safeName,
             mimeType = mimeType,
             localUri = localUriStr,
             storagePath = storagePath,
-            downloadUrl = downloadUrl
+            downloadUrl = downloadUrl,
+            sha256Checksum = sheetHash,
+            uploadedAtEpochMs = System.currentTimeMillis()
         )
 
         val updated = if (questionId == null) {
@@ -1015,12 +1027,14 @@ class AcademicManagementRepository(
         val prefix = if (current.assessmentKind == AssessmentKind.DAILY_THEORY_TEST) "DTT" else "FEX"
         val receipt = "MEDAS-$prefix-${abs(submissionId.hashCode() % 900000 + 100000)}"
 
-        // Step 1: Lock submission immediately in Room so answers are permanently preserved
+        // Step 1: Lock submission immediately in Room with SHA-256 integrity digest so original answers/sheets are permanently preserved
+        val submissionChecksum = computeOriginalSubmissionChecksum(current.answers, current.uploadedSheets)
         val locked = current.copy(
             status = SubmissionWorkflowStatus.SUBMITTED,
             submittedAtEpochMs = now,
             receiptCode = receipt,
             isPublishedToStudent = false,
+            originalSubmissionChecksum = submissionChecksum,
             synced = false
         )
         dao.upsertSubmission(locked.toEntity())
@@ -1047,8 +1061,8 @@ class AcademicManagementRepository(
             actorUid = locked.studentUid,
             actorRole = "STUDENT",
             previousValue = SubmissionWorkflowStatus.IN_PROGRESS.name,
-            newValue = "SUBMITTED (Receipt: $receipt)",
-            reason = "Final student submission locked"
+            newValue = "SUBMITTED (Receipt: $receipt, SHA-256: ${submissionChecksum.take(12)})",
+            reason = "Final student submission permanently locked"
         )
         pushSubmissionToCloud(locked)
 
@@ -1064,11 +1078,29 @@ class AcademicManagementRepository(
             subjectName = locked.subjectName
         )
 
+        val nextVersion = if (!aiReport.pendingOnlineAi) {
+            recordEvaluationVersion(
+                submissionId = locked.id,
+                action = EvaluationVersionAction.AI_PROVISIONAL_GENERATED,
+                actorUid = "system_ai",
+                actorName = "Med-AS Strict AI Evaluator",
+                actorRole = "SYSTEM_AI",
+                aiProvisionalMarks = aiReport.totalAiMarks,
+                finalApprovedMarks = null,
+                maxMarks = aiReport.totalMaxMarks,
+                isPublished = false,
+                reason = "Initial provisional AI evaluation generated (awaiting Administrator verification)",
+                overallRemarks = aiReport.overallSummary,
+                questionOverrides = emptyList()
+            )
+        } else locked.evaluationVersion
+
         val evaluated = underEval.copy(
             status = if (aiReport.pendingOnlineAi) SubmissionWorkflowStatus.UNDER_EVALUATION else SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL,
             aiEvaluation = aiReport,
             aiProvisionalMarks = if (aiReport.pendingOnlineAi) null else aiReport.totalAiMarks,
             isPublishedToStudent = false, // Strictly awaits Administrator review & publication!
+            evaluationVersion = nextVersion,
             synced = false
         )
         dao.upsertSubmission(evaluated.toEntity())
@@ -1097,6 +1129,23 @@ class AcademicManagementRepository(
             generalUploadedSheets = current.uploadedSheets,
             subjectName = current.subjectName
         )
+        val nextVersion = if (!aiReport.pendingOnlineAi) {
+            recordEvaluationVersion(
+                submissionId = submissionId,
+                action = EvaluationVersionAction.AI_PROVISIONAL_GENERATED,
+                actorUid = actorUid,
+                actorName = "Administrator (AI Re-run)",
+                actorRole = "ADMIN",
+                aiProvisionalMarks = aiReport.totalAiMarks,
+                finalApprovedMarks = current.finalApprovedMarks,
+                maxMarks = aiReport.totalMaxMarks,
+                isPublished = current.isPublishedToStudent,
+                reason = "Administrator re-ran provisional AI rubric evaluation",
+                overallRemarks = aiReport.overallSummary,
+                questionOverrides = current.adminReview?.questionOverrides.orEmpty()
+            )
+        } else current.evaluationVersion
+
         val updated = current.copy(
             status = if (current.isPublishedToStudent) {
                 current.status
@@ -1107,6 +1156,7 @@ class AcademicManagementRepository(
             },
             aiEvaluation = aiReport,
             aiProvisionalMarks = if (aiReport.pendingOnlineAi) current.aiProvisionalMarks else aiReport.totalAiMarks,
+            evaluationVersion = nextVersion,
             synced = false
         )
         dao.upsertSubmission(updated.toEntity())
@@ -1119,6 +1169,119 @@ class AcademicManagementRepository(
             previousValue = current.aiProvisionalMarks?.toString() ?: "None",
             newValue = if (aiReport.pendingOnlineAi) "Pending Online AI" else "${aiReport.totalAiMarks} / ${aiReport.totalMaxMarks} (Provisional)",
             reason = "Administrator triggered AI theory evaluation"
+        )
+        pushSubmissionToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun rejectAiEvaluation(
+        submissionId: String,
+        rejectionReason: String,
+        actorUid: String,
+        actorName: String,
+        isAdmin: Boolean
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can reject AI evaluations."))
+        }
+        val cleanReason = rejectionReason.trim()
+        if (cleanReason.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("A mandatory reason is required to reject an AI evaluation."))
+        }
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+
+        val nextVersion = recordEvaluationVersion(
+            submissionId = submissionId,
+            action = EvaluationVersionAction.ADMIN_REJECTED_AI,
+            actorUid = actorUid,
+            actorName = actorName.ifBlank { "Administrator" },
+            actorRole = "ADMIN",
+            aiProvisionalMarks = current.aiProvisionalMarks,
+            finalApprovedMarks = null,
+            maxMarks = current.maxMarks.toDouble(),
+            isPublished = false,
+            reason = cleanReason,
+            overallRemarks = "AI evaluation rejected — held for manual faculty grading or re-evaluation.",
+            questionOverrides = emptyList()
+        )
+
+        // Original student answers & uploaded sheets remain untouched!
+        val updated = current.copy(
+            status = SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION,
+            isPublishedToStudent = false,
+            publishedAtEpochMs = null,
+            evaluationVersion = nextVersion,
+            synced = false
+        )
+        dao.upsertSubmission(updated.toEntity())
+        postTestReviewDao?.deleteMistakesForSubmission(submissionId)
+
+        recordAuditLog(
+            entityType = "ASSESSMENT_SUBMISSION",
+            entityId = submissionId,
+            action = "AI_EVALUATION_REJECTED",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = "Status: ${current.status.name}, AI Provisional: ${current.aiProvisionalMarks ?: "N/A"}",
+            newValue = "REJECTED_FOR_REVALUATION (Unpublished)",
+            reason = cleanReason
+        )
+        pushSubmissionToCloud(updated)
+        Result.success(updated)
+    }
+
+    suspend fun withdrawPublishedResult(
+        submissionId: String,
+        withdrawReason: String,
+        actorUid: String,
+        actorName: String,
+        isAdmin: Boolean
+    ): Result<AssessmentSubmission> = withContext(Dispatchers.IO) {
+        if (!isAdmin) {
+            return@withContext Result.failure(SecurityException("Only Administrator can withdraw a published result."))
+        }
+        val cleanReason = withdrawReason.trim()
+        if (cleanReason.isBlank()) {
+            return@withContext Result.failure(IllegalArgumentException("A mandatory audit reason is required to withdraw a published result."))
+        }
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found."))
+
+        val nextVersion = recordEvaluationVersion(
+            submissionId = submissionId,
+            action = EvaluationVersionAction.ADMIN_UNPUBLISHED,
+            actorUid = actorUid,
+            actorName = actorName.ifBlank { "Administrator" },
+            actorRole = "ADMIN",
+            aiProvisionalMarks = current.aiProvisionalMarks,
+            finalApprovedMarks = current.finalApprovedMarks,
+            maxMarks = current.maxMarks.toDouble(),
+            isPublished = false,
+            reason = cleanReason,
+            overallRemarks = current.adminReview?.overallAdminRemarks.orEmpty(),
+            questionOverrides = current.adminReview?.questionOverrides.orEmpty()
+        )
+
+        val updated = current.copy(
+            status = SubmissionWorkflowStatus.EVALUATED_APPROVED,
+            isPublishedToStudent = false,
+            publishedAtEpochMs = null,
+            evaluationVersion = nextVersion,
+            synced = false
+        )
+        dao.upsertSubmission(updated.toEntity())
+        postTestReviewDao?.deleteMistakesForSubmission(submissionId)
+
+        recordAuditLog(
+            entityType = "ASSESSMENT_SUBMISSION",
+            entityId = submissionId,
+            action = "PUBLICATION_WITHDRAWN",
+            actorUid = actorUid,
+            actorRole = "ADMIN",
+            previousValue = "PUBLISHED (${current.finalApprovedMarks ?: 0.0} / ${current.maxMarks})",
+            newValue = "EVALUATED_APPROVED (Hidden from Student & Parent)",
+            reason = cleanReason
         )
         pushSubmissionToCloud(updated)
         Result.success(updated)
@@ -1160,26 +1323,57 @@ class AcademicManagementRepository(
         val now = System.currentTimeMillis()
         val totalFinal = ((sanitizedOverrides.sumOf { it.finalApprovedMarks }) * 2.0).roundToInt() / 2.0
         val totalMax = (questions.sumOf { it.maxMarks }.takeIf { it > 0 } ?: current.maxMarks).toDouble()
+        val effectivePublishedAt = if (publishToStudent) now else current.publishedAtEpochMs
 
         val review = AdminEvaluationReview(
             reviewerUid = actorUid,
             reviewerName = actorName.ifBlank { "Administrator" },
             reviewedAtEpochMs = now,
-            publishedAtEpochMs = if (publishToStudent) now else current.adminReview?.publishedAtEpochMs,
+            publishedAtEpochMs = effectivePublishedAt,
             overallAdminRemarks = overallRemarks.trim(),
             totalFinalMarks = totalFinal.coerceIn(0.0, totalMax),
             totalMaxMarks = totalMax,
             questionOverrides = sanitizedOverrides
         )
 
+        val versionAction = when {
+            current.isPublishedToStudent && publishToStudent -> EvaluationVersionAction.ADMIN_REVISED_PUBLISHED
+            publishToStudent -> EvaluationVersionAction.ADMIN_PUBLISHED
+            anyOverrideFromAi -> EvaluationVersionAction.ADMIN_MODIFIED_MARKS
+            else -> EvaluationVersionAction.ADMIN_APPROVED_DRAFT
+        }
+        val nextVersion = recordEvaluationVersion(
+            submissionId = submissionId,
+            action = versionAction,
+            actorUid = actorUid,
+            actorName = review.reviewerName,
+            actorRole = "ADMIN",
+            aiProvisionalMarks = current.aiProvisionalMarks,
+            finalApprovedMarks = review.totalFinalMarks,
+            maxMarks = totalMax,
+            isPublished = publishToStudent,
+            reason = cleanReason.ifBlank {
+                if (publishToStudent) "Administrator approved and published official evaluation" else "Administrator saved approved draft"
+            },
+            overallRemarks = review.overallAdminRemarks,
+            questionOverrides = sanitizedOverrides
+        )
+
+        // Original answers & uploaded sheets are strictly preserved unchanged
         val updated = current.copy(
             status = if (publishToStudent) SubmissionWorkflowStatus.PUBLISHED else SubmissionWorkflowStatus.EVALUATED_APPROVED,
             adminReview = review,
             finalApprovedMarks = review.totalFinalMarks,
             isPublishedToStudent = publishToStudent,
+            publishedAtEpochMs = effectivePublishedAt,
+            evaluationVersion = nextVersion,
             synced = false
         )
         dao.upsertSubmission(updated.toEntity())
+
+        if (publishToStudent) {
+            populateMistakeNotebookForPublishedSubmission(updated, questions)
+        }
 
         recordAuditLog(
             entityType = "ASSESSMENT_SUBMISSION",
@@ -1188,19 +1382,207 @@ class AcademicManagementRepository(
             actorUid = actorUid,
             actorRole = "ADMIN",
             previousValue = "AI Provisional: ${current.aiProvisionalMarks ?: "N/A"}, Prev Final: ${current.finalApprovedMarks ?: "None"}",
-            newValue = "Final Approved: ${review.totalFinalMarks} / ${review.totalMaxMarks} (Published: $publishToStudent)",
+            newValue = "v$nextVersion Final Approved: ${review.totalFinalMarks} / ${review.totalMaxMarks} (Published: $publishToStudent)",
             reason = cleanReason.ifBlank { "Administrator reviewed and approved evaluation" }
         )
         pushSubmissionToCloud(updated)
         Result.success(updated)
     }
 
+    fun observeEvaluationVersionsForSubmission(submissionId: String): Flow<List<EvaluationVersionRecord>> {
+        val ptDao = postTestReviewDao ?: return flowOf(emptyList())
+        return ptDao.observeVersionsForSubmission(submissionId).map { list ->
+            list.map { v ->
+                EvaluationVersionRecord(
+                    versionId = v.versionId,
+                    submissionId = v.submissionId,
+                    versionNumber = v.versionNumber,
+                    action = EvaluationVersionAction.fromRaw(v.action),
+                    actorUid = v.actorUid,
+                    actorName = v.actorName,
+                    actorRole = v.actorRole,
+                    aiProvisionalMarks = v.aiProvisionalMarks,
+                    finalApprovedMarks = v.finalApprovedMarks,
+                    maxMarks = v.maxMarks,
+                    isPublished = v.isPublished,
+                    reason = v.reason,
+                    overallRemarks = v.overallRemarks,
+                    questionOverrides = runCatching {
+                        json.decodeFromString(ListSerializer(AdminQuestionMarkOverride.serializer()), v.questionOverridesJson)
+                    }.getOrDefault(emptyList()),
+                    timestampEpochMs = v.timestampEpochMs,
+                    synced = v.synced
+                )
+            }
+        }
+    }
+
+    fun observeAuditLogsForEntity(entityId: String): Flow<List<AcademicAuditLogItem>> =
+        dao.observeAuditLogsForEntity(entityId).map { list -> list.map { it.toDomain() } }
+
     // =========================================================================
-    // AUDIT LOGS
+    // AUDIT LOGS & EVALUATION VERSIONING HELPERS
     // =========================================================================
 
     fun observeRecentAuditLogs(limit: Int = 150): Flow<List<AcademicAuditLogItem>> =
         dao.observeRecentAuditLogs(limit).map { list -> list.map { it.toDomain() } }
+
+    private suspend fun recordEvaluationVersion(
+        submissionId: String,
+        action: EvaluationVersionAction,
+        actorUid: String,
+        actorName: String,
+        actorRole: String,
+        aiProvisionalMarks: Double?,
+        finalApprovedMarks: Double?,
+        maxMarks: Double,
+        isPublished: Boolean,
+        reason: String,
+        overallRemarks: String,
+        questionOverrides: List<AdminQuestionMarkOverride>
+    ): Int {
+        val ptDao = postTestReviewDao ?: return 1
+        val nextNum = ptDao.getLatestVersionNumberSync(submissionId) + 1
+        val now = System.currentTimeMillis()
+        val versionId = "ev_${submissionId.take(40)}_v${nextNum}_${UUID.randomUUID().toString().take(6)}"
+            .replace(Regex("[^a-zA-Z0-9_-]"), "_")
+        val overridesJson = json.encodeToString(ListSerializer(AdminQuestionMarkOverride.serializer()), questionOverrides)
+        val entity = EvaluationVersionEntity(
+            versionId = versionId,
+            submissionId = submissionId,
+            versionNumber = nextNum,
+            action = action.name,
+            actorUid = actorUid.take(128),
+            actorName = actorName.take(120),
+            actorRole = actorRole.take(32),
+            aiProvisionalMarks = aiProvisionalMarks,
+            finalApprovedMarks = finalApprovedMarks,
+            maxMarks = maxMarks,
+            isPublished = isPublished,
+            reason = reason.take(1000),
+            overallRemarks = overallRemarks.take(2000),
+            questionOverridesJson = overridesJson,
+            timestampEpochMs = now,
+            synced = false
+        )
+        ptDao.insertEvaluationVersion(entity)
+        pushEvaluationVersionToCloud(entity)
+        return nextNum
+    }
+
+    private suspend fun pushEvaluationVersionToCloud(entity: EvaluationVersionEntity) {
+        val firestore = db ?: return
+        if (auth?.currentUser == null) return
+        runCatching {
+            val ref = firestore.collection("evaluationVersions").document(entity.versionId)
+            val data = mapOf(
+                "versionId" to entity.versionId,
+                "submissionId" to entity.submissionId,
+                "versionNumber" to entity.versionNumber,
+                "action" to entity.action,
+                "actorUid" to entity.actorUid,
+                "actorName" to entity.actorName,
+                "actorRole" to entity.actorRole,
+                "aiProvisionalMarks" to entity.aiProvisionalMarks,
+                "finalApprovedMarks" to entity.finalApprovedMarks,
+                "maxMarks" to entity.maxMarks,
+                "isPublished" to entity.isPublished,
+                "reason" to entity.reason,
+                "overallRemarks" to entity.overallRemarks,
+                "questionOverridesJson" to entity.questionOverridesJson,
+                "timestampEpochMs" to entity.timestampEpochMs,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            ref.set(data).await()
+            postTestReviewDao?.markVersionSynced(entity.versionId)
+        }.onFailure {
+            Log.w(TAG, "Deferred evaluation version cloud sync for ${entity.versionId}: ${it.message}")
+        }
+    }
+
+    private suspend fun populateMistakeNotebookForPublishedSubmission(
+        sub: AssessmentSubmission,
+        questions: List<AssessmentQuestion>
+    ) {
+        val ptDao = postTestReviewDao ?: return
+        if (!sub.isPublishedToStudent || sub.status != SubmissionWorkflowStatus.PUBLISHED) return
+        val aiById = sub.aiEvaluation?.questionEvaluations?.associateBy { it.questionId }.orEmpty()
+        val overrideById = sub.adminReview?.questionOverrides?.associateBy { it.questionId }.orEmpty()
+        val answerById = sub.answers.associateBy { it.questionId }
+        val now = System.currentTimeMillis()
+
+        questions.forEach { q ->
+            val qAi = aiById[q.id]
+            val qOv = overrideById[q.id]
+            val awarded = qOv?.finalApprovedMarks ?: qAi?.aiMarksAwarded ?: 0.0
+            val maxM = q.maxMarks.toDouble().coerceAtLeast(1.0)
+            val hasMistakes = awarded < maxM ||
+                !qAi?.missingPoints.isNullOrEmpty() ||
+                !qAi?.incorrectStatements.isNullOrEmpty() ||
+                !qAi?.contradictions.isNullOrEmpty()
+            if (!hasMistakes) return@forEach
+
+            val existing = ptDao.getMistakeByKeySync(sub.studentUid, sub.id, q.id)
+            val entryId = existing?.entryId ?: "mst_${sub.id}_${q.id}".replace(Regex("[^a-zA-Z0-9_-]"), "_").take(120)
+            val submittedText = buildString {
+                val typed = answerById[q.id]?.typedAnswer?.trim().orEmpty()
+                if (typed.isNotBlank()) append(typed)
+                val ocr = qAi?.extractedHandwrittenText?.trim().orEmpty()
+                if (ocr.isNotBlank()) {
+                    if (isNotBlank()) append("\n\n[Handwritten OCR]\n")
+                    append(ocr)
+                }
+            }
+            ptDao.upsertMistakeEntry(
+                MistakeNotebookEntryEntity(
+                    entryId = entryId,
+                    studentUid = sub.studentUid,
+                    submissionId = sub.id,
+                    assessmentKind = sub.assessmentKind.name,
+                    assessmentTitle = sub.assessmentTitle,
+                    subjectName = q.subjectName.ifBlank { sub.subjectName },
+                    chapterTitle = q.chapterTitle,
+                    topicTitle = q.topicTitle.ifBlank { q.chapterTitle },
+                    questionId = q.id,
+                    questionText = q.questionText,
+                    maxMarks = maxM,
+                    awardedMarks = awarded,
+                    originalSubmittedAnswer = submittedText,
+                    correctPointsJson = json.encodeToString(ListSerializer(String.serializer()), qAi?.correctPoints.orEmpty()),
+                    missingPointsJson = json.encodeToString(ListSerializer(String.serializer()), qAi?.missingPoints.orEmpty()),
+                    incorrectStatementsJson = json.encodeToString(ListSerializer(String.serializer()), qAi?.incorrectStatements.orEmpty()),
+                    contradictionsJson = json.encodeToString(ListSerializer(String.serializer()), qAi?.contradictions.orEmpty()),
+                    detailedExplanation = qAi?.detailedExplanation?.ifBlank { qAi.deductionExplanation }.orEmpty(),
+                    modelAnswer = qAi?.modelAnswer?.ifBlank { q.modelAnswer } ?: q.modelAnswer,
+                    textbookReference = qAi?.textbookReference?.ifBlank { q.textbookReference } ?: q.textbookReference,
+                    improvementSuggestionsJson = json.encodeToString(ListSerializer(String.serializer()), qAi?.improvementSuggestions.orEmpty()),
+                    masteryStatus = existing?.masteryStatus ?: MistakeMasteryStatus.NEEDS_REVISION.name,
+                    revisionCount = existing?.revisionCount ?: 0,
+                    retryAttemptsJson = existing?.retryAttemptsJson ?: "[]",
+                    personalRevisionNotes = existing?.personalRevisionNotes ?: "",
+                    lastRevisedAtEpochMs = existing?.lastRevisedAtEpochMs,
+                    createdAtEpochMs = existing?.createdAtEpochMs ?: now,
+                    updatedAtEpochMs = now,
+                    synced = false
+                )
+            )
+        }
+    }
+
+    private fun computeOriginalSubmissionChecksum(
+        answers: List<StudentQuestionAnswer>,
+        sheets: List<UploadedSheetPage>
+    ): String {
+        val canonical = json.encodeToString(ListSerializer(StudentQuestionAnswer.serializer()), answers) +
+            "||" +
+            json.encodeToString(ListSerializer(UploadedSheetPage.serializer()), sheets)
+        return sha256Hex(canonical.toByteArray(Charsets.UTF_8))
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString("") { "%02x".format(it) }
+    }
 
     private suspend fun recordAuditLog(
         entityType: String,
@@ -1490,6 +1872,9 @@ class AcademicManagementRepository(
                 "aiProvisionalMarks" to submission.aiProvisionalMarks,
                 "finalApprovedMarks" to submission.finalApprovedMarks,
                 "isPublishedToStudent" to submission.isPublishedToStudent,
+                "originalSubmissionChecksum" to submission.originalSubmissionChecksum,
+                "evaluationVersion" to submission.evaluationVersion,
+                "publishedAtEpochMs" to submission.publishedAtEpochMs,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             if (!exists) {
@@ -1688,6 +2073,9 @@ class AcademicManagementRepository(
         aiProvisionalMarks = aiProvisionalMarks,
         finalApprovedMarks = finalApprovedMarks,
         isPublishedToStudent = isPublishedToStudent,
+        originalSubmissionChecksum = originalSubmissionChecksum,
+        evaluationVersion = evaluationVersion,
+        publishedAtEpochMs = publishedAtEpochMs,
         synced = synced
     )
 
@@ -1713,6 +2101,9 @@ class AcademicManagementRepository(
         aiProvisionalMarks = aiProvisionalMarks,
         finalApprovedMarks = finalApprovedMarks,
         isPublishedToStudent = isPublishedToStudent,
+        originalSubmissionChecksum = originalSubmissionChecksum,
+        evaluationVersion = evaluationVersion,
+        publishedAtEpochMs = publishedAtEpochMs,
         synced = synced
     )
 
@@ -1743,7 +2134,9 @@ class AcademicManagementRepository(
         "mimeType" to mimeType,
         "localUri" to localUri,
         "storagePath" to storagePath,
-        "downloadUrl" to downloadUrl
+        "downloadUrl" to downloadUrl,
+        "sha256Checksum" to sha256Checksum,
+        "uploadedAtEpochMs" to uploadedAtEpochMs
     )
 
     private fun parseScheduleTopicFromDoc(id: String, data: Map<String, Any>?): DailyScheduleTopic? {
@@ -1878,6 +2271,9 @@ class AcademicManagementRepository(
                 aiProvisionalMarks = (data["aiProvisionalMarks"] as? Number)?.toDouble(),
                 finalApprovedMarks = (data["finalApprovedMarks"] as? Number)?.toDouble(),
                 isPublishedToStudent = data["isPublishedToStudent"] as? Boolean ?: false,
+                originalSubmissionChecksum = data["originalSubmissionChecksum"] as? String ?: "",
+                evaluationVersion = (data["evaluationVersion"] as? Number)?.toInt() ?: 0,
+                publishedAtEpochMs = (data["publishedAtEpochMs"] as? Number)?.toLong(),
                 synced = true
             )
         }.getOrNull()
@@ -1891,7 +2287,9 @@ class AcademicManagementRepository(
             mimeType = map["mimeType"] as? String ?: "image/jpeg",
             localUri = map["localUri"] as? String ?: "",
             storagePath = map["storagePath"] as? String ?: "",
-            downloadUrl = map["downloadUrl"] as? String ?: ""
+            downloadUrl = map["downloadUrl"] as? String ?: "",
+            sha256Checksum = map["sha256Checksum"] as? String ?: "",
+            uploadedAtEpochMs = (map["uploadedAtEpochMs"] as? Number)?.toLong() ?: 0L
         )
     }
 

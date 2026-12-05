@@ -33,6 +33,7 @@ import com.example.ui.navigation.NeetPgRoute
 import com.example.ui.navigation.OfflineDownloadsRoute
 import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
+import com.example.ui.navigation.PostTestReviewRoute
 import com.example.ui.navigation.StudentGuardianSharingRoute
 import com.example.ui.navigation.StudentTopicStudyRoute
 import com.example.ui.neetpg.NeetPgScreen
@@ -50,6 +51,8 @@ import com.example.ui.parent.ParentPortalViewModel
 import com.example.ui.parent.StudentGuardianTransparencyScreen
 import com.example.ui.pharma.PharmacologyScreen
 import com.example.ui.pharma.PharmacologyViewModel
+import com.example.ui.posttest.PostTestReviewScreen
+import com.example.ui.posttest.PostTestReviewViewModel
 import com.example.ui.schedule.DailyScheduleScreen
 import com.example.ui.schedule.DailyScheduleViewModel
 import com.example.ui.spotters.MedicalSpottersScreen
@@ -188,6 +191,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenAdminReview = { submissionId ->
                 navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            },
+            onOpenPostTestReview = { submissionId ->
+                navController.navigate(PostTestReviewRoute(initialSubmissionId = submissionId))
             }
         )
     }
@@ -207,6 +213,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenAdminReview = { submissionId ->
                 navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            },
+            onOpenPostTestReview = { submissionId ->
+                navController.navigate(PostTestReviewRoute(initialSubmissionId = submissionId))
             }
         )
     }
@@ -216,7 +225,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             factory = AcademicAdminViewModel.Factory(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
-                aiEvaluator = container.strictTheoryAiEvaluator
+                aiEvaluator = container.strictTheoryAiEvaluator,
+                postTestRepo = container.postTestReviewRepository
             )
         )
         AcademicAdminDashboardScreen(
@@ -243,7 +253,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             factory = AcademicAdminViewModel.Factory(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
-                aiEvaluator = container.strictTheoryAiEvaluator
+                aiEvaluator = container.strictTheoryAiEvaluator,
+                postTestRepo = container.postTestReviewRepository
             )
         )
         AdminEvaluationReviewScreen(
@@ -275,7 +286,17 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         ParentPortalScreen(
             viewModel = vm,
             onNavigateBack = if (isStandaloneParentSession) null else ({ navController.popBackStack() }),
-            onSignOut = onSignOut
+            onSignOut = onSignOut,
+            onOpenPostTestReview = { childUid, submissionId ->
+                navController.navigate(
+                    PostTestReviewRoute(
+                        initialSubmissionId = submissionId,
+                        studentUid = childUid,
+                        isParentReadOnly = true,
+                        parentUid = activeUserUid
+                    )
+                )
+            }
         )
     }
 
@@ -338,6 +359,28 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         StudentTopicStudyScreen(
             viewModel = vm,
             onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<PostTestReviewRoute> { backStackEntry ->
+        val route: PostTestReviewRoute = backStackEntry.toRoute()
+        val resolvedStudentUid = route.studentUid?.takeIf { it.isNotBlank() } ?: activeUserUid
+        val resolvedParentUid = if (route.isParentReadOnly) {
+            route.parentUid?.takeIf { it.isNotBlank() } ?: activeUserUid
+        } else null
+        val vm: PostTestReviewViewModel = viewModel(
+            key = "post_test_review_${resolvedStudentUid}_${route.isParentReadOnly}_${route.initialSubmissionId ?: "latest"}",
+            factory = PostTestReviewViewModel.provideFactory(
+                repository = container.postTestReviewRepository,
+                studentUid = resolvedStudentUid,
+                isParentReadOnly = route.isParentReadOnly,
+                parentUid = resolvedParentUid,
+                initialSubmissionId = route.initialSubmissionId
+            )
+        )
+        PostTestReviewScreen(
+            viewModel = vm,
+            onBack = { navController.popBackStack() }
         )
     }
 }

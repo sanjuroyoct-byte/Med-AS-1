@@ -16,13 +16,18 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Publish
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,6 +39,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import com.example.data.academic.AcademicDateUtils
 import com.example.domain.model.AdminQuestionMarkOverride
 import com.example.domain.model.AssessmentQuestion
+import com.example.ui.components.AnswerPaperSheetViewer
+import com.example.ui.components.AnswerPaperViewMode
 import com.example.ui.components.MedAsSurfaceCard
 import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.formatMarks
@@ -63,9 +71,19 @@ fun AdminEvaluationReviewScreen(
 ) {
     val adminState by viewModel.uiState.collectAsState()
     val submission by remember(submissionId) { viewModel.observeSubmissionById(submissionId) }.collectAsState(initial = null)
+    val evaluationVersions by remember(submissionId, adminState.adminAccess.isAdmin) {
+        viewModel.observeEvaluationVersions(submissionId)
+    }.collectAsState(initial = emptyList())
+    val submissionAuditLogs = remember(adminState.auditLogs, submissionId) {
+        adminState.auditLogs.filter { it.entityId == submissionId }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     var questions by remember(submissionId) { mutableStateOf<List<AssessmentQuestion>>(emptyList()) }
+    var showRejectDialog by remember { mutableStateOf(false) }
+    var showWithdrawDialog by remember { mutableStateOf(false) }
+    var rejectReasonInput by remember { mutableStateOf("") }
+    var withdrawReasonInput by remember { mutableStateOf("") }
 
     val editedMarks = remember(submissionId) { mutableStateMapOf<String, String>() }
     val editedRemarks = remember(submissionId) { mutableStateMapOf<String, String>() }
@@ -236,31 +254,44 @@ fun AdminEvaluationReviewScreen(
                             }
                         }
                     }
-                    OutlinedButton(
-                        onClick = { viewModel.rerunAiEvaluation(sub.id) },
-                        enabled = !adminState.isBusy,
-                        modifier = Modifier.fillMaxWidth()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (sub.aiEvaluation == null || sub.aiEvaluation.pendingOnlineAi) "Run Strict AI Evaluation" else "Re-run Strict AI Evaluation")
-                    }
-                }
-            }
-
-            // General Uploaded Answer Sheets List
-            if (sub.uploadedSheets.isNotEmpty()) {
-                item {
-                    MedAsSurfaceCard {
-                        Text("Uploaded Answer Booklet Sheets (${sub.uploadedSheets.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        sub.uploadedSheets.sortedBy { it.pageOrder }.forEach { sheet ->
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Filled.Description, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
-                                Text("Page ${sheet.pageOrder}: ${sheet.fileName} (${sheet.mimeType})", style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(
+                            onClick = { viewModel.rerunAiEvaluation(sub.id) },
+                            enabled = !adminState.isBusy,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (sub.aiEvaluation == null || sub.aiEvaluation.pendingOnlineAi) "Run AI Eval" else "Re-run AI")
+                        }
+                        if (sub.aiEvaluation != null) {
+                            OutlinedButton(
+                                onClick = { showRejectDialog = true },
+                                enabled = !adminState.isBusy,
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Filled.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Reject AI")
                             }
                         }
                     }
                 }
+            }
+
+            // Original Uploaded Answer Sheets & PDFs Inspector (Read-only preservation)
+            item {
+                AnswerPaperSheetViewer(
+                    submission = sub,
+                    questions = questions,
+                    hideProvisionalMarks = false,
+                    showModeToggle = true,
+                    initialMode = AnswerPaperViewMode.ORIGINAL
+                )
             }
 
             // Question-by-Question Review & Editable Final Marks
@@ -358,11 +389,23 @@ fun AdminEvaluationReviewScreen(
                         if (qAi.correctPoints.isNotEmpty()) {
                             Text("Correct Points: ${qAi.correctPoints.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                         }
+                        if (qAi.equivalentWordingAccepted.isNotEmpty()) {
+                            Text("Equivalent Wording Credited: ${qAi.equivalentWordingAccepted.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                        }
                         if (qAi.missingPoints.isNotEmpty()) {
                             Text("Missing Points: ${qAi.missingPoints.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                         if (qAi.incorrectStatements.isNotEmpty()) {
                             Text("Factual Errors: ${qAi.incorrectStatements.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                        if (qAi.contradictions.isNotEmpty()) {
+                            Text("Contradictions: ${qAi.contradictions.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                        if (qAi.irrelevantContent.isNotEmpty()) {
+                            Text("Irrelevant Content: ${qAi.irrelevantContent.joinToString("; ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (qAi.detailedExplanation.isNotBlank()) {
+                            Text("Detailed Explanation: ${qAi.detailedExplanation}", style = MaterialTheme.typography.bodySmall)
                         }
                         if (qAi.deductionExplanation.isNotBlank()) {
                             Text("Deduction Basis: ${qAi.deductionExplanation}", style = MaterialTheme.typography.bodySmall)
@@ -485,9 +528,89 @@ fun AdminEvaluationReviewScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                             Text(
-                                text = "Currently Published to Student (${formatMarks(sub.finalApprovedMarks ?: 0.0)} / ${sub.maxMarks}). Any revision requires an audit reason.",
+                                text = "Currently Published to Student & Linked Parents (${formatMarks(sub.finalApprovedMarks ?: 0.0)} / ${sub.maxMarks} • v${sub.evaluationVersion}). Any revision requires an audit reason.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showWithdrawDialog = true },
+                            enabled = !adminState.isBusy,
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Filled.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Withdraw Publication (Mandatory Audit Reason)")
+                        }
+                    }
+                }
+            }
+
+            // Immutable Evaluation Version History & Audit Logs
+            item {
+                MedAsSurfaceCard {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "Evaluation Version History (${evaluationVersions.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    if (evaluationVersions.isEmpty()) {
+                        Text(
+                            text = "Version snapshots are permanently recorded on every AI evaluation, Admin override, rejection, approval, publication, or withdrawal.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        evaluationVersions.forEach { ver ->
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "v${ver.versionNumber} • ${ver.action.label}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = AcademicDateUtils.formatDateTime(ver.timestampEpochMs),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = "Actor: ${ver.actorName} (${ver.actorRole}) • AI: ${ver.aiProvisionalMarks?.let { formatMarks(it) } ?: "—"} • Final: ${ver.finalApprovedMarks?.let { formatMarks(it) } ?: "—"} / ${formatMarks(ver.maxMarks)}",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (ver.reason.isNotBlank()) {
+                                    Text(
+                                        text = "Audit Reason: ${ver.reason}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (submissionAuditLogs.isNotEmpty()) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Text(
+                            text = "Submission Audit Trail (${submissionAuditLogs.size})",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                        submissionAuditLogs.take(10).forEach { log ->
+                            Text(
+                                text = "• ${AcademicDateUtils.formatDateTime(log.timestampEpochMs)} — ${log.action} (${log.actorRole}): ${log.reason.ifBlank { log.newValue }}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -496,5 +619,81 @@ fun AdminEvaluationReviewScreen(
 
             item { Spacer(Modifier.height(32.dp)) }
         }
+    }
+
+    if (showRejectDialog && submission != null) {
+        AlertDialog(
+            onDismissRequest = { showRejectDialog = false },
+            title = { Text("Reject Provisional AI Evaluation", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Rejecting this AI evaluation hides any unpublished draft and records an immutable version entry. The student's original submitted answer sheets remain permanently preserved.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = rejectReasonInput,
+                        onValueChange = { rejectReasonInput = it },
+                        label = { Text("Mandatory Rejection Reason") },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.rejectAiEvaluation(submission!!.id, rejectReasonInput)
+                        rejectReasonInput = ""
+                        showRejectDialog = false
+                    },
+                    enabled = rejectReasonInput.trim().length >= 5,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Reject AI Evaluation")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRejectDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showWithdrawDialog && submission != null) {
+        AlertDialog(
+            onDismissRequest = { showWithdrawDialog = false },
+            title = { Text("Withdraw Published Result", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Withdrawing publication temporarily removes this result from student and parent portals while preserving the original submission and full audit history.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = withdrawReasonInput,
+                        onValueChange = { withdrawReasonInput = it },
+                        label = { Text("Mandatory Withdrawal Reason") },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.withdrawPublishedResult(submission!!.id, withdrawReasonInput)
+                        withdrawReasonInput = ""
+                        showWithdrawDialog = false
+                    },
+                    enabled = withdrawReasonInput.trim().length >= 5,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Withdraw Publication")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showWithdrawDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 }

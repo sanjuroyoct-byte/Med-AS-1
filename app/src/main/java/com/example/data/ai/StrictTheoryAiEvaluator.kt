@@ -72,9 +72,12 @@ private data class EvaluatedQuestionDto(
     val aiMarksAwarded: Double = 0.0,
     val rubricBreakdown: List<EvaluatedRubricDto> = emptyList(),
     val correctPoints: List<String> = emptyList(),
+    val equivalentWordingAccepted: List<String> = emptyList(),
     val missingPoints: List<String> = emptyList(),
     val incorrectStatements: List<String> = emptyList(),
+    val contradictions: List<String> = emptyList(),
     val irrelevantContent: List<String> = emptyList(),
+    val detailedExplanation: String = "",
     val deductionExplanation: String = "",
     val modelAnswer: String = "",
     val textbookReference: String = "",
@@ -151,9 +154,12 @@ class StrictTheoryAiEvaluator(
                             )
                         ),
                         "correctPoints" to Schema.array(items = Schema.string()),
+                        "equivalentWordingAccepted" to Schema.array(items = Schema.string()),
                         "missingPoints" to Schema.array(items = Schema.string()),
                         "incorrectStatements" to Schema.array(items = Schema.string()),
+                        "contradictions" to Schema.array(items = Schema.string()),
                         "irrelevantContent" to Schema.array(items = Schema.string()),
+                        "detailedExplanation" to Schema.string(),
                         "deductionExplanation" to Schema.string(),
                         "modelAnswer" to Schema.string(),
                         "textbookReference" to Schema.string(),
@@ -493,9 +499,12 @@ class StrictTheoryAiEvaluator(
                         aiMarksAwarded = awarded,
                         rubricBreakdown = sanitizedRubric,
                         correctPoints = match.correctPoints.map { it.trim() }.filter { it.isNotBlank() },
+                        equivalentWordingAccepted = match.equivalentWordingAccepted.map { it.trim() }.filter { it.isNotBlank() },
                         missingPoints = match.missingPoints.map { it.trim() }.filter { it.isNotBlank() },
                         incorrectStatements = match.incorrectStatements.map { it.trim() }.filter { it.isNotBlank() },
+                        contradictions = match.contradictions.map { it.trim() }.filter { it.isNotBlank() },
                         irrelevantContent = match.irrelevantContent.map { it.trim() }.filter { it.isNotBlank() },
+                        detailedExplanation = match.detailedExplanation.trim().ifBlank { match.deductionExplanation.trim() },
                         deductionExplanation = match.deductionExplanation.trim(),
                         modelAnswer = match.modelAnswer.trim().ifBlank { q.modelAnswer },
                         textbookReference = match.textbookReference.trim().ifBlank {
@@ -516,7 +525,7 @@ class StrictTheoryAiEvaluator(
 
             AssessmentAiEvaluationReport(
                 isProvisional = true,
-                evaluationEngineNote = "PROVISIONAL AI EVALUATION — Final marks and publication require Administrator review and approval.",
+                evaluationEngineNote = "PROVISIONAL AI EVALUATION — AI is an assistive evaluator and does not claim perfect accuracy. Final marks and publication require Administrator verification and approval.",
                 evaluatedAtEpochMs = System.currentTimeMillis(),
                 totalMaxMarks = totalMax,
                 totalAiMarks = totalAwarded,
@@ -574,22 +583,26 @@ class StrictTheoryAiEvaluator(
         appendLine("YOU ARE A STRICT INDIAN MBBS UNIVERSITY THEORY EXAMINER (NMC / CBME STANDARD).")
         appendLine("Evaluate each question individually using explicit rubric-based medical assessment — NEVER superficial keyword matching.")
         appendLine()
-        appendLine("MANDATORY EVALUATION STANDARDS (ENFORCE ALL 11):")
-        appendLine("1. Evaluate factual & conceptual accuracy rigorously against standard Indian MBBS textbooks.")
-        appendLine("2. Do NOT penalize accurate paraphrasing if the medical concept and clinical meaning are sound.")
+        appendLine("MANDATORY EVALUATION STANDARDS (ENFORCE ALL 12):")
+        appendLine("1. Evaluate factual & conceptual accuracy rigorously against standard Indian MBBS textbooks and configured rubrics.")
+        appendLine("2. AWARD MARKS FOR MEDICALLY CORRECT EQUIVALENT WORDING: Never penalize accurate synonyms, valid clinical phrasing, or equivalent explanations. Record accepted equivalent expressions in equivalentWordingAccepted.")
         appendLine("3. Do NOT award full marks for bare bulleted keywords or buzzwords without proper explanation/mechanism/context.")
-        appendLine("4. Identify every correct point, every missing essential exam point, every factually incorrect statement, and irrelevant content.")
+        appendLine("4. Identify every correct point, every missing essential exam point (missingPoints), every factually incorrect statement (incorrectStatements), every self-contradiction or contradictory clinical statement (contradictions), and irrelevant content (irrelevantContent).")
         appendLine("5. Award marks transparently per rubric component (0.5 mark increments). Sum of rubric marks must align with aiMarksAwarded <= maxMarks.")
-        appendLine("6. Explain every deduction clearly in deductionExplanation.")
+        appendLine("6. Provide both a clear detailedExplanation (why marks were awarded and where clinical reasoning succeeded or broke down) AND an explicit deductionExplanation detailing every mark deduction.")
         appendLine("7. Check medical terminology precision and note errors in medicalTerminologyNote.")
-        appendLine("8. Provide a crisp, exam-ready modelAnswer and textbookReference for every question.")
-        appendLine("9. Apply strict subject-specific standards:")
+        appendLine("8. Provide a crisp, structured, exam-ready modelAnswer, textbookReference, and actionable improvementSuggestions for every question.")
+        appendLine("9. Apply strict subject-specific MBBS standards:")
+        appendLine("   - Anatomy / Physiology / Biochemistry: Gray's/BD Chaurasia, Guyton/GK Pal, Vasudevan/Harper — anatomical relations, physiological mechanisms, biochemical pathways & rate-limiting enzymes.")
+        appendLine("   - Pathology / Pharmacology / Microbiology: Robbins/Harsh Mohan, KD Tripathi, Apurba Sastry — pathogenesis, microscopy/gross morphology, drug mechanisms/ADR/contraindications, lab diagnosis.")
         appendLine("   - PSM / Community Medicine: Park's Textbook of Preventive and Social Medicine, exact epidemiological definitions/formulas, levels of prevention, Indian National Health Programmes.")
         appendLine("   - FMT / Forensic Medicine & Toxicology: Reddy / Bardale, exact Indian legal provisions (BNS/IPC, BNSS/CrPC, BSA/IEA, POCSO, NDPS, MTP Act), medicolegal accuracy and autopsy/toxicology signs.")
         appendLine("   - Ophthalmology: Khurana, anatomical precision, slit-lamp/fundus clinical signs, differential diagnosis, medical & surgical management.")
         appendLine("   - ENT / Otorhinolaryngology: Dhingra, anatomical relations, audiometry/tuning-fork interpretation, staging, surgical & medical management.")
-        appendLine("10. HANDWRITTEN SHEET DISCIPLINE: Preserve page order strictly. Detect question boundaries/numbers across pages. Transcribe student's handwriting faithfully into extractedHandwrittenText. NEVER invent or hallucinate missing words. If handwriting/image is blurry, cropped, or illegible, add exact descriptions in unreadableFlags, set needsClearerImage=true, and flag in uncertainJudgments.")
+        appendLine("   - General Medicine / Surgery / OBG / Paediatrics: Harrison/Davidson, Bailey & Love/SRB, Dutta, Ghai — clinical staging, diagnostic criteria, first-line management, complications.")
+        appendLine("10. HANDWRITTEN SHEET DISCIPLINE: Preserve page order strictly. Detect question boundaries/numbers across pages. Transcribe student's handwriting faithfully into extractedHandwrittenText using [UNREADABLE] for illegible words. NEVER guess or invent missing words. If handwriting/image is blurry, cropped, or illegible, add exact descriptions in unreadableFlags, set needsClearerImage=true, and flag in uncertainJudgments.")
         appendLine("11. If a student left a question blank in both typed and handwritten sheets, award 0.0 and state clearly that no answer was provided.")
+        appendLine("12. Do NOT claim perfect accuracy. Whenever partial credit or handwriting ambiguity exists, document it honestly in uncertainJudgments for Administrator review.")
         appendLine()
         appendLine("ASSESSMENT SUBJECT: $subjectName")
         if (sheetLabels.isNotEmpty()) {
@@ -634,8 +647,8 @@ class StrictTheoryAiEvaluator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Primary model gemini-4-hydrogen failed; falling back to gemini-3.5-flash-lite", e)
-            streamModelJson("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, schema, input)
+            Log.w(TAG, "Primary model gemini-4-hydrogen failed; falling back to gemini-3.1-flash-lite", e)
+            streamModelJson("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, schema, input)
         }
     }
 

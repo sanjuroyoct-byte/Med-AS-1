@@ -120,3 +120,12 @@ data class StudentTopicStudyRoute(
     val topicTitle: String? = null
 )
 
+@Serializable
+data class PostTestReviewRoute(
+    val initialSubmissionId: String? = null,
+    val studentUid: String? = null,
+    val isParentReadOnly: Boolean = false,
+    val parentUid: String? = null
+)
+
+

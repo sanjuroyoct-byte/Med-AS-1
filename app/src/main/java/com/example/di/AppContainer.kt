@@ -96,7 +96,17 @@ class AppContainer(context: Context) {
         com.example.data.academic.AcademicManagementRepository(
             context = appContext,
             dao = database.academicAssessmentDao(),
-            aiEvaluator = strictTheoryAiEvaluator
+            aiEvaluator = strictTheoryAiEvaluator,
+            postTestReviewDao = database.postTestReviewDao()
+        )
+    }
+
+    val postTestReviewRepository: com.example.data.academic.PostTestReviewRepository by lazy {
+        com.example.data.academic.PostTestReviewRepository(
+            context = appContext,
+            academicDao = database.academicAssessmentDao(),
+            postTestDao = database.postTestReviewDao(),
+            parentDao = database.parentLinkingDao()
         )
     }
 

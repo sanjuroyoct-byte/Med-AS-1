@@ -74,7 +74,8 @@ fun FormalExamCentreScreen(
     viewModel: FormalExamCentreViewModel,
     onNavigateBack: () -> Unit,
     onOpenAdminConsole: () -> Unit,
-    onOpenAdminReview: (String) -> Unit
+    onOpenAdminReview: (String) -> Unit,
+    onOpenPostTestReview: (String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -341,7 +342,8 @@ fun FormalExamCentreScreen(
                                     StudentEvaluationResultSection(
                                         submission = activeSub,
                                         questions = activeExam.questions,
-                                        passingMarks = activeExam.passingMarks
+                                        passingMarks = activeExam.passingMarks,
+                                        onOpenFullPostTestReview = onOpenPostTestReview
                                     )
                                 }
                             }
@@ -520,7 +522,8 @@ fun FormalExamCentreScreen(
                                 StudentEvaluationResultSection(
                                     submission = activeSub,
                                     questions = activeExam.questions,
-                                    passingMarks = activeExam.passingMarks
+                                    passingMarks = activeExam.passingMarks,
+                                    onOpenFullPostTestReview = onOpenPostTestReview
                                 )
                             }
                             if (state.adminAccess.isAdmin) {

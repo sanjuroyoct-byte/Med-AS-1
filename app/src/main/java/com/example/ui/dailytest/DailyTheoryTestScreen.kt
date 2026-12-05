@@ -76,7 +76,8 @@ fun DailyTheoryTestScreen(
     viewModel: DailyTheoryTestViewModel,
     onNavigateBack: () -> Unit,
     onOpenDailySchedule: () -> Unit,
-    onOpenAdminReview: (String) -> Unit
+    onOpenAdminReview: (String) -> Unit,
+    onOpenPostTestReview: (String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -440,7 +441,8 @@ fun DailyTheoryTestScreen(
                     StudentEvaluationResultSection(
                         submission = activeSub,
                         questions = test.questions,
-                        passingMarks = test.passingMarks
+                        passingMarks = test.passingMarks,
+                        onOpenFullPostTestReview = onOpenPostTestReview
                     )
                 }
                 if (state.adminAccess.isAdmin) {

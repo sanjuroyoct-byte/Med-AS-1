@@ -103,7 +103,8 @@ import com.example.ui.components.formatMarks
 fun ParentPortalScreen(
     viewModel: ParentPortalViewModel,
     onNavigateBack: (() -> Unit)? = null,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onOpenPostTestReview: (studentUid: String, submissionId: String?) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -260,7 +261,10 @@ fun ParentPortalScreen(
                         0 -> ParentDashboardTab(
                             snapshot = snapshot,
                             pendingReviewsCount = pendingReviewsCount,
-                            onOpenDailyReviews = { selectedTab = 1 }
+                            onOpenDailyReviews = { selectedTab = 1 },
+                            onOpenPostTestReview = { submissionId ->
+                                onOpenPostTestReview(snapshot.studentProfile.studentUid, submissionId)
+                            }
                         )
                         1 -> ParentDailyReviewsTab(
                             summaries = state.dailyReviewSummaries,
@@ -541,17 +545,56 @@ private fun ParentLinkingOnboardingView(
 private fun ParentDashboardTab(
     snapshot: ParentMonitoringSnapshot,
     pendingReviewsCount: Int,
-    onOpenDailyReviews: () -> Unit
+    onOpenDailyReviews: () -> Unit,
+    onOpenPostTestReview: (submissionId: String?) -> Unit = {}
 ) {
     val todayCompleted = snapshot.todayTopics.count { it.status == ScheduleTopicStatus.COMPLETED }
     val todayTotal = snapshot.todayTopics.size
     val todayPct = if (todayTotal > 0) (todayCompleted * 100) / todayTotal else 0
+    val publishedCount = (snapshot.dailyTestRecords + snapshot.formalExamRecords)
+        .count { it.markStatus == ParentMarkStatus.ADMIN_APPROVED_PUBLISHED }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item {
+            MedAsSurfaceCard(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Published Results & Answer Papers (Read-Only)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (publishedCount > 0) {
+                                "$publishedCount admin-published evaluation(s) available with original answer sheets, question-wise marks, mistake analysis & trends."
+                            } else {
+                                "Inspect admin-published test results, original handwritten answer sheets, and topic-wise weakness trends once published."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                OutlinedButton(
+                    onClick = { onOpenPostTestReview(null) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Open Published Answer Papers & Mistake Analysis")
+                }
+            }
+        }
         if (pendingReviewsCount > 0) {
             item {
                 MedAsSurfaceCard(
@@ -829,7 +872,10 @@ private fun ParentDashboardTab(
             }
         } else {
             items(snapshot.dailyTestRecords.take(8), key = { it.submissionId }) { record ->
-                AssessmentMarkCard(record = record)
+                AssessmentMarkCard(
+                    record = record,
+                    onInspectPublishedPaper = { onOpenPostTestReview(record.submissionId) }
+                )
             }
         }
 
@@ -852,7 +898,10 @@ private fun ParentDashboardTab(
             }
         } else {
             items(snapshot.formalExamRecords, key = { it.submissionId }) { record ->
-                AssessmentMarkCard(record = record)
+                AssessmentMarkCard(
+                    record = record,
+                    onInspectPublishedPaper = { onOpenPostTestReview(record.submissionId) }
+                )
             }
             items(snapshot.upcomingFormalExams.take(5), key = { it.examId }) { exam ->
                 MedAsSurfaceCard {
@@ -1567,15 +1616,15 @@ private fun ParentAdminChatTab(
 }
 
 @Composable
-private fun AssessmentMarkCard(record: ParentAssessmentRecord) {
+private fun AssessmentMarkCard(
+    record: ParentAssessmentRecord,
+    onInspectPublishedPaper: (() -> Unit)? = null
+) {
     val isApproved = record.markStatus == ParentMarkStatus.ADMIN_APPROVED_PUBLISHED
-    val isProvisional = record.markStatus == ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW
-    val scoreDisplay = when (record.markStatus) {
-        ParentMarkStatus.ADMIN_APPROVED_PUBLISHED ->
-            "${formatMarks(record.finalApprovedMarks ?: 0.0)} / ${record.maxMarks} (${record.effectivePercentage ?: 0}%)"
-        ParentMarkStatus.AI_PROVISIONAL_PENDING_REVIEW ->
-            "${formatMarks(record.aiProvisionalMarks ?: 0.0)} / ${record.maxMarks} (${record.effectivePercentage ?: 0}%)"
-        ParentMarkStatus.SUBMITTED_UNDER_EVALUATION -> "Awaiting Evaluation"
+    val scoreDisplay = if (isApproved) {
+        "${formatMarks(record.finalApprovedMarks ?: 0.0)} / ${record.maxMarks} (${record.effectivePercentage ?: 0}%)"
+    } else {
+        "Submitted • Pending Official Admin Publication"
     }
 
     MedAsSurfaceCard {
@@ -1597,40 +1646,34 @@ private fun AssessmentMarkCard(record: ParentAssessmentRecord) {
                 )
             }
             StatusTag(
-                label = record.markStatus.displayLabel,
-                containerColor = when {
-                    isApproved -> MaterialTheme.colorScheme.primaryContainer
-                    isProvisional -> MaterialTheme.colorScheme.tertiaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                },
-                contentColor = when {
-                    isApproved -> MaterialTheme.colorScheme.onPrimaryContainer
-                    isProvisional -> MaterialTheme.colorScheme.onTertiaryContainer
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                label = if (isApproved) "Admin Published" else "Pending Publication",
+                containerColor = if (isApproved) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (isApproved) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = if (isApproved) "Official Published Score: $scoreDisplay" else if (isProvisional) "Preliminary AI Estimate (Unapproved): $scoreDisplay" else scoreDisplay,
+            text = if (isApproved) "Official Published Score: $scoreDisplay" else scoreDisplay,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
-            color = if (isApproved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            color = if (isApproved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (isApproved && record.aiProvisionalMarks != null) {
-            Text(
-                text = "Original AI Provisional Estimate: ${formatMarks(record.aiProvisionalMarks)} / ${record.maxMarks}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (record.adminRemarks.isNotBlank()) {
+        if (isApproved && record.adminRemarks.isNotBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "Faculty Remarks: ${record.adminRemarks}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        if (isApproved && onInspectPublishedPaper != null) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onInspectPublishedPaper,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("View Answer Paper & Mistake Analysis")
+            }
         }
     }
 }

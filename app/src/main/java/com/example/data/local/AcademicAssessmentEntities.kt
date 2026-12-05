@@ -124,6 +124,9 @@ data class AssessmentSubmissionEntity(
     @ColumnInfo(name = "ai_provisional_marks") val aiProvisionalMarks: Double? = null,
     @ColumnInfo(name = "final_approved_marks") val finalApprovedMarks: Double? = null,
     @ColumnInfo(name = "is_published_to_student") val isPublishedToStudent: Boolean = false,
+    @ColumnInfo(name = "original_submission_checksum") val originalSubmissionChecksum: String = "",
+    @ColumnInfo(name = "evaluation_version") val evaluationVersion: Int = 0,
+    @ColumnInfo(name = "published_at_epoch_ms") val publishedAtEpochMs: Long? = null,
     val synced: Boolean = false
 )
 
