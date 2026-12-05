@@ -948,6 +948,185 @@
         "timestampEpochMs",
         "createdAt"
       ]
+    },
+    "ParentProfileDoc": {
+      "title": "ParentProfileDoc",
+      "description": "Verified parent/guardian account profile with immutable parentUid and server/admin-maintained activeLinkCount.",
+      "type": "object",
+      "properties": {
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "verifiedEmail": { "type": "string", "maxLength": 180 },
+        "verifiedPhone": { "type": "string", "maxLength": 32 },
+        "authProvider": { "type": "string", "enum": ["EMAIL", "PHONE", "GOOGLE"] },
+        "role": { "type": "string", "enum": ["PARENT"] },
+        "activeLinkCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["parentUid", "fullName", "authProvider", "role", "activeLinkCount", "createdAt", "updatedAt"]
+    },
+    "StudentProfileDoc": {
+      "title": "StudentProfileDoc",
+      "description": "Registered MBBS student profile used by administrators for parent linking invitations.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentCode": { "type": "string", "maxLength": 48 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "academicYear": { "type": "string", "maxLength": 64 },
+        "collegeName": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentCode", "fullName", "email", "academicYear", "active", "createdAt", "updatedAt"]
+    },
+    "ParentInvitationDoc": {
+      "title": "ParentInvitationDoc",
+      "description": "Admin-generated, single-use, 24-hour expiring parent linking invitation storing only SHA-256 codeHash and masked hint.",
+      "type": "object",
+      "properties": {
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 48 },
+        "codeHash": { "type": "string", "maxLength": 64 },
+        "codeHint": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["ACTIVE", "REDEEMED", "EXPIRED", "REVOKED"] },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdByAdminUid": { "type": "string", "maxLength": 128 },
+        "createdAtEpochMs": { "type": "integer" },
+        "redeemedByParentUid": { "type": "string", "maxLength": 128 },
+        "redeemedAtEpochMs": { "type": "integer" },
+        "revokedByAdminUid": { "type": "string", "maxLength": 128 },
+        "revokedAtEpochMs": { "type": "integer" },
+        "revokeReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invitationId", "studentUid", "studentName", "studentCode", "codeHash", "codeHint", "status", "expiresAtEpochMs", "createdByAdminUid", "createdAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "ParentLinkRequestDoc": {
+      "title": "ParentLinkRequestDoc",
+      "description": "Parent linking request created atomically upon backend invitation redemption; requires admin approval.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 128 },
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "invitationCodeHint": { "type": "string", "maxLength": 32 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "verifiedContact": { "type": "string", "maxLength": 180 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 48 },
+        "relationship": { "type": "string", "enum": ["MOTHER", "FATHER", "GUARDIAN", "OTHER"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "requestedAtEpochMs": { "type": "integer" },
+        "reviewedByAdminUid": { "type": "string", "maxLength": 128 },
+        "reviewedAtEpochMs": { "type": "integer" },
+        "reviewNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "invitationId", "invitationCodeHint", "parentUid", "parentName", "verifiedContact", "studentUid", "studentName", "studentCode", "relationship", "status", "requestedAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "ParentStudentLinkDoc": {
+      "title": "ParentStudentLinkDoc",
+      "description": "Authoritative admin-approved parent-student link keyed by {parentUid}_{studentUid}.",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string", "maxLength": 260 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentContact": { "type": "string", "maxLength": 180 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentCode": { "type": "string", "maxLength": 48 },
+        "relationship": { "type": "string", "enum": ["MOTHER", "FATHER", "GUARDIAN", "OTHER"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "REVOKED"] },
+        "sourceRequestId": { "type": "string", "maxLength": 128 },
+        "approvedByAdminUid": { "type": "string", "maxLength": 128 },
+        "approvedAtEpochMs": { "type": "integer" },
+        "revokedByAdminUid": { "type": "string", "maxLength": 128 },
+        "revokedAtEpochMs": { "type": "integer" },
+        "revokeReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["linkId", "parentUid", "parentName", "parentContact", "studentUid", "studentName", "studentCode", "relationship", "status", "sourceRequestId", "approvedByAdminUid", "approvedAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "AccessAuditLogDoc": {
+      "title": "AccessAuditLogDoc",
+      "description": "Append-only security audit trail for parent invitations, redemptions, approvals, rejections, revocations, and blocked access.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 64 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["ADMIN", "STUDENT", "PARENT", "SYSTEM"] },
+        "targetStudentUid": { "type": "string", "maxLength": 128 },
+        "targetParentUid": { "type": "string", "maxLength": 128 },
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "linkId": { "type": "string", "maxLength": 260 },
+        "reason": { "type": "string", "maxLength": 600 },
+        "timestampEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "action", "actorUid", "actorRole", "reason", "timestampEpochMs", "createdAt"]
+    },
+    "ParentAdminMessageDoc": {
+      "title": "ParentAdminMessageDoc",
+      "description": "Secure parent-admin academic inquiry and response messages scoped strictly to an actively linked parent-student pair.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128 },
+        "threadId": { "type": "string", "maxLength": 260 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderRole": { "type": "string", "enum": ["PARENT", "ADMIN"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "createdAtEpochMs": { "type": "integer" },
+        "isReadByAdmin": { "type": "boolean" },
+        "isReadByParent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "messageId", "threadId", "parentUid", "parentName", "studentUid", "studentName",
+        "senderUid", "senderRole", "senderName", "subject", "body", "createdAtEpochMs",
+        "isReadByAdmin", "isReadByParent", "createdAt", "updatedAt"
+      ]
+    },
+    "ParentNotificationPrefsDoc": {
+      "title": "ParentNotificationPrefsDoc",
+      "description": "Configurable guardian notification preferences for academic schedule, assessment, overdue, and weekly report alerts.",
+      "type": "object",
+      "properties": {
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "dailyScheduleCompleted": { "type": "boolean" },
+        "dailyTestSubmitted": { "type": "boolean" },
+        "formalExamCompleted": { "type": "boolean" },
+        "resultsPublished": { "type": "boolean" },
+        "missedTests": { "type": "boolean" },
+        "overdueTopics": { "type": "boolean" },
+        "weeklyReportAvailable": { "type": "boolean" },
+        "updatedAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "parentUid", "dailyScheduleCompleted", "dailyTestSubmitted", "formalExamCompleted",
+        "resultsPublished", "missedTests", "overdueTopics", "weeklyReportAvailable",
+        "updatedAtEpochMs", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -1054,6 +1233,38 @@
     "/academicAuditLogs/{logId}": {
       "schema": { "$ref": "#/entities/AcademicAuditLogDoc" },
       "description": "Append-only academic audit trail for schedule modifications, status updates, mark overrides, and publications."
+    },
+    "/parent_profiles/{parentUid}": {
+      "schema": { "$ref": "#/entities/ParentProfileDoc" },
+      "description": "Verified parent/guardian profile documents keyed by immutable Auth UID."
+    },
+    "/student_profiles/{studentUid}": {
+      "schema": { "$ref": "#/entities/StudentProfileDoc" },
+      "description": "Registered student profiles selectable by administrators for parent linking."
+    },
+    "/parent_invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/ParentInvitationDoc" },
+      "description": "Admin-managed single-use, 24-hour expiring invitation records storing SHA-256 code hashes."
+    },
+    "/parent_link_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ParentLinkRequestDoc" },
+      "description": "Pending, approved, or rejected parent-student linking requests awaiting admin review."
+    },
+    "/parent_student_links/{linkId}": {
+      "schema": { "$ref": "#/entities/ParentStudentLinkDoc" },
+      "description": "Authoritative admin-approved parent-student links keyed by {parentUid}_{studentUid}."
+    },
+    "/access_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AccessAuditLogDoc" },
+      "description": "Append-only security audit log recording invitation generation, redemption, approvals, rejections, and revocations."
+    },
+    "/parent_admin_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ParentAdminMessageDoc" },
+      "description": "Secure parent-admin academic messaging records scoped to active linked guardians and administrators."
+    },
+    "/parent_notification_prefs/{parentUid}": {
+      "schema": { "$ref": "#/entities/ParentNotificationPrefsDoc" },
+      "description": "Per-guardian configurable notification preferences for academic monitoring alerts."
     }
   }
 }

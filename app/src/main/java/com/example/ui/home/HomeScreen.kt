@@ -24,7 +24,9 @@ import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.SupervisorAccount
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -77,6 +79,8 @@ fun HomeScreen(
     onOpenDailyTheoryTest: () -> Unit = {},
     onOpenFormalExamCentre: () -> Unit = {},
     onOpenAcademicAdmin: (() -> Unit)? = null,
+    onOpenParentPortal: () -> Unit = {},
+    onOpenGuardianSharing: () -> Unit = {},
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -266,6 +270,41 @@ fun HomeScreen(
                                         accentColor = extColors.chartAmber,
                                         onClick = onOpenAcademicAdmin,
                                         testTag = "home_academic_admin_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    ModuleActionCard(
+                                        title = "Guardian Privacy",
+                                        subtitle = "Linked parents & shared data",
+                                        icon = Icons.Filled.Shield,
+                                        accentColor = extColors.chartTeal,
+                                        onClick = onOpenGuardianSharing,
+                                        testTag = "home_guardian_privacy_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ModuleActionCard(
+                                    title = "Parent / Guardian Portal",
+                                    subtitle = "Read-only monitoring & reports",
+                                    icon = Icons.Filled.SupervisorAccount,
+                                    accentColor = extColors.chartTeal,
+                                    onClick = onOpenParentPortal,
+                                    testTag = "home_parent_portal_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (onOpenAcademicAdmin != null) {
+                                    ModuleActionCard(
+                                        title = "Guardian Privacy",
+                                        subtitle = "Shared academic transparency",
+                                        icon = Icons.Filled.Shield,
+                                        accentColor = extColors.chartNavy,
+                                        onClick = onOpenGuardianSharing,
+                                        testTag = "home_guardian_privacy_card",
                                         modifier = Modifier.weight(1f)
                                     )
                                 } else {

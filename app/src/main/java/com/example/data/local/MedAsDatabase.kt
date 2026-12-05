@@ -41,15 +41,27 @@ import kotlinx.coroutines.launch
         DailyTheoryTestEntity::class,
         FormalExaminationEntity::class,
         AssessmentSubmissionEntity::class,
-        AcademicAuditLogEntity::class
+        AcademicAuditLogEntity::class,
+        ParentProfileEntity::class,
+        StudentProfileEntity::class,
+        ParentInvitationEntity::class,
+        ParentLinkRequestEntity::class,
+        ParentStudentLinkEntity::class,
+        AccessAuditLogEntity::class,
+        ParentAdminMessageEntity::class,
+        ParentNotificationPrefsEntity::class,
+        ParentDailyReviewEntity::class,
+        DailyScheduleUnlockControlEntity::class,
+        ParentReviewConfigEntity::class
     ],
-    version = 8,
+    version = 11,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
     abstract fun medAsDao(): MedAsDao
     abstract fun learningDao(): MedAsLearningDao
     abstract fun academicAssessmentDao(): AcademicAssessmentDao
+    abstract fun parentLinkingDao(): ParentLinkingDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -596,6 +608,297 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_profiles` (
+                        `parent_uid` TEXT NOT NULL,
+                        `full_name` TEXT NOT NULL,
+                        `email` TEXT NOT NULL DEFAULT '',
+                        `phone_number` TEXT NOT NULL DEFAULT '',
+                        `verified_contact` TEXT NOT NULL DEFAULT '',
+                        `auth_provider` TEXT NOT NULL DEFAULT 'EMAIL',
+                        `is_contact_verified` INTEGER NOT NULL DEFAULT 0,
+                        `active_link_count` INTEGER NOT NULL DEFAULT 0,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`parent_uid`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_profiles_verified_contact` ON `parent_profiles` (`verified_contact`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `student_profiles` (
+                        `student_uid` TEXT NOT NULL,
+                        `student_code` TEXT NOT NULL,
+                        `full_name` TEXT NOT NULL,
+                        `email` TEXT NOT NULL DEFAULT '',
+                        `college_name` TEXT NOT NULL DEFAULT '',
+                        `academic_year_label` TEXT NOT NULL DEFAULT '',
+                        `batch_label` TEXT NOT NULL DEFAULT '',
+                        `is_active` INTEGER NOT NULL DEFAULT 1,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`student_uid`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_student_profiles_student_code` ON `student_profiles` (`student_code`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_student_profiles_email` ON `student_profiles` (`email`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_invitations` (
+                        `invitation_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_code` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `code_hash` TEXT NOT NULL,
+                        `code_hint` TEXT NOT NULL,
+                        `status` TEXT NOT NULL DEFAULT 'ACTIVE',
+                        `single_use` INTEGER NOT NULL DEFAULT 1,
+                        `created_by_admin_uid` TEXT NOT NULL,
+                        `created_by_admin_email` TEXT NOT NULL DEFAULT '',
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `expires_at_epoch_ms` INTEGER NOT NULL,
+                        `redeemed_by_parent_uid` TEXT,
+                        `redeemed_at_epoch_ms` INTEGER,
+                        `revoked_by_admin_uid` TEXT,
+                        `revoked_at_epoch_ms` INTEGER,
+                        `revoke_reason` TEXT NOT NULL DEFAULT '',
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`invitation_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_parent_invitations_code_hash` ON `parent_invitations` (`code_hash`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_invitations_student_uid` ON `parent_invitations` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_invitations_status` ON `parent_invitations` (`status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_invitations_expires_at_epoch_ms` ON `parent_invitations` (`expires_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_link_requests` (
+                        `request_id` TEXT NOT NULL,
+                        `invitation_id` TEXT NOT NULL,
+                        `invitation_code_hint` TEXT NOT NULL,
+                        `parent_uid` TEXT NOT NULL,
+                        `parent_name` TEXT NOT NULL,
+                        `parent_verified_contact` TEXT NOT NULL,
+                        `parent_auth_provider` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_code` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `relationship` TEXT NOT NULL,
+                        `status` TEXT NOT NULL DEFAULT 'PENDING',
+                        `requested_at_epoch_ms` INTEGER NOT NULL,
+                        `reviewed_at_epoch_ms` INTEGER,
+                        `reviewed_by_admin_uid` TEXT,
+                        `reviewed_by_admin_email` TEXT NOT NULL DEFAULT '',
+                        `review_notes` TEXT NOT NULL DEFAULT '',
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`request_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_link_requests_invitation_id` ON `parent_link_requests` (`invitation_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_link_requests_parent_uid` ON `parent_link_requests` (`parent_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_link_requests_student_uid` ON `parent_link_requests` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_link_requests_status` ON `parent_link_requests` (`status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_link_requests_requested_at_epoch_ms` ON `parent_link_requests` (`requested_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_student_links` (
+                        `link_id` TEXT NOT NULL,
+                        `parent_uid` TEXT NOT NULL,
+                        `parent_name` TEXT NOT NULL,
+                        `parent_verified_contact` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_code` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `relationship` TEXT NOT NULL,
+                        `status` TEXT NOT NULL DEFAULT 'ACTIVE',
+                        `approved_by_admin_uid` TEXT NOT NULL,
+                        `approved_at_epoch_ms` INTEGER NOT NULL,
+                        `source_invitation_id` TEXT NOT NULL,
+                        `source_request_id` TEXT NOT NULL,
+                        `revoked_by_admin_uid` TEXT,
+                        `revoked_at_epoch_ms` INTEGER,
+                        `revoke_reason` TEXT NOT NULL DEFAULT '',
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`link_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_student_links_parent_uid` ON `parent_student_links` (`parent_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_student_links_student_uid` ON `parent_student_links` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_student_links_status` ON `parent_student_links` (`status`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_parent_student_links_parent_uid_student_uid` ON `parent_student_links` (`parent_uid`, `student_uid`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `access_audit_logs` (
+                        `log_id` TEXT NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `actor_uid` TEXT NOT NULL,
+                        `actor_role` TEXT NOT NULL,
+                        `target_student_uid` TEXT NOT NULL DEFAULT '',
+                        `target_parent_uid` TEXT NOT NULL DEFAULT '',
+                        `invitation_id` TEXT NOT NULL DEFAULT '',
+                        `request_id` TEXT NOT NULL DEFAULT '',
+                        `link_id` TEXT NOT NULL DEFAULT '',
+                        `details` TEXT NOT NULL DEFAULT '',
+                        `timestamp_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`log_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_access_audit_logs_action` ON `access_audit_logs` (`action`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_access_audit_logs_actor_uid` ON `access_audit_logs` (`actor_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_access_audit_logs_target_student_uid` ON `access_audit_logs` (`target_student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_access_audit_logs_target_parent_uid` ON `access_audit_logs` (`target_parent_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_access_audit_logs_timestamp_epoch_ms` ON `access_audit_logs` (`timestamp_epoch_ms`)")
+            }
+        }
+
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_admin_messages` (
+                        `message_id` TEXT NOT NULL,
+                        `thread_id` TEXT NOT NULL,
+                        `parent_uid` TEXT NOT NULL,
+                        `parent_name` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `sender_uid` TEXT NOT NULL,
+                        `sender_role` TEXT NOT NULL,
+                        `sender_name` TEXT NOT NULL,
+                        `subject` TEXT NOT NULL DEFAULT '',
+                        `body` TEXT NOT NULL,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `is_read_by_admin` INTEGER NOT NULL DEFAULT 0,
+                        `is_read_by_parent` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`message_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_admin_messages_thread_id` ON `parent_admin_messages` (`thread_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_admin_messages_parent_uid` ON `parent_admin_messages` (`parent_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_admin_messages_student_uid` ON `parent_admin_messages` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_admin_messages_created_at_epoch_ms` ON `parent_admin_messages` (`created_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_notification_prefs` (
+                        `parent_uid` TEXT NOT NULL,
+                        `daily_schedule_completed` INTEGER NOT NULL DEFAULT 1,
+                        `daily_test_submitted` INTEGER NOT NULL DEFAULT 1,
+                        `formal_exam_completed` INTEGER NOT NULL DEFAULT 1,
+                        `results_published` INTEGER NOT NULL DEFAULT 1,
+                        `missed_tests` INTEGER NOT NULL DEFAULT 1,
+                        `overdue_topics` INTEGER NOT NULL DEFAULT 1,
+                        `weekly_report_available` INTEGER NOT NULL DEFAULT 1,
+                        `updated_at_epoch_ms` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`parent_uid`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_daily_reviews` (
+                        `review_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `student_code` TEXT NOT NULL,
+                        `academic_epoch_day` INTEGER NOT NULL,
+                        `parent_uid` TEXT NOT NULL,
+                        `parent_name` TEXT NOT NULL,
+                        `parent_relationship` TEXT NOT NULL,
+                        `star_rating` INTEGER NOT NULL,
+                        `feedback` TEXT NOT NULL DEFAULT '',
+                        `submitted_at_epoch_ms` INTEGER NOT NULL,
+                        `is_low_rating` INTEGER NOT NULL DEFAULT 0,
+                        `admin_low_rating_reviewed` INTEGER NOT NULL DEFAULT 0,
+                        `admin_low_rating_review_note` TEXT NOT NULL DEFAULT '',
+                        `admin_reviewed_by_uid` TEXT,
+                        `admin_reviewed_at_epoch_ms` INTEGER,
+                        `is_admin_corrected` INTEGER NOT NULL DEFAULT 0,
+                        `original_star_rating` INTEGER,
+                        `original_feedback` TEXT,
+                        `correction_reason` TEXT NOT NULL DEFAULT '',
+                        `corrected_by_admin_uid` TEXT,
+                        `corrected_at_epoch_ms` INTEGER,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`review_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_parent_daily_reviews_student_uid_academic_epoch_day` ON `parent_daily_reviews` (`student_uid`, `academic_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_daily_reviews_parent_uid` ON `parent_daily_reviews` (`parent_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_daily_reviews_student_uid` ON `parent_daily_reviews` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_daily_reviews_academic_epoch_day` ON `parent_daily_reviews` (`academic_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_parent_daily_reviews_is_low_rating` ON `parent_daily_reviews` (`is_low_rating`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_schedule_unlock_controls` (
+                        `control_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `student_name` TEXT NOT NULL,
+                        `previous_academic_epoch_day` INTEGER NOT NULL,
+                        `target_epoch_day` INTEGER NOT NULL,
+                        `previous_topics_completed` INTEGER NOT NULL DEFAULT 0,
+                        `previous_daily_test_submitted` INTEGER NOT NULL DEFAULT 0,
+                        `parent_review_submitted` INTEGER NOT NULL DEFAULT 0,
+                        `parent_review_id` TEXT,
+                        `admin_override_active` INTEGER NOT NULL DEFAULT 0,
+                        `override_by_admin_uid` TEXT,
+                        `override_by_admin_name` TEXT NOT NULL DEFAULT '',
+                        `override_reason` TEXT NOT NULL DEFAULT '',
+                        `override_at_epoch_ms` INTEGER,
+                        `updated_at_epoch_ms` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`control_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_daily_schedule_unlock_controls_student_uid_target_epoch_day` ON `daily_schedule_unlock_controls` (`student_uid`, `target_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_unlock_controls_student_uid` ON `daily_schedule_unlock_controls` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_unlock_controls_target_epoch_day` ON `daily_schedule_unlock_controls` (`target_epoch_day`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_daily_schedule_unlock_controls_admin_override_active` ON `daily_schedule_unlock_controls` (`admin_override_active`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `parent_review_settings` (
+                        `policy_id` TEXT NOT NULL,
+                        `grace_period_hours` INTEGER NOT NULL DEFAULT 12,
+                        `low_rating_threshold` INTEGER NOT NULL DEFAULT 2,
+                        `updated_by_admin_uid` TEXT NOT NULL DEFAULT '',
+                        `updated_at_epoch_ms` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`policy_id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -619,7 +922,10 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_4_5,
                     MIGRATION_5_6,
                     MIGRATION_6_7,
-                    MIGRATION_7_8
+                    MIGRATION_7_8,
+                    MIGRATION_8_9,
+                    MIGRATION_9_10,
+                    MIGRATION_10_11
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

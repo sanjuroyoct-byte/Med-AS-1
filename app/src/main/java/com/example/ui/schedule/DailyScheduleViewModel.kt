@@ -6,19 +6,23 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.academic.AcademicDateUtils
 import com.example.data.academic.AcademicManagementRepository
 import com.example.data.college.CollegeExamRepository
+import com.example.data.parent.ParentDailyReviewRepository
 import com.example.domain.model.AcademicAuditLogItem
 import com.example.domain.model.AdminAccessState
 import com.example.domain.model.DailyScheduleTopic
 import com.example.domain.model.DailyTheoryTest
 import com.example.domain.model.DayScheduleSummary
+import com.example.domain.model.NextDayScheduleGateEvaluation
 import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.TheoryQuestionType
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -52,15 +56,18 @@ data class DailyScheduleUiState(
     val recentCompletedHistory: List<DailyScheduleTopic> = emptyList(),
     val recentAuditLogs: List<AcademicAuditLogItem> = emptyList(),
     val configuredDailyTest: DailyTheoryTest? = null,
+    val nextDayGate: NextDayScheduleGateEvaluation? = null,
     val adminAccess: AdminAccessState = AdminAccessState(),
     val isBusy: Boolean = false,
     val statusMessage: String? = null,
     val errorMessage: String? = null
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DailyScheduleViewModel(
     private val repo: AcademicManagementRepository,
-    private val collegeRepo: CollegeExamRepository
+    private val collegeRepo: CollegeExamRepository,
+    private val reviewRepo: ParentDailyReviewRepository
 ) : ViewModel() {
 
     private val selectedEpochDay = MutableStateFlow(AcademicDateUtils.todayEpochDay())
@@ -102,12 +109,17 @@ class DailyScheduleViewModel(
         FeedbackState(b, s, e)
     }
 
+    private val nextDayGateFlow = selectedEpochDay.flatMapLatest { epochDay ->
+        reviewRepo.observeNextDayScheduleGate(currentUid, epochDay)
+    }
+
     val uiState: StateFlow<DailyScheduleUiState> = combine(
         selectedEpochDay,
         selectedSubjectFilter,
         coreBundleFlow,
-        feedbackFlow
-    ) { epochDay, subjectFilter, bundle, feedback ->
+        feedbackFlow,
+        nextDayGateFlow
+    ) { epochDay, subjectFilter, bundle, feedback, nextDayGate ->
         val today = AcademicDateUtils.todayEpochDay()
         val dayTopics = bundle.allTopics.filter { it.scheduledDateEpochDay == epochDay }
         val daySummary = repo.buildDaySummary(epochDay, dayTopics, today)
@@ -153,6 +165,7 @@ class DailyScheduleViewModel(
             recentCompletedHistory = history,
             recentAuditLogs = bundle.auditLogs.filter { it.entityType == "SCHEDULE_TOPIC" }.take(15),
             configuredDailyTest = configuredTest,
+            nextDayGate = nextDayGate,
             adminAccess = bundle.adminAccess,
             isBusy = feedback.busy,
             statusMessage = feedback.status,
@@ -194,7 +207,9 @@ class DailyScheduleViewModel(
     fun syncNow() {
         viewModelScope.launch {
             isBusy.value = true
-            val res = repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
+            val isAdmin = uiState.value.adminAccess.isAdmin
+            val res = repo.syncAllWithCloud(isAdmin)
+            reviewRepo.syncReviewsFromCloud(actorUid = currentUid, isAdmin = isAdmin)
             isBusy.value = false
             res.onSuccess { count ->
                 statusMessage.value = "Schedule synchronized ($count update(s))."
@@ -208,12 +223,24 @@ class DailyScheduleViewModel(
         viewModelScope.launch {
             isBusy.value = true
             clearMessages()
+            val isAdmin = uiState.value.adminAccess.isAdmin
+            val gateCheck = reviewRepo.assertScheduleDayUnlockedForStudent(
+                studentUid = currentUid,
+                targetEpochDay = selectedEpochDay.value,
+                isAdmin = isAdmin
+            )
+            if (gateCheck.isFailure) {
+                isBusy.value = false
+                errorMessage.value = gateCheck.exceptionOrNull()?.message
+                    ?: "Next day's schedule is locked until previous day's topics, daily test, and parent review are completed."
+                return@launch
+            }
             val res = repo.updateTopicStatus(
                 topicId = topicId,
                 newStatus = newStatus,
                 reason = reason,
                 actorUid = currentUid,
-                isAdmin = uiState.value.adminAccess.isAdmin
+                isAdmin = isAdmin
             )
             isBusy.value = false
             res.onSuccess { updated ->
@@ -365,11 +392,12 @@ class DailyScheduleViewModel(
 
     class Factory(
         private val repo: AcademicManagementRepository,
-        private val collegeRepo: CollegeExamRepository
+        private val collegeRepo: CollegeExamRepository,
+        private val reviewRepo: ParentDailyReviewRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DailyScheduleViewModel(repo, collegeRepo) as T
+            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo) as T
         }
     }
 }

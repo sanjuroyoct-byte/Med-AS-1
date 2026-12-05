@@ -79,6 +79,7 @@ import com.example.data.firebase.attemptAutoSignIn
 import com.example.data.firebase.authStateFlow
 import com.example.di.AppContainer
 import com.example.domain.model.AdminAccessState
+import com.example.domain.model.MedAsUserRole
 import com.example.domain.model.ThemeMode
 import com.example.ui.admin.MedSignAdminScreen
 import com.example.ui.admin.MedSignAdminViewModel
@@ -93,6 +94,7 @@ import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
 import com.example.data.academic.AcademicDateUtils
 import com.example.ui.navigation.AcademicAdminDashboardRoute
+import com.example.ui.navigation.AdminParentManagementRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ChapterDetailRoute
 import com.example.ui.navigation.ClinicalCasesRoute
@@ -108,11 +110,13 @@ import com.example.ui.navigation.MyWrittenAnswersRoute
 import com.example.ui.navigation.NeetPgRoute
 import com.example.ui.navigation.OfflineDownloadsRoute
 import com.example.ui.navigation.OnboardingRoute
+import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
 import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
 import com.example.ui.navigation.SmartExamNoteRoute
+import com.example.ui.navigation.StudentGuardianSharingRoute
 import com.example.ui.navigation.StudyHubRoute
 import com.example.ui.navigation.SubjectDetailRoute
 import com.example.ui.navigation.SyllabusRoute
@@ -240,6 +244,10 @@ fun MedAsApp(container: AppContainer) {
         }
         var isAutoSigningIn by remember { mutableStateOf(false) }
         var manualSignOutRequested by remember { mutableStateOf(false) }
+        val rolePrefs = remember(context) {
+            context.getSharedPreferences("medas_auth_role_prefs", Context.MODE_PRIVATE)
+        }
+        var pendingSelectedRole by remember { mutableStateOf<MedAsUserRole?>(null) }
 
         LaunchedEffect(currentUser?.uid, manualSignOutRequested, credentialManager) {
             if (currentUser == null && !manualSignOutRequested && credentialManager != null) {
@@ -260,9 +268,18 @@ fun MedAsApp(container: AppContainer) {
         if (activeUser == null) {
             AuthScreen(
                 isAutoSigningIn = isAutoSigningIn,
-                onAuthSuccess = { manualSignOutRequested = false }
+                onAuthSuccess = { manualSignOutRequested = false },
+                onRoleSelected = { role -> pendingSelectedRole = role }
             )
             return@MedASTheme
+        }
+
+        // Persist role chosen on AuthScreen for this UID
+        LaunchedEffect(activeUser.uid, pendingSelectedRole) {
+            val chosen = pendingSelectedRole
+            if (chosen != null) {
+                rolePrefs.edit().putString("role_${activeUser.uid}", chosen.name).apply()
+            }
         }
 
         if (currentPrefs == null) {
@@ -303,6 +320,34 @@ fun MedAsApp(container: AppContainer) {
             val adminAccess by remember(activeUser.uid) {
                 container.collegeExamRepository.observeAdminAccess(activeUser.uid)
             }.collectAsStateWithLifecycle(initialValue = AdminAccessState(uid = activeUser.uid, email = activeUser.email))
+
+            val storedRoleName = remember(activeUser.uid, pendingSelectedRole) {
+                pendingSelectedRole?.name
+                    ?: rolePrefs.getString("role_${activeUser.uid}", null)
+            }
+            val isParentSession = storedRoleName == MedAsUserRole.PARENT.name && !adminAccess.isAdmin
+
+            // Keep student profile synced only for Student/Admin accounts (never register parent-only accounts as students)
+            LaunchedEffect(activeUser.uid, currentPrefs.studentName, currentPrefs.universityName, adminAccess.isAdmin, isParentSession) {
+                if (!isParentSession) {
+                    val resolvedName = currentPrefs.studentName.ifBlank { activeUser.displayName ?: "MBBS Student" }
+                    container.parentMonitoringRepository.registerOrSyncStudentProfile(
+                        studentUid = activeUser.uid,
+                        studentCode = "",
+                        fullName = resolvedName,
+                        email = activeUser.email.orEmpty(),
+                        collegeName = currentPrefs.universityName
+                    )
+                }
+                container.parentMonitoringRepository.syncParentDataFromCloud(
+                    actorUid = activeUser.uid,
+                    isAdmin = adminAccess.isAdmin
+                )
+                container.parentDailyReviewRepository.syncReviewsFromCloud(
+                    actorUid = activeUser.uid,
+                    isAdmin = adminAccess.isAdmin
+                )
+            }
 
             val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -354,10 +399,10 @@ fun MedAsApp(container: AppContainer) {
                 dest.hasRoute<SettingsRoute>()
         } ?: false
 
-        val startDestination: Any = if (currentPrefs.onboardingCompleted) {
-            HomeRoute
-        } else {
-            OnboardingRoute
+        val startDestination: Any = when {
+            isParentSession -> ParentPortalRoute
+            currentPrefs.onboardingCompleted -> HomeRoute
+            else -> OnboardingRoute
         }
 
         fun navigateTopLevel(route: Any) {
@@ -589,6 +634,12 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenAcademicAdmin = if (adminAccess.isAdmin) {
                                     { navController.navigate(AcademicAdminDashboardRoute) }
                                 } else null,
+                                onOpenParentPortal = {
+                                    navController.navigate(ParentPortalRoute)
+                                },
+                                onOpenGuardianSharing = {
+                                    navController.navigate(StudentGuardianSharingRoute)
+                                },
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )
@@ -761,6 +812,9 @@ fun MedAsApp(container: AppContainer) {
                                 adminAccess = adminAccess,
                                 onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
                                 onOpenAcademicAdmin = { navController.navigate(AcademicAdminDashboardRoute) },
+                                onOpenParentPortal = { navController.navigate(ParentPortalRoute) },
+                                onOpenGuardianSharing = { navController.navigate(StudentGuardianSharingRoute) },
+                                onOpenAdminParentManagement = { navController.navigate(AdminParentManagementRoute) },
                                 onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
                                 onSignOut = {
                                     manualSignOutRequested = true
@@ -872,7 +926,22 @@ fun MedAsApp(container: AppContainer) {
                             navController = navController,
                             container = container,
                             cloudSyncViewModel = cloudSyncViewModel,
-                            isSyncing = syncSummary.isSyncing
+                            isSyncing = syncSummary.isSyncing,
+                            activeUserUid = activeUser.uid,
+                            activeUserName = if (isParentSession) {
+                                activeUser.displayName?.takeIf { it.isNotBlank() } ?: "Parent / Guardian"
+                            } else {
+                                currentPrefs.studentName.ifBlank { activeUser.displayName ?: "Med-AS User" }
+                            },
+                            activeUserEmail = activeUser.email.orEmpty(),
+                            activeUserPhone = activeUser.phoneNumber.orEmpty(),
+                            isContactVerified = activeUser.isEmailVerified || !activeUser.phoneNumber.isNullOrBlank(),
+                            isStandaloneParentSession = isParentSession,
+                            onSignOut = {
+                                manualSignOutRequested = true
+                                pendingSelectedRole = null
+                                cloudSyncViewModel.signOut(credentialManager = credentialManager)
+                            }
                         )
                     }
                 }

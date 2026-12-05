@@ -88,6 +88,9 @@ fun SettingsScreen(
     adminAccess: AdminAccessState? = null,
     onOpenMedSignAdmin: () -> Unit = {},
     onOpenAcademicAdmin: () -> Unit = {},
+    onOpenParentPortal: () -> Unit = {},
+    onOpenGuardianSharing: () -> Unit = {},
+    onOpenAdminParentManagement: () -> Unit = {},
     onOpenCollegeExamPrep: () -> Unit = {},
     onSignOut: () -> Unit = {},
     onReopenOnboarding: () -> Unit,
@@ -415,6 +418,24 @@ fun SettingsScreen(
                                             ) {
                                                 Text("Academic Admin Console")
                                             }
+                                            OutlinedButton(
+                                                onClick = onOpenAdminParentManagement,
+                                                modifier = Modifier.testTag("settings_admin_parent_mgmt_button")
+                                            ) {
+                                                Text("Parent Invites & Governance")
+                                            }
+                                        }
+                                        OutlinedButton(
+                                            onClick = onOpenParentPortal,
+                                            modifier = Modifier.testTag("settings_parent_portal_button")
+                                        ) {
+                                            Text("Parent / Guardian Portal")
+                                        }
+                                        OutlinedButton(
+                                            onClick = onOpenGuardianSharing,
+                                            modifier = Modifier.testTag("settings_guardian_sharing_button")
+                                        ) {
+                                            Text("Guardian Access & Privacy")
                                         }
                                         OutlinedButton(
                                             onClick = {

@@ -97,6 +97,9 @@ interface AcademicAssessmentDao {
     @Query("SELECT * FROM assessment_submissions WHERE id = :submissionId LIMIT 1")
     suspend fun getSubmissionByIdSync(submissionId: String): AssessmentSubmissionEntity?
 
+    @Query("SELECT * FROM assessment_submissions WHERE student_uid = :studentUid ORDER BY started_at_epoch_ms DESC")
+    suspend fun getSubmissionsForStudentSync(studentUid: String): List<AssessmentSubmissionEntity>
+
     @Query("SELECT * FROM assessment_submissions WHERE assessment_id = :assessmentId AND student_uid = :studentUid ORDER BY attempt_number DESC")
     suspend fun getSubmissionsForAssessmentAndStudentSync(
         assessmentId: String,

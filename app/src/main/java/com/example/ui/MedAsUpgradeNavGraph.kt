@@ -18,8 +18,10 @@ import com.example.ui.dailytest.DailyTheoryTestScreen
 import com.example.ui.dailytest.DailyTheoryTestViewModel
 import com.example.ui.formalexam.FormalExamCentreScreen
 import com.example.ui.formalexam.FormalExamCentreViewModel
+import com.example.domain.model.ParentAuthProvider
 import com.example.ui.navigation.AcademicAdminDashboardRoute
 import com.example.ui.navigation.AdminEvaluationReviewRoute
+import com.example.ui.navigation.AdminParentManagementRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ClinicalCasesRoute
 import com.example.ui.navigation.DailyScheduleRoute
@@ -28,11 +30,18 @@ import com.example.ui.navigation.FormalExamCentreRoute
 import com.example.ui.navigation.MedicalSpottersRoute
 import com.example.ui.navigation.NeetPgRoute
 import com.example.ui.navigation.OfflineDownloadsRoute
+import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
+import com.example.ui.navigation.StudentGuardianSharingRoute
 import com.example.ui.neetpg.NeetPgScreen
 import com.example.ui.neetpg.NeetPgViewModel
 import com.example.ui.offline.OfflineDownloadsScreen
 import com.example.ui.offline.OfflineDownloadsViewModel
+import com.example.ui.parent.AdminParentManagementScreen
+import com.example.ui.parent.AdminParentManagementViewModel
+import com.example.ui.parent.ParentPortalScreen
+import com.example.ui.parent.ParentPortalViewModel
+import com.example.ui.parent.StudentGuardianTransparencyScreen
 import com.example.ui.pharma.PharmacologyScreen
 import com.example.ui.pharma.PharmacologyViewModel
 import com.example.ui.schedule.DailyScheduleScreen
@@ -44,7 +53,14 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
     navController: NavHostController,
     container: AppContainer,
     cloudSyncViewModel: CloudSyncViewModel,
-    isSyncing: Boolean
+    isSyncing: Boolean,
+    activeUserUid: String,
+    activeUserName: String,
+    activeUserEmail: String,
+    activeUserPhone: String,
+    isContactVerified: Boolean,
+    isStandaloneParentSession: Boolean = false,
+    onSignOut: () -> Unit
 ) {
     val repository = container.syllabusRepository
     val dao = container.database.medAsDao()
@@ -127,7 +143,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         val vm: DailyScheduleViewModel = viewModel(
             factory = DailyScheduleViewModel.Factory(
                 repo = container.academicManagementRepository,
-                collegeRepo = container.collegeExamRepository
+                collegeRepo = container.collegeExamRepository,
+                reviewRepo = container.parentDailyReviewRepository
             )
         )
         DailyScheduleScreen(
@@ -200,6 +217,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenEvaluationReview = { submissionId ->
                 navController.navigate(AdminEvaluationReviewRoute(submissionId))
+            },
+            onOpenParentManagement = {
+                navController.navigate(AdminParentManagementRoute)
             }
         )
     }
@@ -216,6 +236,59 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         AdminEvaluationReviewScreen(
             submissionId = route.submissionId,
             viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<ParentPortalRoute> {
+        val provider = when {
+            activeUserPhone.isNotBlank() && activeUserEmail.isBlank() -> ParentAuthProvider.PHONE
+            activeUserEmail.isNotBlank() -> ParentAuthProvider.EMAIL
+            else -> ParentAuthProvider.GOOGLE
+        }
+        val vm: ParentPortalViewModel = viewModel(
+            key = "parent_portal_$activeUserUid",
+            factory = ParentPortalViewModel.Factory(
+                parentUid = activeUserUid,
+                parentDisplayName = activeUserName,
+                parentEmail = activeUserEmail,
+                parentPhone = activeUserPhone,
+                isContactVerified = isContactVerified,
+                authProvider = provider,
+                repository = container.parentMonitoringRepository,
+                reviewRepository = container.parentDailyReviewRepository
+            )
+        )
+        ParentPortalScreen(
+            viewModel = vm,
+            onNavigateBack = if (isStandaloneParentSession) null else ({ navController.popBackStack() }),
+            onSignOut = onSignOut
+        )
+    }
+
+    composable<AdminParentManagementRoute> {
+        val vm: AdminParentManagementViewModel = viewModel(
+            key = "admin_parent_mgmt_$activeUserUid",
+            factory = AdminParentManagementViewModel.Factory(
+                adminUid = activeUserUid,
+                adminName = activeUserName,
+                adminEmail = activeUserEmail,
+                repository = container.parentMonitoringRepository,
+                reviewRepository = container.parentDailyReviewRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        AdminParentManagementScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<StudentGuardianSharingRoute> {
+        StudentGuardianTransparencyScreen(
+            studentUid = activeUserUid,
+            studentName = activeUserName,
+            repository = container.parentMonitoringRepository,
             onNavigateBack = { navController.popBackStack() }
         )
     }

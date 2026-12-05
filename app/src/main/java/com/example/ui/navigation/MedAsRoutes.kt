@@ -101,3 +101,13 @@ data object AcademicAdminDashboardRoute
 data class AdminEvaluationReviewRoute(
     val submissionId: String
 )
+
+@Serializable
+data object ParentPortalRoute
+
+@Serializable
+data object AdminParentManagementRoute
+
+@Serializable
+data object StudentGuardianSharingRoute
+

@@ -78,7 +78,8 @@ fun AcademicAdminDashboardScreen(
     viewModel: AcademicAdminViewModel,
     onNavigateBack: () -> Unit,
     onOpenDailySchedule: () -> Unit,
-    onOpenEvaluationReview: (String) -> Unit
+    onOpenEvaluationReview: (String) -> Unit,
+    onOpenParentManagement: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -208,6 +209,14 @@ fun AcademicAdminDashboardScreen(
                                         Spacer(Modifier.width(6.dp))
                                         Text("New Formal Exam")
                                     }
+                                }
+                                OutlinedButton(
+                                    onClick = onOpenParentManagement,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Parent / Guardian Invitations, Approvals & Messages")
                                 }
                             }
                         }

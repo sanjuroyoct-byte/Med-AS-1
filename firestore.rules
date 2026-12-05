@@ -54,10 +54,42 @@ service cloud.firestore {
     }
 
     // --- TRUSTED RBAC HELPERS ---
+    function isVerifiedContact() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        ('phone_number' in request.auth.token &&
+         request.auth.token.phone_number is string &&
+         request.auth.token.phone_number.size() >= 6)
+      );
+    }
+
     function isBootstrappedSuperAdmin() {
       return isSignedIn() &&
              request.auth.token.email_verified == true &&
-             request.auth.token.email == 'shanmukhmajji01@gmail.com';
+             request.auth.token.email in ['shanmukhmajji01@gmail.com', 'sanjuroyoct@gmail.com'];
+    }
+
+    function isActiveParentForStudent(studentUid) {
+      return isVerifiedContact() &&
+             isValidId(studentUid) &&
+             exists(/databases/$(database)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)) &&
+             get(/databases/$(database)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.status == 'ACTIVE' &&
+             get(/databases/$(database)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.parentUid == request.auth.uid &&
+             get(/databases/$(database)/documents/parent_student_links/$(request.auth.uid + '_' + studentUid)).data.studentUid == studentUid;
+    }
+
+    function isVerifiedParentWithActiveLink() {
+      return isVerifiedContact() &&
+             exists(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)).data.role == 'PARENT' &&
+             get(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)).data.activeLinkCount > 0;
+    }
+
+    function isParentOnlyAccount() {
+      return isSignedIn() &&
+             !isActiveAdmin() &&
+             exists(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)).data.role == 'PARENT';
     }
 
     function isActiveAdmin() {
@@ -623,8 +655,8 @@ service cloud.firestore {
       }
 
       match /studyLogs/{logId} {
-        allow get: if isOwner(userId) && isValidId(logId);
-        allow list: if isOwner(userId);
+        allow get: if isValidId(logId) && (isOwner(userId) || isActiveParentForStudent(userId));
+        allow list: if isOwner(userId) || isActiveParentForStudent(userId);
 
         allow create: if isOwner(userId) &&
                          isValidId(logId) &&
@@ -1279,11 +1311,17 @@ service cloud.firestore {
              data.createdAt is timestamp && data.createdAt <= request.time;
     }
 
-    // 1. Daily Academic Schedule Topics
+    // 1. Daily Academic Schedule Topics (Read-only for actively linked Parents)
     match /academicSchedules/{topicId} {
       allow get, list: if isActiveAdmin() || (
         isSignedIn() &&
         (existing().assignedStudentUid == 'ALL' || existing().assignedStudentUid == request.auth.uid)
+      ) || (
+        isVerifiedContact() &&
+        (
+          (existing().assignedStudentUid == 'ALL' && isVerifiedParentWithActiveLink()) ||
+          isActiveParentForStudent(existing().assignedStudentUid)
+        )
       );
 
       allow create: if isActiveAdmin() &&
@@ -1313,6 +1351,7 @@ service cloud.firestore {
                          isActiveAdmin() ||
                          (
                            isSignedIn() &&
+                           !isParentOnlyAccount() &&
                            (existing().assignedStudentUid == 'ALL' || existing().assignedStudentUid == request.auth.uid) &&
                            incoming().lastModifiedByUid == request.auth.uid &&
                            incoming().diff(existing()).affectedKeys().hasOnly([
@@ -1388,12 +1427,20 @@ service cloud.firestore {
     }
 
     // 4. Assessment Submissions (Daily Theory Tests + Formal Examinations)
+    // Parents have STRICT READ-ONLY access ONLY to PUBLISHED, admin-approved results for their actively linked student.
+    // Parents can NEVER read unpublished AI evaluations, draft marks, IN_PROGRESS drafts, start/submit exams, edit answers, modify marks, or publish results.
     match /assessmentSubmissions/{submissionId} {
       allow get, list: if isActiveAdmin() || (
         isSignedIn() && existing().studentUid == request.auth.uid
+      ) || (
+        isVerifiedContact() &&
+        existing().isPublishedToStudent == true &&
+        existing().status == 'PUBLISHED' &&
+        isActiveParentForStudent(existing().studentUid)
       );
 
       allow create: if isSignedIn() &&
+                       !isParentOnlyAccount() &&
                        isValidId(submissionId) &&
                        incoming().studentUid == request.auth.uid &&
                        incoming().status in ['IN_PROGRESS', 'SUBMITTED'] &&
@@ -1432,9 +1479,10 @@ service cloud.firestore {
                              'finalApprovedMarks', 'isPublishedToStudent', 'updatedAt'
                            ])
                          ) ||
-                         // Tier 2: Student writes draft answers & submits (cannot edit after SUBMITTED; cannot touch adminReview/finalApprovedMarks/isPublishedToStudent)
+                         // Tier 2: Student writes draft answers & submits (cannot edit after SUBMITTED; parents strictly blocked)
                          (
                            isSignedIn() &&
+                           !isParentOnlyAccount() &&
                            existing().studentUid == request.auth.uid &&
                            existing().status == 'IN_PROGRESS' &&
                            incoming().status in ['IN_PROGRESS', 'SUBMITTED', 'UNDER_EVALUATION', 'AI_EVALUATED_PROVISIONAL'] &&
@@ -1447,6 +1495,7 @@ service cloud.firestore {
                          // Tier 3: Student's client attaches AI provisional evaluation result immediately after submit without editing answers
                          (
                            isSignedIn() &&
+                           !isParentOnlyAccount() &&
                            existing().studentUid == request.auth.uid &&
                            existing().status in ['SUBMITTED', 'UNDER_EVALUATION'] &&
                            incoming().status in ['UNDER_EVALUATION', 'AI_EVALUATED_PROVISIONAL'] &&
@@ -1479,5 +1528,508 @@ service cloud.firestore {
 
       allow update, delete: if false;
     }
+
+    // =========================================================================
+    // SECURE PARENT-STUDENT ACCOUNT LINKING COLLECTIONS
+    // =========================================================================
+
+    function isValidParentProfile(data, parentUid) {
+      return data.parentUid == parentUid &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+             isOptionalString(data, 'verifiedEmail', 180) &&
+             isOptionalString(data, 'verifiedPhone', 32) &&
+             data.authProvider in ['EMAIL', 'PHONE', 'GOOGLE'] &&
+             data.role == 'PARENT' &&
+             data.activeLinkCount is int && data.activeLinkCount >= 0 && data.activeLinkCount <= 50;
+    }
+
+    function isValidStudentProfile(data, studentUid) {
+      return data.studentUid == studentUid &&
+             data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 48 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+             data.email is string && data.email.size() <= 180 &&
+             data.academicYear is string && data.academicYear.size() >= 1 && data.academicYear.size() <= 64 &&
+             isOptionalString(data, 'collegeName', 160) &&
+             data.active is bool;
+    }
+
+    function isValidParentInvitation(data, invitationId) {
+      return data.invitationId == invitationId &&
+             isValidId(data.studentUid) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 48 &&
+             data.codeHash is string && data.codeHash.size() == 64 &&
+             data.codeHint is string && data.codeHint.size() >= 4 && data.codeHint.size() <= 32 &&
+             data.status in ['ACTIVE', 'REDEEMED', 'EXPIRED', 'REVOKED'] &&
+             data.expiresAtEpochMs is int && data.expiresAtEpochMs > 0 &&
+             isValidId(data.createdByAdminUid) &&
+             data.createdAtEpochMs is int && data.createdAtEpochMs > 0 &&
+             isOptionalString(data, 'redeemedByParentUid', 128) &&
+             isOptionalInt(data, 'redeemedAtEpochMs') &&
+             isOptionalString(data, 'revokedByAdminUid', 128) &&
+             isOptionalInt(data, 'revokedAtEpochMs') &&
+             isOptionalString(data, 'revokeReason', 400);
+    }
+
+    function isValidParentLinkRequest(data, requestId) {
+      return data.requestId == requestId &&
+             isValidId(data.invitationId) &&
+             data.invitationCodeHint is string && data.invitationCodeHint.size() >= 4 && data.invitationCodeHint.size() <= 32 &&
+             isValidId(data.parentUid) &&
+             data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 120 &&
+             data.verifiedContact is string && data.verifiedContact.size() >= 5 && data.verifiedContact.size() <= 180 &&
+             isValidId(data.studentUid) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 48 &&
+             data.relationship in ['MOTHER', 'FATHER', 'GUARDIAN', 'OTHER'] &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             data.requestedAtEpochMs is int && data.requestedAtEpochMs > 0 &&
+             isOptionalString(data, 'reviewedByAdminUid', 128) &&
+             isOptionalInt(data, 'reviewedAtEpochMs') &&
+             isOptionalString(data, 'reviewNotes', 500);
+    }
+
+    function isValidParentStudentLink(data, linkId) {
+      return data.linkId == linkId &&
+             linkId == (data.parentUid + '_' + data.studentUid) &&
+             isValidId(data.parentUid) &&
+             data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 120 &&
+             data.parentContact is string && data.parentContact.size() >= 5 && data.parentContact.size() <= 180 &&
+             isValidId(data.studentUid) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 48 &&
+             data.relationship in ['MOTHER', 'FATHER', 'GUARDIAN', 'OTHER'] &&
+             data.status in ['ACTIVE', 'REVOKED'] &&
+             isValidId(data.sourceRequestId) &&
+             isValidId(data.approvedByAdminUid) &&
+             data.approvedAtEpochMs is int && data.approvedAtEpochMs > 0 &&
+             isOptionalString(data, 'revokedByAdminUid', 128) &&
+             isOptionalInt(data, 'revokedAtEpochMs') &&
+             isOptionalString(data, 'revokeReason', 500);
+    }
+
+    function isValidAccessAuditLog(data, logId) {
+      return data.logId == logId &&
+             data.action is string && data.action.size() >= 3 && data.action.size() <= 64 &&
+             isValidId(data.actorUid) &&
+             data.actorRole in ['ADMIN', 'STUDENT', 'PARENT', 'SYSTEM'] &&
+             isOptionalString(data, 'targetStudentUid', 128) &&
+             isOptionalString(data, 'targetParentUid', 128) &&
+             isOptionalString(data, 'invitationId', 128) &&
+             isOptionalString(data, 'linkId', 260) &&
+             data.reason is string && data.reason.size() <= 600 &&
+             data.timestampEpochMs is int && data.timestampEpochMs > 0;
+    }
+
+    // 6. Parent Profiles (PII isolated to owner + Admin; activeLinkCount is immutable to parents)
+    match /parent_profiles/{parentUid} {
+      allow get: if isValidId(parentUid) && (isActiveAdmin() || (isVerifiedContact() && request.auth.uid == parentUid));
+      allow list: if isActiveAdmin();
+
+      allow create: if isValidId(parentUid) &&
+                       isVerifiedContact() &&
+                       request.auth.uid == parentUid &&
+                       incoming().activeLinkCount == 0 &&
+                       incoming().keys().hasAll(['parentUid', 'fullName', 'authProvider', 'role', 'activeLinkCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['parentUid', 'fullName', 'verifiedEmail', 'verifiedPhone', 'authProvider', 'role', 'activeLinkCount', 'createdAt', 'updatedAt']) &&
+                       isValidParentProfile(incoming(), parentUid) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isValidId(parentUid) &&
+                       isValidParentProfile(incoming(), parentUid) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().parentUid == existing().parentUid &&
+                       incoming().role == existing().role &&
+                       (
+                         isActiveAdmin() ||
+                         (
+                           isVerifiedContact() &&
+                           request.auth.uid == parentUid &&
+                           incoming().activeLinkCount == existing().activeLinkCount &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'verifiedEmail', 'verifiedPhone', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isActiveAdmin() && isValidId(parentUid);
+    }
+
+    // 7. Student Profiles (Owner, Admin, or Actively Linked Parent read-only)
+    match /student_profiles/{studentUid} {
+      allow get: if isValidId(studentUid) && (
+        isActiveAdmin() ||
+        (isSignedIn() && request.auth.uid == studentUid) ||
+        isActiveParentForStudent(studentUid)
+      );
+      allow list: if isActiveAdmin() || (isSignedIn() && existing().studentUid == request.auth.uid);
+
+      allow create: if isValidId(studentUid) &&
+                       (isActiveAdmin() || (isSignedIn() && request.auth.uid == studentUid)) &&
+                       incoming().keys().hasAll(['studentUid', 'studentCode', 'fullName', 'email', 'academicYear', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['studentUid', 'studentCode', 'fullName', 'email', 'academicYear', 'collegeName', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidStudentProfile(incoming(), studentUid) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isValidId(studentUid) &&
+                       (isActiveAdmin() || (isSignedIn() && request.auth.uid == studentUid)) &&
+                       incoming().studentUid == existing().studentUid &&
+                       isValidStudentProfile(incoming(), studentUid) &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if isActiveAdmin() && isValidId(studentUid);
+    }
+
+    // 8. Parent Invitations (STRICTLY ADMIN-ONLY direct access; parent redemption runs via trusted backend Cloud Function)
+    match /parent_invitations/{invitationId} {
+      allow get, list: if isActiveAdmin();
+
+      allow create: if isActiveAdmin() &&
+                       isValidId(invitationId) &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().createdByAdminUid == request.auth.uid &&
+                       incoming().keys().hasAll(['invitationId', 'studentUid', 'studentName', 'studentCode', 'codeHash', 'codeHint', 'status', 'expiresAtEpochMs', 'createdByAdminUid', 'createdAtEpochMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['invitationId', 'studentUid', 'studentName', 'studentCode', 'codeHash', 'codeHint', 'status', 'expiresAtEpochMs', 'createdByAdminUid', 'createdAtEpochMs', 'redeemedByParentUid', 'redeemedAtEpochMs', 'revokedByAdminUid', 'revokedAtEpochMs', 'revokeReason', 'createdAt', 'updatedAt']) &&
+                       isValidParentInvitation(incoming(), invitationId) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isActiveAdmin() &&
+                       isValidId(invitationId) &&
+                       incoming().invitationId == existing().invitationId &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().codeHash == existing().codeHash &&
+                       isValidParentInvitation(incoming(), invitationId) &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if false;
+    }
+
+    // 9. Parent Link Requests (Parents read own requests ONLY; Admin approves/rejects; Parents CANNOT self-approve)
+    match /parent_link_requests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        isActiveAdmin() ||
+        (isVerifiedContact() && existing().parentUid == request.auth.uid)
+      );
+      allow list: if isActiveAdmin() || (isVerifiedContact() && existing().parentUid == request.auth.uid);
+
+      // Creation occurs via trusted backend Cloud Function (Admin SDK) or Admin; clients cannot forge unverified requests directly.
+      allow create: if isActiveAdmin() &&
+                       isValidId(requestId) &&
+                       incoming().status == 'PENDING' &&
+                       incoming().keys().hasAll(['requestId', 'invitationId', 'invitationCodeHint', 'parentUid', 'parentName', 'verifiedContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'requestedAtEpochMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['requestId', 'invitationId', 'invitationCodeHint', 'parentUid', 'parentName', 'verifiedContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'requestedAtEpochMs', 'reviewedByAdminUid', 'reviewedAtEpochMs', 'reviewNotes', 'createdAt', 'updatedAt']) &&
+                       isValidParentLinkRequest(incoming(), requestId) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isActiveAdmin() &&
+                       isValidId(requestId) &&
+                       existing().status == 'PENDING' &&
+                       incoming().status in ['APPROVED', 'REJECTED'] &&
+                       incoming().requestId == existing().requestId &&
+                       incoming().parentUid == existing().parentUid &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().invitationId == existing().invitationId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedByAdminUid', 'reviewedAtEpochMs', 'reviewNotes', 'updatedAt']) &&
+                       isValidParentLinkRequest(incoming(), requestId) &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if false;
+    }
+
+    // 10. Parent-Student Links (Authoritative access gate; ZERO client write access for Parents or Students)
+    match /parent_student_links/{linkId} {
+      allow get: if isValidId(linkId) && (
+        isActiveAdmin() ||
+        (isVerifiedContact() && existing().parentUid == request.auth.uid) ||
+        (isSignedIn() && existing().studentUid == request.auth.uid)
+      );
+      allow list: if isActiveAdmin() ||
+                     (isVerifiedContact() && existing().parentUid == request.auth.uid) ||
+                     (isSignedIn() && existing().studentUid == request.auth.uid);
+
+      allow create: if isActiveAdmin() &&
+                       isValidId(linkId) &&
+                       incoming().status == 'ACTIVE' &&
+                       incoming().approvedByAdminUid == request.auth.uid &&
+                       incoming().keys().hasAll(['linkId', 'parentUid', 'parentName', 'parentContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'sourceRequestId', 'approvedByAdminUid', 'approvedAtEpochMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['linkId', 'parentUid', 'parentName', 'parentContact', 'studentUid', 'studentName', 'studentCode', 'relationship', 'status', 'sourceRequestId', 'approvedByAdminUid', 'approvedAtEpochMs', 'revokedByAdminUid', 'revokedAtEpochMs', 'revokeReason', 'createdAt', 'updatedAt']) &&
+                       isValidParentStudentLink(incoming(), linkId) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isActiveAdmin() &&
+                       isValidId(linkId) &&
+                       incoming().linkId == existing().linkId &&
+                       incoming().parentUid == existing().parentUid &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revokedByAdminUid', 'revokedAtEpochMs', 'revokeReason', 'relationship', 'updatedAt']) &&
+                       isValidParentStudentLink(incoming(), linkId) &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if false;
+    }
+
+    // 11. Append-Only Security & Access Audit Logs
+    match /access_audit_logs/{logId} {
+      allow get, list: if isActiveAdmin();
+
+      allow create: if isActiveAdmin() &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['logId', 'action', 'actorUid', 'actorRole', 'reason', 'timestampEpochMs', 'createdAt']) &&
+                       incoming().keys().hasOnly(['logId', 'action', 'actorUid', 'actorRole', 'targetStudentUid', 'targetParentUid', 'invitationId', 'linkId', 'reason', 'timestampEpochMs', 'createdAt']) &&
+                       isValidAccessAuditLog(incoming(), logId) &&
+                       incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // 12. Parent-Admin Secure Communication Messages
+    // Strictly scoped to active Admin or the actively linked Parent for the specific student.
+    function isValidParentAdminMessage(data, messageId) {
+      return data.messageId == messageId &&
+             isValidId(data.threadId) &&
+             data.threadId == (data.parentUid + '_' + data.studentUid) &&
+             isValidId(data.parentUid) &&
+             data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 120 &&
+             isValidId(data.studentUid) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             isValidId(data.senderUid) &&
+             data.senderRole in ['PARENT', 'ADMIN'] &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+             data.subject is string && data.subject.size() <= 200 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+             data.createdAtEpochMs is int && data.createdAtEpochMs > 0 &&
+             data.isReadByAdmin is bool &&
+             data.isReadByParent is bool;
+    }
+
+    match /parent_admin_messages/{messageId} {
+      allow get, list: if isActiveAdmin() || (
+        isVerifiedContact() &&
+        existing().parentUid == request.auth.uid &&
+        isActiveParentForStudent(existing().studentUid)
+      );
+
+      allow create: if isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'messageId', 'threadId', 'parentUid', 'parentName', 'studentUid', 'studentName',
+                         'senderUid', 'senderRole', 'senderName', 'subject', 'body', 'createdAtEpochMs',
+                         'isReadByAdmin', 'isReadByParent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'messageId', 'threadId', 'parentUid', 'parentName', 'studentUid', 'studentName',
+                         'senderUid', 'senderRole', 'senderName', 'subject', 'body', 'createdAtEpochMs',
+                         'isReadByAdmin', 'isReadByParent', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidParentAdminMessage(incoming(), messageId) &&
+                       isValidCreateTimestamps(incoming()) &&
+                       (
+                         (
+                           isActiveAdmin() &&
+                           incoming().senderUid == request.auth.uid &&
+                           incoming().senderRole == 'ADMIN'
+                         ) ||
+                         (
+                           isVerifiedContact() &&
+                           incoming().parentUid == request.auth.uid &&
+                           incoming().senderUid == request.auth.uid &&
+                           incoming().senderRole == 'PARENT' &&
+                           isActiveParentForStudent(incoming().studentUid)
+                         )
+                       );
+
+      allow update: if isValidId(messageId) &&
+                       isValidParentAdminMessage(incoming(), messageId) &&
+                       isValidUpdateTimestamps(incoming()) &&
+                       incoming().body == existing().body &&
+                       incoming().subject == existing().subject &&
+                       incoming().senderUid == existing().senderUid &&
+                       incoming().parentUid == existing().parentUid &&
+                       incoming().studentUid == existing().studentUid &&
+                       (
+                         (
+                           isActiveAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['isReadByAdmin', 'updatedAt'])
+                         ) ||
+                         (
+                           isVerifiedContact() &&
+                           existing().parentUid == request.auth.uid &&
+                           isActiveParentForStudent(existing().studentUid) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['isReadByParent', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // 13. Parent Configurable Notification Preferences
+    function isValidParentNotificationPrefs(data, parentUid) {
+      return data.parentUid == parentUid &&
+             data.dailyScheduleCompleted is bool &&
+             data.dailyTestSubmitted is bool &&
+             data.formalExamCompleted is bool &&
+             data.resultsPublished is bool &&
+             data.missedTests is bool &&
+             data.overdueTopics is bool &&
+             data.weeklyReportAvailable is bool &&
+             data.updatedAtEpochMs is int && data.updatedAtEpochMs >= 0;
+    }
+
+    match /parent_notification_prefs/{parentUid} {
+      allow get: if isValidId(parentUid) && (
+        isActiveAdmin() || (isVerifiedContact() && request.auth.uid == parentUid)
+      );
+      allow list: if isActiveAdmin();
+
+      allow create: if isValidId(parentUid) &&
+                       isVerifiedContact() &&
+                       request.auth.uid == parentUid &&
+                       incoming().keys().hasAll([
+                         'parentUid', 'dailyScheduleCompleted', 'dailyTestSubmitted', 'formalExamCompleted',
+                         'resultsPublished', 'missedTests', 'overdueTopics', 'weeklyReportAvailable',
+                         'updatedAtEpochMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'parentUid', 'dailyScheduleCompleted', 'dailyTestSubmitted', 'formalExamCompleted',
+                         'resultsPublished', 'missedTests', 'overdueTopics', 'weeklyReportAvailable',
+                         'updatedAtEpochMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidParentNotificationPrefs(incoming(), parentUid) &&
+                       isValidCreateTimestamps(incoming());
+
+      allow update: if isValidId(parentUid) &&
+                       isVerifiedContact() &&
+                       request.auth.uid == parentUid &&
+                       incoming().parentUid == existing().parentUid &&
+                       isValidParentNotificationPrefs(incoming(), parentUid) &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if false;
+    }
+
+    // 14. Parent Daily Satisfaction Reviews (one deterministic review per student + academicEpochDay)
+    function isValidParentDailyReview(data, reviewId) {
+      return data.reviewId == reviewId &&
+             isValidId(data.studentUid) &&
+             isValidId(data.parentUid) &&
+             data.academicEpochDay is int && data.academicEpochDay > 0 &&
+             reviewId == (data.studentUid + '_' + string(data.academicEpochDay)) &&
+             data.starRating is int && data.starRating >= 1 && data.starRating <= 5 &&
+             data.feedback is string && data.feedback.size() <= 1000 &&
+             data.submittedAtEpochMs is int && data.submittedAtEpochMs > 0 &&
+             data.isLowRating is bool &&
+             data.adminLowRatingReviewed is bool &&
+             data.isAdminCorrected is bool;
+    }
+
+    match /parent_daily_reviews/{reviewId} {
+      allow get, list: if isSignedIn() && (
+        isActiveAdmin() ||
+        existing().studentUid == request.auth.uid ||
+        (isVerifiedContact() && isActiveParentForStudent(existing().studentUid))
+      );
+
+      // Single-use deterministic ID prevents duplicate reviews across multiple guardians.
+      // Only a verified, actively linked guardian can create a review for their linked student.
+      allow create: if isValidId(reviewId) &&
+                       isVerifiedContact() &&
+                       incoming().parentUid == request.auth.uid &&
+                       isActiveParentForStudent(incoming().studentUid) &&
+                       isValidParentDailyReview(incoming(), reviewId) &&
+                       incoming().isAdminCorrected == false &&
+                       incoming().adminLowRatingReviewed == false &&
+                       isValidCreateTimestamps(incoming());
+
+      // Corrections & low-rating acknowledgements are strictly restricted to authorized Admins.
+      allow update: if isValidId(reviewId) &&
+                       isActiveAdmin() &&
+                       isValidParentDailyReview(incoming(), reviewId) &&
+                       incoming().reviewId == existing().reviewId &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().academicEpochDay == existing().academicEpochDay &&
+                       incoming().parentUid == existing().parentUid &&
+                       isValidUpdateTimestamps(incoming());
+
+      allow delete: if false;
+    }
+
+    // 15. Next-Day Schedule Unlock Controls (deterministic per student + targetEpochDay)
+    function isValidScheduleUnlockControl(data, controlId) {
+      return data.controlId == controlId &&
+             isValidId(data.studentUid) &&
+             data.previousAcademicEpochDay is int &&
+             data.targetEpochDay is int &&
+             data.targetEpochDay == data.previousAcademicEpochDay + 1 &&
+             controlId == (data.studentUid + '_' + string(data.targetEpochDay)) &&
+             data.previousTopicsCompleted is bool &&
+             data.previousDailyTestSubmitted is bool &&
+             data.parentReviewSubmitted is bool &&
+             data.adminOverrideActive is bool &&
+             data.updatedAtEpochMs is int && data.updatedAtEpochMs >= 0;
+    }
+
+    match /daily_schedule_unlock_controls/{controlId} {
+      allow get, list: if isSignedIn() && (
+        isActiveAdmin() ||
+        existing().studentUid == request.auth.uid ||
+        (isVerifiedContact() && isActiveParentForStudent(existing().studentUid))
+      );
+
+      // Admins may create/override unlock controls; an active guardian may only record unlock
+      // after their deterministic daily review document exists, and can never toggle adminOverrideActive.
+      allow create: if isValidId(controlId) &&
+                       isValidScheduleUnlockControl(incoming(), controlId) &&
+                       (
+                         (
+                           isActiveAdmin() &&
+                           (!incoming().adminOverrideActive || (incoming().overrideReason is string && incoming().overrideReason.size() > 0))
+                         ) ||
+                         (
+                           isVerifiedContact() &&
+                           isActiveParentForStudent(incoming().studentUid) &&
+                           incoming().adminOverrideActive == false &&
+                           incoming().parentReviewSubmitted == true &&
+                           exists(/databases/$(database)/documents/parent_daily_reviews/$(incoming().studentUid + '_' + string(incoming().previousAcademicEpochDay)))
+                         )
+                       );
+
+      allow update: if isValidId(controlId) &&
+                       isValidScheduleUnlockControl(incoming(), controlId) &&
+                       incoming().controlId == existing().controlId &&
+                       incoming().studentUid == existing().studentUid &&
+                       incoming().targetEpochDay == existing().targetEpochDay &&
+                       (
+                         (
+                           isActiveAdmin() &&
+                           (!incoming().adminOverrideActive || (incoming().overrideReason is string && incoming().overrideReason.size() > 0))
+                         ) ||
+                         (
+                           isVerifiedContact() &&
+                           isActiveParentForStudent(incoming().studentUid) &&
+                           incoming().adminOverrideActive == existing().adminOverrideActive &&
+                           incoming().parentReviewSubmitted == true &&
+                           exists(/databases/$(database)/documents/parent_daily_reviews/$(incoming().studentUid + '_' + string(incoming().previousAcademicEpochDay)))
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // 16. Configurable Grace Period & Low-Rating Alert Policy
+    match /parent_review_settings/{policyId} {
+      allow get, list: if isSignedIn();
+
+      allow create, update: if policyId == 'default' &&
+                               isActiveAdmin() &&
+                               incoming().policyId == 'default' &&
+                               incoming().gracePeriodHours is int &&
+                               incoming().gracePeriodHours >= 1 &&
+                               incoming().gracePeriodHours <= 72 &&
+                               incoming().lowRatingThreshold is int &&
+                               incoming().lowRatingThreshold >= 1 &&
+                               incoming().lowRatingThreshold <= 3 &&
+                               incoming().updatedAtEpochMs is int &&
+                               incoming().updatedAtEpochMs >= 0;
+
+      allow delete: if false;
+    }
   }
 }
+

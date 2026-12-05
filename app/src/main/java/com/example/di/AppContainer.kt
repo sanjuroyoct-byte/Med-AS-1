@@ -100,6 +100,22 @@ class AppContainer(context: Context) {
         )
     }
 
+    val parentMonitoringRepository: com.example.data.parent.ParentMonitoringRepository by lazy {
+        com.example.data.parent.ParentMonitoringRepository(
+            context = appContext,
+            parentDao = database.parentLinkingDao(),
+            academicDao = database.academicAssessmentDao()
+        )
+    }
+
+    val parentDailyReviewRepository: com.example.data.parent.ParentDailyReviewRepository by lazy {
+        com.example.data.parent.ParentDailyReviewRepository(
+            context = appContext,
+            parentDao = database.parentLinkingDao(),
+            academicDao = database.academicAssessmentDao()
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

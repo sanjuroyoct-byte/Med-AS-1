@@ -70,6 +70,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.academic.AcademicDateUtils
 import com.example.domain.model.DailyScheduleTopic
+import com.example.domain.model.NextDayScheduleGateEvaluation
 import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.TheoryQuestionType
 import com.example.ui.components.MedAsSurfaceCard
@@ -180,6 +181,16 @@ fun DailyScheduleScreen(
                             Text("Jump to Today")
                         }
                     }
+                }
+            }
+
+            // 1b. Next-Day Schedule Control Gate Card (Topics + Daily Test + Parent Satisfaction Review or Admin Override)
+            state.nextDayGate?.takeIf { it.gateEnforced }?.let { gate ->
+                item {
+                    NextDayScheduleGateCard(
+                        gate = gate,
+                        isAdmin = state.adminAccess.isAdmin
+                    )
                 }
             }
 
@@ -414,11 +425,13 @@ fun DailyScheduleScreen(
                     }
                 }
             } else {
+                val isLockedByGate = (state.nextDayGate?.let { it.gateEnforced && !it.isUnlocked } == true) && !state.adminAccess.isAdmin
                 items(state.filteredTopics, key = { it.id }) { topic ->
                     ScheduleTopicCard(
                         topic = topic,
                         todayEpochDay = state.todayEpochDay,
                         isAdmin = state.adminAccess.isAdmin,
+                        isLockedByGate = isLockedByGate,
                         onToggleComplete = { checked ->
                             val targetStatus = if (checked) ScheduleTopicStatus.COMPLETED else ScheduleTopicStatus.IN_PROGRESS
                             statusChangeTarget = topic to targetStatus
@@ -672,10 +685,129 @@ private fun MiniScheduleStat(
 }
 
 @Composable
+private fun NextDayScheduleGateCard(
+    gate: NextDayScheduleGateEvaluation,
+    isAdmin: Boolean
+) {
+    val unlocked = gate.isUnlocked
+    val containerColor = when {
+        gate.adminOverrideActive -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+        unlocked -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+        gate.graceExpired -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+    }
+    val borderColor = when {
+        gate.adminOverrideActive -> MaterialTheme.colorScheme.tertiary
+        unlocked -> MaterialTheme.colorScheme.secondary
+        gate.graceExpired -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.outline
+    }
+
+    MedAsSurfaceCard(
+        containerColor = containerColor,
+        borderColor = borderColor
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = if (unlocked) Icons.Filled.LockOpen else Icons.Filled.Lock,
+                contentDescription = null,
+                tint = borderColor
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = when {
+                        gate.adminOverrideActive -> "Schedule Unlocked via Admin Override"
+                        unlocked -> "Next-Day Schedule Unlocked"
+                        gate.graceExpired -> "Schedule Locked — Grace Period Expired (Admin Notified)"
+                        else -> "Next-Day Schedule Locked"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = gate.blockingReason.ifBlank {
+                        "Prerequisites from ${AcademicDateUtils.formatEpochDay(gate.previousEpochDay)} verified."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(6.dp))
+        GateChecklistRow(
+            label = "1. Previous day mandatory topics (${gate.previousMandatoryCompleted}/${gate.previousMandatoryTotal})",
+            satisfied = gate.previousTopicsCompleted
+        )
+        GateChecklistRow(
+            label = "2. Previous day Daily Theory Test submitted",
+            satisfied = gate.previousDailyTestSubmitted
+        )
+        GateChecklistRow(
+            label = if (gate.adminOverrideActive) {
+                "3. Authorized Admin Override active (${gate.overrideReason})"
+            } else {
+                "3. Parent Daily Satisfaction Review submitted"
+            },
+            satisfied = gate.parentReviewSubmitted || gate.adminOverrideActive
+        )
+        if (!unlocked && gate.graceDeadlineEpochMs != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = if (gate.graceExpired) {
+                    "Grace window (${gate.gracePeriodHours}h) elapsed. Administrator has been notified to review and grant an override so progress is never permanently locked."
+                } else {
+                    "Parent review grace deadline (${gate.gracePeriodHours}h): ${AcademicDateUtils.formatDateTime(gate.graceDeadlineEpochMs, "dd MMM, hh:mm a")}"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (gate.graceExpired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            )
+        }
+        if (!unlocked && isAdmin) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Admin Preview: You can grant a Schedule Override from Parent / Guardian Governance → Satisfaction.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun GateChecklistRow(label: String, satisfied: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = if (satisfied) Icons.Filled.CheckCircle else Icons.Filled.Lock,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = if (satisfied) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (satisfied) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
 private fun ScheduleTopicCard(
     topic: DailyScheduleTopic,
     todayEpochDay: Long,
     isAdmin: Boolean,
+    isLockedByGate: Boolean = false,
     onToggleComplete: (Boolean) -> Unit,
     onMarkInProgress: () -> Unit,
     onToggleReminder: (Boolean) -> Unit,
@@ -705,7 +837,8 @@ private fun ScheduleTopicCard(
         ) {
             Checkbox(
                 checked = topic.status == ScheduleTopicStatus.COMPLETED,
-                onCheckedChange = onToggleComplete
+                onCheckedChange = onToggleComplete,
+                enabled = !isLockedByGate
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -798,10 +931,10 @@ private fun ScheduleTopicCard(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (topic.status == ScheduleTopicStatus.NOT_STARTED || effective == ScheduleTopicStatus.OVERDUE) {
-                    TextButton(onClick = onMarkInProgress) {
+                    TextButton(onClick = onMarkInProgress, enabled = !isLockedByGate) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Start")
+                        Text(if (isLockedByGate) "Locked" else "Start")
                     }
                 }
                 IconButton(onClick = { onToggleReminder(!topic.reminderEnabled) }) {
