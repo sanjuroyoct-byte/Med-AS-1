@@ -21,6 +21,7 @@ import com.example.ui.formalexam.FormalExamCentreViewModel
 import com.example.domain.model.ParentAuthProvider
 import com.example.ui.navigation.AcademicAdminDashboardRoute
 import com.example.ui.navigation.AdminEvaluationReviewRoute
+import com.example.ui.navigation.AdminNotesStudioRoute
 import com.example.ui.navigation.AdminParentManagementRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ClinicalCasesRoute
@@ -33,8 +34,13 @@ import com.example.ui.navigation.OfflineDownloadsRoute
 import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
 import com.example.ui.navigation.StudentGuardianSharingRoute
+import com.example.ui.navigation.StudentTopicStudyRoute
 import com.example.ui.neetpg.NeetPgScreen
 import com.example.ui.neetpg.NeetPgViewModel
+import com.example.ui.notesstudio.AdminNotesStudioScreen
+import com.example.ui.notesstudio.AdminNotesStudioViewModel
+import com.example.ui.notesstudio.StudentTopicStudyScreen
+import com.example.ui.notesstudio.StudentTopicStudyViewModel
 import com.example.ui.offline.OfflineDownloadsScreen
 import com.example.ui.offline.OfflineDownloadsViewModel
 import com.example.ui.parent.AdminParentManagementScreen
@@ -144,7 +150,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             factory = DailyScheduleViewModel.Factory(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
-                reviewRepo = container.parentDailyReviewRepository
+                reviewRepo = container.parentDailyReviewRepository,
+                notesStudioRepo = container.aiNotesStudioRepository
             )
         )
         DailyScheduleScreen(
@@ -155,6 +162,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenAdminConsole = {
                 navController.navigate(AcademicAdminDashboardRoute)
+            },
+            onOpenTopicStudyMaterial = { scheduleTopicId, topicTitle ->
+                navController.navigate(StudentTopicStudyRoute(scheduleTopicId = scheduleTopicId, topicTitle = topicTitle))
             }
         )
     }
@@ -220,6 +230,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenParentManagement = {
                 navController.navigate(AdminParentManagementRoute)
+            },
+            onOpenAiNotesStudio = {
+                navController.navigate(AdminNotesStudioRoute)
             }
         )
     }
@@ -289,6 +302,41 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             studentUid = activeUserUid,
             studentName = activeUserName,
             repository = container.parentMonitoringRepository,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<AdminNotesStudioRoute> {
+        val vm: AdminNotesStudioViewModel = viewModel(
+            key = "admin_notes_studio_$activeUserUid",
+            factory = AdminNotesStudioViewModel.Factory(
+                adminUid = activeUserUid,
+                adminName = activeUserName,
+                repo = container.aiNotesStudioRepository,
+                medAsDao = dao,
+                academicRepo = container.academicManagementRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        AdminNotesStudioScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<StudentTopicStudyRoute> { backStackEntry ->
+        val route: StudentTopicStudyRoute = backStackEntry.toRoute()
+        val vm: StudentTopicStudyViewModel = viewModel(
+            key = "student_topic_study_${route.scheduleTopicId ?: "all"}_$activeUserUid",
+            factory = StudentTopicStudyViewModel.Factory(
+                studentUid = activeUserUid,
+                scheduleTopicIdFilter = route.scheduleTopicId,
+                initialTopicTitle = route.topicTitle,
+                repo = container.aiNotesStudioRepository
+            )
+        )
+        StudentTopicStudyScreen(
+            viewModel = vm,
             onNavigateBack = { navController.popBackStack() }
         )
     }

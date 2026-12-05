@@ -52,9 +52,13 @@ import kotlinx.coroutines.launch
         ParentNotificationPrefsEntity::class,
         ParentDailyReviewEntity::class,
         DailyScheduleUnlockControlEntity::class,
-        ParentReviewConfigEntity::class
+        ParentReviewConfigEntity::class,
+        StudyMaterialPackageEntity::class,
+        StudyMaterialVersionEntity::class,
+        StudioFlashcardEntity::class,
+        StudentTopicMaterialProgressEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -62,6 +66,7 @@ abstract class MedAsDatabase : RoomDatabase() {
     abstract fun learningDao(): MedAsLearningDao
     abstract fun academicAssessmentDao(): AcademicAssessmentDao
     abstract fun parentLinkingDao(): ParentLinkingDao
+    abstract fun aiNotesStudioDao(): AiNotesStudioDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -899,6 +904,127 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ai_study_material_packages` (
+                        `package_id` TEXT NOT NULL,
+                        `mbbs_year_id` TEXT NOT NULL,
+                        `mbbs_year_label` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `unit_title` TEXT NOT NULL DEFAULT '',
+                        `chapter_title` TEXT NOT NULL,
+                        `topic_title` TEXT NOT NULL,
+                        `subtopic_title` TEXT NOT NULL DEFAULT '',
+                        `linked_schedule_topic_id` TEXT,
+                        `linked_syllabus_topic_id` TEXT,
+                        `source_type` TEXT NOT NULL DEFAULT 'HANDWRITTEN_NOTES',
+                        `workflow_status` TEXT NOT NULL DEFAULT 'UPLOADED',
+                        `version_number` INTEGER NOT NULL DEFAULT 1,
+                        `pages_json` TEXT NOT NULL DEFAULT '[]',
+                        `ocr_extraction_json` TEXT,
+                        `exam_notes_json` TEXT,
+                        `configured_mark_patterns_json` TEXT NOT NULL DEFAULT '[2,5,10,15]',
+                        `storage_notice` TEXT NOT NULL DEFAULT '',
+                        `created_by_admin_uid` TEXT NOT NULL,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `approved_by_admin_uid` TEXT,
+                        `approved_at_epoch_ms` INTEGER,
+                        `published_at_epoch_ms` INTEGER,
+                        `withdrawn_at_epoch_ms` INTEGER,
+                        `withdrawn_reason` TEXT NOT NULL DEFAULT '',
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`package_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_packages_subject_id` ON `ai_study_material_packages` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_packages_linked_schedule_topic_id` ON `ai_study_material_packages` (`linked_schedule_topic_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_packages_workflow_status` ON `ai_study_material_packages` (`workflow_status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_packages_updated_at_epoch_ms` ON `ai_study_material_packages` (`updated_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ai_study_material_versions` (
+                        `version_id` TEXT NOT NULL,
+                        `package_id` TEXT NOT NULL,
+                        `version_number` INTEGER NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `actor_uid` TEXT NOT NULL,
+                        `actor_name` TEXT NOT NULL,
+                        `summary` TEXT NOT NULL,
+                        `snapshot_json` TEXT NOT NULL DEFAULT '',
+                        `timestamp_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`version_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_versions_package_id` ON `ai_study_material_versions` (`package_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_study_material_versions_timestamp_epoch_ms` ON `ai_study_material_versions` (`timestamp_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ai_studio_flashcards` (
+                        `card_id` TEXT NOT NULL,
+                        `package_id` TEXT NOT NULL,
+                        `linked_schedule_topic_id` TEXT,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `chapter_title` TEXT NOT NULL,
+                        `topic_title` TEXT NOT NULL,
+                        `category` TEXT NOT NULL DEFAULT 'QA_CARD',
+                        `front_question` TEXT NOT NULL,
+                        `back_answer` TEXT NOT NULL,
+                        `source_page_ref` INTEGER,
+                        `uploaded_source_basis` TEXT NOT NULL DEFAULT '',
+                        `is_ai_supplementary` INTEGER NOT NULL DEFAULT 0,
+                        `is_published` INTEGER NOT NULL DEFAULT 0,
+                        `is_difficult` INTEGER NOT NULL DEFAULT 0,
+                        `repetitions` INTEGER NOT NULL DEFAULT 0,
+                        `interval_days` INTEGER NOT NULL DEFAULT 0,
+                        `ease_factor` REAL NOT NULL DEFAULT 2.5,
+                        `lapse_count` INTEGER NOT NULL DEFAULT 0,
+                        `next_review_at_epoch_ms` INTEGER NOT NULL,
+                        `last_reviewed_at_epoch_ms` INTEGER,
+                        `created_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`card_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_studio_flashcards_package_id` ON `ai_studio_flashcards` (`package_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_studio_flashcards_linked_schedule_topic_id` ON `ai_studio_flashcards` (`linked_schedule_topic_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_studio_flashcards_is_published` ON `ai_studio_flashcards` (`is_published`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_studio_flashcards_next_review_at_epoch_ms` ON `ai_studio_flashcards` (`next_review_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `student_topic_material_progress` (
+                        `progress_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `package_id` TEXT NOT NULL,
+                        `schedule_topic_id` TEXT,
+                        `notes_revised` INTEGER NOT NULL DEFAULT 0,
+                        `original_notes_viewed` INTEGER NOT NULL DEFAULT 0,
+                        `mark_wise_practiced_count` INTEGER NOT NULL DEFAULT 0,
+                        `recall_questions_answered` INTEGER NOT NULL DEFAULT 0,
+                        `flashcards_reviewed_count` INTEGER NOT NULL DEFAULT 0,
+                        `revision_count` INTEGER NOT NULL DEFAULT 0,
+                        `last_studied_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`progress_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_student_topic_material_progress_student_uid_package_id` ON `student_topic_material_progress` (`student_uid`, `package_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_student_topic_material_progress_schedule_topic_id` ON `student_topic_material_progress` (`schedule_topic_id`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -925,7 +1051,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_7_8,
                     MIGRATION_8_9,
                     MIGRATION_9_10,
-                    MIGRATION_10_11
+                    MIGRATION_10_11,
+                    MIGRATION_11_12
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

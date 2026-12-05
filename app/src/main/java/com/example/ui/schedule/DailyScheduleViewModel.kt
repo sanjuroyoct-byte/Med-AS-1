@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.academic.AcademicDateUtils
 import com.example.data.academic.AcademicManagementRepository
 import com.example.data.college.CollegeExamRepository
+import com.example.data.notesstudio.AiNotesStudioRepository
 import com.example.data.parent.ParentDailyReviewRepository
 import com.example.domain.model.AcademicAuditLogItem
 import com.example.domain.model.AdminAccessState
@@ -14,6 +15,7 @@ import com.example.domain.model.DailyTheoryTest
 import com.example.domain.model.DayScheduleSummary
 import com.example.domain.model.NextDayScheduleGateEvaluation
 import com.example.domain.model.ScheduleTopicStatus
+import com.example.domain.model.StudyMaterialPackage
 import com.example.domain.model.TheoryQuestionType
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -57,6 +59,7 @@ data class DailyScheduleUiState(
     val recentAuditLogs: List<AcademicAuditLogItem> = emptyList(),
     val configuredDailyTest: DailyTheoryTest? = null,
     val nextDayGate: NextDayScheduleGateEvaluation? = null,
+    val publishedMaterialsByTopicId: Map<String, List<StudyMaterialPackage>> = emptyMap(),
     val adminAccess: AdminAccessState = AdminAccessState(),
     val isBusy: Boolean = false,
     val statusMessage: String? = null,
@@ -67,7 +70,8 @@ data class DailyScheduleUiState(
 class DailyScheduleViewModel(
     private val repo: AcademicManagementRepository,
     private val collegeRepo: CollegeExamRepository,
-    private val reviewRepo: ParentDailyReviewRepository
+    private val reviewRepo: ParentDailyReviewRepository,
+    private val notesStudioRepo: AiNotesStudioRepository
 ) : ViewModel() {
 
     private val selectedEpochDay = MutableStateFlow(AcademicDateUtils.todayEpochDay())
@@ -87,16 +91,18 @@ class DailyScheduleViewModel(
         val allTopics: List<DailyScheduleTopic>,
         val allDailyTests: List<DailyTheoryTest>,
         val auditLogs: List<AcademicAuditLogItem>,
-        val adminAccess: AdminAccessState
+        val adminAccess: AdminAccessState,
+        val publishedMaterials: List<StudyMaterialPackage>
     )
 
     private val coreBundleFlow = combine(
         repo.observeAllScheduleTopics(),
         repo.observeAllDailyTests(),
         repo.observeRecentAuditLogs(40),
-        adminAccessFlow
-    ) { topics, tests, logs, access ->
-        CoreScheduleBundle(topics, tests, logs, access)
+        adminAccessFlow,
+        notesStudioRepo.observePublishedPackagesForStudent()
+    ) { topics, tests, logs, access, materials ->
+        CoreScheduleBundle(topics, tests, logs, access, materials)
     }
 
     private data class FeedbackState(
@@ -166,6 +172,9 @@ class DailyScheduleViewModel(
             recentAuditLogs = bundle.auditLogs.filter { it.entityType == "SCHEDULE_TOPIC" }.take(15),
             configuredDailyTest = configuredTest,
             nextDayGate = nextDayGate,
+            publishedMaterialsByTopicId = bundle.publishedMaterials
+                .filter { !it.linkedScheduleTopicId.isNullOrBlank() }
+                .groupBy { it.linkedScheduleTopicId!! },
             adminAccess = bundle.adminAccess,
             isBusy = feedback.busy,
             statusMessage = feedback.status,
@@ -393,11 +402,12 @@ class DailyScheduleViewModel(
     class Factory(
         private val repo: AcademicManagementRepository,
         private val collegeRepo: CollegeExamRepository,
-        private val reviewRepo: ParentDailyReviewRepository
+        private val reviewRepo: ParentDailyReviewRepository,
+        private val notesStudioRepo: AiNotesStudioRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo) as T
+            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo, notesStudioRepo) as T
         }
     }
 }

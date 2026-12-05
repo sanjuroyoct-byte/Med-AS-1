@@ -81,6 +81,8 @@ fun HomeScreen(
     onOpenAcademicAdmin: (() -> Unit)? = null,
     onOpenParentPortal: () -> Unit = {},
     onOpenGuardianSharing: () -> Unit = {},
+    onOpenApprovedNotesStudio: () -> Unit = {},
+    onOpenAdminNotesStudio: (() -> Unit)? = null,
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -289,15 +291,50 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 ModuleActionCard(
-                                    title = "Parent / Guardian Portal",
-                                    subtitle = "Read-only monitoring & reports",
-                                    icon = Icons.Filled.SupervisorAccount,
+                                    title = "Approved Notes & Cards",
+                                    subtitle = "Exam notes, mark answers & flashcards",
+                                    icon = Icons.Filled.Style,
                                     accentColor = extColors.chartTeal,
-                                    onClick = onOpenParentPortal,
-                                    testTag = "home_parent_portal_card",
+                                    onClick = onOpenApprovedNotesStudio,
+                                    testTag = "home_approved_notes_studio_card",
                                     modifier = Modifier.weight(1f)
                                 )
-                                if (onOpenAcademicAdmin != null) {
+                                if (onOpenAdminNotesStudio != null) {
+                                    ModuleActionCard(
+                                        title = "AI Notes Studio (Admin)",
+                                        subtitle = "Upload notes, OCR & publish",
+                                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                                        accentColor = extColors.chartAmber,
+                                        onClick = onOpenAdminNotesStudio,
+                                        testTag = "home_admin_notes_studio_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    ModuleActionCard(
+                                        title = "Parent / Guardian Portal",
+                                        subtitle = "Read-only monitoring & reports",
+                                        icon = Icons.Filled.SupervisorAccount,
+                                        accentColor = extColors.chartNavy,
+                                        onClick = onOpenParentPortal,
+                                        testTag = "home_parent_portal_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                            if (onOpenAdminNotesStudio != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ModuleActionCard(
+                                        title = "Parent / Guardian Portal",
+                                        subtitle = "Read-only monitoring & reports",
+                                        icon = Icons.Filled.SupervisorAccount,
+                                        accentColor = extColors.chartTeal,
+                                        onClick = onOpenParentPortal,
+                                        testTag = "home_parent_portal_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
                                     ModuleActionCard(
                                         title = "Guardian Privacy",
                                         subtitle = "Shared academic transparency",
@@ -307,8 +344,6 @@ fun HomeScreen(
                                         testTag = "home_guardian_privacy_card",
                                         modifier = Modifier.weight(1f)
                                     )
-                                } else {
-                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }

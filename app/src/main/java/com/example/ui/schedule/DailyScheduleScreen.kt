@@ -81,7 +81,8 @@ fun DailyScheduleScreen(
     viewModel: DailyScheduleViewModel,
     onNavigateBack: () -> Unit,
     onOpenDailyTheoryTest: (Long) -> Unit,
-    onOpenAdminConsole: () -> Unit
+    onOpenAdminConsole: () -> Unit,
+    onOpenTopicStudyMaterial: (scheduleTopicId: String?, topicTitle: String?) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -427,11 +428,21 @@ fun DailyScheduleScreen(
             } else {
                 val isLockedByGate = (state.nextDayGate?.let { it.gateEnforced && !it.isUnlocked } == true) && !state.adminAccess.isAdmin
                 items(state.filteredTopics, key = { it.id }) { topic ->
+                    val approvedPacks = state.publishedMaterialsByTopicId[topic.id].orEmpty()
+                    val approvedFlashcardCount = approvedPacks.sumOf { it.flashcardCount }
                     ScheduleTopicCard(
                         topic = topic,
                         todayEpochDay = state.todayEpochDay,
                         isAdmin = state.adminAccess.isAdmin,
                         isLockedByGate = isLockedByGate,
+                        approvedNotesCount = approvedPacks.size,
+                        approvedFlashcardsCount = approvedFlashcardCount,
+                        onOpenStudyMaterial = {
+                            onOpenTopicStudyMaterial(
+                                if (approvedPacks.isNotEmpty()) topic.id else null,
+                                topic.topicTitle
+                            )
+                        },
                         onToggleComplete = { checked ->
                             val targetStatus = if (checked) ScheduleTopicStatus.COMPLETED else ScheduleTopicStatus.IN_PROGRESS
                             statusChangeTarget = topic to targetStatus
@@ -808,6 +819,9 @@ private fun ScheduleTopicCard(
     todayEpochDay: Long,
     isAdmin: Boolean,
     isLockedByGate: Boolean = false,
+    approvedNotesCount: Int = 0,
+    approvedFlashcardsCount: Int = 0,
+    onOpenStudyMaterial: () -> Unit = {},
     onToggleComplete: (Boolean) -> Unit,
     onMarkInProgress: () -> Unit,
     onToggleReminder: (Boolean) -> Unit,
@@ -919,6 +933,16 @@ private fun ScheduleTopicCard(
                         }
                     }
                 }
+            }
+        }
+
+        if (approvedNotesCount > 0) {
+            OutlinedButton(
+                onClick = onOpenStudyMaterial,
+                enabled = !isLockedByGate,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Study Approved Notes ($approvedNotesCount) & Flashcards ($approvedFlashcardsCount)")
             }
         }
 

@@ -94,6 +94,7 @@ import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
 import com.example.data.academic.AcademicDateUtils
 import com.example.ui.navigation.AcademicAdminDashboardRoute
+import com.example.ui.navigation.AdminNotesStudioRoute
 import com.example.ui.navigation.AdminParentManagementRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ChapterDetailRoute
@@ -117,6 +118,7 @@ import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
 import com.example.ui.navigation.SmartExamNoteRoute
 import com.example.ui.navigation.StudentGuardianSharingRoute
+import com.example.ui.navigation.StudentTopicStudyRoute
 import com.example.ui.navigation.StudyHubRoute
 import com.example.ui.navigation.SubjectDetailRoute
 import com.example.ui.navigation.SyllabusRoute
@@ -640,6 +642,12 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenGuardianSharing = {
                                     navController.navigate(StudentGuardianSharingRoute)
                                 },
+                                onOpenApprovedNotesStudio = {
+                                    navController.navigate(StudentTopicStudyRoute())
+                                },
+                                onOpenAdminNotesStudio = if (adminAccess.isAdmin) {
+                                    { navController.navigate(AdminNotesStudioRoute) }
+                                } else null,
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )

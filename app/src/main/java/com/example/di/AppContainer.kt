@@ -116,6 +116,18 @@ class AppContainer(context: Context) {
         )
     }
 
+    val aiNotesStudioEngine: com.example.data.notesstudio.AiNotesStudioEngine by lazy {
+        com.example.data.notesstudio.AiNotesStudioEngine(appContext)
+    }
+
+    val aiNotesStudioRepository: com.example.data.notesstudio.AiNotesStudioRepository by lazy {
+        com.example.data.notesstudio.AiNotesStudioRepository(
+            context = appContext,
+            dao = database.aiNotesStudioDao(),
+            aiBackend = aiNotesStudioEngine
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

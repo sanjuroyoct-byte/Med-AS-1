@@ -111,3 +111,12 @@ data object AdminParentManagementRoute
 @Serializable
 data object StudentGuardianSharingRoute
 
+@Serializable
+data object AdminNotesStudioRoute
+
+@Serializable
+data class StudentTopicStudyRoute(
+    val scheduleTopicId: String? = null,
+    val topicTitle: String? = null
+)
+

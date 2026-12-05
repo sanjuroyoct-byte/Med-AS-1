@@ -1209,6 +1209,96 @@ const HTML_PAGE = `<!doctype html>
         },
         draftReviewRating: 0,
         draftReviewFeedback: '',
+        studentActiveStudyPkgId: null,
+        studentStudyTab: 'notes',
+        studentSelectedMarks: 5,
+        studentFlashcardIndex: 0,
+        studentFlashcardRevealed: false,
+        studentFlashcardFilter: 'ALL',
+        adminSelectedNotesPkgId: 'pkg_ent_middle_ear',
+        adminNotesSubTab: 'library',
+        notesStudioPackages: [
+          {
+            packageId: 'pkg_ent_middle_ear',
+            mbbsYear: '3rd MBBS',
+            subject: 'ENT',
+            unit: 'Unit I — Otology',
+            chapter: 'Diseases of Middle Ear',
+            topic: 'Anatomy of Middle Ear & Medial Wall',
+            subtopic: 'Boundaries, Promontory, Oval & Round Windows',
+            linkedScheduleTopicId: 't1',
+            sourceType: 'Handwritten Notes',
+            workflowStatus: 'APPROVED_PUBLISHED',
+            versionNumber: 4,
+            configuredMarks: [2, 5, 10, 15],
+            pages: [
+              { pageOrder: 1, fileName: 'ENT_MiddleEar_Page1.jpg', sizeKb: 420 },
+              { pageOrder: 2, fileName: 'ENT_MiddleEar_MedialWall_Diagram.jpg', sizeKb: 515 },
+            ],
+            ocr: {
+              verified: true,
+              text: '[Page 1] Middle Ear (Tympanic Cavity): 6-walled air-filled cleft in petrous temporal bone. Roof: Tegmen tympani. Floor: Jugular bulb. Medial wall: Promontory (basal turn of cochlea), Oval window (stapes footplate), Round window (secondary TM), Horizontal facial canal, Lateral SCC.\\n[Page 2] Diagram: Medial wall landmarks — Processus cochleariformis (tensor tympani tendon), Pyramid (stapedius), Sinus tympani. [UNREADABLE: faint margin note on Prussak space dimensions — verified manually by Admin].',
+              unclearSections: [
+                { page: 2, hint: 'Bottom margin', reason: 'Faint pencil annotation — resolved by Admin during verification' },
+              ],
+              diagrams: [
+                { page: 2, title: 'Medial Wall of Middle Ear', labels: ['Promontory', 'Oval Window', 'Round Window', 'Facial Canal', 'Processus Cochleariformis'] },
+              ],
+            },
+            examNotes: {
+              summary: 'Comprehensive MBBS university exam notes for Middle Ear anatomy and medial wall landmarks, preserving uploaded faculty notes with separated AI clarifications.',
+              sections: [
+                {
+                  title: '1. Definition & Boundaries',
+                  sourcePages: [1],
+                  uploadedPoints: [
+                    'Air-filled six-walled cleft in the petrous temporal bone between tympanic membrane and inner ear.',
+                    'Roof formed by tegmen tympani separating middle ear from middle cranial fossa; floor overlies jugular bulb.',
+                  ],
+                  aiSupplementary: [
+                    'Clinically divided into epitympanum (attic), mesotympanum, and hypotympanum relative to the tympanic membrane.',
+                  ],
+                },
+                {
+                  title: '2. Medial Wall Landmarks & Clinical Correlations',
+                  sourcePages: [1, 2],
+                  uploadedPoints: [
+                    'Promontory formed by basal turn of cochlea; oval window lodges stapes footplate; round window closed by secondary tympanic membrane.',
+                    'Horizontal segment of facial nerve canal runs just superior to the oval window; processus cochleariformis hooks tensor tympani tendon.',
+                  ],
+                  aiSupplementary: [
+                    'Dehiscent facial nerve canal above the oval window places CN VII at high risk during middle ear surgery.',
+                  ],
+                },
+              ],
+              markWise: [
+                { marks: 2, prompt: 'Enumerate 4 landmarks on the medial wall of the middle ear.', intro: 'The medial (labyrinthine) wall separates the middle ear from the inner ear.', sourcePoints: ['Promontory (basal turn of cochlea)', 'Oval window (fenestra vestibuli)', 'Round window (fenestra cochleae)', 'Horizontal facial canal & lateral SCC prominence'], suppPoints: ['Draw a quick 4-label box diagram to score full 2/2.'] },
+                { marks: 5, prompt: 'Write a short note on the Medial Wall of the Middle Ear.', intro: 'The medial wall forms the lateral boundary of the inner ear and houses critical surgical landmarks.', sourcePoints: ['Promontory with tympanic plexus', 'Oval window closed by stapes footplate and annular ligament', 'Round window covered by secondary tympanic membrane', 'Facial nerve canal (tympanic segment) and processus cochleariformis'], suppPoints: ['Clinical note: Sinus tympani lies medial to the pyramidal eminence and hides residual cholesteatoma.'] },
+                { marks: 10, prompt: 'Describe the boundaries, contents, and applied anatomy of the Middle Ear cleft.', intro: 'The middle ear cleft comprises the Eustachian tube, tympanic cavity, aditus, antrum, and mastoid air cells.', sourcePoints: ['All 6 walls: Roof (tegmen), Floor (jugular bulb), Medial (promontory/windows/CN VII), Lateral (TM), Anterior (Eustachian tube + ICA), Posterior (aditus + pyramid)', 'Contents: Ossicles (malleus, incus, stapes), tensor tympani & stapedius muscles, chorda tympani, tympanic plexus'], suppPoints: ['Applied anatomy: Tegmen erosion -> temporal lobe abscess; jugular bulb dehiscence -> pulsatile tinnitus.'] },
+                { marks: 15, prompt: 'Give a detailed account of Middle Ear anatomy with labelled diagrams and surgical correlations.', intro: 'Systematic university long-essay structure covering walls, compartments, ossicular chain, neurovascular supply, and surgical landmarks.', sourcePoints: ['Complete 6-wall anatomy traced to Pages 1–2', 'Medial wall diagram with Promontory, Oval/Round windows, Facial Canal, Processus Cochleariformis', 'Intratympanic muscles & nerve supply (V3 to tensor tympani; VII to stapedius)'], suppPoints: ['Surgical relevance in mastoidectomy, myringoplasty, and stapedotomy; highlight facial recess & sinus tympani.'] },
+              ],
+              recallQuestions: [
+                { id: 'rq1', q: 'Which structure forms the promontory on the medial wall?', a: 'Basal turn of the cochlea (Page 1).' },
+                { id: 'rq2', q: 'Which nerve canal lies immediately superior to the oval window?', a: 'Horizontal (tympanic) segment of the Facial Nerve (CN VII) (Page 1–2).' },
+              ],
+            },
+            flashcards: [
+              { id: 'fc1', category: 'Definition & Classification', front: 'What forms the roof and floor of the tympanic cavity?', back: 'Roof: Tegmen tympani. Floor: Superior bulb of internal jugular vein.', pageRef: 1, supp: false, difficult: false, reps: 1, intervalDays: 1, lapses: 0 },
+              { id: 'fc2', category: 'Q & A', front: 'Which structure closes the oval window (fenestra vestibuli)?', back: 'Footplate of the stapes held by the annular ligament.', pageRef: 1, supp: false, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+              { id: 'fc3', category: 'Facts & Differences', front: 'Compare nerve supply: Tensor tympani vs Stapedius.', back: 'Tensor tympani: Mandibular nerve (V3). Stapedius: Nerve to stapedius from Facial nerve (CN VII).', pageRef: 2, supp: true, difficult: true, reps: 0, intervalDays: 0, lapses: 1 },
+              { id: 'fc4', category: 'Clinical Case', front: 'A patient with CSOM develops temporal lobe abscess. Which wall of the middle ear eroded?', back: 'The roof (Tegmen tympani), which separates the middle ear from the middle cranial fossa.', pageRef: 1, supp: true, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+              { id: 'fc5', category: 'Investigation & Diagnosis', front: 'Why is HRCT temporal bone critical before middle ear surgery?', back: 'Detects tegmen dehiscence, dehiscent facial canal above the oval window, and high-riding jugular bulb.', pageRef: 2, supp: true, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+              { id: 'fc6', category: 'High-Yield Exam', front: 'What is the landmark for the anterior end of the horizontal facial canal?', back: 'Processus cochleariformis (pulley for tensor tympani tendon).', pageRef: 2, supp: false, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+            ],
+            versions: [
+              { v: 4, action: 'APPROVED_AND_PUBLISHED', by: 'Admin', summary: 'Approved & published ENT Middle Ear notes (6 flashcards) to Student Schedule.', time: 'Yesterday · 07:10 PM' },
+              { v: 3, action: 'AI_GENERATED_DRAFT', by: 'Admin', summary: 'Generated 2/5/10/15-mark notes & 6 flashcards via free-tier Gemini.', time: 'Yesterday · 07:05 PM' },
+              { v: 2, action: 'OCR_VERIFIED', by: 'Admin', summary: 'Verified OCR across 2 pages and resolved 1 unclear margin note.', time: 'Yesterday · 07:02 PM' },
+              { v: 1, action: 'UPLOADED', by: 'Admin', summary: 'Uploaded 2 handwritten pages in original order.', time: 'Yesterday · 06:58 PM' },
+            ],
+            revisionCount: 0,
+          },
+        ],
         students: [
           { uid: 'stu_301', code: 'MED-301', name: 'Aarav Sharma', year: '3rd MBBS Part-I' },
           { uid: 'stu_302', code: 'MED-302', name: 'Diya Verma', year: '2nd MBBS' },
@@ -1558,6 +1648,16 @@ const HTML_PAGE = `<!doctype html>
     }
 
     function renderSchedule(body) {
+      if (state.role === 'student' && state.studentActiveStudyPkgId) {
+        const pkg = state.notesStudioPackages.find(
+          (p) => p.packageId === state.studentActiveStudyPkgId && p.workflowStatus === 'APPROVED_PUBLISHED',
+        );
+        if (pkg) {
+          renderStudentTopicStudyView(body, pkg);
+          return;
+        }
+        state.studentActiveStudyPkgId = null;
+      }
       const stats = getTodayStats();
 
       body.append(
@@ -1787,6 +1887,28 @@ const HTML_PAGE = `<!doctype html>
             ),
           ),
         );
+
+        const approvedPacks = state.notesStudioPackages.filter(
+          (p) => p.workflowStatus === 'APPROVED_PUBLISHED' && p.linkedScheduleTopicId === topic.id,
+        );
+        if (approvedPacks.length > 0 && state.role === 'student') {
+          const firstPack = approvedPacks[0];
+          card.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              disabled: isTomorrowLockedForStudent,
+              text: 'Study Approved Notes (' + approvedPacks.length + ') & Flashcards (' + firstPack.flashcards.length + ')',
+              onClick: () => {
+                state.studentActiveStudyPkgId = firstPack.packageId;
+                state.studentStudyTab = 'notes';
+                state.studentFlashcardIndex = 0;
+                state.studentFlashcardRevealed = false;
+                renderMobile();
+              },
+            }),
+          );
+        }
 
         if (state.role === 'student' && topic.status === 'NOT_STARTED') {
           card.append(
@@ -2407,15 +2529,24 @@ const HTML_PAGE = `<!doctype html>
                 ? 'Parent–Student Linking Governance'
                 : state.adminSection === 'satisfaction'
                   ? 'Parent Satisfaction & Schedule Control'
-                  : 'Evaluation Review Queue',
+                  : state.adminSection === 'notes_studio'
+                    ? 'MED SIGN AI Notes Studio'
+                    : 'Evaluation Review Queue',
             }),
-            el('div', { style: { display: 'flex', gap: '6px', marginTop: '6px' } },
+            el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' } },
               el('button', {
                 type: 'button',
                 className: 'm-btn m-btn-sm ' + (state.adminSection === 'evaluations' ? '' : 'm-btn-secondary'),
                 style: { flex: '1' },
-                text: 'Evaluations',
+                text: 'Evals',
                 onClick: () => { state.adminSection = 'evaluations'; renderMobile(); },
+              }),
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.adminSection === 'notes_studio' ? '' : 'm-btn-secondary'),
+                style: { flex: '1' },
+                text: 'AI Notes (' + state.notesStudioPackages.length + ')',
+                onClick: () => { state.adminSection = 'notes_studio'; renderMobile(); },
               }),
               el('button', {
                 type: 'button',
@@ -2435,6 +2566,10 @@ const HTML_PAGE = `<!doctype html>
           ),
         );
 
+        if (state.adminSection === 'notes_studio') {
+          renderAdminNotesStudio(body);
+          return;
+        }
         if (state.adminSection === 'parents') {
           renderAdminParentGovernance(body);
           return;
@@ -3057,6 +3192,408 @@ const HTML_PAGE = `<!doctype html>
         revCard.append(block);
       }
       body.append(revCard);
+    }
+
+    function renderStudentTopicStudyView(body, pkg) {
+      body.append(
+        el('div', { className: 'm-card m-card-tight' },
+          el('div', { className: 'm-row-between' },
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm m-btn-secondary',
+              text: '← Back to Schedule',
+              onClick: () => { state.studentActiveStudyPkgId = null; renderMobile(); },
+            }),
+            el('span', { className: 'm-state-ok', style: { fontSize: '11.5px' }, text: 'APPROVED v' + pkg.versionNumber }),
+          ),
+          el('p', { className: 'm-kicker', text: pkg.mbbsYear + ' · ' + pkg.subject + ' · ' + pkg.chapter }),
+          el('h2', { className: 'm-h2', text: pkg.topic }),
+          el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' } },
+            ['notes', 'marks', 'original', 'flashcards', 'recall'].map((tabKey) => {
+              const labels = { notes: 'Notes', marks: '2/5/10/15M', original: 'Pages (' + pkg.pages.length + ')', flashcards: 'Cards (' + pkg.flashcards.length + ')', recall: 'Recall' };
+              return el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.studentStudyTab === tabKey ? '' : 'm-btn-secondary'),
+                text: labels[tabKey],
+                onClick: () => { state.studentStudyTab = tabKey; renderMobile(); },
+              });
+            }),
+          ),
+        ),
+      );
+
+      if (state.studentStudyTab === 'notes') {
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('p', { className: 'm-text', text: pkg.examNotes.summary }),
+            el('div', { className: 'm-row-between', style: { marginTop: '6px' } },
+              el('span', { className: 'm-mono', style: { fontSize: '11.5px' }, text: 'Revisions: ' + pkg.revisionCount }),
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm',
+                text: 'Mark Revision Done',
+                onClick: () => {
+                  pkg.revisionCount += 1;
+                  showToast('Topic revision #' + pkg.revisionCount + ' recorded.');
+                  renderMobile();
+                },
+              }),
+            ),
+          ),
+        );
+        for (const sec of pkg.examNotes.sections) {
+          body.append(
+            el('div', { className: 'm-card m-card-tight' },
+              el('div', { className: 'm-row-between' },
+                el('h3', { className: 'm-h3', text: sec.title }),
+                el('span', { className: 'm-mono', style: { fontSize: '11px' }, text: 'Pages: ' + sec.sourcePages.join(',') }),
+              ),
+              el('p', { className: 'm-state-ok', style: { fontSize: '11px', fontWeight: '700' }, text: 'FROM UPLOADED NOTES' }),
+              ...sec.uploadedPoints.map((pt) => el('p', { className: 'm-text', text: '• ' + pt })),
+              el('p', { className: 'm-state-warn', style: { fontSize: '11px', fontWeight: '700', marginTop: '4px' }, text: 'SUPPLEMENTARY AI EXPLANATION' }),
+              ...sec.aiSupplementary.map((pt) => el('p', { className: 'm-text', text: '◦ ' + pt })),
+            ),
+          );
+        }
+      } else if (state.studentStudyTab === 'marks') {
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('div', { style: { display: 'flex', gap: '6px' } },
+              pkg.examNotes.markWise.map((mw) =>
+                el('button', {
+                  type: 'button',
+                  className: 'm-btn m-btn-sm ' + (state.studentSelectedMarks === mw.marks ? '' : 'm-btn-secondary'),
+                  style: { flex: '1' },
+                  text: mw.marks + 'M',
+                  onClick: () => { state.studentSelectedMarks = mw.marks; renderMobile(); },
+                }),
+              ),
+            ),
+          ),
+        );
+        const activeAns = pkg.examNotes.markWise.find((m) => m.marks === state.studentSelectedMarks) || pkg.examNotes.markWise[0];
+        if (activeAns) {
+          body.append(
+            el('div', { className: 'm-card m-card-tight' },
+              el('p', { className: 'm-kicker', text: activeAns.marks + '-Mark University Exam Pattern' }),
+              el('h3', { className: 'm-h3', text: activeAns.prompt }),
+              el('p', { className: 'm-text', text: activeAns.intro }),
+              el('p', { className: 'm-state-ok', style: { fontSize: '11px', fontWeight: '700', marginTop: '4px' }, text: 'UPLOADED SOURCE POINTS' }),
+              ...activeAns.sourcePoints.map((pt) => el('p', { className: 'm-text', text: '• ' + pt })),
+              el('p', { className: 'm-state-warn', style: { fontSize: '11px', fontWeight: '700', marginTop: '4px' }, text: 'EXAM WRITING TIPS (AI)' }),
+              ...activeAns.suppPoints.map((pt) => el('p', { className: 'm-text', text: '◦ ' + pt })),
+            ),
+          );
+        }
+      } else if (state.studentStudyTab === 'original') {
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('h3', { className: 'm-h3', text: 'Original Uploaded Pages (Order Preserved)' }),
+            ...pkg.pages.map((p) => el('p', { className: 'm-text', text: 'Page ' + p.pageOrder + ': ' + p.fileName + ' (' + p.sizeKb + ' KB)' })),
+          ),
+          el('div', { className: 'm-card m-card-tight' },
+            el('h3', { className: 'm-h3', text: 'Admin-Verified OCR Reference' }),
+            el('p', { className: 'm-text', style: { whiteSpace: 'pre-line' }, text: pkg.ocr.text }),
+          ),
+        );
+      } else if (state.studentStudyTab === 'flashcards') {
+        const deck = pkg.flashcards
+          .filter((c) => state.studentFlashcardFilter === 'ALL' || (state.studentFlashcardFilter === 'DIFFICULT' && c.difficult))
+          .slice()
+          .sort((a, b) => (b.difficult ? 1 : 0) - (a.difficult ? 1 : 0) || a.intervalDays - b.intervalDays);
+
+        body.append(
+          el('div', { className: 'm-card m-card-tight' },
+            el('div', { style: { display: 'flex', gap: '6px' } },
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.studentFlashcardFilter === 'ALL' ? '' : 'm-btn-secondary'),
+                style: { flex: '1' },
+                text: 'All (' + pkg.flashcards.length + ')',
+                onClick: () => { state.studentFlashcardFilter = 'ALL'; state.studentFlashcardIndex = 0; state.studentFlashcardRevealed = false; renderMobile(); },
+              }),
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm ' + (state.studentFlashcardFilter === 'DIFFICULT' ? '' : 'm-btn-secondary'),
+                style: { flex: '1' },
+                text: 'Difficult (' + pkg.flashcards.filter((c) => c.difficult).length + ')',
+                onClick: () => { state.studentFlashcardFilter = 'DIFFICULT'; state.studentFlashcardIndex = 0; state.studentFlashcardRevealed = false; renderMobile(); },
+              }),
+              el('button', {
+                type: 'button',
+                className: 'm-btn m-btn-sm m-btn-secondary',
+                text: 'Shuffle',
+                onClick: () => {
+                  pkg.flashcards.sort(() => Math.random() - 0.5);
+                  state.studentFlashcardIndex = 0;
+                  state.studentFlashcardRevealed = false;
+                  showToast('Deck shuffled.');
+                  renderMobile();
+                },
+              }),
+            ),
+          ),
+        );
+
+        if (!deck.length) {
+          body.append(el('div', { className: 'm-card m-card-tight' }, el('p', { className: 'm-text', text: 'No cards in this filter.' })));
+        } else {
+          const idx = Math.min(state.studentFlashcardIndex, deck.length - 1);
+          const card = deck[idx];
+          body.append(
+            el('div', { className: 'm-card m-card-tight', style: { borderColor: card.difficult ? 'var(--danger)' : 'var(--m-accent)' } },
+              el('div', { className: 'm-row-between' },
+                el('span', { className: 'm-kicker', text: 'Card ' + (idx + 1) + '/' + deck.length + ' · ' + card.category }),
+                card.difficult ? el('span', { className: 'm-state-danger', style: { fontSize: '11px' }, text: 'DIFFICULT (Lapses: ' + card.lapses + ')' }) : el('span', { className: 'm-mono', style: { fontSize: '11px' }, text: 'Interval: ' + card.intervalDays + 'd' }),
+              ),
+              el('p', { className: 'm-text', style: { fontSize: '11px' }, text: card.supp ? 'AI Supplementary Card' : 'From Uploaded Notes · Page ' + card.pageRef }),
+              el('h3', { className: 'm-h3', style: { marginTop: '6px' }, text: card.front }),
+              state.studentFlashcardRevealed
+                ? el('div', { style: { marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--m-border)', display: 'flex', flexDirection: 'column', gap: '8px' } },
+                    el('p', { className: 'm-text', text: card.back }),
+                    el('div', { style: { display: 'flex', gap: '6px' } },
+                      el('button', {
+                        type: 'button',
+                        className: 'm-btn m-btn-sm m-btn-secondary',
+                        style: { flex: '1', borderColor: 'var(--danger)', color: 'var(--danger)' },
+                        text: "Don't Know (Repeat Soon)",
+                        onClick: () => {
+                          card.difficult = true;
+                          card.lapses += 1;
+                          card.reps = 0;
+                          card.intervalDays = 0;
+                          state.studentFlashcardRevealed = false;
+                          state.studentFlashcardIndex = (idx + 1) % deck.length;
+                          showToast('Marked Difficult — prioritized in spaced repetition!');
+                          renderMobile();
+                        },
+                      }),
+                      el('button', {
+                        type: 'button',
+                        className: 'm-btn m-btn-sm',
+                        style: { flex: '1' },
+                        text: 'Know (+Interval)',
+                        onClick: () => {
+                          card.reps += 1;
+                          card.intervalDays = card.reps === 1 ? 1 : card.reps === 2 ? 3 : card.intervalDays * 2;
+                          if (card.reps >= 2) card.difficult = false;
+                          state.studentFlashcardRevealed = false;
+                          state.studentFlashcardIndex = (idx + 1) % deck.length;
+                          showToast('Mastery updated! Next review in ' + card.intervalDays + ' day(s).');
+                          renderMobile();
+                        },
+                      }),
+                    ),
+                  )
+                : el('button', {
+                    type: 'button',
+                    className: 'm-btn m-btn-sm',
+                    style: { marginTop: '8px' },
+                    text: 'Reveal Answer',
+                    onClick: () => { state.studentFlashcardRevealed = true; renderMobile(); },
+                  }),
+            ),
+          );
+        }
+      } else {
+        for (const rq of pkg.examNotes.recallQuestions) {
+          body.append(
+            el('div', { className: 'm-card m-card-tight' },
+              el('h3', { className: 'm-h3', text: rq.q }),
+              el('p', { className: 'm-text', text: 'Expected Key Point: ' + rq.a }),
+            ),
+          );
+        }
+      }
+    }
+
+    function renderAdminNotesStudio(body) {
+      // Free-tier cost & limits card + Quick Multi-Page Upload
+      const topicSelect = el('select', { className: 'm-input' },
+        state.topics.map((t) => el('option', { value: t.id, text: t.subject + ' — ' + t.title })),
+      );
+      const sourceSelect = el('select', { className: 'm-input' },
+        ['Handwritten Notes', 'Printed Notes', 'Multi-Page Images', 'PDF Document'].map((s) => el('option', { value: s, text: s })),
+      );
+      body.append(
+        el('div', { className: 'm-card m-card-tight' },
+          el('p', { className: 'm-kicker', text: 'Free-Tier AI • Zero Paid Billing Activated' }),
+          el('p', { className: 'm-text', text: 'Model: gemini-4-hydrogen (Free Tier) · Max 12 pages · 15 MB/file · Drafts stay unpublished until Admin approves.' }),
+          topicSelect,
+          sourceSelect,
+          el('button', {
+            type: 'button',
+            className: 'm-btn m-btn-sm',
+            text: 'Upload Multi-Page Note Package (2 Pages)',
+            onClick: () => {
+              const t = state.topics.find((x) => x.id === topicSelect.value) || state.topics[0];
+              const id = 'pkg_' + Date.now();
+              const newPkg = {
+                packageId: id,
+                mbbsYear: '3rd MBBS',
+                subject: t.subject,
+                unit: 'Unit II',
+                chapter: t.chapter,
+                topic: t.title,
+                subtopic: t.subtopics,
+                linkedScheduleTopicId: t.id,
+                sourceType: sourceSelect.value,
+                workflowStatus: 'UPLOADED',
+                versionNumber: 1,
+                configuredMarks: [2, 5, 10, 15],
+                pages: [
+                  { pageOrder: 1, fileName: t.subject + '_Notes_P1.jpg', sizeKb: 380 },
+                  { pageOrder: 2, fileName: t.subject + '_Notes_P2.jpg', sizeKb: 410 },
+                ],
+                ocr: null,
+                examNotes: null,
+                flashcards: [],
+                versions: [
+                  { v: 1, action: 'UPLOADED', by: 'Admin', summary: 'Uploaded 2 ordered pages (' + sourceSelect.value + ').', time: nowTimeStr() },
+                ],
+                revisionCount: 0,
+              };
+              state.notesStudioPackages.unshift(newPkg);
+              state.adminSelectedNotesPkgId = id;
+              showToast('Uploaded 2 pages for "' + t.title + '". Run OCR next!');
+              renderMobile();
+            },
+          }),
+        ),
+      );
+
+      for (const pkg of state.notesStudioPackages) {
+        const isPub = pkg.workflowStatus === 'APPROVED_PUBLISHED';
+        const card = el('div', { className: 'm-card m-card-tight', style: { borderColor: isPub ? 'var(--ok)' : 'var(--warn)' } },
+          el('div', { className: 'm-row-between' },
+            el('span', { className: 'm-kicker', text: pkg.subject + ' · v' + pkg.versionNumber + ' · ' + pkg.pages.length + ' Pages' }),
+            el('span', { className: isPub ? 'm-state-ok' : 'm-state-warn', style: { fontSize: '11px' }, text: pkg.workflowStatus }),
+          ),
+          el('h3', { className: 'm-h3', text: pkg.topic }),
+          el('p', { className: 'm-text', text: pkg.chapter + ' · ' + pkg.sourceType + ' · ' + pkg.flashcards.length + ' flashcards' }),
+        );
+
+        const row = el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' } });
+        if (!pkg.ocr) {
+          row.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              text: '1. Run AI OCR',
+              onClick: () => {
+                pkg.ocr = {
+                  verified: false,
+                  text: '[Page 1] ' + pkg.topic + ' — Core definitions, etiology & clinical features extracted verbatim.\\n[Page 2] Diagram & management protocol. [UNREADABLE: smudged dose on line 4 — flagged for Admin manual verification].',
+                  unclearSections: [{ page: 2, hint: 'Line 4 margin', reason: 'Unclear handwriting — never guessed' }],
+                  diagrams: [{ page: 2, title: pkg.topic + ' Diagram', labels: ['Key Landmark A', 'Key Landmark B'] }],
+                };
+                pkg.workflowStatus = 'OCR_EXTRACTED';
+                pkg.versionNumber += 1;
+                pkg.versions.unshift({ v: pkg.versionNumber, action: 'OCR_EXTRACTED', by: 'Admin', summary: 'OCR extracted (1 unclear handwriting region flagged).', time: nowTimeStr() });
+                showToast('OCR extracted with 1 unclear section flagged. Verify OCR next.');
+                renderMobile();
+              },
+            }),
+          );
+        } else if (!pkg.ocr.verified) {
+          card.append(
+            el('p', { className: 'm-state-danger', style: { fontSize: '11.5px', marginTop: '4px' }, text: 'Unclear OCR Flagged (p.2): Unclear handwriting — never guessed. Verify below.' }),
+          );
+          row.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              text: '2. Verify OCR',
+              onClick: () => {
+                pkg.ocr.verified = true;
+                pkg.versionNumber += 1;
+                pkg.versions.unshift({ v: pkg.versionNumber, action: 'OCR_VERIFIED', by: 'Admin', summary: 'Admin verified OCR & resolved unclear flag.', time: nowTimeStr() });
+                showToast('OCR verified! Ready to generate exam notes & flashcards.');
+                renderMobile();
+              },
+            }),
+          );
+        } else if (!pkg.examNotes) {
+          row.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              text: '3. Generate Notes & Flashcards',
+              onClick: () => {
+                pkg.examNotes = {
+                  summary: 'Structured MBBS notes for ' + pkg.topic + ' (2/5/10/15-mark patterns) distinguishing uploaded notes from AI supplementary explanations.',
+                  sections: [
+                    { title: '1. Definition & Etiopathogenesis', sourcePages: [1], uploadedPoints: ['Directly traced to uploaded Page 1 notes for ' + pkg.topic], aiSupplementary: ['Supplementary MBBS conceptual correlation added for clarity.'] },
+                    { title: '2. Clinical Features & Management', sourcePages: [2], uploadedPoints: ['Verified treatment and investigation steps from Page 2.'], aiSupplementary: ['Exam-oriented complication summary (no fabricated statistics).'] },
+                  ],
+                  markWise: [2, 5, 10, 15].map((m) => ({
+                    marks: m,
+                    prompt: m + '-Mark University Question on ' + pkg.topic,
+                    intro: 'Exam-structured opening statement tailored for ' + m + ' marks.',
+                    sourcePoints: ['Core point anchored to verified uploaded Page 1', 'Diagnostic/management highlight from Page 2'],
+                    suppPoints: ['Underline high-yield keywords and sketch the labelled diagram.'],
+                  })),
+                  recallQuestions: [
+                    { id: 'rq_' + Date.now(), q: 'List key diagnostic features of ' + pkg.topic + '.', a: 'Verified from uploaded Page 1–2.' },
+                  ],
+                };
+                pkg.flashcards = [
+                  { id: 'fc_' + Date.now() + '_1', category: 'Definition & Classification', front: 'Define ' + pkg.topic + ' (Core Uploaded Concept).', back: 'Verified core definition from uploaded Page 1.', pageRef: 1, supp: false, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+                  { id: 'fc_' + Date.now() + '_2', category: 'Clinical Case', front: 'Clinical presentation vignette for ' + pkg.topic + '?', back: 'Classic clinical features & first-line investigation from Page 2.', pageRef: 2, supp: false, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+                  { id: 'fc_' + Date.now() + '_3', category: 'High-Yield Exam', front: 'Key management step for ' + pkg.topic + '?', back: 'First-line management protocol from verified notes.', pageRef: 2, supp: true, difficult: false, reps: 0, intervalDays: 0, lapses: 0 },
+                ];
+                pkg.workflowStatus = 'AI_DRAFT_READY';
+                pkg.versionNumber += 1;
+                pkg.versions.unshift({ v: pkg.versionNumber, action: 'AI_GENERATED_DRAFT', by: 'Admin', summary: 'Generated 2/5/10/15M notes & 3 flashcards (UNPUBLISHED draft).', time: nowTimeStr() });
+                showToast('AI draft generated (unpublished). Review & Approve to publish.');
+                renderMobile();
+              },
+            }),
+          );
+        } else if (!isPub) {
+          row.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm',
+              text: '4. Approve & Publish',
+              onClick: () => {
+                pkg.workflowStatus = 'APPROVED_PUBLISHED';
+                pkg.versionNumber += 1;
+                pkg.versions.unshift({ v: pkg.versionNumber, action: 'APPROVED_AND_PUBLISHED', by: 'Admin', summary: 'Approved & published to Student Schedule.', time: nowTimeStr() });
+                showToast('Published! Now visible under Student Daily Schedule.');
+                renderMobile();
+              },
+            }),
+          );
+        } else {
+          row.append(
+            el('button', {
+              type: 'button',
+              className: 'm-btn m-btn-sm m-btn-secondary',
+              text: 'Withdraw from Students',
+              onClick: () => {
+                pkg.workflowStatus = 'WITHDRAWN';
+                pkg.versionNumber += 1;
+                pkg.versions.unshift({ v: pkg.versionNumber, action: 'WITHDRAWN', by: 'Admin', summary: 'Withdrawn from student visibility for revision.', time: nowTimeStr() });
+                showToast('Withdrawn — immediately hidden from Student Schedule.');
+                renderMobile();
+              },
+            }),
+          );
+        }
+
+        card.append(row);
+        if (pkg.versions.length) {
+          card.append(
+            el('p', {
+              className: 'm-text',
+              style: { fontSize: '11px', marginTop: '4px' },
+              text: 'Latest Version: v' + pkg.versions[0].v + ' ' + pkg.versions[0].action + ' — ' + pkg.versions[0].summary,
+            }),
+          );
+        }
+        body.append(card);
+      }
     }
 
     function submitParentInviteRedemption(rawCode, relationship) {

@@ -79,7 +79,8 @@ fun AcademicAdminDashboardScreen(
     onNavigateBack: () -> Unit,
     onOpenDailySchedule: () -> Unit,
     onOpenEvaluationReview: (String) -> Unit,
-    onOpenParentManagement: () -> Unit = {}
+    onOpenParentManagement: () -> Unit = {},
+    onOpenAiNotesStudio: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -217,6 +218,14 @@ fun AcademicAdminDashboardScreen(
                                     Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Parent / Guardian Invitations, Approvals & Messages")
+                                }
+                                Button(
+                                    onClick = onOpenAiNotesStudio,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Filled.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("AI Notes Studio • Exam Notes & Instant Flashcards")
                                 }
                             }
                         }
