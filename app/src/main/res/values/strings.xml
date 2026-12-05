@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">Med AS</string>
-    <string name="app_tagline">MBBS Theory &amp; Exam Notes Companion</string>
+    <string name="app_name">MED SIGN</string>
+    <string name="app_tagline">MBBS Academic Learning, Testing &amp; Exam Platform</string>
     <string name="nav_home">Home</string>
     <string name="nav_syllabus">Syllabus</string>
     <string name="nav_coverage">Q-Bank</string>
     <string name="nav_study">Study</string>
     <string name="nav_settings">Settings</string>
-    <string name="onboarding_title">Welcome to Med AS</string>
+    <string name="onboarding_title">Welcome to MED SIGN</string>
     <string name="onboarding_subtitle">Structured MBBS theory notes, accurate labelled diagrams, and complete question-bank coverage built for calm, focused study.</string>
     <string name="onboarding_cta">Start Studying</string>
     <string name="onboarding_name_label">Your Name</string>
@@ -34,7 +34,7 @@
     <string name="empty_topics_body">Add syllabus topics now to prepare your study structure before importing TM questions and generating 3-level exam notes.</string>
     <string name="college_exam_prep_title">College Exam Prep</string>
     <string name="my_written_answers_title">My Written Answers</string>
-    <string name="med_sign_admin_title">Med-Sign Admin</string>
+    <string name="med_sign_admin_title">MED SIGN Admin</string>
     <string name="write_handwritten_answer_cta">Write &amp; Upload Handwritten Answer</string>
 </resources>
 

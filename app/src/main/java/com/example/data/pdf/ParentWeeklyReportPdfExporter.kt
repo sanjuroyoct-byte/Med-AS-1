@@ -29,7 +29,7 @@ object ParentWeeklyReportPdfExporter {
         return runCatching {
             val exportDir = File(context.cacheDir, "parent_reports").apply { mkdirs() }
             val safeStudent = report.studentCode.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "student" }
-            val file = File(exportDir, "MedAS_Weekly_Report_${safeStudent}_${report.endEpochDay}.pdf")
+            val file = File(exportDir, "MED_SIGN_Weekly_Report_${safeStudent}_${report.endEpochDay}.pdf")
             FileOutputStream(file).use { stream ->
                 exportToStream(report, stream).getOrThrow()
             }
@@ -135,18 +135,44 @@ object ParentWeeklyReportPdfExporter {
                 y += 14f
             }
 
-            // Cover Header
-            canvas.drawText("Med-AS — Weekly Academic Monitoring Report", MARGIN_X, y, brandPaint)
-            y += 17f
+            // Official MED SIGN Navy-Teal Header Banner
+            val bannerPaint = Paint().apply {
+                color = Color.rgb(11, 37, 69)
+                style = Paint.Style.FILL
+            }
+            val accentBarPaint = Paint().apply {
+                color = Color.rgb(45, 212, 191)
+                style = Paint.Style.FILL
+            }
+            val bannerTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 15.5f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val bannerSubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(204, 242, 238)
+                textSize = 9.2f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            }
+            canvas.drawRect(MARGIN_X, y - 16f, PAGE_WIDTH - MARGIN_X, y + 30f, bannerPaint)
+            canvas.drawRect(MARGIN_X, y + 30f, PAGE_WIDTH - MARGIN_X, y + 33f, accentBarPaint)
+            canvas.drawText("MED SIGN — Weekly Academic Monitoring Report", MARGIN_X + 12f, y + 4f, bannerTitlePaint)
             val generatedDate = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                 .format(Date(report.generatedAtEpochMs))
+            canvas.drawText(
+                "Official Guardian Academic Summary  •  Generated $generatedDate",
+                MARGIN_X + 12f,
+                y + 20f,
+                bannerSubPaint
+            )
+            y += 48f
             drawWrapped(
                 "Student: ${report.studentName} (${report.studentCode})  •  Week: ${report.weekLabel}",
                 strongPaint,
                 lineSpacing = 14f
             )
             drawWrapped(
-                "Authorized Guardian: ${report.guardianName} (${report.guardianRelationship})  •  Read-Only Report  •  Generated $generatedDate",
+                "Authorized Guardian: ${report.guardianName} (${report.guardianRelationship})  •  Strictly Read-Only Report",
                 subtitlePaint,
                 lineSpacing = 13f
             )
@@ -287,7 +313,7 @@ object ParentWeeklyReportPdfExporter {
         outputStream: OutputStream
     ): Int {
         val lines = buildList {
-            add("Med-AS Weekly Academic Monitoring Report")
+            add("MED SIGN — Weekly Academic Monitoring Report")
             add("Student: ${report.studentName} (${report.studentCode}) | Week: ${report.weekLabel}")
             add("Guardian: ${report.guardianName} (${report.guardianRelationship}) | Read-Only Report")
             add("Topics: ${report.completedTopicsCount}/${report.assignedTopicsCount} completed | Overdue: ${report.overdueTopicsCount}")
@@ -345,7 +371,7 @@ object ParentWeeklyReportPdfExporter {
         paint: Paint
     ) {
         canvas.drawText(
-            "Med-AS Parent Academic Monitoring • Confidential (${report.studentCode}) • Page $pageNumber",
+            "MED SIGN Parent Academic Monitoring • Confidential (${report.studentCode}) • Page $pageNumber",
             MARGIN_X,
             PAGE_HEIGHT - 20f,
             paint

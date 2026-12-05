@@ -141,10 +141,10 @@ const HTML_PAGE = `<!doctype html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Med AS</title>
-  <meta name="description" content="Complete MBBS Theory Preparation Application for structured exam notes, labelled medical diagrams, TM question banks, and focused revision." />
-  <meta property="og:title" content="Med AS" />
-  <meta property="og:description" content="Complete MBBS Theory Preparation Application for structured exam notes, labelled medical diagrams, TM question banks, and focused revision." />
+  <title>MED SIGN</title>
+  <meta name="description" content="MED SIGN — Complete MBBS Academic Learning, Theory Testing, AI Exam Notes, Post-Test Analysis, and Parent Monitoring Platform." />
+  <meta property="og:title" content="MED SIGN" />
+  <meta property="og:description" content="MED SIGN — Complete MBBS Academic Learning, Theory Testing, AI Exam Notes, Post-Test Analysis, and Parent Monitoring Platform." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -847,7 +847,14 @@ const HTML_PAGE = `<!doctype html>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#top" class="brand-wordmark">Med AS</a>
+      <a href="#top" class="brand-wordmark" style="display:inline-flex;align-items:center;gap:9px;">
+        <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink:0;">
+          <path d="M32 6L53 13.5V32.5C53 45.2 43.8 53.8 32 58.5C20.2 53.8 11 45.2 11 32.5V13.5Z" fill="#0B2545" stroke="#2DD4BF" stroke-width="3"/>
+          <path d="M28.6 17.5H35.4V26.6H44.5V33.4H35.4V42.5H28.6V33.4H19.5V26.6H28.6Z" fill="#FFFFFF"/>
+          <path d="M16.5 46.5H25L28.2 40.8L32 50.8L35.8 43.5L39 46.5H47.5" fill="none" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>MED SIGN</span>
+      </a>
       <nav class="top-nav" aria-label="Quick screen navigation">
         <button type="button" data-jump="home" class="active">Home</button>
         <button type="button" data-jump="schedule">Daily Schedule</button>
@@ -855,12 +862,12 @@ const HTML_PAGE = `<!doctype html>
         <button type="button" data-jump="formalexam">Formal Exams</button>
         <button type="button" data-jump="analytics">Analytics &amp; Admin</button>
       </nav>
-      <a id="download-apk" class="cta-primary" href="/download/med-as-debug.apk" aria-disabled="true">Download APK</a>
+      <a id="download-apk" class="cta-primary" href="/download/med-sign-debug.apk" aria-disabled="true">Download APK</a>
     </div>
   </header>
 
   <div class="fullscreen-exit-bar">
-    <span>Med AS Mobile Fullscreen Preview</span>
+    <span>MED SIGN Mobile Fullscreen Preview</span>
     <button type="button" id="exit-fullscreen-btn">Exit Fullscreen</button>
   </div>
 
@@ -893,7 +900,7 @@ const HTML_PAGE = `<!doctype html>
         </div>
 
         <div class="m-appbar">
-          <h1 class="m-appbar-title" id="m-screen-title">Med AS Home</h1>
+          <h1 class="m-appbar-title" id="m-screen-title">MED SIGN Home</h1>
           <button type="button" class="m-role-toggle" id="m-quick-role-btn">Switch to Admin</button>
         </div>
 
@@ -929,7 +936,7 @@ const HTML_PAGE = `<!doctype html>
     <aside class="inspector-col">
       <section class="panel">
         <h2>Manual Test Checklist</h2>
-        <p>Tap through each workflow inside the mobile display on the left to inspect all Med AS student and administrator features.</p>
+        <p>Tap through each workflow inside the mobile display on the left to inspect all MED SIGN student, parent, and administrator features.</p>
         <ul class="qa-list" id="qa-list"></ul>
       </section>
 
@@ -4137,7 +4144,7 @@ const HTML_PAGE = `<!doctype html>
       });
 
       const card = el('div', { className: 'm-card' },
-        el('p', { className: 'm-kicker', text: 'MED-AS · PARENT / GUARDIAN ACCESS' }),
+        el('p', { className: 'm-kicker', text: 'MED SIGN · PARENT / GUARDIAN ACCESS' }),
         el('h2', { className: 'm-h2', text: 'Parent Login & Registration' }),
         el('p', { className: 'm-text', text: 'Sign in with verified Email, Phone OTP, or Google. Then enter your Administrator single-use invitation code to request student linking.' }),
         el('div', { style: { display: 'flex', gap: '6px', marginTop: '4px' } },
@@ -4767,15 +4774,15 @@ const HTML_PAGE = `<!doctype html>
               className: 'm-btn',
               text: 'Export Weekly Report',
               onClick: () => {
-                const txt = 'Med-AS Weekly Academic Report\\nStudent: ' + activeLink.studentName + ' (' + activeLink.studentCode + ')\\nToday Completion: ' + stats.completed + '/' + stats.total + '\\nOverdue Topics: ' + overdueTopics.length + '\\nOfficial Published Avg: ' + (approvedAvg !== null ? approvedAvg + '%' : 'Pending');
+                const txt = 'MED SIGN Weekly Academic Report\\nStudent: ' + activeLink.studentName + ' (' + activeLink.studentCode + ')\\nToday Completion: ' + stats.completed + '/' + stats.total + '\\nOverdue Topics: ' + overdueTopics.length + '\\nOfficial Published Avg: ' + (approvedAvg !== null ? approvedAvg + '%' : 'Pending');
                 const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'MedAS_Weekly_Report_' + activeLink.studentCode + '.txt';
+                a.download = 'MED_SIGN_Weekly_Report_' + activeLink.studentCode + '.txt';
                 a.click();
                 URL.revokeObjectURL(url);
-                showToast('Weekly report exported (Android app exports formatted A4 PDF).');
+                showToast('MED SIGN weekly report exported (Android app exports formatted A4 PDF).');
               },
             }),
           ),
@@ -4867,18 +4874,18 @@ const HTML_PAGE = `<!doctype html>
       shell.setAttribute('data-theme', state.theme);
 
       const titles = {
-        home: state.role === 'parent' ? 'Parent / Guardian Portal' : 'Med AS Home',
+        home: state.role === 'parent' ? 'Parent / Guardian Portal' : 'MED SIGN Home',
         schedule: 'Daily Schedule',
         dailytest: 'Daily Theory Test',
         formalexam: 'Formal Exam Centre',
-        analytics: state.role === 'admin' ? 'Admin Governance Console' : 'Academic Analytics',
+        analytics: state.role === 'admin' ? 'MED SIGN Admin Console' : 'Academic Analytics',
       };
       document.getElementById('m-screen-title').textContent =
         state.role === 'parent'
           ? (state.parentAuth.loggedIn ? 'Parent / Guardian Portal' : 'Parent / Guardian Login')
-          : (titles[state.tab] || 'Med AS');
+          : (titles[state.tab] || 'MED SIGN');
       document.getElementById('m-role-indicator').textContent =
-        state.role === 'admin' ? 'ADMIN · MED-SIGN' : state.role === 'parent' ? 'PARENT · READ-ONLY' : 'STUDENT · MBBS';
+        state.role === 'admin' ? 'ADMIN · MED SIGN' : state.role === 'parent' ? 'PARENT · READ-ONLY' : 'STUDENT · MED SIGN';
       document.getElementById('m-quick-role-btn').textContent =
         state.role === 'student' ? 'Switch to Parent' : state.role === 'parent' ? 'Switch to Admin' : 'Switch to Student';
       document.getElementById('m-tab5-label').textContent =
@@ -5086,7 +5093,7 @@ const server = http.createServer((req, res) => {
     res.end(
       JSON.stringify({
         app: {
-          name: 'Med AS',
+          name: 'MED SIGN',
           packageName: 'com.aistudio.medas.qrmkpt',
         },
         firebase,
@@ -5122,7 +5129,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (url.pathname === '/download/med-as-debug.apk' || url.pathname === '/download/app-debug.apk') {
+  if (
+    url.pathname === '/download/med-sign-debug.apk' ||
+    url.pathname === '/download/med-as-debug.apk' ||
+    url.pathname === '/download/app-debug.apk'
+  ) {
     const apk = findApk();
     if (!apk.available || !apk.filePath) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -5132,7 +5143,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {
       'Content-Type': 'application/vnd.android.package-archive',
       'Content-Length': String(apk.sizeBytes),
-      'Content-Disposition': 'attachment; filename="med-as-debug.apk"',
+      'Content-Disposition': 'attachment; filename="med-sign-debug.apk"',
       'Cache-Control': 'no-store',
     });
     fs.createReadStream(apk.filePath).pipe(res);
@@ -5147,7 +5158,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Med AS mobile test preview server listening on http://${HOST}:${PORT}`);
+  console.log(`MED SIGN mobile test preview server listening on http://${HOST}:${PORT}`);
 });
 
 function shutdown() {

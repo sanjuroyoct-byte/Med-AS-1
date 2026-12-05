@@ -93,8 +93,8 @@ fun MedSignAdminScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             MedAsTopAppBar(
-                title = "Med-Sign Admin",
-                subtitle = "Faculty & College Examination Console",
+                title = "MED SIGN Admin",
+                subtitle = "MED SIGN · Faculty & College Examination Console",
                 onNavigateBack = onNavigateBack,
                 backTestTag = "admin_back_button",
                 actions = {
@@ -119,7 +119,7 @@ fun MedSignAdminScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             if (state.isLoading) {
-                LoadingStateView(label = "Verifying Med-Sign Admin RBAC...", modifier = Modifier.align(Alignment.Center))
+                LoadingStateView(label = "Verifying MED SIGN Admin RBAC...", modifier = Modifier.align(Alignment.Center))
             } else if (!state.adminAccess.isAdmin) {
                 AdminAccessRestrictedView(
                     uid = state.adminAccess.uid,
@@ -234,7 +234,7 @@ private fun AdminAccessRestrictedView(
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                Text("Med-Sign Admin Access Restricted", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
+                Text("MED SIGN Admin Access Restricted", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
             }
             Text(
                 text = "Your account (${email ?: "Signed-in User"}) does not have an active verified record in Firestore `/admins/{uid}`. Admin privileges are enforced server-side via Firebase Security Rules.",
@@ -249,7 +249,7 @@ private fun AdminAccessRestrictedView(
             OutlinedButton(
                 onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    cm?.setPrimaryClip(ClipData.newPlainText("MedAS UID", uid))
+                    cm?.setPrimaryClip(ClipData.newPlainText("MED SIGN UID", uid))
                     copied = true
                 },
                 modifier = Modifier.testTag("admin_copy_uid_button")

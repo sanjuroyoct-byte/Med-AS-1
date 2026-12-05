@@ -291,7 +291,7 @@ fun MedAsApp(container: AppContainer) {
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
-                MedAsSplashView(statusLabel = "Initializing Med AS...")
+                MedAsSplashView(statusLabel = "Initializing MED SIGN...")
             }
             return@MedASTheme
         }
@@ -490,18 +490,10 @@ fun MedAsApp(container: AppContainer) {
                             modifier = Modifier.fillMaxHeight(),
                             containerColor = MaterialTheme.colorScheme.surface,
                             header = {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                com.example.ui.components.MedSignLogoMark(
+                                    size = 44.dp,
                                     modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.MedicalServices,
-                                        contentDescription = "Med AS",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(10.dp)
-                                    )
-                                }
+                                )
                             }
                         ) {
                             topLevelDestinations.forEach { item ->
@@ -943,7 +935,7 @@ fun MedAsApp(container: AppContainer) {
                             activeUserName = if (isParentSession) {
                                 activeUser.displayName?.takeIf { it.isNotBlank() } ?: "Parent / Guardian"
                             } else {
-                                currentPrefs.studentName.ifBlank { activeUser.displayName ?: "Med-AS User" }
+                                currentPrefs.studentName.ifBlank { activeUser.displayName ?: "MED SIGN User" }
                             },
                             activeUserEmail = activeUser.email.orEmpty(),
                             activeUserPhone = activeUser.phoneNumber.orEmpty(),

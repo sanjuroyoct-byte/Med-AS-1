@@ -128,7 +128,7 @@ fun CollegeExamPrepScreen(
             } else if (state.colleges.isEmpty()) {
                 EmptyStateView(
                     title = "No Colleges Available Yet",
-                    message = "Your college administrator has not assigned your account or opened a college catalog yet. Share your UID from Settings with your Med-Sign Admin.",
+                    message = "Your college administrator has not assigned your account or opened a college catalog yet. Share your UID from Settings with your MED SIGN Admin.",
                     modifier = Modifier.widthIn(max = 640.dp).padding(20.dp)
                 )
             } else {

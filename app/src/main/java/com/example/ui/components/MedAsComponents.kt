@@ -203,37 +203,26 @@ fun MedAsSplashView(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = ext.heroCardContainer,
-                    border = BorderStroke(1.dp, ext.heroAccent.copy(alpha = 0.35f))
-                ) {
-                    Box(
-                        modifier = Modifier.size(68.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.MedicalServices,
-                            contentDescription = "Med AS Emblem",
-                            tint = ext.heroAccent,
-                            modifier = Modifier.size(34.dp)
-                        )
-                    }
-                }
+                MedSignLogoMark(
+                    size = 76.dp,
+                    containerColor = ext.heroCardContainer,
+                    borderColor = ext.heroAccent.copy(alpha = 0.5f)
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Med AS",
+                        text = MedSignBrand.OFFICIAL_NAME,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Medical Academic Learning Platform",
+                        text = MedSignBrand.TAGLINE,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
                 LinearProgressIndicator(
@@ -765,7 +754,7 @@ fun EmptyStateView(
 
 @Composable
 fun LoadingStateView(
-    label: String = "Loading Med AS workspace...",
+    label: String = "Loading MED SIGN workspace...",
     modifier: Modifier = Modifier
 ) {
     Column(

@@ -139,7 +139,7 @@ fun ParentPortalScreen(
         topBar = {
             MedAsTopAppBar(
                 title = "Parent / Guardian Portal",
-                subtitle = "Read-Only Academic Monitoring",
+                subtitle = "MED SIGN · Read-Only Academic Monitoring",
                 onNavigateBack = onNavigateBack,
                 actions = {
                     IconButton(onClick = { showLinkDialog = true }) {
@@ -278,7 +278,7 @@ fun ParentPortalScreen(
                             snapshot = snapshot,
                             onSavePdf = {
                                 val safeCode = snapshot.weeklyReport.studentCode.ifBlank { "Student" }
-                                savePdfLauncher.launch("MedAS_Weekly_Report_${safeCode}.pdf")
+                                savePdfLauncher.launch("MED_SIGN_Weekly_Report_${safeCode}.pdf")
                             },
                             onSharePdf = {
                                 viewModel.exportWeeklyReportPdfToCache(context) { file ->
@@ -292,7 +292,7 @@ fun ParentPortalScreen(
                                         putExtra(Intent.EXTRA_STREAM, uri)
                                         putExtra(
                                             Intent.EXTRA_SUBJECT,
-                                            "Med-AS Weekly Academic Report — ${snapshot.studentProfile.fullName}"
+                                            "MED SIGN Weekly Academic Report — ${snapshot.studentProfile.fullName}"
                                         )
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     }

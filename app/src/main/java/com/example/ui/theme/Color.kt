@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Med AS Primary Academic Brand Palette — Deep Academic Navy, Medical Teal, Soft White & Charcoal
+// MED SIGN Primary Academic Brand Palette — Deep Academic Navy, Medical Teal, Soft White & Charcoal
 val DeepNavy40 = Color(0xFF13315C)
 val DeepNavy30 = Color(0xFF102A43)
 val DeepNavy20 = Color(0xFF0B2545)

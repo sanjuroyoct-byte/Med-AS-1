@@ -43,6 +43,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -219,7 +220,7 @@ fun SettingsScreen(
                                         text = listOfNotNull(
                                             prefs.universityName.takeIf { it.isNotBlank() },
                                             signedInEmail?.takeIf { it.isNotBlank() }
-                                        ).joinToString(" • ").ifBlank { "Med AS Academic Workspace" },
+                                        ).joinToString(" • ").ifBlank { "MED SIGN Academic Workspace" },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = extColors.heroMutedInk
                                     )
@@ -391,7 +392,7 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        Text("College Portal & Med-Sign Admin", style = MaterialTheme.typography.titleMedium)
+                                        Text("College Portal & MED SIGN Admin", style = MaterialTheme.typography.titleMedium)
                                     }
                                     Text(
                                         text = "Role: ${adminAccess.statusNote} • UID: ${adminAccess.uid}",
@@ -409,7 +410,7 @@ fun SettingsScreen(
                                             onClick = onOpenMedSignAdmin,
                                             modifier = Modifier.testTag("settings_medsign_admin_button")
                                         ) {
-                                            Text("Open Med-Sign Admin")
+                                            Text("Open MED SIGN Admin")
                                         }
                                         if (adminAccess.isAdmin) {
                                             Button(
@@ -440,7 +441,7 @@ fun SettingsScreen(
                                         OutlinedButton(
                                             onClick = {
                                                 val cm = localCtx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                                cm?.setPrimaryClip(ClipData.newPlainText("MedAS UID", adminAccess.uid))
+                                                cm?.setPrimaryClip(ClipData.newPlainText("MED SIGN UID", adminAccess.uid))
                                                 uidCopied = true
                                             },
                                             modifier = Modifier.testTag("settings_copy_uid_button")
@@ -769,7 +770,7 @@ fun SettingsScreen(
                                 ) {
                                     Button(
                                         onClick = {
-                                            exportBackupLauncher.launch("MedAS_Backup_${System.currentTimeMillis() / 1000}.json")
+                                            exportBackupLauncher.launch("MED_SIGN_Backup_${System.currentTimeMillis() / 1000}.json")
                                         },
                                         modifier = Modifier.testTag("settings_export_backup_button")
                                     ) {
@@ -817,6 +818,77 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                    }
+
+                    // About MED SIGN Card
+                    item {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("settings_about_med_sign_card"),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                com.example.ui.components.MedSignBrandLockup(
+                                    subtitle = "Official Medical Education Platform",
+                                    logoSize = 46.dp
+                                )
+                                Text(
+                                    text = "MED SIGN unifies MBBS structured syllabus notes, daily theory tests, formal examinations, AI post-test mistake analysis, exam-oriented notes & flashcards, and verified Parent / Guardian academic monitoring.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Product Identity",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "MED SIGN · Student / Parent / Admin",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Data & Cloud Continuity",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "Firebase + Offline Room Preserved",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        com.example.ui.components.MedSignFooterBar()
                     }
 
                     item { Spacer(modifier = Modifier.height(16.dp)) }

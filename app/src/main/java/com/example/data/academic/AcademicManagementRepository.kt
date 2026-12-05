@@ -1083,7 +1083,7 @@ class AcademicManagementRepository(
                 submissionId = locked.id,
                 action = EvaluationVersionAction.AI_PROVISIONAL_GENERATED,
                 actorUid = "system_ai",
-                actorName = "Med-AS Strict AI Evaluator",
+                actorName = "MED SIGN Strict AI Evaluator",
                 actorRole = "SYSTEM_AI",
                 aiProvisionalMarks = aiReport.totalAiMarks,
                 finalApprovedMarks = null,

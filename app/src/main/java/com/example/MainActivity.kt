@@ -114,7 +114,7 @@ private fun StartupFailureScreen(errorDetails: String) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Unable to start Med AS",
+                        text = "Unable to start MED SIGN",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onErrorContainer

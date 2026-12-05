@@ -1,5 +1,7 @@
 package com.example.ui.posttest
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.TrendingUp
@@ -71,10 +74,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.academic.AcademicDateUtils
+import com.example.data.pdf.PostTestReportPdfExporter
 import com.example.domain.model.AssessmentKind
 import com.example.domain.model.AssessmentQuestion
 import com.example.domain.model.AssessmentSubmission
@@ -95,8 +100,27 @@ fun PostTestReviewScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     var retryTargetEntry by remember { mutableStateOf<MistakeNotebookEntry?>(null) }
     var revisionTargetEntry by remember { mutableStateOf<MistakeNotebookEntry?>(null) }
+    var pdfExportStatus by remember { mutableStateOf<String?>(null) }
+
+    val exportExamPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        val bundle = state.activeBundle ?: return@rememberLauncherForActivityResult
+        if (uri != null) {
+            val res = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    PostTestReportPdfExporter.exportToStream(bundle, stream).getOrThrow()
+                } ?: error("Unable to open PDF output stream.")
+            }
+            pdfExportStatus = res.fold(
+                onSuccess = { pages -> "MED SIGN Examination Report PDF exported ($pages page(s))." },
+                onFailure = { err -> err.message ?: "PDF export failed." }
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -110,9 +134,9 @@ fun PostTestReviewScreen(
                         )
                         Text(
                             text = if (state.isParentReadOnly) {
-                                "Guardian Read-Only • Admin-Approved Results Only"
+                                "MED SIGN · Guardian Read-Only • Admin-Approved Results Only"
                             } else {
-                                "Official Marks, Answer Sheets, Mistake Notebook & Trends"
+                                "MED SIGN · Official Marks, Answer Sheets & Mistake Notebook"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -122,6 +146,25 @@ fun PostTestReviewScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    val activeBundle = state.activeBundle
+                    if (activeBundle != null && activeBundle.submission.isPublishedToStudent) {
+                        IconButton(
+                            onClick = {
+                                val safeReceipt = activeBundle.submission.receiptCode
+                                    .replace(Regex("[^A-Za-z0-9_-]"), "_")
+                                    .ifBlank { activeBundle.submission.id }
+                                exportExamPdfLauncher.launch("MED_SIGN_Exam_Report_${safeReceipt}.pdf")
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.PictureAsPdf,
+                                contentDescription = "Export MED SIGN Examination PDF Report",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -162,7 +205,7 @@ fun PostTestReviewScreen(
             }
 
             // Status / feedback banners
-            state.feedbackMessage?.let { msg ->
+            (pdfExportStatus ?: state.feedbackMessage)?.let { msg ->
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
                     modifier = Modifier

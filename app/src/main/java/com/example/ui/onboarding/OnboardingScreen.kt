@@ -103,19 +103,11 @@ fun OnboardingScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = extColors.heroPillSurface
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.MedicalServices,
-                                    contentDescription = "Med AS Emblem",
-                                    tint = extColors.heroAccent,
-                                    modifier = Modifier
-                                        .padding(10.dp)
-                                        .size(24.dp)
-                                )
-                            }
+                            com.example.ui.components.MedSignLogoMark(
+                                size = 48.dp,
+                                containerColor = extColors.heroPillSurface,
+                                borderColor = extColors.heroAccent.copy(alpha = 0.45f)
+                            )
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = stringResource(id = R.string.onboarding_title),
@@ -124,7 +116,7 @@ fun OnboardingScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Premium Medical Academic Learning Platform",
+                                    text = "MED SIGN · Medical Academic Platform",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = extColors.heroAccent
                                 )

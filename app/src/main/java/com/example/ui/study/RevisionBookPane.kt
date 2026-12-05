@@ -117,7 +117,7 @@ fun RevisionBookPane(
         item {
             Button(
                 onClick = {
-                    pdfExportLauncher.launch("MedAS_Revision_Book_${System.currentTimeMillis() / 1000}.pdf")
+                    pdfExportLauncher.launch("MED_SIGN_Revision_Book_${System.currentTimeMillis() / 1000}.pdf")
                 },
                 enabled = data.revisionEntries.isNotEmpty(),
                 modifier = Modifier

@@ -114,19 +114,36 @@ object RevisionBookPdfExporter {
                     }
                 }
 
-                // Cover Header on Page 1
-                canvas.drawText("Med AS — MBBS Revision Book", MARGIN_X, y, titlePaint)
-                y += 18f
+                // Official MED SIGN Navy-Teal Header Banner on Page 1
+                val bannerPaint = Paint().apply {
+                    color = Color.rgb(11, 37, 69)
+                    style = Paint.Style.FILL
+                }
+                val accentBarPaint = Paint().apply {
+                    color = Color.rgb(45, 212, 191)
+                    style = Paint.Style.FILL
+                }
+                val bannerTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.WHITE
+                    textSize = 15.5f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                }
+                val bannerSubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.rgb(204, 242, 238)
+                    textSize = 9.2f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+                }
+                canvas.drawRect(MARGIN_X, y - 16f, PAGE_WIDTH - MARGIN_X, y + 32f, bannerPaint)
+                canvas.drawRect(MARGIN_X, y + 32f, PAGE_WIDTH - MARGIN_X, y + 35f, accentBarPaint)
+                canvas.drawText("MED SIGN — MBBS Revision Book", MARGIN_X + 12f, y + 4f, bannerTitlePaint)
                 val dateLabel = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
                 val studentMeta = buildString {
                     if (studentName.isNotBlank()) append(studentName.trim()) else append("MBBS Student")
                     if (universityName.isNotBlank()) append(" • ${universityName.trim()}")
                     append(" • ${items.size} Saved Question(s) • Exported $dateLabel")
                 }
-                drawWrapped(studentMeta, subtitlePaint, lineSpacing = 13f)
-                y += 4f
-                canvas.drawLine(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y, dividerPaint)
-                y += 16f
+                canvas.drawText(studentMeta, MARGIN_X + 12f, y + 21f, bannerSubPaint)
+                y += 50f
 
                 items.forEachIndexed { idx, entry ->
                     ensureSpace(46f)
@@ -205,7 +222,7 @@ object RevisionBookPdfExporter {
 
     private fun drawFooter(canvas: Canvas, pageNumber: Int, paint: Paint) {
         canvas.drawText(
-            "Med AS Offline Revision Book • Page $pageNumber",
+            "MED SIGN Official Revision Book • Page $pageNumber",
             MARGIN_X,
             PAGE_HEIGHT - 22f,
             paint

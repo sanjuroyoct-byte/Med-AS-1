@@ -194,7 +194,7 @@ fun AdminParentManagementScreen(
                             Button(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cm.setPrimaryClip(ClipData.newPlainText("Med-AS Parent Invite", generated.plaintextCode))
+                                    cm.setPrimaryClip(ClipData.newPlainText("MED SIGN Parent Invite", generated.plaintextCode))
                                 }
                             ) {
                                 Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))

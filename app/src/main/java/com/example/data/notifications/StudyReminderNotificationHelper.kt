@@ -30,10 +30,10 @@ object StudyReminderScheduler {
             if (existing == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Study & Revision Reminders",
+                    "MED SIGN Study & Revision Reminders",
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Scheduled reminders for daily & weekly MBBS revision tasks."
+                    description = "MED SIGN scheduled reminders for daily & weekly MBBS revision tasks."
                 }
                 manager.createNotificationChannel(channel)
             }
@@ -127,7 +127,7 @@ object StudyReminderScheduler {
         val subtitle = if (subjectName.isNotBlank()) "$subjectName • $title" else title
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Med AS Revision Reminder")
+            .setContentTitle("MED SIGN Revision Reminder")
             .setContentText(subtitle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(subtitle))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

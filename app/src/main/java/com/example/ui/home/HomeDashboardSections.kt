@@ -556,7 +556,7 @@ internal fun LearningModulesGrid(
             )
             if (onOpenMedSignAdmin != null) {
                 ModuleActionCard(
-                    title = "Med-Sign Admin",
+                    title = "MED SIGN Admin",
                     subtitle = "Colleges, syllabi, tests & grading",
                     badgeText = "Faculty",
                     icon = Icons.Filled.AdminPanelSettings,

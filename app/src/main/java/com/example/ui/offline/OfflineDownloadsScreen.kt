@@ -178,7 +178,7 @@ fun OfflineDownloadsScreen(
                                         }
                                         OutlinedButton(
                                             onClick = {
-                                                pdfExportLauncher.launch("MedAS_RevisionBook_${System.currentTimeMillis() / 1000}.pdf")
+                                                pdfExportLauncher.launch("MED_SIGN_RevisionBook_${System.currentTimeMillis() / 1000}.pdf")
                                             },
                                             modifier = Modifier.testTag("offline_export_pdf_button")
                                         ) {

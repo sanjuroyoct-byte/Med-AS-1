@@ -132,7 +132,7 @@ fun WrittenAnswerComposerPane(
             if (state.colleges.isEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "No college is linked to your account yet. Open 'College Exam Prep' to join an open college or share your UID with your Med-Sign Admin.",
+                        text = "No college is linked to your account yet. Open 'College Exam Prep' to join an open college or share your UID with your MED SIGN Admin.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.padding(10.dp)

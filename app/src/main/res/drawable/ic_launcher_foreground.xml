@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/med_as_icon_fg"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Adaptive icon safe zone centered at (54, 54), radius ~30dp -->
+    <!-- Academic medical shield outline -->
+    <path
+        android:fillColor="#173A6B"
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,24 L76,32.5 L76,54.5 C76,68.8 66.4,78.4 54,84 C41.6,78.4 32,68.8 32,54.5 L32,32.5 Z" />
+
+    <!-- Crisp white medical cross inside shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.5,37.5 L57.5,37.5 L57.5,47.5 L67.5,47.5 L67.5,54.5 L57.5,54.5 L57.5,64.5 L50.5,64.5 L50.5,54.5 L40.5,54.5 L40.5,47.5 L50.5,47.5 Z" />
+
+    <!-- Signature teal pulse/sign-off wave at lower shield -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#2DD4BF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M37,69.5 L46.5,69.5 L50.2,63.2 L54.2,74.2 L58.2,66.2 L61.5,69.5 L71,69.5" />
+</vector>

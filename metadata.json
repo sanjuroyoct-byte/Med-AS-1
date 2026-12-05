@@ -1,6 +1,6 @@
 {
-  "name": "Med AS",
-  "description": "Complete MBBS Theory Preparation Application for structured exam notes, labelled medical diagrams, TM question banks, and focused revision.",
+  "name": "MED SIGN",
+  "description": "MED SIGN — Complete MBBS Academic Learning, Theory Testing, AI Exam Notes, Post-Test Analysis, and Parent Monitoring Platform.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

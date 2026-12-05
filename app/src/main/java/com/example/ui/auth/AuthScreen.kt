@@ -175,23 +175,11 @@ fun AuthScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = extColors.heroPillSurface,
-                                border = BorderStroke(1.dp, extColors.heroAccent.copy(alpha = 0.35f))
-                            ) {
-                                Box(
-                                    modifier = Modifier.size(54.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.MedicalServices,
-                                        contentDescription = "Med AS medical study emblem",
-                                        tint = extColors.heroAccent,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                }
-                            }
+                            com.example.ui.components.MedSignLogoMark(
+                                size = 56.dp,
+                                containerColor = extColors.heroPillSurface,
+                                borderColor = extColors.heroAccent.copy(alpha = 0.45f)
+                            )
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 StatusBadge(
                                     text = "MBBS ACADEMIC PLATFORM",
@@ -199,13 +187,13 @@ fun AuthScreen(
                                     contentColor = extColors.heroAccent
                                 )
                                 Text(
-                                    text = "Med AS",
+                                    text = com.example.ui.components.MedSignBrand.OFFICIAL_NAME,
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = extColors.heroOnPrimary
                                 )
                                 Text(
-                                    text = "MBBS Theory, NEET-PG & Clinical Mastery",
+                                    text = "MBBS Theory, Examinations & Clinical Mastery",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = extColors.heroMutedInk
                                 )

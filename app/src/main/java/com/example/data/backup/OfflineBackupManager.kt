@@ -215,7 +215,7 @@ object OfflineBackupManager {
     fun parsePayload(rawJson: String): Result<MedAsBackupPayload> = runCatching {
         require(rawJson.isNotBlank()) { "Backup file is empty." }
         val parsed = json.decodeFromString(MedAsBackupPayload.serializer(), rawJson)
-        require(parsed.schemaVersion >= 1) { "Unsupported Med AS backup version." }
+        require(parsed.schemaVersion >= 1) { "Unsupported MED SIGN backup version." }
         parsed
     }
 
