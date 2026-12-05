@@ -59,6 +59,7 @@ import com.example.ui.admin.formatEpochDay
 import com.example.ui.components.AnswerReadinessPill
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.TmStarRatingPill
 
@@ -94,24 +95,23 @@ fun CollegeExamPrepScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("College Exam Prep") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("college_prep_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
+            MedAsTopAppBar(
+                title = "College Exam Prep",
+                subtitle = state.selectedCollege?.shortCode,
+                onNavigateBack = onNavigateBack,
+                backTestTag = "college_prep_back_button",
                 actions = {
                     OutlinedButton(
                         onClick = { onOpenMyWrittenAnswers(state.selectedCollege?.id) },
-                        modifier = Modifier.padding(end = 8.dp).testTag("college_open_written_answers_button")
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .testTag("college_open_written_answers_button")
                     ) {
                         Icon(Icons.Filled.EditNote, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("My Written Answers")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -142,8 +142,10 @@ fun CollegeExamPrepScreen(
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,8 +225,10 @@ fun CollegeExamPrepScreen(
                                             val completed = node.id in state.completedNodeIds
                                             Card(
                                                 modifier = Modifier.fillMaxWidth(),
+                                                shape = MaterialTheme.shapes.medium,
                                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                             ) {
                                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,8 +296,10 @@ fun CollegeExamPrepScreen(
                                         item {
                                             Card(
                                                 modifier = Modifier.fillMaxWidth(),
+                                                shape = MaterialTheme.shapes.medium,
                                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                             ) {
                                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                     Text(exam.title, style = MaterialTheme.typography.titleMedium)
@@ -312,8 +318,10 @@ fun CollegeExamPrepScreen(
                                     items(state.examSubjects, key = { it.id }) { subj ->
                                         Card(
                                             modifier = Modifier.fillMaxWidth(),
+                                            shape = MaterialTheme.shapes.medium,
                                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                         ) {
                                             Row(modifier = Modifier.padding(14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                                 Column {
@@ -331,8 +339,10 @@ fun CollegeExamPrepScreen(
                                     items(state.syllabusDocs, key = { it.id }) { doc ->
                                         Card(
                                             modifier = Modifier.fillMaxWidth(),
+                                            shape = MaterialTheme.shapes.medium,
                                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                         ) {
                                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -358,8 +368,10 @@ fun CollegeExamPrepScreen(
                                         items(state.practiceTests, key = { it.id }) { test ->
                                             Card(
                                                 modifier = Modifier.fillMaxWidth(),
+                                                shape = MaterialTheme.shapes.medium,
                                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                             ) {
                                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

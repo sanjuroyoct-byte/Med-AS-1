@@ -120,11 +120,13 @@ fun LazyListScope.adminEvaluationContent(
         items(filtered, key = { it.id }) { sub ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(
                     1.dp,
                     if (sub.id == selectedSubmissionId) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                )
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
@@ -193,8 +195,10 @@ private fun FacultyEvaluationDetailCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -215,8 +219,10 @@ private fun FacultyEvaluationDetailCard(
                 items(submission.pages, key = { "${it.pageOrder}_${it.fileName}" }) { page ->
                     val uriStr = page.downloadUrl.ifBlank { page.localUriString }
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        shape = MaterialTheme.shapes.small,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Column(modifier = Modifier.padding(8.dp).width(160.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Page ${page.pageOrder + 1}", style = MaterialTheme.typography.labelMedium)
@@ -247,8 +253,9 @@ private fun FacultyEvaluationDetailCard(
             // Advisory AI suggestion separated clearly from human marks
             submission.aiEvaluation?.let { ai ->
                 Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f),
                     shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

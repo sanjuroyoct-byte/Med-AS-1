@@ -44,6 +44,7 @@ import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsPageHeader
 import com.example.ui.components.SubjectCard
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -110,19 +111,11 @@ fun SyllabusScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         item {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    text = "MBBS Syllabus Browser",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                                Text(
-                                    text = selectedYear?.description
-                                        ?: "Browse academic years, subjects, chapters, and topics.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            MedAsPageHeader(
+                                title = "MBBS Syllabus Browser",
+                                subtitle = selectedYear?.description
+                                    ?: "Browse academic years, subjects, chapters, and topics."
+                            )
                         }
 
                         item {
@@ -173,6 +166,7 @@ fun SyllabusScreen(
                                     }
                                 },
                                 singleLine = true,
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("syllabus_search_input")

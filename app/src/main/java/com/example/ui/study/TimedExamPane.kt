@@ -50,6 +50,7 @@ import com.example.domain.model.Subject
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.TmStarRatingPill
+import com.example.ui.theme.LocalMedAsColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -115,7 +116,8 @@ private fun MockExamSetupAndHistoryView(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -252,7 +254,8 @@ private fun MockExamSetupAndHistoryView(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Row(
                         modifier = Modifier
@@ -311,6 +314,7 @@ private fun MockExamActiveRunnerView(
     val totalSec = (session.durationMinutes * 60).coerceAtLeast(1)
     val progress = session.remainingSeconds.toFloat() / totalSec.toFloat()
 
+    val extColors = LocalMedAsColors.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
@@ -320,13 +324,14 @@ private fun MockExamActiveRunnerView(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
+                colors = CardDefaults.cardColors(containerColor = extColors.heroCardContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -336,12 +341,14 @@ private fun MockExamActiveRunnerView(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = session.title,
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = extColors.heroOnPrimary,
+                                fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = "Total: ${session.totalMarks} Marks • Write bullet outline or practice on paper",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = extColors.heroMutedInk
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -350,25 +357,28 @@ private fun MockExamActiveRunnerView(
                                 containerColor = if (session.remainingSeconds <= 120) {
                                     MaterialTheme.colorScheme.errorContainer
                                 } else {
-                                    MaterialTheme.colorScheme.primary
+                                    extColors.heroAccent
                                 },
                                 contentColor = if (session.remainingSeconds <= 120) {
                                     MaterialTheme.colorScheme.onErrorContainer
                                 } else {
-                                    MaterialTheme.colorScheme.onPrimary
+                                    MaterialTheme.colorScheme.onSecondary
                                 }
                             )
                             IconButton(onClick = onDiscardExam) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
-                                    contentDescription = "Discard mock exam"
+                                    contentDescription = "Discard mock exam",
+                                    tint = extColors.heroOnPrimary
                                 )
                             }
                         }
                     }
                     LinearProgressIndicator(
                         progress = { progress },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        color = extColors.heroAccent,
+                        trackColor = extColors.heroPillSurface
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -392,7 +402,8 @@ private fun MockExamActiveRunnerView(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -500,7 +511,9 @@ private fun MockExamEvaluationView(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -528,7 +541,8 @@ private fun MockExamEvaluationView(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.AutoStories
@@ -35,8 +36,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -83,7 +86,7 @@ import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.CloudSyncViewModel
 import com.example.ui.college.CollegeExamPrepScreen
 import com.example.ui.college.CollegeExamPrepViewModel
-import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsSplashView
 import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
 import com.example.ui.home.HomeScreen
@@ -263,7 +266,7 @@ fun MedAsApp(container: AppContainer) {
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
-                LoadingStateView(label = "Initializing Med AS...")
+                MedAsSplashView(statusLabel = "Initializing Med AS...")
             }
             return@MedASTheme
         }
@@ -377,7 +380,8 @@ fun MedAsApp(container: AppContainer) {
                             )
                             NavigationBar(
                                 windowInsets = WindowInsets.navigationBars,
-                                containerColor = MaterialTheme.colorScheme.surface
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
                             ) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
@@ -401,7 +405,20 @@ fun MedAsApp(container: AppContainer) {
                                             contentDescription = stringResource(id = item.labelRes)
                                         )
                                     },
-                                    label = { Text(stringResource(id = item.labelRes)) },
+                                    label = {
+                                        Text(
+                                            text = stringResource(id = item.labelRes),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.secondary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
                                     modifier = Modifier.testTag(item.testTag)
                                 )
                             }
@@ -418,7 +435,21 @@ fun MedAsApp(container: AppContainer) {
                     if (showTopLevelChrome && useNavigationRail) {
                         NavigationRail(
                             modifier = Modifier.fillMaxHeight(),
-                            containerColor = MaterialTheme.colorScheme.surface
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            header = {
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.MedicalServices,
+                                        contentDescription = "Med AS",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(10.dp)
+                                    )
+                                }
+                            }
                         ) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
@@ -442,7 +473,20 @@ fun MedAsApp(container: AppContainer) {
                                             contentDescription = stringResource(id = item.labelRes)
                                         )
                                     },
-                                    label = { Text(stringResource(id = item.labelRes)) },
+                                    label = {
+                                        Text(
+                                            text = stringResource(id = item.labelRes),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                        )
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.secondary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    ),
                                     modifier = Modifier.testTag("${item.testTag}_rail")
                                 )
                             }

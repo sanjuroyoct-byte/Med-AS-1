@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -35,8 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,10 +48,10 @@ import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.QuestionBankCard
 import com.example.ui.components.TmPriorityBadge
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChapterDetailScreen(
     viewModel: ChapterDetailViewModel,
@@ -67,25 +64,12 @@ fun ChapterDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    val titleText = (state as? UiState.Success)?.data?.chapter?.title ?: "Chapter"
-                    Text(titleText, maxLines = 1)
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("chapter_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Subject"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            val chapterData = (state as? UiState.Success)?.data
+            MedAsTopAppBar(
+                title = chapterData?.chapter?.title ?: "Chapter",
+                subtitle = chapterData?.let { "${it.tmQuestions.size} TM Qs • ${it.topics.size} Topics" },
+                onNavigateBack = onNavigateBack,
+                backTestTag = "chapter_back_button"
             )
         },
         floatingActionButton = {
@@ -145,8 +129,9 @@ fun ChapterDetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = MaterialTheme.shapes.medium,
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                                )
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                ),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
                                 Text(
                                     text = "${tmQuestions.size} TM Original questions (${chapter.highYieldCount} 5★+ high-yield) • ${additionalQuestions.size} Additional Syllabus questions • ${topics.size} custom study topics.",

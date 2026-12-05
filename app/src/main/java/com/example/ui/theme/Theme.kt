@@ -27,6 +27,7 @@ data class MedAsExtendedColors(
     val heroAccent: Color,
     val heroOnPrimary: Color,
     val heroMutedInk: Color,
+    val heroPillSurface: Color,
     val verifiedContainer: Color,
     val onVerifiedContainer: Color,
     val diagramCanvas: Color,
@@ -56,12 +57,13 @@ data class MedAsExtendedColors(
 }
 
 private val LightExtendedColors = MedAsExtendedColors(
-    heroCardContainer = DeepNavy20,
+    heroCardContainer = DeepNavy30,
     heroGradientStart = HeroOverlayStrong,
     heroGradientEnd = HeroOverlaySoft,
     heroAccent = MedicalTeal80,
     heroOnPrimary = Color.White,
     heroMutedInk = HeroMutedInk,
+    heroPillSurface = HeroPillSurface,
     verifiedContainer = SuccessGreen90,
     onVerifiedContainer = SuccessGreen10,
     diagramCanvas = DiagramPaperSurfaceLight,
@@ -82,12 +84,13 @@ private val LightExtendedColors = MedAsExtendedColors(
 )
 
 private val DarkExtendedColors = MedAsExtendedColors(
-    heroCardContainer = DeepNavy10,
+    heroCardContainer = DarkSurfaceContainer,
     heroGradientStart = HeroOverlayStrong,
     heroGradientEnd = DeepNavy20.copy(alpha = 0.85f),
     heroAccent = MedicalTeal80,
     heroOnPrimary = Color.White,
     heroMutedInk = HeroMutedInk,
+    heroPillSurface = HeroPillSurface,
     verifiedContainer = SuccessGreen10,
     onVerifiedContainer = SuccessGreen80,
     diagramCanvas = DiagramPaperSurfaceDark,
@@ -110,14 +113,14 @@ private val DarkExtendedColors = MedAsExtendedColors(
 val LocalMedAsColors = staticCompositionLocalOf { LightExtendedColors }
 
 private val MedASLightColorScheme = lightColorScheme(
-    primary = MedicalTeal40,
+    primary = DeepNavy40,
     onPrimary = Color.White,
-    primaryContainer = MedicalTeal90,
-    onPrimaryContainer = MedicalTeal10,
-    secondary = DeepNavy40,
+    primaryContainer = DeepNavy90,
+    onPrimaryContainer = DeepNavy10,
+    secondary = MedicalTeal40,
     onSecondary = Color.White,
-    secondaryContainer = DeepNavy90,
-    onSecondaryContainer = DeepNavy10,
+    secondaryContainer = MedicalTeal90,
+    onSecondaryContainer = MedicalTeal10,
     tertiary = HighYieldAmber40,
     onTertiary = Color.White,
     tertiaryContainer = HighYieldAmber90,
@@ -170,11 +173,11 @@ private val MedASDarkColorScheme = darkColorScheme(
 )
 
 val MedASShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(16.dp)
 )
 
 @Composable

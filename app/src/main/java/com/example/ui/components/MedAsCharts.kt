@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -228,12 +227,7 @@ fun ScoreTrendLineChart(
                 }
                 drawPath(
                     path = areaPath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            lineColor.copy(alpha = 0.24f),
-                            lineColor.copy(alpha = 0.02f)
-                        )
-                    )
+                    color = lineColor.copy(alpha = 0.08f)
                 )
 
                 val linePath = Path().apply {

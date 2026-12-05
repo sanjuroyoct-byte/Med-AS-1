@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.pharma.DrugProfile
 import com.example.data.pharma.PharmacologyCatalogProvider
 import com.example.ui.components.EmptyStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.StatMetricCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.theme.LocalMedAsColors
@@ -78,22 +79,11 @@ fun PharmacologyScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Pharmacology Revision", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("pharma_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+            MedAsTopAppBar(
+                title = "Pharmacology Revision",
+                subtitle = "MOA, adverse effects, antidotes & active recall",
+                onNavigateBack = onNavigateBack,
+                backTestTag = "pharma_back_button"
             )
         }
     ) { innerPadding ->
@@ -219,7 +209,8 @@ private fun DrugRevisionCard(
             .testTag("pharma_card_${drug.id}"),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

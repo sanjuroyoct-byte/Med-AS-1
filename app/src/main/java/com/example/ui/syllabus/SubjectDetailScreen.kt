@@ -26,17 +26,15 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,7 +50,9 @@ import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.TmPriorityBadge
+import com.example.ui.theme.LocalMedAsColors
 
 private val QuestionTaxonomyTags = listOf(
     "LAQs",
@@ -67,7 +67,7 @@ private val QuestionTaxonomyTags = listOf(
     "Additional Syllabus-Based"
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SubjectDetailScreen(
     viewModel: SubjectDetailViewModel,
@@ -77,28 +77,16 @@ fun SubjectDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dialogState by viewModel.dialogState.collectAsStateWithLifecycle()
+    val extColors = LocalMedAsColors.current
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    val titleText = (state as? UiState.Success)?.data?.subject?.name ?: "Subject"
-                    Text(titleText, maxLines = 1)
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("subject_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Syllabus"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            val subjectData = (state as? UiState.Success)?.data
+            MedAsTopAppBar(
+                title = subjectData?.subject?.name ?: "Subject",
+                subtitle = subjectData?.let { "${it.subject.shortCode} • ${it.chapters.size} Chapters" },
+                onNavigateBack = onNavigateBack,
+                backTestTag = "subject_back_button"
             )
         },
         floatingActionButton = {
@@ -150,13 +138,17 @@ fun SubjectDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         item {
+                            val progress = if (subject.questionCount > 0) {
+                                (subject.completedCount.toFloat() / subject.questionCount.toFloat()).coerceIn(0f, 1f)
+                            } else 0f
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = MaterialTheme.shapes.large,
+                                shape = MaterialTheme.shapes.medium,
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surface
                                 ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(
                                     modifier = Modifier
@@ -186,8 +178,18 @@ fun SubjectDetailScreen(
                                     Text(
                                         text = "${subject.questionCount} questions indexed (${subject.highYieldCount} 5★+ high-yield, ${subject.completedCount} completed)",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
+                                    if (subject.questionCount > 0) {
+                                        LinearProgressIndicator(
+                                            progress = { progress },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(MaterialTheme.shapes.extraSmall),
+                                            color = extColors.chartTeal,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                        )
+                                    }
                                     if (subject.questionCount > 0) {
                                         Button(
                                             onClick = { onBrowseSubjectQuestions(subject.id) },

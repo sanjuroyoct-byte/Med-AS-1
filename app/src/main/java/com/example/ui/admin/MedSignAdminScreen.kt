@@ -33,7 +33,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,8 +42,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +59,8 @@ import com.example.domain.model.CollegeExamType
 import com.example.domain.model.HandwrittenSubmissionStatus
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
+import com.example.ui.components.StatMetricCard
 import com.example.ui.components.StatusBadge
 import java.time.LocalDate
 
@@ -89,13 +88,11 @@ fun MedSignAdminScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("Med-Sign Admin") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("admin_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
+            MedAsTopAppBar(
+                title = "Med-Sign Admin",
+                subtitle = "Faculty & College Examination Console",
+                onNavigateBack = onNavigateBack,
+                backTestTag = "admin_back_button",
                 actions = {
                     if (state.adminAccess.isAdmin) {
                         StatusBadge(
@@ -105,8 +102,7 @@ fun MedSignAdminScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -133,17 +129,32 @@ fun MedSignAdminScreen(
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // College Selector + Tab Switcher
+                    // Faculty KPI Summary + College Selector + Tab Switcher
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val pendingEvalCount = state.submissions.count {
+                            it.status != HandwrittenSubmissionStatus.DRAFT &&
+                                it.status != HandwrittenSubmissionStatus.EVALUATED
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Text(
-                                    text = "${state.adminAccess.role?.label ?: "Admin"} Console • ${state.colleges.size} Managed College(s)",
-                                    style = MaterialTheme.typography.titleSmall
+                                StatMetricCard(
+                                    label = "Colleges",
+                                    value = "${state.colleges.size}",
+                                    subtitle = "${state.examinations.size} active exams",
+                                    icon = Icons.Filled.School,
+                                    accentColor = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                StatMetricCard(
+                                    label = "Pending Eval",
+                                    value = "$pendingEvalCount",
+                                    subtitle = "${state.studentProgress.size} students tracked",
+                                    icon = Icons.Filled.AdminPanelSettings,
+                                    accentColor = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
 
@@ -306,8 +317,10 @@ private fun LazyListScope.adminCollegesAndExamsContent(
             val selected = state.selectedExam?.id == exam.id
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -375,8 +388,10 @@ private fun CreateCollegeCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -426,8 +441,10 @@ private fun YearAndBatchCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Academic Years (${years.size}) & Batches (${batches.size}) • $collegeName", style = MaterialTheme.typography.titleMedium)
@@ -473,8 +490,10 @@ private fun CreateExamCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Configure Examination ($collegeCode)", style = MaterialTheme.typography.titleMedium)
@@ -532,8 +551,10 @@ private fun SubjectExamDateCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Subject-Wise Exam Dates • $examTitle", style = MaterialTheme.typography.titleMedium)

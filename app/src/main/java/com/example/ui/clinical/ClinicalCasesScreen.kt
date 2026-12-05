@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.clinical.ClinicalCaseProvider
 import com.example.data.clinical.ClinicalCaseScenario
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.StatMetricCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.theme.LocalMedAsColors
@@ -74,30 +75,13 @@ fun ClinicalCasesScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = activeRun?.scenario?.title ?: "Clinical Case Simulations",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+            MedAsTopAppBar(
+                title = activeRun?.scenario?.title ?: "Clinical Case Simulations",
+                subtitle = if (activeRun != null) "${activeRun.scenario.subjectName} • Diagnostic reasoning" else "Multi-step ward diagnostics",
+                onNavigateBack = {
+                    if (activeRun != null) viewModel.closeActiveCase() else onNavigateBack()
                 },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (activeRun != null) viewModel.closeActiveCase() else onNavigateBack()
-                        },
-                        modifier = Modifier.testTag("clinical_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                backTestTag = "clinical_back_button"
             )
         }
     ) { innerPadding ->
@@ -189,7 +173,8 @@ private fun ClinicalCaseDirectory(
                     .testTag("clinical_case_card_${scenario.id}"),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -270,9 +255,10 @@ private fun ActiveClinicalCaseRunner(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -399,7 +385,8 @@ private fun ActiveClinicalCaseRunner(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),

@@ -23,9 +23,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,10 +34,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -52,6 +52,7 @@ import com.example.domain.model.UiState
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.QuestionBankCard
 
 private val SyllabusCategories = listOf(
@@ -63,7 +64,7 @@ private val SyllabusCategories = listOf(
     "Short Note"
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuestionBankScreen(
     viewModel: QuestionBankViewModel,
@@ -75,22 +76,11 @@ fun QuestionBankScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Question Bank Explorer", maxLines = 1) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("qbank_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            MedAsTopAppBar(
+                title = "Question Bank Explorer",
+                subtitle = (state as? UiState.Success)?.data?.let { "${it.totalMatchingCount} matching questions" },
+                onNavigateBack = onNavigateBack,
+                backTestTag = "qbank_back_button"
             )
         },
         floatingActionButton = {
@@ -137,9 +127,19 @@ fun QuestionBankScreen(
                             .fillMaxSize()
                     ) {
                         // Strict Tab Separation: TM Original vs ADDITIONAL SYLLABUS-BASED QUESTIONS
+                        val selectedTabIndex = if (filters.sourceType == QuestionSourceType.TM_ORIGINAL) 0 else 1
                         TabRow(
-                            selectedTabIndex = if (filters.sourceType == QuestionSourceType.TM_ORIGINAL) 0 else 1,
-                            containerColor = MaterialTheme.colorScheme.surface
+                            selectedTabIndex = selectedTabIndex,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            indicator = { tabPositions ->
+                                TabRowDefaults.SecondaryIndicator(
+                                    modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            },
+                            divider = {
+                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                            }
                         ) {
                             Tab(
                                 selected = filters.sourceType == QuestionSourceType.TM_ORIGINAL,
@@ -205,6 +205,7 @@ fun QuestionBankScreen(
                                         }
                                     },
                                     singleLine = true,
+                                    shape = MaterialTheme.shapes.small,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("qbank_search_input")

@@ -1,7 +1,6 @@
 package com.example.ui.onboarding
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,6 +53,7 @@ import com.example.R
 import com.example.domain.model.ExamMarksOption
 import com.example.domain.model.ThemeMode
 import com.example.ui.components.ErrorStateView
+import com.example.ui.components.StatusBadge
 import com.example.ui.components.TmPriorityBadge
 import com.example.ui.theme.LocalMedAsColors
 
@@ -87,63 +83,76 @@ fun OnboardingScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // Hero Branding Banner
+                // Clean Deep Academic Navy Header Banner
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = extColors.heroCardContainer)
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = extColors.heroCardContainer),
+                    border = BorderStroke(1.dp, extColors.heroAccent.copy(alpha = 0.25f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_medas_hero),
-                            contentDescription = "Med AS medical atlas banner",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(180.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(180.dp)
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            extColors.heroGradientEnd,
-                                            extColors.heroGradientStart
-                                        )
-                                    )
-                                )
-                        )
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = extColors.heroPillSurface
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.MedicalServices,
-                                    contentDescription = null,
+                                    contentDescription = "Med AS Emblem",
                                     tint = extColors.heroAccent,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .size(24.dp)
                                 )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = stringResource(id = R.string.app_name),
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    text = stringResource(id = R.string.onboarding_title),
+                                    style = MaterialTheme.typography.headlineSmall,
                                     color = extColors.heroOnPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
+                                Text(
+                                    text = "Premium Medical Academic Learning Platform",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = extColors.heroAccent
+                                )
                             }
-                            Text(
-                                text = stringResource(id = R.string.onboarding_subtitle),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = extColors.heroMutedInk
+                        }
+                        Text(
+                            text = stringResource(id = R.string.onboarding_subtitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = extColors.heroMutedInk
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            StatusBadge(
+                                text = "1. Profile",
+                                containerColor = extColors.heroPillSurface,
+                                contentColor = extColors.heroOnPrimary
+                            )
+                            StatusBadge(
+                                text = "2. MBBS Year",
+                                containerColor = extColors.heroPillSurface,
+                                contentColor = extColors.heroOnPrimary
+                            )
+                            StatusBadge(
+                                text = "3. Study Defaults",
+                                containerColor = extColors.heroPillSurface,
+                                contentColor = extColors.heroOnPrimary
                             )
                         }
                     }
@@ -158,7 +167,8 @@ fun OnboardingScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier

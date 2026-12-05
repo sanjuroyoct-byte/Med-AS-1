@@ -42,6 +42,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,10 +51,9 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,6 +73,7 @@ import com.example.ui.components.ComparisonTableCard
 import com.example.ui.components.ErrorStateView
 import com.example.ui.components.FlowchartBlockCard
 import com.example.ui.components.LoadingStateView
+import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.MedicalDiagramCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.TmStarRatingPill
@@ -105,22 +106,13 @@ fun SmartExamNoteScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    val code = (state as? UiState.Success)?.data?.subject?.shortCode ?: "Smart Note"
-                    Text("$code • Smart Exam Note", maxLines = 1)
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("smart_note_back_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
+            val code = (state as? UiState.Success)?.data?.subject?.shortCode ?: "Smart Note"
+            val chapterTitle = (state as? UiState.Success)?.data?.chapter?.title
+            MedAsTopAppBar(
+                title = "$code • Smart Exam Note",
+                subtitle = chapterTitle,
+                onNavigateBack = onNavigateBack,
+                backTestTag = "smart_note_back_button",
                 actions = {
                     val bookmarked = (state as? UiState.Success)?.data?.question?.isBookmarked
                     if (bookmarked != null) {
@@ -134,10 +126,7 @@ fun SmartExamNoteScreen(
                             )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -240,7 +229,8 @@ fun SmartExamNoteScreen(
                                 Surface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = MaterialTheme.shapes.medium,
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -284,8 +274,10 @@ fun SmartExamNoteScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = MaterialTheme.shapes.medium,
                                     colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
-                                    )
+                                        containerColor = MaterialTheme.colorScheme.errorContainer
+                                    ),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -324,26 +316,45 @@ fun SmartExamNoteScreen(
                         } else {
                             item(key = "level_tabs") {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PrimaryTabRow(
-                                        selectedTabIndex = data.selectedLevel.level - 1,
-                                        containerColor = MaterialTheme.colorScheme.surface
+                                    Surface(
+                                        shape = MaterialTheme.shapes.medium,
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                     ) {
-                                        ExplanationLevel.entries.forEach { level ->
-                                            Tab(
-                                                selected = data.selectedLevel == level,
-                                                onClick = { viewModel.selectLevel(level) },
-                                                text = {
-                                                    Text(
-                                                        text = when (level) {
-                                                            ExplanationLevel.UNDERSTAND -> "1. Understand"
-                                                            ExplanationLevel.LEARN -> "2. Learn"
-                                                            ExplanationLevel.WRITE_IN_EXAM -> "3. Exam"
-                                                        },
-                                                        maxLines = 1
-                                                    )
-                                                },
-                                                modifier = Modifier.testTag("level_tab_${level.level}")
-                                            )
+                                        PrimaryTabRow(
+                                            selectedTabIndex = data.selectedLevel.level - 1,
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            contentColor = MaterialTheme.colorScheme.primary,
+                                            indicator = {
+                                                TabRowDefaults.SecondaryIndicator(
+                                                    modifier = Modifier.tabIndicatorOffset(data.selectedLevel.level - 1),
+                                                    color = MaterialTheme.colorScheme.secondary
+                                                )
+                                            },
+                                            divider = {
+                                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                            }
+                                        ) {
+                                            ExplanationLevel.entries.forEach { level ->
+                                                Tab(
+                                                    selected = data.selectedLevel == level,
+                                                    onClick = { viewModel.selectLevel(level) },
+                                                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                                                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    text = {
+                                                        Text(
+                                                            text = when (level) {
+                                                                ExplanationLevel.UNDERSTAND -> "1. Understand"
+                                                                ExplanationLevel.LEARN -> "2. Learn"
+                                                                ExplanationLevel.WRITE_IN_EXAM -> "3. Exam"
+                                                            },
+                                                            fontWeight = if (data.selectedLevel == level) FontWeight.SemiBold else FontWeight.Normal,
+                                                            maxLines = 1
+                                                        )
+                                                    },
+                                                    modifier = Modifier.testTag("level_tab_${level.level}")
+                                                )
+                                            }
                                         }
                                     }
                                     Text(
@@ -534,9 +545,10 @@ private fun QuestionHeaderCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -650,9 +662,10 @@ private fun EmptyNoteCacheCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier

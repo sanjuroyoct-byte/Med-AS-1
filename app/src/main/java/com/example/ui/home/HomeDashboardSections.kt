@@ -1,11 +1,8 @@
 package com.example.ui.home
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,17 +41,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.analytics.RecentActivityItem
-import com.example.data.analytics.RecommendationTarget
 import com.example.data.analytics.StudyRecommendation
 import com.example.ui.components.AcademicReadinessRing
 import com.example.ui.components.ModuleActionCard
@@ -74,33 +66,20 @@ internal fun HeroReadinessCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onOpenAnalytics),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = ext.heroCardContainer)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onOpenAnalytics)
+            .testTag("home_readiness_hero_card"),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = ext.heroCardContainer),
+        border = BorderStroke(1.dp, ext.heroAccent.copy(alpha = 0.28f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Image(
-                painter = painterResource(id = R.drawable.img_medas_hero),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(ext.heroGradientStart, ext.heroGradientEnd)
-                        )
-                    )
-            )
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -148,6 +127,7 @@ internal fun HeroReadinessCard(
                         label = "Imported Qs",
                         value = "${data.coverage.totalImportedQuestions}",
                         accentColor = ext.heroAccent,
+                        pillBackground = ext.heroPillSurface,
                         mutedTextColor = ext.heroMutedInk,
                         modifier = Modifier.weight(1f)
                     )
@@ -155,6 +135,7 @@ internal fun HeroReadinessCard(
                         label = "5★+ High-Yield",
                         value = "${data.coverage.highYieldTotal}",
                         accentColor = ext.heroAccent,
+                        pillBackground = ext.heroPillSurface,
                         mutedTextColor = ext.heroMutedInk,
                         modifier = Modifier.weight(1f)
                     )
@@ -162,6 +143,7 @@ internal fun HeroReadinessCard(
                         label = "Revision %",
                         value = "${data.analytics.revisionCompletionPercent}%",
                         accentColor = ext.heroAccent,
+                        pillBackground = ext.heroPillSurface,
                         mutedTextColor = ext.heroMutedInk,
                         modifier = Modifier.weight(1f)
                     )
@@ -169,20 +151,20 @@ internal fun HeroReadinessCard(
             }
         }
     }
-}
 
 @Composable
 private fun HeroMetricPill(
     label: String,
     value: String,
     accentColor: Color,
+    pillBackground: Color,
     mutedTextColor: Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color = Color.White.copy(alpha = 0.12f)
+        color = pillBackground
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -403,63 +385,9 @@ internal fun LearningModulesGrid(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Row 1: PG & Clinical Mastery
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModuleActionCard(
-                title = "NEET-PG Hub",
-                subtitle = "Clinical MCQs, PYQs & +4/-1 Timed Mocks",
-                badgeText = if (data.analytics.neetPgAttemptedCount > 0) "${data.analytics.neetPgAccuracyPercent}%" else "New",
-                icon = Icons.Filled.Quiz,
-                accentColor = ext.chartTeal,
-                onClick = onOpenNeetPg,
-                testTag = "home_open_neetpg_button",
-                modifier = Modifier.weight(1f)
-            )
-            ModuleActionCard(
-                title = "Clinical Cases",
-                subtitle = "Stepwise diagnosis & ward management sims",
-                badgeText = "${data.analytics.clinicalCasesCompleted} Done",
-                icon = Icons.Filled.LocalHospital,
-                accentColor = ext.chartNavy,
-                onClick = onOpenClinicalCases,
-                testTag = "home_open_clinical_cases_button",
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Row 2: Image ID & Pharmacology
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModuleActionCard(
-                title = "Image Spotters",
-                subtitle = "ECG, CXR, CT Brain, smears & fundus ID",
-                badgeText = if (data.analytics.spotterAccuracyPercent > 0) "${data.analytics.spotterAccuracyPercent}%" else "Atlas",
-                icon = Icons.Filled.Biotech,
-                accentColor = ext.chartIndigo,
-                onClick = onOpenSpotters,
-                testTag = "home_open_spotters_button",
-                modifier = Modifier.weight(1f)
-            )
-            ModuleActionCard(
-                title = "Pharmacology",
-                subtitle = "Drug MOA, uses, ADRs & antidote recall",
-                badgeText = "${data.analytics.pharmaMasteredCount} Mastered",
-                icon = Icons.Filled.Medication,
-                accentColor = ext.chartAmber,
-                onClick = onOpenPharmacology,
-                testTag = "home_open_pharma_button",
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Row 3: Study Planner & Flashcards
+        ModuleGroupLabel("CORE REVISION TOOLS")
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -485,8 +413,6 @@ internal fun LearningModulesGrid(
                 modifier = Modifier.weight(1f)
             )
         }
-
-        // Row 4: Revision Book & Practical Viva
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -502,23 +428,6 @@ internal fun LearningModulesGrid(
                 modifier = Modifier.weight(1f)
             )
             ModuleActionCard(
-                title = "Viva & OSCE",
-                subtitle = "Table viva stations & instrument traps",
-                badgeText = "${data.stage4Summary.masteredVivaStations}/${data.stage4Summary.totalVivaStations}",
-                icon = Icons.Filled.MedicalServices,
-                accentColor = ext.chartIndigo,
-                onClick = { onOpenStudyHub("VIVA") },
-                testTag = "home_open_viva_button",
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Row 5: Mock Exam & Analytics
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModuleActionCard(
                 title = "Theory Mocks",
                 subtitle = "Timed LAQ/SAQ papers & self-rubric",
                 badgeText = "${data.stage4Summary.completedMockExams} done",
@@ -526,6 +435,73 @@ internal fun LearningModulesGrid(
                 accentColor = ext.chartNavy,
                 onClick = { onOpenStudyHub("MOCK_EXAM") },
                 testTag = "home_open_mock_exam_button",
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        ModuleGroupLabel("PG & CLINICAL PRACTICE")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ModuleActionCard(
+                title = "NEET-PG Hub",
+                subtitle = "Clinical MCQs, PYQs & +4/-1 Timed Mocks",
+                badgeText = if (data.analytics.neetPgAttemptedCount > 0) "${data.analytics.neetPgAccuracyPercent}%" else "Ready",
+                icon = Icons.Filled.Quiz,
+                accentColor = ext.chartTeal,
+                onClick = onOpenNeetPg,
+                testTag = "home_open_neetpg_button",
+                modifier = Modifier.weight(1f)
+            )
+            ModuleActionCard(
+                title = "Clinical Cases",
+                subtitle = "Stepwise diagnosis & ward management sims",
+                badgeText = "${data.analytics.clinicalCasesCompleted} Done",
+                icon = Icons.Filled.LocalHospital,
+                accentColor = ext.chartNavy,
+                onClick = onOpenClinicalCases,
+                testTag = "home_open_clinical_cases_button",
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ModuleActionCard(
+                title = "Image Spotters",
+                subtitle = "ECG, CXR, CT Brain, smears & fundus ID",
+                badgeText = if (data.analytics.spotterAccuracyPercent > 0) "${data.analytics.spotterAccuracyPercent}%" else "Atlas",
+                icon = Icons.Filled.Biotech,
+                accentColor = ext.chartIndigo,
+                onClick = onOpenSpotters,
+                testTag = "home_open_spotters_button",
+                modifier = Modifier.weight(1f)
+            )
+            ModuleActionCard(
+                title = "Pharmacology",
+                subtitle = "Drug MOA, uses, ADRs & antidote recall",
+                badgeText = "${data.analytics.pharmaMasteredCount} Mastered",
+                icon = Icons.Filled.Medication,
+                accentColor = ext.chartAmber,
+                onClick = onOpenPharmacology,
+                testTag = "home_open_pharma_button",
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ModuleActionCard(
+                title = "Viva & OSCE",
+                subtitle = "Table viva stations & instrument traps",
+                badgeText = "${data.stage4Summary.masteredVivaStations}/${data.stage4Summary.totalVivaStations}",
+                icon = Icons.Filled.MedicalServices,
+                accentColor = ext.chartIndigo,
+                onClick = { onOpenStudyHub("VIVA") },
+                testTag = "home_open_viva_button",
                 modifier = Modifier.weight(1f)
             )
             ModuleActionCard(
@@ -540,7 +516,7 @@ internal fun LearningModulesGrid(
             )
         }
 
-        // Row 6: College Prep & Written Answers
+        ModuleGroupLabel("COLLEGE EXAMS, WRITTEN & OFFLINE")
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -564,8 +540,6 @@ internal fun LearningModulesGrid(
                 modifier = Modifier.weight(1f)
             )
         }
-
-        // Row 7: Offline Library & Med-Sign Admin (if authorized)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -596,6 +570,17 @@ internal fun LearningModulesGrid(
             }
         }
     }
+}
+
+@Composable
+private fun ModuleGroupLabel(label: String) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp)
+    )
 }
 
 @Composable
