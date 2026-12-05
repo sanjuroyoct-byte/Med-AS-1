@@ -13,6 +13,7 @@ const APK_CANDIDATES = [
 ];
 
 const ASSETS_DIR = path.join(__dirname, 'app', 'src', 'main', 'assets');
+const FIRESTORE_RULES_PATH = path.join(__dirname, 'firestore.rules');
 const GOOGLE_SERVICES_PATH = path.join(__dirname, 'app', 'google-services.json');
 const FIREBASE_APPLET_XML_PATH = path.join(
   __dirname,
@@ -949,6 +950,10 @@ const HTML_PAGE = `<!doctype html>
           <li class="spec-row"><span class="spec-k">Debug APK Size</span><span class="spec-v" id="apk-size">Checking…</span></li>
           <li class="spec-row"><span class="spec-k">Last Built</span><span class="spec-v" id="apk-updated">Checking…</span></li>
         </ul>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="cta-primary" id="copy-rules-btn" style="border:none; cursor:pointer; font-size:13px;">Copy Full firestore.rules</button>
+          <a class="ghost-btn" href="/copy-rules" style="text-decoration:none; display:inline-flex; align-items:center;">Open Full Copy Page</a>
+        </div>
       </section>
     </aside>
   </main>
@@ -5058,6 +5063,44 @@ const HTML_PAGE = `<!doctype html>
       showToast('Test state reset.');
     });
 
+    const copyRulesBtn = document.getElementById('copy-rules-btn');
+    if (copyRulesBtn) {
+      copyRulesBtn.addEventListener('click', async () => {
+        const originalLabel = copyRulesBtn.textContent;
+        copyRulesBtn.textContent = 'Loading rules…';
+        try {
+          const res = await fetch('/firestore.rules', { cache: 'no-store' });
+          const text = await res.text();
+          let copied = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            } catch {}
+          }
+          if (!copied) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          const lines = text.split('\\n').length;
+          copyRulesBtn.textContent = copied ? 'Copied all ' + lines + ' lines!' : 'Open Full Copy Page';
+          showToast(copied ? 'Copied full firestore.rules (' + lines + ' lines).' : 'Tap Open Full Copy Page to copy.');
+          setTimeout(() => { copyRulesBtn.textContent = originalLabel; }, 3500);
+        } catch {
+          copyRulesBtn.textContent = originalLabel;
+          showToast('Could not load firestore.rules.');
+        }
+      });
+    }
+
     function updateClock() {
       const elClock = document.getElementById('m-clock');
       if (elClock) {
@@ -5147,6 +5190,191 @@ const server = http.createServer((req, res) => {
       'Cache-Control': 'no-store',
     });
     fs.createReadStream(apk.filePath).pipe(res);
+    return;
+  }
+
+  if (url.pathname === '/firestore.rules' || url.pathname === '/download/firestore.rules') {
+    if (!fs.existsSync(FIRESTORE_RULES_PATH)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('firestore.rules not found.');
+      return;
+    }
+    const content = fs.readFileSync(FIRESTORE_RULES_PATH, 'utf8');
+    const headers = {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Content-Length': String(Buffer.byteLength(content, 'utf8')),
+      'Cache-Control': 'no-store',
+    };
+    if (url.pathname === '/download/firestore.rules' || url.searchParams.get('download') === '1') {
+      headers['Content-Disposition'] = 'attachment; filename="firestore.rules"';
+    }
+    res.writeHead(200, headers);
+    res.end(content);
+    return;
+  }
+
+  if (url.pathname === '/copy-rules') {
+    if (!fs.existsSync(FIRESTORE_RULES_PATH)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('firestore.rules not found.');
+      return;
+    }
+    const content = fs.readFileSync(FIRESTORE_RULES_PATH, 'utf8');
+    const lineCount = content.split('\n').length;
+    const byteCount = Buffer.byteLength(content, 'utf8');
+    const kb = (byteCount / 1024).toFixed(1);
+    const escaped = content
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const copyPage = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Copy Full firestore.rules — MED SIGN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1220;
+      color: #f8fafc;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card {
+      background: #131e33;
+      border: 1px solid #263654;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .meta { color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .btn-primary {
+      flex: 1 1 220px;
+      background: #14b8a6;
+      color: #042f2e;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-sec {
+      flex: 1 1 140px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .status {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5eead4;
+      margin: 4px 0 0;
+    }
+    ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    textarea {
+      width: 100%;
+      height: 54vh;
+      background: #090f1c;
+      color: #e2e8f0;
+      border: 1px solid #263654;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>MED SIGN — Full firestore.rules</h1>
+      <p class="meta">${lineCount} lines · ${kb} KB (${byteCount.toLocaleString()} bytes) · Ready to paste into Firebase Console</p>
+      <div class="btn-row">
+        <button id="copyBtn" class="btn-primary" type="button">Copy Full firestore.rules (${lineCount} lines)</button>
+        <button id="selectBtn" class="btn-sec" type="button">Select All Text</button>
+        <a class="btn-sec" href="/download/firestore.rules">Download File</a>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <ol>
+        <li>Tap <strong>Copy Full firestore.rules</strong> above.</li>
+        <li>Switch to Firebase Console &rarr; Cloud Firestore &rarr; <strong>Security</strong> tab.</li>
+        <li>Tap inside the code editor, select all &amp; delete the old rules, <strong>Paste</strong>, then tap <strong>Publish</strong>.</li>
+      </ol>
+    </div>
+    <textarea id="rulesBox" readonly spellcheck="false">${escaped}</textarea>
+  </div>
+  <script>
+    const box = document.getElementById('rulesBox');
+    const status = document.getElementById('status');
+    const copyBtn = document.getElementById('copyBtn');
+    const selectBtn = document.getElementById('selectBtn');
+
+    async function copyAll() {
+      const text = box.value;
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {}
+      }
+      if (!ok) {
+        box.focus();
+        box.select();
+        box.setSelectionRange(0, text.length);
+        try {
+          ok = document.execCommand('copy');
+        } catch {}
+      }
+      if (ok) {
+        copyBtn.textContent = 'Copied! (${lineCount} lines in clipboard)';
+        status.textContent = 'All ${lineCount} lines (${byteCount.toLocaleString()} bytes) copied! Now paste into Firebase Console -> Security -> Publish.';
+      } else {
+        box.focus();
+        box.select();
+        box.setSelectionRange(0, text.length);
+        status.textContent = 'Text selected — tap Copy on your phone popup bar.';
+      }
+    }
+
+    copyBtn.addEventListener('click', copyAll);
+    selectBtn.addEventListener('click', () => {
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+      status.textContent = 'All ${lineCount} lines selected — tap Copy on your phone menu.';
+    });
+  </script>
+</body>
+</html>`;
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    res.end(copyPage);
     return;
   }
 
