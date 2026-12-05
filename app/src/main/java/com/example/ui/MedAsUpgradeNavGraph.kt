@@ -69,6 +69,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
     activeUserPhone: String,
     isContactVerified: Boolean,
     isStandaloneParentSession: Boolean = false,
+    isStandaloneAdminSession: Boolean = false,
+    onOpenMedSignCollegeAdmin: () -> Unit = {},
+    onSwitchToStudentView: (() -> Unit)? = null,
     onSignOut: () -> Unit
 ) {
     val repository = container.syllabusRepository
@@ -243,7 +246,11 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             },
             onOpenAiNotesStudio = {
                 navController.navigate(AdminNotesStudioRoute)
-            }
+            },
+            onOpenMedSignCollegeAdmin = onOpenMedSignCollegeAdmin,
+            isStandaloneAdminSession = isStandaloneAdminSession,
+            onSwitchToStudentView = onSwitchToStudentView,
+            onSignOut = onSignOut
         )
     }
 

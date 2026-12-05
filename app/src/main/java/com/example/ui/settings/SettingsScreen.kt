@@ -392,13 +392,28 @@ fun SettingsScreen(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        Text("College Portal & MED SIGN Admin", style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            text = if (adminAccess.isAdmin) "MED SIGN Admin & College Access" else "College & Guardian Access",
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
                                     }
                                     Text(
                                         text = "Role: ${adminAccess.statusNote} • UID: ${adminAccess.uid}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    if (adminAccess.isAdmin) {
+                                        Button(
+                                            onClick = onOpenAcademicAdmin,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("settings_academic_admin_button")
+                                        ) {
+                                            Icon(Icons.Filled.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text("Switch to Dedicated Admin Portal")
+                                        }
+                                    }
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Button(
                                             onClick = onOpenCollegeExamPrep,
@@ -406,18 +421,12 @@ fun SettingsScreen(
                                         ) {
                                             Text("College Exam Prep")
                                         }
-                                        OutlinedButton(
-                                            onClick = onOpenMedSignAdmin,
-                                            modifier = Modifier.testTag("settings_medsign_admin_button")
-                                        ) {
-                                            Text("Open MED SIGN Admin")
-                                        }
                                         if (adminAccess.isAdmin) {
-                                            Button(
-                                                onClick = onOpenAcademicAdmin,
-                                                modifier = Modifier.testTag("settings_academic_admin_button")
+                                            OutlinedButton(
+                                                onClick = onOpenMedSignAdmin,
+                                                modifier = Modifier.testTag("settings_medsign_admin_button")
                                             ) {
-                                                Text("Academic Admin Console")
+                                                Text("College & Faculty Admin")
                                             }
                                             OutlinedButton(
                                                 onClick = onOpenAdminParentManagement,
@@ -425,12 +434,6 @@ fun SettingsScreen(
                                             ) {
                                                 Text("Parent Invites & Governance")
                                             }
-                                        }
-                                        OutlinedButton(
-                                            onClick = onOpenParentPortal,
-                                            modifier = Modifier.testTag("settings_parent_portal_button")
-                                        ) {
-                                            Text("Parent / Guardian Portal")
                                         }
                                         OutlinedButton(
                                             onClick = onOpenGuardianSharing,

@@ -328,11 +328,12 @@ fun MedAsApp(container: AppContainer) {
                 pendingSelectedRole?.name
                     ?: rolePrefs.getString("role_${activeUser.uid}", null)
             }
-            val isParentSession = storedRoleName == MedAsUserRole.PARENT.name && !adminAccess.isAdmin
+            val isAdminSession = storedRoleName == MedAsUserRole.ADMIN.name
+            val isParentSession = storedRoleName == MedAsUserRole.PARENT.name && !isAdminSession
 
-            // Keep student profile synced only for Student/Admin accounts (never register parent-only accounts as students)
-            LaunchedEffect(activeUser.uid, currentPrefs.studentName, currentPrefs.universityName, adminAccess.isAdmin, isParentSession) {
-                if (!isParentSession) {
+            // Register student_profiles ONLY for Student sessions (never register Admin or Parent sessions as students)
+            LaunchedEffect(activeUser.uid, currentPrefs.studentName, currentPrefs.universityName, adminAccess.isAdmin, isParentSession, isAdminSession) {
+                if (!isParentSession && !isAdminSession) {
                     val resolvedName = currentPrefs.studentName.ifBlank { activeUser.displayName ?: "MBBS Student" }
                     container.parentMonitoringRepository.registerOrSyncStudentProfile(
                         studentUid = activeUser.uid,
@@ -403,6 +404,7 @@ fun MedAsApp(container: AppContainer) {
         } ?: false
 
         val startDestination: Any = when {
+            isAdminSession -> AcademicAdminDashboardRoute
             isParentSession -> ParentPortalRoute
             currentPrefs.onboardingCompleted -> HomeRoute
             else -> OnboardingRoute
@@ -815,13 +817,22 @@ fun MedAsApp(container: AppContainer) {
                                 signedInDisplayName = activeUser.displayName,
                                 adminAccess = adminAccess,
                                 onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
-                                onOpenAcademicAdmin = { navController.navigate(AcademicAdminDashboardRoute) },
+                                onOpenAcademicAdmin = {
+                                    rolePrefs.edit().putString("role_${activeUser.uid}", MedAsUserRole.ADMIN.name).apply()
+                                    pendingSelectedRole = MedAsUserRole.ADMIN
+                                    navController.navigate(AcademicAdminDashboardRoute) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                },
                                 onOpenParentPortal = { navController.navigate(ParentPortalRoute) },
                                 onOpenGuardianSharing = { navController.navigate(StudentGuardianSharingRoute) },
                                 onOpenAdminParentManagement = { navController.navigate(AdminParentManagementRoute) },
                                 onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
                                 onSignOut = {
+                                    rolePrefs.edit().remove("role_${activeUser.uid}").apply()
                                     manualSignOutRequested = true
+                                    pendingSelectedRole = null
                                     cloudSyncViewModel.signOut(credentialManager = credentialManager)
                                 },
                                 onReopenOnboarding = {
@@ -941,7 +952,20 @@ fun MedAsApp(container: AppContainer) {
                             activeUserPhone = activeUser.phoneNumber.orEmpty(),
                             isContactVerified = activeUser.isEmailVerified || !activeUser.phoneNumber.isNullOrBlank(),
                             isStandaloneParentSession = isParentSession,
+                            isStandaloneAdminSession = isAdminSession,
+                            onOpenMedSignCollegeAdmin = { navController.navigate(MedSignAdminRoute) },
+                            onSwitchToStudentView = if (isAdminSession) {
+                                {
+                                    rolePrefs.edit().putString("role_${activeUser.uid}", MedAsUserRole.STUDENT.name).apply()
+                                    pendingSelectedRole = MedAsUserRole.STUDENT
+                                    navController.navigate(HomeRoute) {
+                                        popUpTo(0) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            } else null,
                             onSignOut = {
+                                rolePrefs.edit().remove("role_${activeUser.uid}").apply()
                                 manualSignOutRequested = true
                                 pendingSelectedRole = null
                                 cloudSyncViewModel.signOut(credentialManager = credentialManager)

@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FamilyRestroom
@@ -109,6 +110,9 @@ fun AuthScreen(
     var selectedRole by remember { mutableStateOf(MedAsUserRole.STUDENT) }
     var parentMethod by remember { mutableStateOf(ParentLoginMethod.EMAIL) }
     var isParentRegisterMode by remember { mutableStateOf(true) }
+
+    var adminEmail by remember { mutableStateOf("") }
+    var adminPassword by remember { mutableStateOf("") }
 
     var parentFullName by remember { mutableStateOf("") }
     var parentEmail by remember { mutableStateOf("") }
@@ -209,29 +213,48 @@ fun AuthScreen(
                             .padding(22.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Role Selector: Student/Admin vs Parent/Guardian Login
+                        // Dedicated 3-Role Selector: Student, Admin, Parent
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             FilterChip(
-                                selected = selectedRole != MedAsUserRole.PARENT,
+                                selected = selectedRole == MedAsUserRole.STUDENT,
                                 onClick = {
                                     selectedRole = MedAsUserRole.STUDENT
                                     errorMessage = null
                                     infoMessage = null
                                 },
-                                label = { Text("Student / Admin") },
+                                label = { Text("Student") },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Filled.School,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(15.dp)
                                     )
                                 },
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("auth_role_student")
+                            )
+                            FilterChip(
+                                selected = selectedRole == MedAsUserRole.ADMIN,
+                                onClick = {
+                                    selectedRole = MedAsUserRole.ADMIN
+                                    errorMessage = null
+                                    infoMessage = null
+                                },
+                                label = { Text("Admin") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.AdminPanelSettings,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("auth_role_admin")
                             )
                             FilterChip(
                                 selected = selectedRole == MedAsUserRole.PARENT,
@@ -240,12 +263,12 @@ fun AuthScreen(
                                     errorMessage = null
                                     infoMessage = null
                                 },
-                                label = { Text("Parent Login") },
+                                label = { Text("Parent") },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Filled.FamilyRestroom,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(15.dp)
                                     )
                                 },
                                 modifier = Modifier
@@ -254,16 +277,16 @@ fun AuthScreen(
                             )
                         }
 
-                        if (selectedRole != MedAsUserRole.PARENT) {
+                        if (selectedRole == MedAsUserRole.STUDENT) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = "Student & Administrator Sign-In",
+                                    text = "Student Sign-In",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Sign in or register seamlessly with your Google account to unlock cloud backup, college exams, and offline sync.",
+                                    text = "Sign in with your Google account to access your MBBS syllabus, daily schedule, theory tests, approved AI notes, and post-test reviews.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -333,8 +356,141 @@ fun AuthScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Continue with Google")
+                                    Text("Continue with Google as Student")
                                 }
+                            }
+                        } else if (selectedRole == MedAsUserRole.ADMIN) {
+                            // DEDICATED MED SIGN ADMINISTRATOR LOGIN FLOW
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = "MED SIGN Administrator Login",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Sign in directly to the dedicated Admin Portal for schedule management, AI Notes Studio, exam evaluation & publication, and parent approvals.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            AuthFeatureRow(
+                                icon = Icons.Filled.AdminPanelSettings,
+                                title = "Dedicated Admin Workspace",
+                                body = "Opens directly into MED SIGN Admin without Student onboarding or Student profile menus. Verified via server-side Firestore RBAC."
+                            )
+
+                            if (errorMessage != null) {
+                                ErrorBanner(errorMessage.orEmpty())
+                            }
+
+                            Button(
+                                onClick = {
+                                    errorMessage = null
+                                    isLoading = true
+                                    onGoogleSignInClicked(
+                                        context = context,
+                                        credentialManager = credentialManager,
+                                        onAuthSuccess = {
+                                            isLoading = false
+                                            onRoleSelected(MedAsUserRole.ADMIN)
+                                            onAuthSuccess()
+                                        },
+                                        onAuthError = { msg ->
+                                            isLoading = false
+                                            errorMessage = msg
+                                        },
+                                        scope = scope,
+                                        onAuthCancelled = {
+                                            isLoading = false
+                                        }
+                                    )
+                                },
+                                enabled = !isLoading && !isAutoSigningIn,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("admin_google_sign_in_button")
+                            ) {
+                                if (isLoading || isAutoSigningIn) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text("Signing in as Admin...")
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.AdminPanelSettings,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Sign in with Google as Admin")
+                                }
+                            }
+
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                            OutlinedTextField(
+                                value = adminEmail,
+                                onValueChange = { adminEmail = it },
+                                label = { Text("Admin Email") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("admin_email_input")
+                            )
+                            OutlinedTextField(
+                                value = adminPassword,
+                                onValueChange = { adminPassword = it },
+                                label = { Text("Password") },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("admin_password_input")
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    val cleanEmail = adminEmail.trim()
+                                    if (cleanEmail.isBlank() || adminPassword.length < 6) {
+                                        errorMessage = "Enter your verified admin email and password (min 6 characters)."
+                                        return@OutlinedButton
+                                    }
+                                    errorMessage = null
+                                    isLoading = true
+                                    scope.launch {
+                                        try {
+                                            Firebase.auth.signInWithEmailAndPassword(cleanEmail, adminPassword).await()
+                                            isLoading = false
+                                            onRoleSelected(MedAsUserRole.ADMIN)
+                                            onAuthSuccess()
+                                        } catch (e: Exception) {
+                                            isLoading = false
+                                            errorMessage = e.localizedMessage ?: "Admin sign-in failed."
+                                        }
+                                    }
+                                },
+                                enabled = !isLoading,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("admin_email_sign_in_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Email,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Sign in with Admin Email")
                             }
                         } else {
                             // PARENT / GUARDIAN LOGIN & REGISTRATION FLOW

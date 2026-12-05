@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Block
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Publish
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -80,7 +82,11 @@ fun AcademicAdminDashboardScreen(
     onOpenDailySchedule: () -> Unit,
     onOpenEvaluationReview: (String) -> Unit,
     onOpenParentManagement: () -> Unit = {},
-    onOpenAiNotesStudio: () -> Unit = {}
+    onOpenAiNotesStudio: () -> Unit = {},
+    onOpenMedSignCollegeAdmin: () -> Unit = {},
+    isStandaloneAdminSession: Boolean = false,
+    onSwitchToStudentView: (() -> Unit)? = null,
+    onSignOut: (() -> Unit)? = null
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -102,13 +108,22 @@ fun AcademicAdminDashboardScreen(
     Scaffold(
         topBar = {
             MedAsTopAppBar(
-                title = "Academic Admin Console",
-                subtitle = if (state.adminAccess.isAdmin) "${state.adminAccess.role?.name ?: "ADMIN"} • Verified Access" else "Restricted Console",
-                onNavigateBack = onNavigateBack,
+                title = if (isStandaloneAdminSession) "MED SIGN Admin Portal" else "Academic Admin Console",
+                subtitle = if (state.adminAccess.isAdmin) {
+                    "${state.adminAccess.role?.name ?: "ADMIN"} • Verified Admin Session"
+                } else {
+                    "Restricted Administrator Portal"
+                },
+                onNavigateBack = if (isStandaloneAdminSession) null else onNavigateBack,
                 actions = {
                     if (state.adminAccess.isAdmin) {
                         IconButton(onClick = { viewModel.syncNow() }) {
                             Icon(Icons.Filled.Sync, contentDescription = "Sync All Records")
+                        }
+                    }
+                    if (onSignOut != null) {
+                        IconButton(onClick = onSignOut) {
+                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Sign Out")
                         }
                     }
                 }
@@ -139,7 +154,7 @@ fun AcademicAdminDashboardScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Schedule management, Formal Examination creation, AI mark review, and official result publication are strictly restricted to verified Administrators (enforced in Firestore Security Rules).",
+                        text = "MED SIGN Admin Login is strictly restricted to verified Administrator accounts (enforced in Firestore Security Rules). Students and Parents must sign in through their dedicated role tab.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -148,7 +163,18 @@ fun AcademicAdminDashboardScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Button(onClick = onNavigateBack) { Text("Return to Student View") }
+                    if (isStandaloneAdminSession && onSignOut != null) {
+                        Button(
+                            onClick = onSignOut,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Sign Out & Choose Correct Role")
+                        }
+                    } else {
+                        Button(onClick = onNavigateBack) { Text("Return to Student View") }
+                    }
                 }
             }
             return@Scaffold
@@ -226,6 +252,30 @@ fun AcademicAdminDashboardScreen(
                                     Icon(Icons.Filled.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("AI Notes Studio • Exam Notes & Instant Flashcards")
+                                }
+                                OutlinedButton(
+                                    onClick = onOpenMedSignCollegeAdmin,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("College & Faculty Exam Administration")
+                                }
+                                if (isStandaloneAdminSession && onSwitchToStudentView != null) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = state.adminAccess.email ?: "Verified Admin",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        TextButton(onClick = onSwitchToStudentView) {
+                                            Text("Preview Student View")
+                                        }
+                                    }
                                 }
                             }
                         }
