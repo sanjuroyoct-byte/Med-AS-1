@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -274,6 +275,12 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
     }
 
     composable<ParentPortalRoute> {
+        if (!isStandaloneParentSession) {
+            LaunchedEffect(Unit) {
+                navController.popBackStack()
+            }
+            return@composable
+        }
         val provider = when {
             activeUserPhone.isNotBlank() && activeUserEmail.isBlank() -> ParentAuthProvider.PHONE
             activeUserEmail.isNotBlank() -> ParentAuthProvider.EMAIL
@@ -295,7 +302,7 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         )
         ParentPortalScreen(
             viewModel = vm,
-            onNavigateBack = if (isStandaloneParentSession) null else ({ navController.popBackStack() }),
+            onNavigateBack = null,
             onSignOut = onSignOut,
             onOpenPostTestReview = { childUid, submissionId ->
                 navController.navigate(

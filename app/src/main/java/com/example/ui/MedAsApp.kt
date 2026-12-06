@@ -674,9 +674,6 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenAcademicAdmin = if (adminAccess.isAdmin) {
                                     { navController.navigate(AcademicAdminDashboardRoute) }
                                 } else null,
-                                onOpenParentPortal = {
-                                    navController.navigate(ParentPortalRoute)
-                                },
                                 onOpenGuardianSharing = {
                                     navController.navigate(StudentGuardianSharingRoute)
                                 },
@@ -868,7 +865,6 @@ fun MedAsApp(container: AppContainer) {
                                         launchSingleTop = true
                                     }
                                 },
-                                onOpenParentPortal = { navController.navigate(ParentPortalRoute) },
                                 onOpenGuardianSharing = { navController.navigate(StudentGuardianSharingRoute) },
                                 onOpenAdminParentManagement = { navController.navigate(AdminParentManagementRoute) },
                                 onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },

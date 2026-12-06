@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
-import androidx.compose.material.icons.filled.SupervisorAccount
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -80,7 +79,6 @@ fun HomeScreen(
     onOpenDailyTheoryTest: () -> Unit = {},
     onOpenFormalExamCentre: () -> Unit = {},
     onOpenAcademicAdmin: (() -> Unit)? = null,
-    onOpenParentPortal: () -> Unit = {},
     onOpenGuardianSharing: () -> Unit = {},
     onOpenApprovedNotesStudio: () -> Unit = {},
     onOpenAdminNotesStudio: (() -> Unit)? = null,
@@ -290,82 +288,12 @@ fun HomeScreen(
                                     )
                                 } else {
                                     ModuleActionCard(
-                                        title = "Guardian Privacy",
-                                        subtitle = "Linked parents & shared data",
-                                        icon = Icons.Filled.Shield,
+                                        title = "Approved Notes & Cards",
+                                        subtitle = "Exam notes, mark answers & flashcards",
+                                        icon = Icons.Filled.Style,
                                         accentColor = extColors.chartTeal,
-                                        onClick = onOpenGuardianSharing,
-                                        testTag = "home_guardian_privacy_card",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                ModuleActionCard(
-                                    title = "Approved Notes & Cards",
-                                    subtitle = "Exam notes, mark answers & flashcards",
-                                    icon = Icons.Filled.Style,
-                                    accentColor = extColors.chartTeal,
-                                    onClick = onOpenApprovedNotesStudio,
-                                    testTag = "home_approved_notes_studio_card",
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (onOpenAdminNotesStudio != null) {
-                                    ModuleActionCard(
-                                        title = "AI Notes Studio (Admin)",
-                                        subtitle = "Upload notes, OCR & publish",
-                                        icon = Icons.AutoMirrored.Filled.MenuBook,
-                                        accentColor = extColors.chartAmber,
-                                        onClick = onOpenAdminNotesStudio,
-                                        testTag = "home_admin_notes_studio_card",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                } else {
-                                    ModuleActionCard(
-                                        title = "Parent / Guardian Portal",
-                                        subtitle = "Read-only monitoring & reports",
-                                        icon = Icons.Filled.SupervisorAccount,
-                                        accentColor = extColors.chartNavy,
-                                        onClick = onOpenParentPortal,
-                                        testTag = "home_parent_portal_card",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                ModuleActionCard(
-                                    title = "Post-Test Review & Mistakes",
-                                    subtitle = "Answer papers, AI analysis & retries",
-                                    icon = Icons.Filled.Assignment,
-                                    accentColor = extColors.chartNavy,
-                                    onClick = onOpenPostTestReview,
-                                    testTag = "home_post_test_review_card",
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (onOpenAdminNotesStudio != null) {
-                                    ModuleActionCard(
-                                        title = "Parent / Guardian Portal",
-                                        subtitle = "Read-only monitoring & reports",
-                                        icon = Icons.Filled.SupervisorAccount,
-                                        accentColor = extColors.chartTeal,
-                                        onClick = onOpenParentPortal,
-                                        testTag = "home_parent_portal_card",
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                } else {
-                                    ModuleActionCard(
-                                        title = "Analytics & Trends",
-                                        subtitle = "Subject scores & exam readiness",
-                                        icon = Icons.Filled.Assessment,
-                                        accentColor = extColors.chartTeal,
-                                        onClick = onOpenAnalytics,
-                                        testTag = "home_analytics_trends_card",
+                                        onClick = onOpenApprovedNotesStudio,
+                                        testTag = "home_approved_notes_studio_card",
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
@@ -376,15 +304,70 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     ModuleActionCard(
-                                        title = "Guardian Privacy",
-                                        subtitle = "Shared academic transparency",
-                                        icon = Icons.Filled.Shield,
+                                        title = "Approved Notes & Cards",
+                                        subtitle = "Exam notes, mark answers & flashcards",
+                                        icon = Icons.Filled.Style,
+                                        accentColor = extColors.chartTeal,
+                                        onClick = onOpenApprovedNotesStudio,
+                                        testTag = "home_approved_notes_studio_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ModuleActionCard(
+                                        title = "AI Notes Studio (Admin)",
+                                        subtitle = "Upload notes, OCR & publish",
+                                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                                        accentColor = extColors.chartAmber,
+                                        onClick = onOpenAdminNotesStudio,
+                                        testTag = "home_admin_notes_studio_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ModuleActionCard(
+                                        title = "Post-Test Review & Mistakes",
+                                        subtitle = "Answer papers, AI analysis & retries",
+                                        icon = Icons.Filled.Assignment,
                                         accentColor = extColors.chartNavy,
+                                        onClick = onOpenPostTestReview,
+                                        testTag = "home_post_test_review_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ModuleActionCard(
+                                        title = "Analytics & Trends",
+                                        subtitle = "Subject scores & exam readiness",
+                                        icon = Icons.Filled.Assessment,
+                                        accentColor = extColors.chartTeal,
+                                        onClick = onOpenAnalytics,
+                                        testTag = "home_analytics_trends_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    ModuleActionCard(
+                                        title = "Post-Test Review & Mistakes",
+                                        subtitle = "Answer papers, AI analysis & retries",
+                                        icon = Icons.Filled.Assignment,
+                                        accentColor = extColors.chartNavy,
+                                        onClick = onOpenPostTestReview,
+                                        testTag = "home_post_test_review_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ModuleActionCard(
+                                        title = "Guardian Privacy",
+                                        subtitle = "Your Student Code & linked parents",
+                                        icon = Icons.Filled.Shield,
+                                        accentColor = extColors.chartTeal,
                                         onClick = onOpenGuardianSharing,
                                         testTag = "home_guardian_privacy_card",
                                         modifier = Modifier.weight(1f)
                                     )
-                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }

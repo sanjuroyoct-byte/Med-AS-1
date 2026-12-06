@@ -89,7 +89,6 @@ fun SettingsScreen(
     adminAccess: AdminAccessState? = null,
     onOpenMedSignAdmin: () -> Unit = {},
     onOpenAcademicAdmin: () -> Unit = {},
-    onOpenParentPortal: () -> Unit = {},
     onOpenGuardianSharing: () -> Unit = {},
     onOpenAdminParentManagement: () -> Unit = {},
     onOpenCollegeExamPrep: () -> Unit = {},
