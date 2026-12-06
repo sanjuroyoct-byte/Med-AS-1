@@ -158,7 +158,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
                 repo = container.academicManagementRepository,
                 collegeRepo = container.collegeExamRepository,
                 reviewRepo = container.parentDailyReviewRepository,
-                notesStudioRepo = container.aiNotesStudioRepository
+                notesStudioRepo = container.aiNotesStudioRepository,
+                syllabusRepo = repository,
+                medAsDao = dao
             )
         )
         DailyScheduleScreen(

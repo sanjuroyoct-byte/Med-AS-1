@@ -1,6 +1,7 @@
 package com.example.ui.schedule
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -26,6 +29,7 @@ import androidx.compose.material.icons.filled.AlarmOff
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
@@ -34,11 +38,13 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -67,7 +73,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.data.academic.AcademicDateUtils
 import com.example.domain.model.DailyScheduleTopic
 import com.example.domain.model.NextDayScheduleGateEvaluation
@@ -566,16 +574,31 @@ fun DailyScheduleScreen(
 
     // Admin Add/Edit Topic Dialog
     if (showCreateDialog && state.adminAccess.isAdmin) {
+        val scheduledTitlesForDay = remember(state.daySummary.topics) {
+            state.daySummary.topics.map { it.topicTitle.trim().lowercase() }.toSet()
+        }
         AdminTopicEditorDialog(
             existing = editingTopic,
+            tmQuestions = state.tmBankQuestions,
+            isLoadingTmBank = state.isLoadingTmBank,
+            existingDayTopicTitles = scheduledTitlesForDay,
             onDismiss = { showCreateDialog = false },
-            onSave = { subject, chapter, topicTitle, subtopicsCsv, minutes, mandatory, reason ->
+            onSaveManual = { subject, chapter, topicTitle, subtopicsCsv, minutes, mandatory, reason ->
                 viewModel.saveTopicAsAdmin(
                     existingId = editingTopic?.id,
                     subjectName = subject,
                     chapterTitle = chapter,
                     topicTitle = topicTitle,
                     subtopicsCsv = subtopicsCsv,
+                    expectedMinutes = minutes,
+                    isMandatory = mandatory,
+                    reason = reason
+                )
+                showCreateDialog = false
+            },
+            onAssignTmQuestions = { selectedItems, minutes, mandatory, reason ->
+                viewModel.saveMultipleTmQuestionsAsAdmin(
+                    selectedItems = selectedItems,
                     expectedMinutes = minutes,
                     isMandatory = mandatory,
                     reason = reason
@@ -995,9 +1018,17 @@ private fun ScheduleTopicCard(
 @Composable
 private fun AdminTopicEditorDialog(
     existing: DailyScheduleTopic?,
+    tmQuestions: List<TmScheduleQuestionItem>,
+    isLoadingTmBank: Boolean,
+    existingDayTopicTitles: Set<String>,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, String, Int, Boolean, String) -> Unit
+    onSaveManual: (String, String, String, String, Int, Boolean, String) -> Unit,
+    onAssignTmQuestions: (List<TmScheduleQuestionItem>, Int, Boolean, String) -> Unit
 ) {
+    // Default to TM Question Bank picker when creating a new schedule topic; Manual tab when editing an existing one
+    var useTmPicker by remember(existing) { mutableStateOf(existing == null) }
+
+    // Manual / Custom editor state
     var subject by remember { mutableStateOf(existing?.subjectName ?: "PSM (Community Medicine)") }
     var chapter by remember { mutableStateOf(existing?.chapterTitle ?: "") }
     var topicTitle by remember { mutableStateOf(existing?.topicTitle ?: "") }
@@ -1006,87 +1037,491 @@ private fun AdminTopicEditorDialog(
     var mandatory by remember { mutableStateOf(existing?.isMandatory ?: true) }
     var reason by remember { mutableStateOf(if (existing == null) "Assigned daily academic topic" else "Updated topic details") }
 
-    val quickSubjects = listOf("PSM (Community Medicine)", "FMT (Forensic Medicine)", "Ophthalmology", "ENT")
+    // TM Question Bank browser state
+    val tmSubjects = remember(tmQuestions) {
+        val preferredOrder = listOf("subj_psm", "subj_ent", "subj_ophth", "subj_fmt_y3")
+        tmQuestions.groupBy { it.subjectId }
+            .entries
+            .sortedWith(
+                compareBy<Map.Entry<String, List<TmScheduleQuestionItem>>> { entry ->
+                    val idx = preferredOrder.indexOf(entry.key)
+                    if (idx >= 0) idx else 100
+                }.thenBy { it.value.firstOrNull()?.subjectName.orEmpty() }
+            )
+            .map { entry ->
+                val sample = entry.value.first()
+                Triple(entry.key, sample.subjectName, entry.value.size)
+            }
+    }
+    var selectedSubjectId by remember(tmSubjects) {
+        mutableStateOf(
+            tmSubjects.firstOrNull { (_, name, _) -> name.equals(subject, ignoreCase = true) }?.first
+                ?: tmSubjects.firstOrNull()?.first
+                ?: "ALL"
+        )
+    }
+    var selectedChapter by remember { mutableStateOf("ALL") }
+    var selectedFormatFilter by remember { mutableStateOf("ALL") } // ALL, LAQ, SAQ, HIGH_YIELD
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedQuestionIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    val subjectQuestions = remember(tmQuestions, selectedSubjectId) {
+        if (selectedSubjectId == "ALL") tmQuestions else tmQuestions.filter { it.subjectId == selectedSubjectId }
+    }
+    val chaptersForSubject = remember(subjectQuestions) {
+        subjectQuestions.map { it.chapterTitle }.distinct()
+    }
+    LaunchedEffect(selectedSubjectId, chaptersForSubject) {
+        if (selectedChapter != "ALL" && selectedChapter !in chaptersForSubject) {
+            selectedChapter = "ALL"
+        }
+    }
+
+    val filteredTmQuestions = remember(subjectQuestions, selectedChapter, selectedFormatFilter, searchQuery) {
+        val q = searchQuery.trim().lowercase()
+        subjectQuestions.filter { item ->
+            val matchesChapter = selectedChapter == "ALL" || item.chapterTitle == selectedChapter
+            val matchesFormat = when (selectedFormatFilter) {
+                "LAQ" -> item.questionType == "LAQ"
+                "SAQ" -> item.questionType != "LAQ"
+                "HIGH_YIELD" -> item.starCount >= 5
+                else -> true
+            }
+            val matchesSearch = q.isBlank() ||
+                item.questionText.lowercase().contains(q) ||
+                item.chapterTitle.lowercase().contains(q) ||
+                item.subjectName.lowercase().contains(q)
+            matchesChapter && matchesFormat && matchesSearch
+        }
+    }
+
+    val selectedTmItems = remember(tmQuestions, selectedQuestionIds) {
+        tmQuestions.filter { it.questionId in selectedQuestionIds }
+    }
+
+    val quickSubjects = listOf("PSM (Community Medicine)", "ENT", "Ophthalmology", "FMT (Forensic Medicine)")
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "Assign Daily Academic Topic" else "Edit Scheduled Topic") },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier
+            .fillMaxWidth(0.95f)
+            .padding(vertical = 12.dp),
+        title = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    quickSubjects.forEach { s ->
+                Text(
+                    text = if (existing == null) "Assign Daily Academic Topic" else "Edit Scheduled Topic",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                if (existing == null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
-                            selected = subject == s,
-                            onClick = { subject = s },
-                            label = { Text(s.substringBefore(" ")) }
+                            selected = useTmPicker,
+                            onClick = { useTmPicker = true },
+                            label = { Text("TM Question Bank (${tmQuestions.size})") }
+                        )
+                        FilterChip(
+                            selected = !useTmPicker,
+                            onClick = {
+                                if (selectedTmItems.size == 1) {
+                                    val pick = selectedTmItems.first()
+                                    subject = pick.subjectName
+                                    chapter = pick.chapterTitle
+                                    val lines = pick.questionText.lines().map { it.trim() }.filter { it.isNotBlank() }
+                                    topicTitle = lines.firstOrNull().orEmpty().take(285)
+                                    subtopics = lines.drop(1).joinToString(", ")
+                                }
+                                useTmPicker = false
+                            },
+                            label = { Text("Manual / Custom") }
                         )
                     }
                 }
-                OutlinedTextField(
-                    value = subject,
-                    onValueChange = { subject = it },
-                    label = { Text("Subject") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = chapter,
-                    onValueChange = { chapter = it },
-                    label = { Text("Chapter") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = topicTitle,
-                    onValueChange = { topicTitle = it },
-                    label = { Text("Topic Title *") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = subtopics,
-                    onValueChange = { subtopics = it },
-                    label = { Text("Subtopics (comma-separated)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = minutes,
-                    onValueChange = { minutes = it },
-                    label = { Text("Expected Time (minutes)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Mandatory for Daily Theory Test Unlock", style = MaterialTheme.typography.bodySmall)
-                    Switch(checked = mandatory, onCheckedChange = { mandatory = it })
+            }
+        },
+        text = {
+            if (useTmPicker) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isLoadingTmBank && tmQuestions.isEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 20.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Loading Times Medico Question Banks...", style = MaterialTheme.typography.bodySmall)
+                        }
+                    } else if (tmQuestions.isEmpty()) {
+                        Text(
+                            text = "No TM Question Bank items loaded yet. Switch to Manual / Custom or reopen once Q-Bank import finishes.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        // Subject selector chips
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FilterChip(
+                                selected = selectedSubjectId == "ALL",
+                                onClick = { selectedSubjectId = "ALL" },
+                                label = { Text("All (${tmQuestions.size})") }
+                            )
+                            tmSubjects.forEach { (subjId, subjName, count) ->
+                                val shortLabel = when (subjId) {
+                                    "subj_psm" -> "PSM ($count)"
+                                    "subj_ent" -> "ENT ($count)"
+                                    "subj_ophth" -> "Ophth ($count)"
+                                    "subj_fmt_y3" -> "FMT ($count)"
+                                    else -> "${subjName.substringBefore(" ")} ($count)"
+                                }
+                                FilterChip(
+                                    selected = selectedSubjectId == subjId,
+                                    onClick = { selectedSubjectId = subjId },
+                                    label = { Text(shortLabel) }
+                                )
+                            }
+                        }
+
+                        // Chapter selector chips
+                        if (chaptersForSubject.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                FilterChip(
+                                    selected = selectedChapter == "ALL",
+                                    onClick = { selectedChapter = "ALL" },
+                                    label = { Text("All Chapters (${chaptersForSubject.size})") }
+                                )
+                                chaptersForSubject.forEach { ch ->
+                                    FilterChip(
+                                        selected = selectedChapter == ch,
+                                        onClick = { selectedChapter = ch },
+                                        label = {
+                                            Text(
+                                                text = ch,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        // Question type & priority quick filters
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf(
+                                "ALL" to "All Types",
+                                "HIGH_YIELD" to "5★ Most Repeated",
+                                "LAQ" to "LAQ",
+                                "SAQ" to "SAQ / VSAQ"
+                            ).forEach { (key, label) ->
+                                FilterChip(
+                                    selected = selectedFormatFilter == key,
+                                    onClick = { selectedFormatFilter = key },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+
+                        // Search bar
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text("Search TM topics or questions...") },
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            trailingIcon = {
+                                if (searchQuery.isNotBlank()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(Icons.Filled.Close, contentDescription = "Clear search", modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        // Selection count banner
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Showing ${filteredTmQuestions.size} TM question(s) • Selected: ${selectedQuestionIds.size}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            if (selectedQuestionIds.isNotEmpty()) {
+                                TextButton(onClick = { selectedQuestionIds = emptySet() }) {
+                                    Text("Clear")
+                                }
+                            }
+                        }
+
+                        // Scrollable TM Questions List
+                        if (filteredTmQuestions.isEmpty()) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "No TM questions match the current filter. Clear search or pick another chapter.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(12.dp)
+                                )
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 160.dp, max = 300.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                items(filteredTmQuestions, key = { it.questionId }) { item ->
+                                    val isChecked = item.questionId in selectedQuestionIds
+                                    val firstLine = item.questionText.lines().firstOrNull { it.isNotBlank() }?.trim()
+                                        ?: item.questionText
+                                    val alreadyScheduled = firstLine.lowercase() in existingDayTopicTitles ||
+                                        item.questionText.replace(Regex("\\s+"), " ").trim().lowercase() in existingDayTopicTitles
+
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = if (isChecked) {
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                        },
+                                        border = BorderStroke(
+                                            width = if (isChecked) 1.5.dp else 1.dp,
+                                            color = if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                        ),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                selectedQuestionIds = if (isChecked) {
+                                                    selectedQuestionIds - item.questionId
+                                                } else {
+                                                    selectedQuestionIds + item.questionId
+                                                }
+                                            }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.Top,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Checkbox(
+                                                checked = isChecked,
+                                                onCheckedChange = { checked ->
+                                                    selectedQuestionIds = if (checked) {
+                                                        selectedQuestionIds + item.questionId
+                                                    } else {
+                                                        selectedQuestionIds - item.questionId
+                                                    }
+                                                }
+                                            )
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(
+                                                        text = "${item.subjectShortCode} • ${item.chapterTitle}",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.primary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Text(
+                                                        text = buildString {
+                                                            append(item.questionType)
+                                                            if (item.originalStarMark.isNotBlank()) {
+                                                                append(" ")
+                                                                append(item.originalStarMark)
+                                                            }
+                                                        },
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = if (item.starCount >= 5) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                                Text(
+                                                    text = item.questionText,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    maxLines = 4,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                if (alreadyScheduled) {
+                                                    Text(
+                                                        text = "Already in this day's schedule",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.secondary,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = minutes,
+                                onValueChange = { minutes = it },
+                                label = { Text("Min / topic") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true,
+                                modifier = Modifier.width(110.dp)
+                            )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Mandatory", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                                Switch(checked = mandatory, onCheckedChange = { mandatory = it })
+                            }
+                        }
+                    }
                 }
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = { reason = it },
-                    label = { Text("Audit Note") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+            } else {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        quickSubjects.forEach { s ->
+                            FilterChip(
+                                selected = subject == s,
+                                onClick = { subject = s },
+                                label = { Text(s.substringBefore(" ")) }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = subject,
+                        onValueChange = { subject = it },
+                        label = { Text("Subject") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = chapter,
+                        onValueChange = { chapter = it },
+                        label = { Text("Chapter") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = topicTitle,
+                        onValueChange = { topicTitle = it },
+                        label = { Text("Topic Title *") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = subtopics,
+                        onValueChange = { subtopics = it },
+                        label = { Text("Subtopics (comma-separated)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = minutes,
+                        onValueChange = { minutes = it },
+                        label = { Text("Expected Time (minutes)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Mandatory for Daily Theory Test Unlock", style = MaterialTheme.typography.bodySmall)
+                        Switch(checked = mandatory, onCheckedChange = { mandatory = it })
+                    }
+                    OutlinedTextField(
+                        value = reason,
+                        onValueChange = { reason = it },
+                        label = { Text("Audit Note") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    onSave(
-                        subject,
-                        chapter,
-                        topicTitle,
-                        subtopics,
-                        minutes.toIntOrNull()?.coerceIn(5, 600) ?: 45,
-                        mandatory,
-                        reason
+            if (useTmPicker) {
+                Button(
+                    onClick = {
+                        onAssignTmQuestions(
+                            selectedTmItems,
+                            minutes.toIntOrNull()?.coerceIn(5, 600) ?: 45,
+                            mandatory,
+                            reason
+                        )
+                    },
+                    enabled = selectedTmItems.isNotEmpty()
+                ) {
+                    Text(
+                        if (selectedTmItems.size <= 1) {
+                            "Assign TM Topic"
+                        } else {
+                            "Assign ${selectedTmItems.size} TM Topics"
+                        }
                     )
-                },
-                enabled = subject.isNotBlank() && topicTitle.isNotBlank()
-            ) { Text("Save") }
+                }
+            } else {
+                Button(
+                    onClick = {
+                        onSaveManual(
+                            subject,
+                            chapter,
+                            topicTitle,
+                            subtopics,
+                            minutes.toIntOrNull()?.coerceIn(5, 600) ?: 45,
+                            mandatory,
+                            reason
+                        )
+                    },
+                    enabled = subject.isNotBlank() && topicTitle.isNotBlank()
+                ) { Text("Save") }
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }

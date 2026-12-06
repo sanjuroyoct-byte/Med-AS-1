@@ -6,19 +6,23 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.academic.AcademicDateUtils
 import com.example.data.academic.AcademicManagementRepository
 import com.example.data.college.CollegeExamRepository
+import com.example.data.local.MedAsDao
 import com.example.data.notesstudio.AiNotesStudioRepository
 import com.example.data.parent.ParentDailyReviewRepository
+import com.example.data.repository.SyllabusRepository
 import com.example.domain.model.AcademicAuditLogItem
 import com.example.domain.model.AdminAccessState
 import com.example.domain.model.DailyScheduleTopic
 import com.example.domain.model.DailyTheoryTest
 import com.example.domain.model.DayScheduleSummary
 import com.example.domain.model.NextDayScheduleGateEvaluation
+import com.example.domain.model.QuestionFormatType
 import com.example.domain.model.ScheduleTopicStatus
 import com.example.domain.model.StudyMaterialPackage
 import com.example.domain.model.TheoryQuestionType
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,7 +31,23 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+
+data class TmScheduleQuestionItem(
+    val questionId: String,
+    val subjectId: String,
+    val subjectName: String,
+    val subjectShortCode: String,
+    val chapterId: String,
+    val chapterTitle: String,
+    val questionText: String,
+    val questionType: String,
+    val starCount: Int,
+    val originalStarMark: String,
+    val marksHint: String? = null,
+    val sourcePage: Int = 0
+)
 
 data class DailyScheduleUiState(
     val todayEpochDay: Long = AcademicDateUtils.todayEpochDay(),
@@ -60,6 +80,8 @@ data class DailyScheduleUiState(
     val configuredDailyTest: DailyTheoryTest? = null,
     val nextDayGate: NextDayScheduleGateEvaluation? = null,
     val publishedMaterialsByTopicId: Map<String, List<StudyMaterialPackage>> = emptyMap(),
+    val tmBankQuestions: List<TmScheduleQuestionItem> = emptyList(),
+    val isLoadingTmBank: Boolean = false,
     val adminAccess: AdminAccessState = AdminAccessState(),
     val isBusy: Boolean = false,
     val statusMessage: String? = null,
@@ -71,11 +93,15 @@ class DailyScheduleViewModel(
     private val repo: AcademicManagementRepository,
     private val collegeRepo: CollegeExamRepository,
     private val reviewRepo: ParentDailyReviewRepository,
-    private val notesStudioRepo: AiNotesStudioRepository
+    private val notesStudioRepo: AiNotesStudioRepository,
+    private val syllabusRepo: SyllabusRepository? = null,
+    private val medAsDao: MedAsDao? = null
 ) : ViewModel() {
 
     private val selectedEpochDay = MutableStateFlow(AcademicDateUtils.todayEpochDay())
     private val selectedSubjectFilter = MutableStateFlow("ALL")
+    private val tmBankQuestions = MutableStateFlow<List<TmScheduleQuestionItem>>(emptyList())
+    private val isLoadingTmBank = MutableStateFlow(medAsDao != null)
     private val isBusy = MutableStateFlow(false)
     private val statusMessage = MutableStateFlow<String?>(null)
     private val errorMessage = MutableStateFlow<String?>(null)
@@ -108,11 +134,19 @@ class DailyScheduleViewModel(
     private data class FeedbackState(
         val busy: Boolean,
         val status: String?,
-        val error: String?
+        val error: String?,
+        val tmQuestions: List<TmScheduleQuestionItem>,
+        val loadingTm: Boolean
     )
 
-    private val feedbackFlow = combine(isBusy, statusMessage, errorMessage) { b, s, e ->
-        FeedbackState(b, s, e)
+    private val feedbackFlow = combine(
+        isBusy,
+        statusMessage,
+        errorMessage,
+        tmBankQuestions,
+        isLoadingTmBank
+    ) { b, s, e, tm, loadingTm ->
+        FeedbackState(b, s, e, tm, loadingTm)
     }
 
     private val nextDayGateFlow = selectedEpochDay.flatMapLatest { epochDay ->
@@ -175,6 +209,8 @@ class DailyScheduleViewModel(
             publishedMaterialsByTopicId = bundle.publishedMaterials
                 .filter { !it.linkedScheduleTopicId.isNullOrBlank() }
                 .groupBy { it.linkedScheduleTopicId!! },
+            tmBankQuestions = feedback.tmQuestions,
+            isLoadingTmBank = feedback.loadingTm,
             adminAccess = bundle.adminAccess,
             isBusy = feedback.busy,
             statusMessage = feedback.status,
@@ -190,6 +226,67 @@ class DailyScheduleViewModel(
         viewModelScope.launch {
             repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
         }
+        if (medAsDao != null) {
+            viewModelScope.launch {
+                isLoadingTmBank.value = true
+                runCatching { syllabusRepo?.ensureOfficialTmBanksImported() }
+                medAsDao.observeAllQuestions().collect { rows ->
+                    val items = withContext(Dispatchers.IO) {
+                        val chaptersById = medAsDao.getAllChaptersSync().associateBy { it.id }
+                        val subjectMetaCache = mutableMapOf<String, Pair<String, String>>()
+                        rows.map { q ->
+                            val (subjName, shortCode) = subjectMetaCache.getOrPut(q.subjectId) {
+                                val entity = medAsDao.getSubjectByIdSync(q.subjectId)
+                                if (entity != null) {
+                                    canonicalSubjectLabel(q.subjectId, entity.name) to entity.shortCode
+                                } else {
+                                    canonicalSubjectLabel(q.subjectId, q.subjectId) to fallbackShortCode(q.subjectId)
+                                }
+                            }
+                            val chapterTitle = chaptersById[q.chapterId]?.title?.takeIf { it.isNotBlank() }
+                                ?: "General"
+                            val formattedType = when (q.questionType.uppercase()) {
+                                QuestionFormatType.LAQ.name -> "LAQ"
+                                QuestionFormatType.VSAQ.name -> "VSAQ"
+                                else -> "SAQ / VSAQ"
+                            }
+                            TmScheduleQuestionItem(
+                                questionId = q.id,
+                                subjectId = q.subjectId,
+                                subjectName = subjName,
+                                subjectShortCode = shortCode,
+                                chapterId = q.chapterId,
+                                chapterTitle = chapterTitle,
+                                questionText = q.originalText.trim(),
+                                questionType = formattedType,
+                                starCount = q.starCount,
+                                originalStarMark = q.originalStarMark,
+                                marksHint = q.marksHint,
+                                sourcePage = q.sourcePage
+                            )
+                        }
+                    }
+                    tmBankQuestions.value = items
+                    isLoadingTmBank.value = false
+                }
+            }
+        }
+    }
+
+    private fun canonicalSubjectLabel(subjectId: String, rawName: String): String = when (subjectId) {
+        "subj_psm" -> "PSM (Community Medicine)"
+        "subj_fmt_y3" -> "FMT (Forensic Medicine)"
+        "subj_ophth" -> "Ophthalmology"
+        "subj_ent" -> "ENT"
+        else -> rawName.trim().ifBlank { subjectId }
+    }
+
+    private fun fallbackShortCode(subjectId: String): String = when (subjectId) {
+        "subj_psm" -> "PSM"
+        "subj_fmt_y3" -> "FMT"
+        "subj_ophth" -> "OPHT"
+        "subj_ent" -> "ENT"
+        else -> subjectId.removePrefix("subj_").uppercase().take(6)
     }
 
     fun selectDay(epochDay: Long) {
@@ -329,6 +426,78 @@ class DailyScheduleViewModel(
         }
     }
 
+    fun saveMultipleTmQuestionsAsAdmin(
+        selectedItems: List<TmScheduleQuestionItem>,
+        expectedMinutes: Int,
+        isMandatory: Boolean,
+        reason: String
+    ) {
+        if (selectedItems.isEmpty()) return
+        viewModelScope.launch {
+            isBusy.value = true
+            clearMessages()
+            val epochDay = selectedEpochDay.value
+            val isAdmin = uiState.value.adminAccess.isAdmin
+            var nextOrder = uiState.value.daySummary.totalCount
+            var savedCount = 0
+            var firstError: String? = null
+
+            for (item in selectedItems) {
+                val lines = item.questionText.lines().map { it.trim() }.filter { it.isNotBlank() }
+                val primaryTitle = (lines.firstOrNull() ?: item.questionText)
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
+                    .take(285)
+                val extraSubParts = lines.drop(1).map { it.take(180) }
+                val priorityBadge = buildString {
+                    append("TM ")
+                    append(item.questionType)
+                    if (item.originalStarMark.isNotBlank()) {
+                        append(" (")
+                        append(item.originalStarMark)
+                        append(")")
+                    }
+                    if (!item.marksHint.isNullOrBlank()) {
+                        append(" • ")
+                        append(item.marksHint)
+                    }
+                }
+                val subtopics = (listOf(priorityBadge) + extraSubParts).take(20)
+                val topic = DailyScheduleTopic(
+                    id = "",
+                    scheduledDateEpochDay = epochDay,
+                    subjectId = item.subjectId.take(64).ifBlank { "mbbs_subject" },
+                    subjectName = item.subjectName.take(100),
+                    chapterTitle = item.chapterTitle.take(200),
+                    topicTitle = primaryTitle.ifBlank { item.chapterTitle.take(285) },
+                    subtopics = subtopics,
+                    expectedMinutes = expectedMinutes.coerceIn(5, 600),
+                    isMandatory = isMandatory,
+                    orderIndex = nextOrder++,
+                    createdByAdminUid = currentUid
+                )
+                val res = repo.saveScheduleTopic(
+                    topic = topic,
+                    actorUid = currentUid,
+                    isAdmin = isAdmin,
+                    reason = reason.ifBlank { "Assigned from Times Medico Question Bank (${item.chapterTitle})" }.take(480)
+                )
+                if (res.isSuccess) {
+                    savedCount++
+                } else if (firstError == null) {
+                    firstError = res.exceptionOrNull()?.localizedMessage ?: "Unable to assign TM topic."
+                }
+            }
+
+            isBusy.value = false
+            if (savedCount > 0) {
+                statusMessage.value = "Assigned $savedCount TM question(s) to ${AcademicDateUtils.formatEpochDay(epochDay)}."
+            } else {
+                errorMessage.value = firstError ?: "Unable to assign selected TM questions."
+            }
+        }
+    }
+
     fun rescheduleTopicAsAdmin(topicId: String, newEpochDay: Long, reason: String) {
         viewModelScope.launch {
             isBusy.value = true
@@ -403,11 +572,13 @@ class DailyScheduleViewModel(
         private val repo: AcademicManagementRepository,
         private val collegeRepo: CollegeExamRepository,
         private val reviewRepo: ParentDailyReviewRepository,
-        private val notesStudioRepo: AiNotesStudioRepository
+        private val notesStudioRepo: AiNotesStudioRepository,
+        private val syllabusRepo: SyllabusRepository? = null,
+        private val medAsDao: MedAsDao? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo, notesStudioRepo) as T
+            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo, notesStudioRepo, syllabusRepo, medAsDao) as T
         }
     }
 }
