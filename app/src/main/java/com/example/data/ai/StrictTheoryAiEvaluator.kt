@@ -30,6 +30,8 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.net.URL
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -395,24 +397,35 @@ class StrictTheoryAiEvaluator(
         var extractedPageCount = 0
 
         val appContext = context
-        if (appContext != null) {
-            for (page in allPages.take(12)) {
-                val uri = page.localUri.takeIf { it.isNotBlank() }?.let { Uri.parse(it) } ?: continue
-                if (page.mimeType.equals("application/pdf", ignoreCase = true)) {
-                    val extracted = LargePdfPageExtractor.extractSelectedPages(appContext, uri, 1, 6)
-                    if (extracted.isSuccess) {
+        for (page in allPages.take(12)) {
+            val isPdf = page.mimeType.equals("application/pdf", ignoreCase = true) ||
+                page.fileName.endsWith(".pdf", ignoreCase = true)
+            var loaded = false
+
+            if (appContext != null && page.localUri.isNotBlank()) {
+                val uri = Uri.parse(page.localUri)
+                if (isPdf) {
+                    val extracted = runCatching {
+                        LargePdfPageExtractor.extractSelectedPages(appContext, uri, 1, 6)
+                    }.getOrNull()
+                    if (extracted != null && extracted.isSuccess) {
                         val bmps = extracted.getOrDefault(emptyList())
-                        bmps.forEachIndexed { idx, bmp ->
-                            loadedImages.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to bmp)
-                            extractedPageCount++
+                        if (bmps.isNotEmpty()) {
+                            bmps.forEachIndexed { idx, bmp ->
+                                loadedImages.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to bmp)
+                                extractedPageCount++
+                            }
+                            loaded = true
                         }
-                    } else {
+                    }
+                    if (!loaded) {
                         runCatching {
                             appContext.contentResolver.openInputStream(uri)?.use { stream ->
                                 val bytes = stream.readBytes()
                                 if (bytes.isNotEmpty() && bytes.size <= 12 * 1024 * 1024) {
                                     loadedPdfs.add("Sheet #${page.pageOrder} (${page.fileName})" to bytes)
                                     extractedPageCount++
+                                    loaded = true
                                 }
                             }
                         }
@@ -421,6 +434,50 @@ class StrictTheoryAiEvaluator(
                     decodeScaledBitmap(appContext, uri)?.let { bmp ->
                         loadedImages.add("Sheet #${page.pageOrder} (${page.fileName})" to bmp)
                         extractedPageCount++
+                        loaded = true
+                    }
+                }
+            }
+
+            // Cross-device fallback: when Admin runs AI Evaluation on another phone, fetch sheet from cloud downloadUrl
+            if (!loaded && page.downloadUrl.startsWith("https://")) {
+                val remoteBytes = runCatching {
+                    URL(page.downloadUrl).openStream().use { it.readBytes() }
+                }.getOrNull()
+                if (remoteBytes != null && remoteBytes.isNotEmpty() && remoteBytes.size <= 12 * 1024 * 1024) {
+                    if (isPdf) {
+                        var extractedFromTemp = false
+                        if (appContext != null) {
+                            val tmpFile = runCatching {
+                                File.createTempFile("ai_eval_pdf_", ".pdf", appContext.cacheDir).apply {
+                                    writeBytes(remoteBytes)
+                                }
+                            }.getOrNull()
+                            if (tmpFile != null) {
+                                try {
+                                    val res = LargePdfPageExtractor.extractSelectedPages(appContext, Uri.fromFile(tmpFile), 1, 6)
+                                    val bmps = res.getOrDefault(emptyList())
+                                    if (bmps.isNotEmpty()) {
+                                        bmps.forEachIndexed { idx, bmp ->
+                                            loadedImages.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to bmp)
+                                            extractedPageCount++
+                                        }
+                                        extractedFromTemp = true
+                                    }
+                                } finally {
+                                    runCatching { tmpFile.delete() }
+                                }
+                            }
+                        }
+                        if (!extractedFromTemp) {
+                            loadedPdfs.add("Sheet #${page.pageOrder} (${page.fileName})" to remoteBytes)
+                            extractedPageCount++
+                        }
+                    } else {
+                        decodeScaledBitmapFromBytes(remoteBytes)?.let { bmp ->
+                            loadedImages.add("Sheet #${page.pageOrder} (${page.fileName})" to bmp)
+                            extractedPageCount++
+                        }
                     }
                 }
             }
@@ -647,8 +704,15 @@ class StrictTheoryAiEvaluator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Primary model gemini-4-hydrogen failed; falling back to gemini-3.1-flash-lite", e)
-            streamModelJson("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, schema, input)
+            Log.w(TAG, "Primary model gemini-4-hydrogen failed; falling back to gemini-3.5-flash-lite", e)
+            try {
+                streamModelJson("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, schema, input)
+            } catch (e2: CancellationException) {
+                throw e2
+            } catch (e2: Exception) {
+                Log.w(TAG, "Secondary model gemini-3.5-flash-lite failed; falling back to gemini-3.1-flash-lite", e2)
+                streamModelJson("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, schema, input)
+            }
         }
     }
 
@@ -679,8 +743,15 @@ class StrictTheoryAiEvaluator(
     private fun decodeScaledBitmap(context: Context, uri: Uri): Bitmap? {
         return runCatching {
             val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+            decodeScaledBitmapFromBytes(rawBytes)
+        }.getOrNull()
+    }
+
+    private fun decodeScaledBitmapFromBytes(rawBytes: ByteArray): Bitmap? {
+        return runCatching {
             val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, opts)
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null
             var sample = 1
             while (opts.outWidth / sample > 1400 || opts.outHeight / sample > 1400) {
                 sample *= 2

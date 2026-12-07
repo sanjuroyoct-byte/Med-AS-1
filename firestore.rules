@@ -1373,7 +1373,14 @@ service cloud.firestore {
     match /dailyTheoryTests/{testId} {
       allow get, list: if isSignedIn();
 
-      allow create: if isActiveAdmin() &&
+      allow create: if (
+                         isActiveAdmin() ||
+                         (
+                           isSignedIn() &&
+                           !isParentOnlyAccount() &&
+                           incoming().configuredByAdminUid == 'auto_schedule_engine'
+                         )
+                       ) &&
                        isValidId(testId) &&
                        incoming().keys().hasAll([
                          'scheduledDateEpochDay', 'title', 'subjectNames', 'topicIds', 'topicTitles',
@@ -1434,7 +1441,17 @@ service cloud.firestore {
     // Parents have STRICT READ-ONLY access ONLY to PUBLISHED, admin-approved results for their actively linked student.
     // Parents can NEVER read unpublished AI evaluations, draft marks, IN_PROGRESS drafts, start/submit exams, edit answers, modify marks, or publish results.
     match /assessmentSubmissions/{submissionId} {
-      allow get, list: if isActiveAdmin() || (
+      allow get: if isActiveAdmin() || (
+        isSignedIn() && (resource == null || existing().studentUid == request.auth.uid)
+      ) || (
+        isVerifiedContact() &&
+        resource != null &&
+        existing().isPublishedToStudent == true &&
+        existing().status == 'PUBLISHED' &&
+        isActiveParentForStudent(existing().studentUid)
+      );
+
+      allow list: if isActiveAdmin() || (
         isSignedIn() && existing().studentUid == request.auth.uid
       ) || (
         isVerifiedContact() &&
@@ -1447,10 +1464,11 @@ service cloud.firestore {
                        !isParentOnlyAccount() &&
                        isValidId(submissionId) &&
                        incoming().studentUid == request.auth.uid &&
-                       incoming().status in ['IN_PROGRESS', 'SUBMITTED'] &&
+                       incoming().status in ['IN_PROGRESS', 'SUBMITTED', 'UNDER_EVALUATION', 'AI_EVALUATED_PROVISIONAL'] &&
                        incoming().isPublishedToStudent == false &&
                        (!('adminReview' in incoming()) || incoming().adminReview == null) &&
                        (!('finalApprovedMarks' in incoming()) || incoming().finalApprovedMarks == null) &&
+                       (!('publishedAtEpochMs' in incoming()) || incoming().publishedAtEpochMs == null) &&
                        incoming().keys().hasAll([
                          'assessmentKind', 'assessmentId', 'assessmentTitle', 'subjectName',
                          'scheduledDateEpochDay', 'studentUid', 'studentName', 'attemptNumber',

@@ -105,6 +105,12 @@ class DailyTheoryTestViewModel(
         initialValue = DailyTheoryTestUiState(epochDay = epochDay)
     )
 
+    init {
+        viewModelScope.launch {
+            repo.syncAllWithCloud(uiState.value.adminAccess.isAdmin)
+        }
+    }
+
     fun clearMessages() {
         statusMessage.value = null
         errorMessage.value = null
