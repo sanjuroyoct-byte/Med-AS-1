@@ -211,7 +211,12 @@ data class SmartExamNoteEntity(
     @ColumnInfo(name = "content_version") val contentVersion: Int = 1,
     @ColumnInfo(name = "generation_status") val generationStatus: String = "READY_COMPLETE",
     @ColumnInfo(name = "last_error") val lastError: String? = null,
-    @ColumnInfo(name = "verified_backup_json") val verifiedBackupJson: String? = null
+    @ColumnInfo(name = "verified_backup_json") val verifiedBackupJson: String? = null,
+    @ColumnInfo(name = "subject_id") val subjectId: String = "",
+    @ColumnInfo(name = "syllabus_version") val syllabusVersion: String = "syllabus_v1",
+    @ColumnInfo(name = "question_fingerprint") val questionFingerprint: String = "",
+    @ColumnInfo(name = "relevance_status") val relevanceStatus: String = "VERIFIED",
+    @ColumnInfo(name = "validation_note") val validationNote: String? = null
 )
 
 @Entity(

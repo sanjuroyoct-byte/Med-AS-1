@@ -117,7 +117,7 @@ class OfflinePackRepository(
                         flowchartJson = flowchartJson,
                         diagramsJson = diagramsJson,
                         vivaPearlsJson = pearlsJson,
-                        isVerified = false,
+                        isVerified = resolved.isVerified,
                         generatedAtEpochMs = System.currentTimeMillis(),
                         originalQuestion = row.originalText,
                         subjectName = subject.name,
@@ -129,7 +129,12 @@ class OfflinePackRepository(
                         contentVersion = 1,
                         generationStatus = NoteGenerationStatus.READY_COMPLETE.name,
                         lastError = null,
-                        verifiedBackupJson = null
+                        verifiedBackupJson = null,
+                        subjectId = row.subjectId,
+                        syllabusVersion = resolved.syllabusVersion,
+                        questionFingerprint = resolved.questionFingerprint,
+                        relevanceStatus = resolved.relevanceStatus.name,
+                        validationNote = resolved.validationNote
                     )
                 )
 

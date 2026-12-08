@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.academic.AcademicDateUtils
+import com.example.data.academic.FirestoreSheetBlobStore
 import com.example.domain.model.AssessmentQuestion
 import com.example.domain.model.AssessmentSubmission
 import com.example.domain.model.UploadedSheetPage
@@ -289,9 +290,9 @@ fun AnswerPaperSheetViewer(
                     mutableStateOf(RenderedSheetState(isLoading = true))
                 }
 
-                LaunchedEffect(activeSheet, selectedPdfPageIndex) {
+                LaunchedEffect(submission.id, activeSheet, selectedPdfPageIndex) {
                     renderState = RenderedSheetState(isLoading = true)
-                    renderState = loadSheetBitmap(context, activeSheet, selectedPdfPageIndex)
+                    renderState = loadSheetBitmap(context, submission.id, activeSheet, selectedPdfPageIndex)
                 }
 
                 Box(
@@ -714,6 +715,7 @@ fun AnswerPaperSheetViewer(
 
 private suspend fun loadSheetBitmap(
     context: Context,
+    submissionId: String,
     sheet: UploadedSheetPage,
     pdfPageIndex: Int
 ): RenderedSheetState = withContext(Dispatchers.IO) {
@@ -722,9 +724,9 @@ private suspend fun loadSheetBitmap(
 
     runCatching {
         if (isPdf) {
-            renderPdfPage(context, sheet, pdfPageIndex)
+            renderPdfPage(context, submissionId, sheet, pdfPageIndex)
         } else {
-            renderImageSheet(context, sheet)
+            renderImageSheet(context, submissionId, sheet)
         }
     }.getOrElse { err ->
         RenderedSheetState(
@@ -735,10 +737,14 @@ private suspend fun loadSheetBitmap(
     }
 }
 
-private fun renderImageSheet(context: Context, sheet: UploadedSheetPage): RenderedSheetState {
-    val bytes = readSheetBytes(context, sheet)
+private suspend fun renderImageSheet(
+    context: Context,
+    submissionId: String,
+    sheet: UploadedSheetPage
+): RenderedSheetState {
+    val bytes = readSheetBytes(context, submissionId, sheet)?.first
         ?: return RenderedSheetState(
-            errorMessage = "Original image file is stored safely in archive (${sheet.fileName}); connect to reload remote preview if uploaded from another device."
+            errorMessage = "Original image file (${sheet.fileName}) is syncing from student device. Ask student to tap 'Re-Sync with Admin Portal' on their phone."
         )
 
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -754,8 +760,9 @@ private fun renderImageSheet(context: Context, sheet: UploadedSheetPage): Render
     return RenderedSheetState(isLoading = false, bitmap = bmp)
 }
 
-private fun renderPdfPage(
+private suspend fun renderPdfPage(
     context: Context,
+    submissionId: String,
     sheet: UploadedSheetPage,
     pageIndex: Int
 ): RenderedSheetState {
@@ -772,9 +779,15 @@ private fun renderPdfPage(
         }
         else -> null
     } ?: run {
-        val bytes = readSheetBytes(context, sheet) ?: return RenderedSheetState(
-            errorMessage = "Original PDF (${sheet.fileName}) is archived; connect online or open on the submission device to inspect."
+        val loaded = readSheetBytes(context, submissionId, sheet) ?: return RenderedSheetState(
+            errorMessage = "Original PDF (${sheet.fileName}) is syncing from student device. Ask student to tap 'Re-Sync with Admin Portal'."
         )
+        val (bytes, mime) = loaded
+        if (mime.startsWith("image/")) {
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: return RenderedSheetState(errorMessage = "Could not decode preview image for ${sheet.fileName}.")
+            return RenderedSheetState(isLoading = false, bitmap = bmp, pdfTotalPages = 1)
+        }
         tempFile = File.createTempFile("medas_sheet_", ".pdf", context.cacheDir).also { file ->
             FileOutputStream(file).use { it.write(bytes) }
         }
@@ -814,7 +827,11 @@ private fun renderPdfPage(
     }
 }
 
-private fun readSheetBytes(context: Context, sheet: UploadedSheetPage): ByteArray? {
+private suspend fun readSheetBytes(
+    context: Context,
+    submissionId: String,
+    sheet: UploadedSheetPage
+): Pair<ByteArray, String>? {
     if (sheet.localUri.isNotBlank()) {
         val uri = Uri.parse(sheet.localUri)
         val localBytes = runCatching {
@@ -825,12 +842,21 @@ private fun readSheetBytes(context: Context, sheet: UploadedSheetPage): ByteArra
                 context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             }
         }.getOrNull()
-        if (localBytes != null && localBytes.isNotEmpty()) return localBytes
+        if (localBytes != null && localBytes.isNotEmpty()) {
+            return localBytes to sheet.mimeType.ifBlank { "image/jpeg" }
+        }
+    }
+    if (submissionId.isNotBlank()) {
+        val blob = FirestoreSheetBlobStore.fetchSheetBlobBytes(context, submissionId, sheet)
+        if (blob != null) return blob
     }
     if (sheet.downloadUrl.startsWith("https://")) {
-        return runCatching {
+        val remote = runCatching {
             URL(sheet.downloadUrl).openStream().use { it.readBytes() }
         }.getOrNull()
+        if (remote != null && remote.isNotEmpty()) {
+            return remote to sheet.mimeType.ifBlank { "image/jpeg" }
+        }
     }
     return null
 }

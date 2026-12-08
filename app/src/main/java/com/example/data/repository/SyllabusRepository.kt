@@ -348,36 +348,14 @@ class SyllabusRepository(
         chapterTitle: String,
         marksOption: ExamMarksOption,
         cachedDbNotes: List<SmartExamNote>
-    ): Pair<SmartExamNote, Boolean> {
-        val exactReady = cachedDbNotes.firstOrNull {
-            it.marks == marksOption.marks && it.generationStatus == NoteGenerationStatus.READY_COMPLETE
-        }
-        if (exactReady != null) {
-            return exactReady to true
-        }
-
-        val anyReady = cachedDbNotes
-            .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE }
-            .sortedByDescending { it.marks }
-            .firstOrNull()
-        if (anyReady != null) {
-            val scaled = inbuiltNoteProvider.adaptNoteToMarks(anyReady, marksOption).copy(
-                isVerified = anyReady.isVerified,
-                contentVersion = anyReady.contentVersion,
-                hasVerifiedBackup = anyReady.hasVerifiedBackup,
-                generatedAtEpochMs = anyReady.generatedAtEpochMs
-            )
-            return scaled to true
-        }
-
-        val inbuilt = inbuiltNoteProvider.buildInbuiltNote(
-            question = question,
-            subjectName = subjectName,
-            chapterTitle = chapterTitle,
-            marksOption = marksOption
-        )
-        return inbuilt to false
-    }
+    ): Pair<SmartExamNote, Boolean> = resolveInstantSmartNoteCore(
+        question = question,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        marksOption = marksOption,
+        cachedDbNotes = cachedDbNotes,
+        inbuiltNoteProvider = inbuiltNoteProvider
+    )
 
     fun requestBackgroundCompletionIfNeeded(
         question: QuestionItem,
@@ -957,6 +935,10 @@ class SyllabusRepository(
         val statusEnum = runCatching { NoteGenerationStatus.valueOf(generationStatus) }
             .getOrDefault(NoteGenerationStatus.READY_COMPLETE)
 
+        val relevanceEnum = runCatching {
+            com.example.domain.model.NoteRelevanceStatus.valueOf(relevanceStatus)
+        }.getOrDefault(com.example.domain.model.NoteRelevanceStatus.VERIFIED)
+
         return SmartExamNote(
             id = id,
             questionId = questionId,
@@ -976,7 +958,12 @@ class SyllabusRepository(
             contentVersion = contentVersion,
             generationStatus = statusEnum,
             lastError = lastError,
-            hasVerifiedBackup = !verifiedBackupJson.isNullOrBlank()
+            hasVerifiedBackup = !verifiedBackupJson.isNullOrBlank(),
+            subjectId = subjectId,
+            syllabusVersion = syllabusVersion,
+            questionFingerprint = questionFingerprint,
+            relevanceStatus = relevanceEnum,
+            validationNote = validationNote
         )
     }
 
@@ -1071,7 +1058,12 @@ class SyllabusRepository(
             }
             val cachedNote = dao.getSmartNotesForQuestionSyncOrNull(question.id)
                 ?.takeIf { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
-            val resolvedNote = cachedNote?.toDomain() ?: inbuiltNoteProvider.buildInbuiltNote(
+                ?.toDomain()
+                ?.takeIf { candidate ->
+                    candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED &&
+                        com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(question, candidate).isValid
+                }
+            val resolvedNote = cachedNote ?: inbuiltNoteProvider.buildInbuiltNote(
                 question = question,
                 subjectName = subjectName,
                 chapterTitle = chapterTitle,
@@ -1122,6 +1114,11 @@ class SyllabusRepository(
             val now = System.currentTimeMillis()
             val newCards = readyNotes.mapNotNull { note ->
                 val q = allQuestions[note.questionId] ?: return@mapNotNull null
+                val domainNote = note.toDomain()
+                val validation = com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(q.toDomain(), domainNote)
+                if (!validation.isValid || domainNote.relevanceStatus != com.example.domain.model.NoteRelevanceStatus.VERIFIED) {
+                    return@mapNotNull null
+                }
                 val diagram = decodeDiagrams(note.diagramsJson).firstOrNull()
                 val sections = runCatching {
                     json.decodeFromString(ListSerializer(ExamNoteSection.serializer()), note.sectionsJson)
@@ -1297,8 +1294,14 @@ class SyllabusRepository(
                 val notesList = allNotes[entry.questionId].orEmpty()
                     .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
                 val matchedEntity = notesList.firstOrNull { it.marks == entry.marks } ?: notesList.firstOrNull()
+                val matchedDomain = matchedEntity?.toDomain()?.takeIf { candidate ->
+                    q == null || (
+                        candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED &&
+                            com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(q.toDomain(), candidate).isValid
+                        )
+                }
                 val resolvedNote = when {
-                    matchedEntity != null -> matchedEntity.toDomain()
+                    matchedDomain != null -> matchedDomain
                     q != null -> {
                         val marksOpt = ExamMarksOption.entries.firstOrNull { it.marks == entry.marks } ?: ExamMarksOption.FIVE
                         val chTitle = chaptersById[q.chapterId]?.title ?: entry.chapterTitle
@@ -1445,26 +1448,31 @@ class SyllabusRepository(
         questionId: String,
         marks: Int
     ): MockExamRubric = withContext(Dispatchers.IO) {
-        val cached = (dao.getSmartNoteSync(questionId, marks)
+        val qEntity = dao.getQuestionByIdSync(questionId)
+        val cachedDomain = (dao.getSmartNoteSync(questionId, marks)
             ?: dao.getSmartNotesForQuestionSyncOrNull(questionId))
             ?.takeIf { it.generationStatus == NoteGenerationStatus.READY_COMPLETE.name }
-        val resolvedNote = if (cached != null) {
-            cached.toDomain()
-        } else {
-            val qEntity = dao.getQuestionByIdSync(questionId)
-            if (qEntity != null) {
-                val subjName = dao.getSubjectByIdSync(qEntity.subjectId)?.name ?: "MBBS"
-                val chTitle = dao.getChapterByIdSync(qEntity.chapterId)?.title ?: "Syllabus"
-                val marksOpt = ExamMarksOption.entries.firstOrNull { it.marks == marks } ?: ExamMarksOption.FIVE
-                inbuiltNoteProvider.buildInbuiltNote(
-                    question = qEntity.toDomain(),
-                    subjectName = subjName,
-                    chapterTitle = chTitle,
-                    marksOption = marksOpt
-                )
-            } else {
-                null
+            ?.toDomain()
+            ?.takeIf { candidate ->
+                qEntity == null || (
+                    candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED &&
+                        com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(qEntity.toDomain(), candidate).isValid
+                    )
             }
+        val resolvedNote = if (cachedDomain != null) {
+            cachedDomain
+        } else if (qEntity != null) {
+            val subjName = dao.getSubjectByIdSync(qEntity.subjectId)?.name ?: "MBBS"
+            val chTitle = dao.getChapterByIdSync(qEntity.chapterId)?.title ?: "Syllabus"
+            val marksOpt = ExamMarksOption.entries.firstOrNull { it.marks == marks } ?: ExamMarksOption.FIVE
+            inbuiltNoteProvider.buildInbuiltNote(
+                question = qEntity.toDomain(),
+                subjectName = subjName,
+                chapterTitle = chTitle,
+                marksOption = marksOpt
+            )
+        } else {
+            null
         }
 
         if (resolvedNote != null) {
@@ -1605,7 +1613,12 @@ class SyllabusRepository(
         contentVersion = contentVersion,
         generationStatus = NoteGenerationStatus.READY_COMPLETE.name,
         lastError = null,
-        verifiedBackupJson = null
+        verifiedBackupJson = null,
+        subjectId = subjectId,
+        syllabusVersion = syllabusVersion,
+        questionFingerprint = questionFingerprint,
+        relevanceStatus = relevanceStatus.name,
+        validationNote = validationNote
     )
 
     private fun StudyPlanTaskEntity.toDomain() = StudyPlanTask(
@@ -1722,5 +1735,84 @@ class SyllabusRepository(
 
     companion object {
         private const val MAX_CUSTOM_IMPORT_BYTES = 2 * 1024 * 1024
+
+        fun resolveInstantSmartNoteCore(
+            question: QuestionItem,
+            subjectName: String,
+            chapterTitle: String,
+            marksOption: ExamMarksOption,
+            cachedDbNotes: List<SmartExamNote>,
+            inbuiltNoteProvider: InbuiltSmartNoteProvider
+        ): Pair<SmartExamNote, Boolean> {
+            val spec = com.example.data.notes.QuestionContentValidator.parseQuestion(question)
+            var rejectedReason: String? = null
+
+            fun isTrustedCachedNote(candidate: SmartExamNote): Boolean {
+                if (candidate.questionId != question.id) return false
+                if (candidate.generationStatus != NoteGenerationStatus.READY_COMPLETE) return false
+                if (candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT) {
+                    return false
+                }
+                if (candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.NEEDS_REGENERATION ||
+                    candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.FLAGGED_MANUAL_REVIEW ||
+                    candidate.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.UNIDENTIFIED_QUESTION
+                ) {
+                    rejectedReason = candidate.validationNote ?: candidate.lastError
+                    return false
+                }
+                val validation = com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(question, candidate)
+                if (!validation.isValid) {
+                    rejectedReason = validation.diagnosticSummary
+                    return false
+                }
+                return true
+            }
+
+            val exactReady = cachedDbNotes.firstOrNull {
+                it.marks == marksOption.marks && isTrustedCachedNote(it)
+            }
+            if (exactReady != null) {
+                return exactReady to true
+            }
+
+            val anyReady = cachedDbNotes
+                .filter(::isTrustedCachedNote)
+                .sortedByDescending { it.marks }
+                .firstOrNull()
+            if (anyReady != null) {
+                val scaled = inbuiltNoteProvider.adaptNoteToMarks(
+                    note = anyReady,
+                    marksOption = marksOption,
+                    minRequiredSections = spec.subparts.size
+                ).copy(
+                    isVerified = anyReady.isVerified,
+                    contentVersion = anyReady.contentVersion,
+                    hasVerifiedBackup = anyReady.hasVerifiedBackup,
+                    generatedAtEpochMs = anyReady.generatedAtEpochMs,
+                    subjectId = anyReady.subjectId.ifBlank { question.subjectId },
+                    syllabusVersion = anyReady.syllabusVersion,
+                    questionFingerprint = anyReady.questionFingerprint.ifBlank { spec.questionFingerprint },
+                    relevanceStatus = anyReady.relevanceStatus,
+                    validationNote = anyReady.validationNote
+                )
+                return scaled to true
+            }
+
+            val inbuilt = inbuiltNoteProvider.buildInbuiltNote(
+                question = question,
+                subjectName = subjectName,
+                chapterTitle = chapterTitle,
+                marksOption = marksOption
+            )
+            val flaggedInbuilt = if (rejectedReason != null && inbuilt.relevanceStatus != com.example.domain.model.NoteRelevanceStatus.VERIFIED) {
+                inbuilt.copy(
+                    relevanceStatus = com.example.domain.model.NoteRelevanceStatus.NEEDS_REGENERATION,
+                    validationNote = "Blocked mismatched cached note ($rejectedReason). Showing clean subpart blueprint for this exact question — tap 'Generate Exact Answer with AI'."
+                )
+            } else {
+                inbuilt
+            }
+            return flaggedInbuilt to false
+        }
     }
 }

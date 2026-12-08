@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Restore
@@ -202,6 +203,131 @@ internal fun LargePdfPageRangeDialog(
             }
         }
     )
+}
+
+@Composable
+internal fun QuestionGenerationPreviewCard(
+    data: SmartNoteScreenData,
+    activeNote: SmartExamNote?,
+    onGenerateOrRegenerate: () -> Unit
+) {
+    val spec = data.parsedQuestion
+    val relevance = activeNote?.relevanceStatus ?: com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT
+    val needsPrimaryAiAction = relevance != com.example.domain.model.NoteRelevanceStatus.VERIFIED
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("question_generation_preview_card"),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = if (needsPrimaryAiAction) {
+                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
+        ),
+        border = BorderStroke(
+            1.dp,
+            if (needsPrimaryAiAction) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Exact Question Preview (ID: ${spec.questionId})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                StatusBadge(
+                    text = "${spec.subparts.size} Part(s)",
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            if (spec.subparts.size >= 2) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    spec.subparts.forEach { part ->
+                        Text(
+                            text = "${part.label}) ${part.text}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            } else {
+                Text(
+                    text = spec.exactQuestionText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            activeNote?.validationNote?.takeIf { it.isNotBlank() }?.let { note ->
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            if (needsPrimaryAiAction) {
+                Button(
+                    onClick = onGenerateOrRegenerate,
+                    enabled = !data.isGeneratingNote,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("preview_generate_exact_answer_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        if (data.isGeneratingNote) {
+                            "Generating Exact ${data.selectedMarks.label} Answer..."
+                        } else {
+                            "Generate Exact ${data.selectedMarks.label} Answer with AI"
+                        }
+                    )
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onGenerateOrRegenerate,
+                    enabled = !data.isGeneratingNote,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("preview_regenerate_exact_answer_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Update,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Regenerate Exact ${data.selectedMarks.label} Answer with AI")
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -411,16 +537,23 @@ internal fun NoteFooterActions(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = if (isInbuiltFallback) {
-                    "Inbuilt Offline Answer & Diagrams • ${note.marks}M Ready Without Internet"
-                } else {
-                    "Saved Offline • v${note.contentVersion} • ${note.generationStatus.label} • Updated $updatedText"
+                text = when {
+                    note.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT ->
+                        "Question-Specific Offline Blueprint (${note.questionId}) • ${note.marks}M"
+                    isInbuiltFallback ->
+                        "Verified Exact Seed Answer (${note.questionId}) • ${note.marks}M Ready Offline"
+                    else ->
+                        "Saved & Relevance-Verified • v${note.contentVersion} • ${note.questionId} • Updated $updatedText"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "This 3-level answer, table/flowchart & labelled diagram work completely offline. Optionally enhance with AI, synthesize from your own study PDF (e.g. Marrow/class notes), or mark as Completed & Verified.",
+                text = if (note.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT) {
+                    "This offline blueprint strictly matches your question's exact subparts with zero unrelated chapter topics. Tap 'Generate Exact Answer with AI' or 'Import from Study PDF' to save full university-depth answers."
+                } else {
+                    "This 3-level answer, table/flowchart & labelled diagram are verified for this exact question ID and work offline. You can regenerate with AI or synthesize from your own study PDF anytime."
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -455,7 +588,13 @@ internal fun NoteFooterActions(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (isInbuiltFallback) "Enhance with AI (Optional)" else "Regenerate with AI (Optional)")
+                    Text(
+                        if (note.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT) {
+                            "Generate Exact Answer with AI"
+                        } else {
+                            "Regenerate with AI"
+                        }
+                    )
                 }
 
                 OutlinedButton(

@@ -1539,6 +1539,54 @@ service cloud.firestore {
 
       // Preserve original student submissions permanently; never allow deletion.
       allow delete: if false;
+
+      // Permanently preserved handwritten sheet blobs (compressed JPEGs/PDFs synced via Firestore
+      // for cross-device Admin inspection and Strict AI Evaluation).
+      match /sheetBlobs/{sheetId} {
+        allow get: if isActiveAdmin() || (
+          isSignedIn() && (
+            resource == null ||
+            get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.studentUid == request.auth.uid
+          )
+        ) || (
+          isVerifiedContact() &&
+          resource != null &&
+          get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.isPublishedToStudent == true &&
+          get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.status == 'PUBLISHED' &&
+          isActiveParentForStudent(get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.studentUid)
+        );
+
+        allow list: if isActiveAdmin() || (
+          isSignedIn() &&
+          get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.studentUid == request.auth.uid
+        ) || (
+          isVerifiedContact() &&
+          get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.isPublishedToStudent == true &&
+          get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.status == 'PUBLISHED' &&
+          isActiveParentForStudent(get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.studentUid)
+        );
+
+        allow create: if isSignedIn() &&
+                         !isParentOnlyAccount() &&
+                         isValidId(sheetId) &&
+                         incoming().studentUid == request.auth.uid &&
+                         get(/databases/$(database)/documents/assessmentSubmissions/$(submissionId)).data.studentUid == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'studentUid', 'pageOrder', 'fileName', 'mimeType', 'dataBase64', 'byteSize', 'uploadedAtEpochMs'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'studentUid', 'pageOrder', 'fileName', 'mimeType', 'sha256Checksum', 'dataBase64', 'byteSize', 'uploadedAtEpochMs'
+                         ]) &&
+                         incoming().pageOrder is int && incoming().pageOrder >= 1 && incoming().pageOrder <= 100 &&
+                         incoming().fileName is string && incoming().fileName.size() >= 1 && incoming().fileName.size() <= 180 &&
+                         incoming().mimeType in ['image/jpeg', 'image/png', 'application/pdf'] &&
+                         (!('sha256Checksum' in incoming()) || (incoming().sha256Checksum is string && incoming().sha256Checksum.size() <= 128)) &&
+                         incoming().dataBase64 is string && incoming().dataBase64.size() >= 16 && incoming().dataBase64.size() <= 850000 &&
+                         incoming().byteSize is int && incoming().byteSize > 0 && incoming().byteSize <= 650000 &&
+                         incoming().uploadedAtEpochMs is int && incoming().uploadedAtEpochMs >= 0;
+
+        allow update, delete: if false;
+      }
     }
 
     // 5. Immutable Academic Audit Logs

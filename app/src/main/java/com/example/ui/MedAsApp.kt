@@ -810,6 +810,7 @@ fun MedAsApp(container: AppContainer) {
                         composable<SmartExamNoteRoute> { backStackEntry ->
                             val route: SmartExamNoteRoute = backStackEntry.toRoute()
                             val vm: SmartExamNoteViewModel = viewModel(
+                                key = "smart_note_${route.questionId}_${route.initialMarks}",
                                 factory = SmartExamNoteViewModel.Factory(
                                     questionId = route.questionId,
                                     initialMarks = route.initialMarks,

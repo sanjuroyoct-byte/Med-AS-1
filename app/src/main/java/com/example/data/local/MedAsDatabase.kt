@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
         EvaluationVersionEntity::class,
         MistakeNotebookEntryEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -1105,6 +1105,29 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `smart_exam_notes` ADD COLUMN `subject_id` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `smart_exam_notes` ADD COLUMN `syllabus_version` TEXT NOT NULL DEFAULT 'syllabus_v1'")
+                db.execSQL("ALTER TABLE `smart_exam_notes` ADD COLUMN `question_fingerprint` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `smart_exam_notes` ADD COLUMN `relevance_status` TEXT NOT NULL DEFAULT 'VERIFIED'")
+                db.execSQL("ALTER TABLE `smart_exam_notes` ADD COLUMN `validation_note` TEXT")
+                db.execSQL(
+                    """
+                    UPDATE `smart_exam_notes`
+                    SET `subject_id` = COALESCE(
+                        (SELECT `subject_id` FROM `questions` WHERE `questions`.`id` = `smart_exam_notes`.`question_id`),
+                        ''
+                    ),
+                    `syllabus_version` = COALESCE(
+                        (SELECT `import_batch_id` FROM `questions` WHERE `questions`.`id` = `smart_exam_notes`.`question_id`),
+                        'syllabus_v1'
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -1133,7 +1156,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_9_10,
                     MIGRATION_10_11,
                     MIGRATION_11_12,
-                    MIGRATION_12_13
+                    MIGRATION_12_13,
+                    MIGRATION_13_14
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

@@ -61,10 +61,16 @@ class InbuiltNotesCoverageTest {
                         chapterTitle = chapter.title,
                         marksOption = ExamMarksOption.TEN
                     )
-                    assertTrue(
-                        "Question $qId ('${qDto.text.take(60)}') in ${bank.subjectId} / ${chapter.title} must match a compendium/seed entry directly",
-                        diagMatch.isDirectTopicMatch
+                    val relevance = com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(
+                        question = questionItem,
+                        note = diagMatch.note
                     )
+                    assertTrue(
+                        "Question $qId ('${qDto.text.take(60)}') in ${bank.subjectId} / ${chapter.title} failed strict relevance check: ${relevance.diagnosticSummary}",
+                        relevance.isValid
+                    )
+                    assertEquals(qId, diagMatch.note.questionId)
+                    assertEquals(bank.subjectId, diagMatch.note.subjectId)
 
                     ExamMarksOption.entries.forEach { marksOpt ->
                         val note = provider.buildInbuiltNote(

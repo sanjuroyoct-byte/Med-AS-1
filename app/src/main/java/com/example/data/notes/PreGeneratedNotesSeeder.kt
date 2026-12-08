@@ -130,6 +130,15 @@ class PreGeneratedNotesSeeder(
                 val statusEnum = runCatching { NoteGenerationStatus.valueOf(dto.generationStatus) }
                     .getOrDefault(NoteGenerationStatus.READY_COMPLETE)
 
+                val normalizedQ = QuestionContentValidator.normalizeText(question.originalText)
+                val fingerprint = QuestionContentValidator.computeFingerprint(
+                    subjectId = question.subjectId,
+                    chapterId = question.chapterId,
+                    normalizedQuestion = normalizedQ
+                )
+                val syllabusVer = question.importBatchId?.takeIf { it.isNotBlank() }
+                    ?: QuestionContentValidator.DEFAULT_SYLLABUS_VERSION
+
                 val entity = SmartExamNoteEntity(
                     id = noteId,
                     questionId = dto.questionId,
@@ -150,7 +159,12 @@ class PreGeneratedNotesSeeder(
                     contentVersion = bundle.contentVersion,
                     generationStatus = statusEnum.name,
                     lastError = null,
-                    verifiedBackupJson = null
+                    verifiedBackupJson = null,
+                    subjectId = question.subjectId,
+                    syllabusVersion = syllabusVer,
+                    questionFingerprint = fingerprint,
+                    relevanceStatus = com.example.domain.model.NoteRelevanceStatus.VERIFIED.name,
+                    validationNote = "Exact question-ID verified pre-generated seed."
                 )
                 entitiesToInsert.add(entity)
 

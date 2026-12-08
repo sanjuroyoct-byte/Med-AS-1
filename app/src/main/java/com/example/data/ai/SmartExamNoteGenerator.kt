@@ -45,7 +45,9 @@ data class GeneratedSmartNotePayload(
     val comparisonTables: List<ComparisonTable> = emptyList(),
     val flowchart: FlowchartBlock? = null,
     val diagrams: List<GeneratedDiagramDto> = emptyList(),
-    val vivaPearls: List<String> = emptyList()
+    val vivaPearls: List<String> = emptyList(),
+    val questionIdentifiedConfidently: Boolean = true,
+    val identificationIssue: String = ""
 )
 
 @Serializable
@@ -180,21 +182,37 @@ class SmartExamNoteGenerator(
             ),
             "vivaPearls" to Schema.array(
                 items = Schema.string(),
-                description = "3 to 5 practical & viva examination points."
+                description = "3 to 5 practical & viva examination points strictly about this exact question."
+            ),
+            "questionIdentifiedConfidently" to Schema.boolean(
+                description = "Set to true ONLY if the exact medical question and all its subparts are clear and identifiable. Set to false if the prompt is corrupted, truncated, or unidentifiable."
+            ),
+            "identificationIssue" to Schema.string(
+                description = "Empty string when questionIdentifiedConfidently is true; otherwise explain clearly why the question could not be confidently identified."
             )
         ),
-        optionalProperties = listOf("comparisonTables", "flowchart", "vivaPearls")
+        optionalProperties = listOf(
+            "comparisonTables",
+            "flowchart",
+            "vivaPearls",
+            "questionIdentifiedConfidently",
+            "identificationIssue"
+        )
     )
 
-    private fun createStructuredNoteModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+    private fun createStructuredNoteModel(
+        modelName: String,
+        level: ThinkingLevel?
+    ): GenerativeModel =
         Firebase.ai.generativeModel(
             modelName = modelName,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = noteSchema
-                maxOutputTokens = 8192
-                thinkingConfig = thinkingConfig {
-                    thinkingLevel = level
+                if (level != null) {
+                    thinkingConfig = thinkingConfig {
+                        thinkingLevel = level
+                    }
                 }
             }
         )
@@ -205,6 +223,10 @@ class SmartExamNoteGenerator(
 
     private val fallbackNoteModel by lazy {
         createStructuredNoteModel(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.MINIMAL)
+    }
+
+    private val tertiaryNoteModel by lazy {
+        createStructuredNoteModel(modelName = "gemini-2.5-flash", level = null)
     }
 
     private val diagramImageModel by lazy {
@@ -251,35 +273,54 @@ class SmartExamNoteGenerator(
             return buffer.toString()
         }
 
-        return try {
-            withTimeout(PRIMARY_TIMEOUT_MS) { streamFrom(primaryNoteModel) }
-        } catch (e: TimeoutCancellationException) {
-            currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary note model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over to gemini-3.1-flash-lite", e)
-            withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (!isTransientAiFailure(e)) {
+        val models = listOf(
+            "gemini-4-hydrogen" to Pair(primaryNoteModel, PRIMARY_TIMEOUT_MS),
+            "gemini-3.1-flash-lite" to Pair(fallbackNoteModel, FALLBACK_TIMEOUT_MS),
+            "gemini-2.5-flash" to Pair(tertiaryNoteModel, FALLBACK_TIMEOUT_MS)
+        )
+        var lastError: Exception? = null
+        for ((index, entry) in models.withIndex()) {
+            val (modelLabel, modelAndTimeout) = entry
+            val (model, timeoutMs) = modelAndTimeout
+            try {
+                val out = withTimeout(timeoutMs) { streamFrom(model) }
+                if (out.isNotBlank()) return out
+                lastError = IllegalStateException("$modelLabel returned empty response.")
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                lastError = e
+                Log.w(TAG, "Note model $modelLabel timed out after ${timeoutMs}ms; trying next model", e)
+            } catch (e: CancellationException) {
                 throw e
+            } catch (e: Exception) {
+                lastError = e
+                val hasMoreModels = index < models.lastIndex
+                if (!hasMoreModels || !isTransientAiFailure(e)) {
+                    if (!hasMoreModels) throw e
+                    val msg = e.message.orEmpty().lowercase()
+                    val isModelNotFound = "not found" in msg || "404" in msg || "unsupported" in msg
+                    if (!isModelNotFound) throw e
+                }
+                Log.w(TAG, "Note model $modelLabel failed; failing over to next model", e)
             }
-            Log.w(TAG, "Primary note model hit transient failure; failing over to gemini-3.1-flash-lite", e)
-            withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
         }
+        throw lastError ?: IllegalStateException("All AI note models failed to respond.")
     }
 
     suspend fun generateSmartExamNote(
         question: QuestionItem,
         subjectName: String,
         chapterTitle: String,
-        marksOption: ExamMarksOption
+        marksOption: ExamMarksOption,
+        correctionFeedback: String? = null
     ): Result<GeneratedSmartNotePayload> {
         return try {
             val prompt = buildSmartNotePrompt(
                 question = question,
                 subjectName = subjectName,
                 chapterTitle = chapterTitle,
-                marksOption = marksOption
+                marksOption = marksOption,
+                correctionFeedback = correctionFeedback
             )
             val rawJson = generateStructuredNoteJson(promptText = prompt)
             if (rawJson.isBlank()) {
@@ -287,7 +328,7 @@ class SmartExamNoteGenerator(
             }
 
             val payload = parseSmartNotePayload(rawJson)
-            if (payload.examSections.isEmpty()) {
+            if (payload.questionIdentifiedConfidently && payload.examSections.isEmpty()) {
                 return Result.failure(IllegalStateException("Generated note had no exam sections."))
             }
             Result.success(payload)
@@ -466,7 +507,19 @@ class SmartExamNoteGenerator(
     }
 
     fun parseSmartNotePayload(rawJson: String): GeneratedSmartNotePayload {
-        return json.decodeFromString(GeneratedSmartNotePayload.serializer(), rawJson)
+        val cleaned = rawJson.trim()
+            .removePrefix("```json")
+            .removePrefix("```")
+            .removeSuffix("```")
+            .trim()
+        val firstBrace = cleaned.indexOf('{')
+        val lastBrace = cleaned.lastIndexOf('}')
+        val jsonSlice = if (firstBrace >= 0 && lastBrace > firstBrace) {
+            cleaned.substring(firstBrace, lastBrace + 1)
+        } else {
+            cleaned
+        }
+        return json.decodeFromString(GeneratedSmartNotePayload.serializer(), jsonSlice)
     }
 
     private fun saveDiagramBitmap(context: Context, diagramId: String, bitmap: Bitmap): String {
@@ -509,36 +562,57 @@ class SmartExamNoteGenerator(
             question: QuestionItem,
             subjectName: String,
             chapterTitle: String,
-            marksOption: ExamMarksOption
+            marksOption: ExamMarksOption,
+            correctionFeedback: String? = null
         ): String {
             val lengthGuidance = marksGuidanceFor(marksOption)
+            val spec = com.example.data.notes.QuestionContentValidator.parseQuestion(question)
 
             return buildString {
                 appendLine("You are a senior Indian MBBS university examiner & medical educator preparing model theory answer scripts (aligned with NMC CBME, MUHS, RGUHS, NTRUHS, and standard textbooks like Park, Khurana, Dhingra, Reddy).")
-                appendLine("Target Subject: $subjectName")
-                appendLine("Chapter: $chapterTitle")
+                appendLine("Persistent Question ID: ${spec.questionId}")
+                appendLine("Subject: $subjectName (subjectId=${spec.subjectId})")
+                appendLine("Chapter: $chapterTitle (chapterId=${spec.chapterId})")
+                if (!spec.topicId.isNullOrBlank()) {
+                    appendLine("Topic ID: ${spec.topicId}")
+                }
+                appendLine("Syllabus Version: ${spec.syllabusVersion}")
                 appendLine("Question Format: ${question.questionType.label}")
                 if (question.originalStarMark.isNotEmpty()) {
                     appendLine("Times Medico Importance: ${question.originalStarMark}")
                 }
-                appendLine("Exact Question: ${question.originalText}")
+                appendLine("Exact Question: ${spec.exactQuestionText}")
+                if (spec.subparts.size >= 2) {
+                    appendLine("REQUIRED ORDERED SUBPARTS (answer EVERY part below in this EXACT sequence):")
+                    spec.subparts.forEachIndexed { idx, part ->
+                        appendLine("  ${idx + 1}. Part ${part.label}: ${part.text}")
+                    }
+                }
                 if (!question.remarks.isNullOrBlank()) {
                     appendLine("Additional Exam Focus Remark: ${question.remarks}")
                 }
                 appendLine("Target Length & Marks: $lengthGuidance")
+                if (!correctionFeedback.isNullOrBlank()) {
+                    appendLine()
+                    appendLine("PREVIOUS OUTPUT REJECTED BY RELEVANCE VALIDATOR — STRICT CORRECTION REQUIRED:")
+                    appendLine(correctionFeedback)
+                    appendLine("Regenerate strictly for the Exact Question and every Required Ordered Subpart above, removing all unrelated topics.")
+                }
                 appendLine()
-                appendLine("Mandatory MBBS University Exam Model Rules:")
+                appendLine("Mandatory MBBS University Exam Model & Strict Relevance Rules:")
                 appendLine("1. Do NOT promise guaranteed full marks.")
-                appendLine("2. LEVEL 1 (level1Understand): Explain the core concept in plain, clear English and unpack medical jargon without dropping scientific accuracy.")
-                appendLine("3. LEVEL 2 (level2Learn): Complete conceptual & clinical correlation covering mechanisms, classifications, and why diagnostic/treatment steps work.")
-                appendLine("4. LEVEL 3 (examSections — Indian MBBS University Theory Script Model):")
-                appendLine("   - Use numbered headings (e.g. '1. Definition', '2. Classification', '3. Etiopathogenesis', '4. Clinical Features', '5. Investigations', '6. Management', '7. Complications') selecting ONLY headings relevant to this question.")
-                appendLine("   - Open definitions with exact 1–2 line textbook phrasing.")
-                appendLine("   - Write crisp, point-wise answers (not vague essays) using exact anatomical structures, pathogens, staging criteria, and specific first-line drugs/surgeries.")
+                appendLine("2. STRICT QUESTION SCOPING (CRITICAL): Answer ONLY the exact question and subparts given above. NEVER substitute a neighbouring topic, previous question, or generic multi-topic chapter summary.")
+                appendLine("3. NO UNRELATED CHAPTER TOPIC MIXING: Do NOT include separate syllabus topics merely because they belong to the same chapter (e.g., do NOT insert Natural History of Disease, Levels of Prevention, Iceberg Phenomenon, Cold Chain, Triage, Case-Control/Cohort, or Biostatistics unless explicitly asked in the Exact Question above). If a brief extra clinical note is truly helpful, place it at the end under a heading explicitly titled 'Additional Related Context' and NEVER let it replace the requested answer.")
+                appendLine("4. QUESTION CONFIDENCE CHECK: If the question text is ambiguous, incomplete, or cannot be confidently identified as a valid medical question, set questionIdentifiedConfidently=false and explain in identificationIssue instead of guessing.")
+                appendLine("5. LEVEL 1 (level1Understand): Explain THIS exact question and its subparts in plain, clear English without dropping scientific accuracy.")
+                appendLine("6. LEVEL 2 (level2Learn): Complete conceptual & clinical correlation covering mechanisms, classifications, and reasoning specifically for THIS question.")
+                appendLine("7. LEVEL 3 (examSections — Indian MBBS University Theory Script Model):")
+                appendLine("   - Answer EVERY subpart (e.g., Part A, Part B, Part C) in the EXACT order asked using clear numbered headings matching each subpart.")
+                appendLine("   - Open definitions with exact 1–2 line standard textbook/WHO phrasing.")
+                appendLine("   - Write crisp, point-wise university exam answers with subheadings, exact anatomical structures, organisms, criteria, and drug regimens calibrated to ${marksOption.label}.")
                 appendLine("   - Populate 'keyTerms' with 2–4 high-yield words/eponyms per section that students must underline in the exam booklet.")
-                appendLine("5. COMPULSORY Labelled Diagrams (diagrams): NEVER return an empty diagrams list. Always provide 1–2 medically accurate labelled diagram blueprints (4–7 concise node labels <= 5 words each, directional edges, and anatomical/pathological role colors). Begin each diagram caption with 'Draw in Exam:' explaining exactly what neat labelled sketch to draw in the university paper.")
-                appendLine("6. Flowcharts & Comparison Tables: Include stepwise pathogenesis/management flowcharts and comparison/staging tables whenever they boost exam presentation.")
-                appendLine("7. Answer EVERY sub-part of the question (e.g., A/B/C/D or a/b/c) explicitly.")
+                appendLine("8. COMPULSORY Labelled Diagrams (diagrams): NEVER return an empty diagrams list. Provide 1–2 medically accurate labelled diagram blueprints directly depicting THIS question (4–7 concise node labels <= 5 words each, directional edges, and anatomical/pathological role colors). Begin each diagram caption with 'Draw in Exam:' explaining exactly what neat labelled sketch to draw in the university paper.")
+                appendLine("9. Flowcharts & Comparison Tables: Include stepwise flowcharts and comparison/classification tables strictly relevant to THIS question whenever they boost exam presentation.")
             }
         }
 
@@ -546,13 +620,15 @@ class SmartExamNoteGenerator(
             question: QuestionItem,
             subjectName: String,
             chapterTitle: String,
-            marksOption: ExamMarksOption
+            marksOption: ExamMarksOption,
+            correctionFeedback: String? = null
         ): String {
             val basePrompt = buildSmartNotePrompt(
                 question = question,
                 subjectName = subjectName,
                 chapterTitle = chapterTitle,
-                marksOption = marksOption
+                marksOption = marksOption,
+                correctionFeedback = correctionFeedback
             )
             return buildString {
                 appendLine(basePrompt)
@@ -561,7 +637,7 @@ class SmartExamNoteGenerator(
                 appendLine("- Use the attached study notes PDF (such as coaching/Marrow notes, class handouts, or textbook pages) as your primary reference for facts, classifications, clinical pearls, drug regimens, and diagram labels relevant to this exact question.")
                 appendLine("- Synthesize ORIGINAL Indian MBBS University Theory Exam Model answers in clean structured prose and bullet points — NEVER copy copyrighted sentences or proprietary branding verbatim from the PDF.")
                 appendLine("- Convert any relevant diagrams, schematics, or algorithms visible in the PDF into clean labelled diagram blueprints ('diagrams') with 'Draw in Exam:' instructions so the student can reproduce them neatly on exam paper.")
-                appendLine("- If the uploaded PDF covers a broader chapter, filter strictly to what answers the exact question above, and fill standard MBBS university exam sections cleanly.")
+                appendLine("- If the uploaded PDF covers a broader chapter, filter strictly to what answers the exact question and every subpart above; discard unrelated topics from other pages of the PDF.")
             }
         }
     }

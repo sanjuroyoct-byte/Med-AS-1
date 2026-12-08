@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
+import com.example.data.academic.FirestoreSheetBlobStore
 import com.example.data.pdf.LargePdfPageExtractor
 import com.example.domain.model.AssessmentAiEvaluationReport
 import com.example.domain.model.AssessmentQuestion
@@ -392,7 +393,8 @@ class StrictTheoryAiEvaluator(
         questions: List<AssessmentQuestion>,
         answers: List<StudentQuestionAnswer>,
         generalUploadedSheets: List<UploadedSheetPage>,
-        subjectName: String
+        subjectName: String,
+        submissionId: String = ""
     ): AssessmentAiEvaluationReport = withContext(Dispatchers.IO) {
         val totalMax = questions.sumOf { it.maxMarks }.toDouble()
         if (questions.isEmpty()) {
@@ -466,7 +468,52 @@ class StrictTheoryAiEvaluator(
                 }
             }
 
-            // Tier 2 & 3: Cross-device cloud fetch (HTTPS downloadUrl, then Firebase Storage storagePath)
+            // Tier 2: Cross-device Firestore sheetBlobs subcollection (fast, works without Firebase Storage bucket)
+            if (!loaded && appContext != null && submissionId.isNotBlank()) {
+                val blob = FirestoreSheetBlobStore.fetchSheetBlobBytes(appContext, submissionId, page)
+                if (blob != null) {
+                    val (blobBytes, blobMime) = blob
+                    if (blobMime.equals("application/pdf", ignoreCase = true)) {
+                        var extractedFromTemp = false
+                        val tmpFile = runCatching {
+                            File.createTempFile("ai_eval_blob_", ".pdf", appContext.cacheDir).apply {
+                                writeBytes(blobBytes)
+                            }
+                        }.getOrNull()
+                        if (tmpFile != null) {
+                            try {
+                                val res = LargePdfPageExtractor.extractSelectedPages(appContext, Uri.fromFile(tmpFile), 1, 6)
+                                val bmps = res.getOrDefault(emptyList())
+                                if (bmps.isNotEmpty()) {
+                                    bmps.forEachIndexed { idx, bmp ->
+                                        bitmapToCompressedJpeg(bmp)?.let { jpeg ->
+                                            loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to jpeg)
+                                            extractedPageCount++
+                                        }
+                                        if (!bmp.isRecycled) bmp.recycle()
+                                    }
+                                    extractedFromTemp = true
+                                    loaded = true
+                                }
+                            } finally {
+                                runCatching { tmpFile.delete() }
+                            }
+                        }
+                        if (!extractedFromTemp) {
+                            loadedPdfs.add("Sheet #${page.pageOrder} (${page.fileName})" to blobBytes)
+                            extractedPageCount++
+                            loaded = true
+                        }
+                    } else {
+                        val jpegBytes = decodeCompressedJpegFromBytes(blobBytes) ?: blobBytes
+                        loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName})" to jpegBytes)
+                        extractedPageCount++
+                        loaded = true
+                    }
+                }
+            }
+
+            // Tier 3 & 4: Cross-device cloud fetch (HTTPS downloadUrl, then Firebase Storage storagePath)
             if (!loaded) {
                 val remoteBytes = fetchRemoteSheetBytes(page)
                 if (remoteBytes != null && remoteBytes.isNotEmpty() && remoteBytes.size <= 12 * 1024 * 1024) {
@@ -519,10 +566,10 @@ class StrictTheoryAiEvaluator(
                 evaluatedAtEpochMs = System.currentTimeMillis(),
                 totalMaxMarks = totalMax,
                 totalAiMarks = 0.0,
-                overallSummary = "Uploaded handwritten sheets (${allPages.size} file(s)) could not be downloaded from cloud storage yet. Ask the student to tap 'Send to Admin Portal Now' on their phone, then tap 'Run AI Eval' again.",
+                overallSummary = "Uploaded handwritten sheets (${allPages.size} file(s)) are not synced to cloud yet. On the student's phone, open the updated app and tap 'Re-Sync with Admin Portal', then tap 'Run AI Eval' again.",
                 pageOrderVerified = true,
                 extractedPagesCount = 0,
-                unreadableImageWarning = true,
+                unreadableImageWarning = false,
                 pendingOnlineAi = true,
                 questionEvaluations = questions.map { q ->
                     QuestionAiEvaluation(

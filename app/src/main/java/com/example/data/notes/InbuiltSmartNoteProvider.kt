@@ -11,7 +11,9 @@ import com.example.domain.model.FlowchartBlock
 import com.example.domain.model.FlowchartStep
 import com.example.domain.model.MedicalDiagramSpec
 import com.example.domain.model.NoteGenerationStatus
+import com.example.domain.model.NoteRelevanceStatus
 import com.example.domain.model.QuestionItem
+import com.example.domain.model.QuestionSourceType
 import com.example.domain.model.SmartExamNote
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -45,6 +47,19 @@ data class InbuiltNoteMatch(
     val note: SmartExamNote
 )
 
+/**
+ * Resolves offline notes STRICTLY bound to the exact assigned [QuestionItem].
+ *
+ * Anti-mismatch guarantees:
+ * 1. An exact pre-generated seed (`instant_notes_seed.json`) is ONLY used when its `questionId`,
+ *    normalized `originalQuestion`, and `QuestionContentValidator` checks all pass.
+ * 2. Multi-chapter compendium blobs are NEVER silently substituted as an Exam answer when they
+ *    contain unrelated chapter topics or miss any asked question subpart.
+ * 3. Every other question receives a strictly question-specific, subpart-ordered offline blueprint
+ *    preserving all subparts (A/B/C, 1/2/3, etc.) in exact order with zero cross-topic leakage,
+ *    clearly flagged as [NoteRelevanceStatus.OFFLINE_BLUEPRINT] so the user can generate a full
+ *    AI university exam answer on demand.
+ */
 class InbuiltSmartNoteProvider(
     private val context: Context?
 ) {
@@ -57,7 +72,6 @@ class InbuiltSmartNoteProvider(
     @Volatile
     private var loaded = false
     private var entriesBySubject: Map<String, List<InbuiltCompendiumEntryDto>> = emptyMap()
-    private var allEntries: List<InbuiltCompendiumEntryDto> = emptyList()
     private var readySeedByQuestionId: Map<String, SeededSmartNoteDto> = emptyMap()
 
     fun buildInbuiltNote(
@@ -81,76 +95,103 @@ class InbuiltSmartNoteProvider(
         marksOption: ExamMarksOption
     ): InbuiltNoteMatch {
         ensureLoaded()
+        val spec = QuestionContentValidator.parseQuestion(question)
 
+        // 1. Exact questionId seed match (verified against exact question text & relevance validator)
         val directSeed = readySeedByQuestionId[question.id]
-        if (directSeed != null) {
-            val baseNote = directSeed.toDomainNote(question, subjectName, chapterTitle)
-            return InbuiltNoteMatch(
-                sourceEntryId = "seed:${directSeed.questionId}",
-                isDirectTopicMatch = true,
-                note = adaptNoteToMarks(baseNote, marksOption)
-            )
+        if (directSeed != null &&
+            QuestionContentValidator.normalizeText(directSeed.originalQuestion) == spec.normalizedText
+        ) {
+            val baseNote = directSeed.toDomainNote(question, spec, subjectName, chapterTitle)
+            val validation = QuestionContentValidator.validateNoteAgainstQuestion(question, baseNote)
+            if (validation.isValid) {
+                return InbuiltNoteMatch(
+                    sourceEntryId = "seed:${directSeed.questionId}",
+                    isDirectTopicMatch = true,
+                    note = adaptNoteToMarks(baseNote, marksOption, minRequiredSections = spec.subparts.size)
+                        .copy(
+                            relevanceStatus = NoteRelevanceStatus.VERIFIED,
+                            validationNote = validation.diagnosticSummary
+                        )
+                )
+            }
         }
 
+        // 2. Compendium entry check ONLY if it passes strict question-specific relevance & zero-leak validation
         val qNorm = normalize(question.originalText)
         val cNorm = normalize(chapterTitle)
-
         val subjectPool = entriesBySubject[question.subjectId].orEmpty()
-        var bestEntry: InbuiltCompendiumEntryDto? = null
+        var bestValidEntry: Pair<InbuiltCompendiumEntryDto, SmartExamNote>? = null
         var bestScore = 0
 
         for (entry in subjectPool) {
             val score = scoreEntry(entry, qNorm, cNorm)
-            if (score > bestScore) {
-                bestScore = score
-                bestEntry = entry
-            }
-        }
-
-        // If a user added a custom subject or question outside the 4 official TM banks,
-        // try matching strong clinical keywords across all compendia before using generic fallback.
-        if (bestEntry == null) {
-            for (entry in allEntries) {
-                val score = scoreKeywordOnly(entry, qNorm)
-                if (score >= 12 && score > bestScore) {
+            if (score > bestScore && score >= 12) {
+                val candidate = entry.toDomainNote(question, spec, subjectName, chapterTitle)
+                val validation = QuestionContentValidator.validateNoteAgainstQuestion(question, candidate)
+                if (validation.isValid) {
                     bestScore = score
-                    bestEntry = entry
+                    bestValidEntry = entry to candidate.copy(
+                        relevanceStatus = NoteRelevanceStatus.VERIFIED,
+                        validationNote = validation.diagnosticSummary
+                    )
                 }
             }
         }
 
-        if (bestEntry != null && bestScore > 0) {
-            val baseNote = bestEntry.toDomainNote(question, subjectName, chapterTitle)
+        if (bestValidEntry != null) {
             return InbuiltNoteMatch(
-                sourceEntryId = bestEntry.id,
+                sourceEntryId = bestValidEntry.first.id,
                 isDirectTopicMatch = true,
-                note = adaptNoteToMarks(baseNote, marksOption)
+                note = adaptNoteToMarks(
+                    note = bestValidEntry.second,
+                    marksOption = marksOption,
+                    minRequiredSections = spec.subparts.size
+                )
             )
         }
 
-        val fallback = buildCustomSyllabusFallback(question, subjectName, chapterTitle, marksOption)
+        // 3. Strictly question-specific, subpart-ordered offline blueprint (NEVER mixes unrelated chapter topics!)
+        val blueprint = buildQuestionSpecificBlueprint(
+            question = question,
+            spec = spec,
+            subjectName = subjectName,
+            chapterTitle = chapterTitle,
+            marksOption = marksOption
+        )
+        val sourceId = if (question.sourceType == QuestionSourceType.ADDITIONAL_SYLLABUS) {
+            "custom_fallback"
+        } else {
+            "question_blueprint:${question.id}"
+        }
         return InbuiltNoteMatch(
-            sourceEntryId = "custom_fallback",
+            sourceEntryId = sourceId,
             isDirectTopicMatch = false,
-            note = adaptNoteToMarks(fallback, marksOption)
+            note = adaptNoteToMarks(
+                note = blueprint,
+                marksOption = marksOption,
+                minRequiredSections = spec.subparts.size
+            )
         )
     }
 
     fun adaptNoteToMarks(
         note: SmartExamNote,
-        marksOption: ExamMarksOption
+        marksOption: ExamMarksOption,
+        minRequiredSections: Int = 1
     ): SmartExamNote {
         val targetMarks = marksOption.marks
         val noteId = "${note.questionId}_$targetMarks"
+        val floorSections = minRequiredSections.coerceAtLeast(1)
 
         val scaledSections = when (marksOption) {
-            ExamMarksOption.TWO -> note.sections.take(2).map { sec ->
+            ExamMarksOption.TWO -> note.sections.take(maxOf(2, floorSections)).map { sec ->
                 sec.copy(bulletPoints = sec.bulletPoints.take(3))
             }
-            ExamMarksOption.THREE -> note.sections.take(3).map { sec ->
+            ExamMarksOption.THREE -> note.sections.take(maxOf(3, floorSections)).map { sec ->
                 sec.copy(bulletPoints = sec.bulletPoints.take(4))
             }
-            ExamMarksOption.FIVE -> note.sections.take(4).map { sec ->
+            ExamMarksOption.FIVE -> note.sections.take(maxOf(4, floorSections)).map { sec ->
                 sec.copy(bulletPoints = sec.bulletPoints.take(6))
             }
             ExamMarksOption.TEN, ExamMarksOption.FIFTEEN -> note.sections
@@ -168,11 +209,12 @@ class InbuiltSmartNoteProvider(
 
         val rawDiagrams = note.diagrams.ifEmpty {
             listOf(
-                buildFallbackDiagram(
+                buildQuestionSpecificDiagram(
                     noteId = noteId,
                     subjectName = note.subjectName.ifBlank { "MBBS" },
                     chapterTitle = note.chapterTitle.ifBlank { "Syllabus" },
-                    questionText = note.originalQuestion
+                    questionText = note.originalQuestion,
+                    subparts = QuestionContentValidator.extractSubparts(note.originalQuestion).first
                 )
             )
         }
@@ -198,8 +240,7 @@ class InbuiltSmartNoteProvider(
             comparisonTables = scaledTables,
             flowchart = scaledFlowchart,
             diagrams = scaledDiagrams,
-            vivaPearls = scaledPearls,
-            generationStatus = NoteGenerationStatus.READY_COMPLETE
+            vivaPearls = scaledPearls
         )
     }
 
@@ -236,23 +277,12 @@ class InbuiltSmartNoteProvider(
         return score
     }
 
-    private fun scoreKeywordOnly(entry: InbuiltCompendiumEntryDto, qNorm: String): Int {
-        var score = 0
-        for (kw in entry.keywords) {
-            val k = normalize(kw)
-            if (k.length <= 4) continue
-            if (qNorm.contains(k)) score += 12
-        }
-        return score
-    }
-
     private fun ensureLoaded() {
         if (loaded) return
         synchronized(loadLock) {
             if (loaded) return
 
             val loadedBySubject = mutableMapOf<String, MutableList<InbuiltCompendiumEntryDto>>()
-            val collectedAll = mutableListOf<InbuiltCompendiumEntryDto>()
             val seedMap = mutableMapOf<String, SeededSmartNoteDto>()
 
             val rawCompendiumFiles = loadCompendiumJsonTexts()
@@ -262,7 +292,6 @@ class InbuiltSmartNoteProvider(
                 }.onSuccess { dto ->
                     if (dto.subjectId.isNotBlank() && dto.entries.isNotEmpty()) {
                         loadedBySubject.getOrPut(dto.subjectId) { mutableListOf() }.addAll(dto.entries)
-                        collectedAll.addAll(dto.entries)
                     }
                 }
             }
@@ -281,7 +310,6 @@ class InbuiltSmartNoteProvider(
             }
 
             entriesBySubject = loadedBySubject
-            allEntries = collectedAll
             readySeedByQuestionId = seedMap
             loaded = true
         }
@@ -337,6 +365,7 @@ class InbuiltSmartNoteProvider(
 
     private fun InbuiltCompendiumEntryDto.toDomainNote(
         question: QuestionItem,
+        spec: ParsedQuestionSpec,
         subjectName: String,
         chapterTitle: String
     ): SmartExamNote {
@@ -373,12 +402,17 @@ class InbuiltSmartNoteProvider(
             contentVersion = 1,
             generationStatus = NoteGenerationStatus.READY_COMPLETE,
             lastError = null,
-            hasVerifiedBackup = false
+            hasVerifiedBackup = false,
+            subjectId = question.subjectId,
+            syllabusVersion = spec.syllabusVersion,
+            questionFingerprint = spec.questionFingerprint,
+            relevanceStatus = NoteRelevanceStatus.VERIFIED
         )
     }
 
     private fun SeededSmartNoteDto.toDomainNote(
         question: QuestionItem,
+        spec: ParsedQuestionSpec,
         subjectName: String,
         chapterTitle: String
     ): SmartExamNote {
@@ -415,86 +449,124 @@ class InbuiltSmartNoteProvider(
             contentVersion = 1,
             generationStatus = NoteGenerationStatus.READY_COMPLETE,
             lastError = null,
-            hasVerifiedBackup = false
+            hasVerifiedBackup = false,
+            subjectId = question.subjectId,
+            syllabusVersion = spec.syllabusVersion,
+            questionFingerprint = spec.questionFingerprint,
+            relevanceStatus = NoteRelevanceStatus.VERIFIED
         )
     }
 
-    private fun buildCustomSyllabusFallback(
+    /**
+     * Generates a strictly question-scoped, subpart-preserving offline blueprint.
+     * Guarantees every subpart (A, B, C...) appears in exact order and NEVER mixes in
+     * unrelated topics from the same chapter.
+     */
+    private fun buildQuestionSpecificBlueprint(
         question: QuestionItem,
+        spec: ParsedQuestionSpec,
         subjectName: String,
         chapterTitle: String,
         marksOption: ExamMarksOption
     ): SmartExamNote {
-        val topicLabel = question.originalText.trim().removeSuffix(".")
         val cleanSubject = subjectName.ifBlank { "MBBS" }
         val cleanChapter = chapterTitle.ifBlank { "Syllabus Topic" }
+        val exactQ = spec.exactQuestionText
         val noteId = "${question.id}_${marksOption.marks}"
+        val orderedParts = spec.subparts.ifEmpty {
+            listOf(QuestionSubpart("A", exactQ, 0, spec.coreTopicTerms))
+        }
+
+        val subpartOutlineText = orderedParts.joinToString("; ") { part ->
+            if (orderedParts.size > 1) "${part.label}) ${part.text}" else part.text
+        }
+
+        val examSections = orderedParts.mapIndexed { idx, part ->
+            val heading = if (orderedParts.size > 1) {
+                "${idx + 1}. Part ${part.label} — ${part.text.removeSuffix(".")}"
+            } else {
+                "1. ${part.text.removeSuffix(".")}"
+            }
+            val subpartFocus = inferSubpartGuidance(part.text, cleanSubject)
+            ExamNoteSection(
+                heading = heading,
+                summary = "Dedicated ${marksOption.label} exam section answering: ${part.text}",
+                bulletPoints = listOf(
+                    subpartFocus,
+                    "Keep this section strictly scoped to '${part.text.removeSuffix(".")}' — do not substitute neighbouring chapter topics.",
+                    "Tap 'Generate Exact Answer with AI' above to populate complete textbook definitions, classifications, and scoring points for this exact subpart."
+                ),
+                keyTerms = part.keywords.take(4).map { kw ->
+                    kw.replaceFirstChar { it.titlecase(Locale.US) }
+                }.ifEmpty { listOf(cleanSubject) }
+            )
+        }
+
+        val marksPerPart = if (orderedParts.isNotEmpty()) {
+            val base = (marksOption.marks.toFloat() / orderedParts.size).let {
+                if (it % 1f == 0f) "${it.toInt()}M" else String.format(Locale.US, "%.1fM", it)
+            }
+            base
+        } else {
+            "${marksOption.marks}M"
+        }
+
+        val allocationTable = ComparisonTable(
+            title = "${marksOption.label} Subpart Answer Plan (${question.id})",
+            columns = listOf("Subpart", "Exact Question Requirement", "Target Weight"),
+            rows = orderedParts.map { part ->
+                listOf(
+                    if (orderedParts.size > 1) "Part ${part.label}" else "Main",
+                    part.text.take(96),
+                    marksPerPart
+                )
+            }
+        )
+
+        val flowchart = FlowchartBlock(
+            title = "Exact Subpart Sequence for ${marksOption.label} Answer",
+            steps = orderedParts.mapIndexed { idx, part ->
+                FlowchartStep(
+                    label = if (orderedParts.size > 1) "Part ${part.label}" else "Step ${idx + 1}",
+                    detail = part.text.take(72),
+                    role = when (idx % 4) {
+                        0 -> "ANATOMY"
+                        1 -> "PATHOLOGY"
+                        2 -> "CLINICAL"
+                        else -> "TREATMENT"
+                    }
+                )
+            }
+        )
 
         return SmartExamNote(
             id = noteId,
             questionId = question.id,
             marks = marksOption.marks,
-            level1Understand = "$topicLabel is a core $cleanSubject topic under $cleanChapter. Organize your conceptual mental model in four steps: (1) exact definition & anatomical/biochemical basis, (2) why the lesion/disorder develops (etiology & pathogenesis), (3) hallmark clinical/diagnostic features, and (4) definitive management & complications.",
-            level2Learn = "For $topicLabel ($cleanSubject — $cleanChapter): Start with precise MBBS textbook terminology and relevant classification/staging. Link etiopathological mechanisms directly to bedside signs, confirmatory investigations, and first-line medical/surgical intervention along with prognosis.",
-            sections = listOf(
-                ExamNoteSection(
-                    heading = "Definition, Etiology & Classification",
-                    summary = "Opening exam paragraph defining $topicLabel cleanly.",
-                    bulletPoints = listOf(
-                        "State concise university-standard definition and clinical classification under $cleanChapter.",
-                        "List primary risk factors, causative agents, or anatomical predispositions clearly."
-                    ),
-                    keyTerms = listOf(cleanSubject, cleanChapter)
-                ),
-                ExamNoteSection(
-                    heading = "Pathogenesis & Clinical Features",
-                    summary = "Mechanistic cascade correlated with symptoms and signs.",
-                    bulletPoints = listOf(
-                        "Trace stepwise disease mechanism from initiating insult to tissue/functional change.",
-                        "Enumerate cardinal symptoms, physical/clinical signs, and red-flag complications."
-                    ),
-                    keyTerms = listOf("Pathogenesis", "Clinical signs")
-                ),
-                ExamNoteSection(
-                    heading = "Investigations & Management",
-                    summary = "Diagnostic workup and step-by-step treatment plan.",
-                    bulletPoints = listOf(
-                        "Mention baseline screening, gold-standard diagnostic test, and differential diagnosis.",
-                        "Outline medical/supportive therapy, definitive indications for intervention, and prevention/follow-up."
-                    ),
-                    keyTerms = listOf("Gold-standard test", "Definitive Rx")
-                )
-            ),
-            comparisonTables = listOf(
-                ComparisonTable(
-                    title = "Exam Answer Blueprint for $cleanSubject",
-                    columns = listOf("Exam Heading", "Key Scoring Focus"),
-                    rows = listOf(
-                        listOf("Definition & Etiology", "Exact classification + 3–4 main causes"),
-                        listOf("Clinical & Diagnosis", "Pathognomonic sign + confirmatory test"),
-                        listOf("Management", "First-line drug/dose or surgical step + complications")
-                    )
-                )
-            ),
-            flowchart = FlowchartBlock(
-                title = "Clinical Evaluation & Management Flow",
-                steps = listOf(
-                    FlowchartStep(label = "Etiology & Mechanism", detail = cleanChapter, role = "PATHOLOGY"),
-                    FlowchartStep(label = "History, Exam & Confirmatory Test", detail = topicLabel.take(64), role = "CLINICAL"),
-                    FlowchartStep(label = "Targeted Rx & Follow-up", detail = "Medical/surgical management + prevent complications", role = "TREATMENT")
-                )
-            ),
+            level1Understand = "Exact question focus ($cleanSubject • $cleanChapter): $subpartOutlineText. " +
+                "This offline blueprint strictly isolates your assigned question and its ${orderedParts.size} ordered part(s) without mixing unrelated chapter topics. " +
+                "Tap 'Generate Exact Answer with AI' to generate full plain-English explanations tailored specifically to every subpart.",
+            level2Learn = "Structured study plan for $exactQ ($cleanSubject — $cleanChapter): " +
+                orderedParts.joinToString(" -> ") { part ->
+                    if (orderedParts.size > 1) "${part.label}) ${part.text}" else part.text
+                } +
+                ". Generate with AI (or import from your study PDF) to store verified university-depth explanations against question ID ${question.id}.",
+            sections = examSections,
+            comparisonTables = listOf(allocationTable),
+            flowchart = flowchart,
             diagrams = listOf(
-                buildFallbackDiagram(
+                buildQuestionSpecificDiagram(
                     noteId = noteId,
                     subjectName = cleanSubject,
                     chapterTitle = cleanChapter,
-                    questionText = topicLabel
+                    questionText = exactQ,
+                    subparts = orderedParts
                 )
             ),
             vivaPearls = listOf(
-                "Always draw at least one neat, labelled schematic or flowchart for $cleanChapter questions.",
-                "Optional: Use 'Enhance with AI' or 'Import from Study PDF' anytime to expand custom syllabus questions with your textbook notes."
+                "Answer all ${orderedParts.size} asked part(s) in exact sequence: ${orderedParts.joinToString(", ") { it.label }}.",
+                "Stick strictly to the exact question prompt; avoid filling exam space with unrelated topics from $cleanChapter.",
+                "Tap 'Generate Exact Answer with AI' to save a validated ${marksOption.label} university model answer offline."
             ),
             isVerified = false,
             generatedAtEpochMs = INBUILT_TIMESTAMP_MS,
@@ -504,54 +576,100 @@ class InbuiltSmartNoteProvider(
             contentVersion = 1,
             generationStatus = NoteGenerationStatus.READY_COMPLETE,
             lastError = null,
-            hasVerifiedBackup = false
+            hasVerifiedBackup = false,
+            subjectId = question.subjectId,
+            syllabusVersion = spec.syllabusVersion,
+            questionFingerprint = spec.questionFingerprint,
+            relevanceStatus = NoteRelevanceStatus.OFFLINE_BLUEPRINT,
+            validationNote = "Offline subpart-aligned blueprint for question ${question.id}. Tap 'Generate Exact Answer with AI' for full textbook-depth university answers."
         )
     }
 
-    private fun buildFallbackDiagram(
+    private fun inferSubpartGuidance(subpartText: String, subjectName: String): String {
+        val lower = subpartText.lowercase(Locale.US)
+        return when {
+            "define" in lower || "definition" in lower ->
+                "Open with the exact standard textbook / WHO / NMC-accepted verbatim definition for this subpart."
+            "concept" in lower || "changing" in lower || "evolution" in lower ->
+                "Present each historical/conceptual model sequentially with its core premise and limitations."
+            "dimension" in lower || "component" in lower || "determinant" in lower ->
+                "Enumerate every recognized dimension/component under bold subheadings with concise $subjectName examples."
+            "classif" in lower || "type" in lower || "grading" in lower || "stag" in lower ->
+                "Provide the standard university classification/staging clearly in structured sub-bullets or a table."
+            "manage" in lower || "treatment" in lower || "strategy" in lower || "prevent" in lower ->
+                "Detail stepwise medical/surgical/preventive management with first-line regimens, doses, and follow-up."
+            "complication" in lower || "sequel" in lower ->
+                "Group complications logically (early vs late or local vs systemic) and highlight examiner red flags."
+            "clinical" in lower || "c/f" in lower || "sign" in lower || "symptom" in lower ->
+                "Organize cardinal symptoms, bedside physical signs, and pathognomonic findings point-wise."
+            else ->
+                "Address '${subpartText.removeSuffix(".")}' directly using structured $subjectName university headings and examiner keywords."
+        }
+    }
+
+    private fun buildQuestionSpecificDiagram(
         noteId: String,
         subjectName: String,
         chapterTitle: String,
-        questionText: String
+        questionText: String,
+        subparts: List<QuestionSubpart>
     ): MedicalDiagramSpec {
-        val shortTopic = questionText.trim().take(52)
-        return MedicalDiagramSpec(
-            id = "${noteId}_diag_1",
-            title = "Structured Clinical & Pathological Schematic",
-            category = subjectName,
-            caption = "Exam Schematic for $shortTopic ($chapterTitle). Draw boxes with key anatomical, diagnostic, and therapeutic labels.",
-            diagramType = "CLINICAL_FLOWCHART",
-            nodes = listOf(
+        val shortTopic = questionText.trim().take(54)
+        val nodes = if (subparts.size >= 2) {
+            subparts.take(5).mapIndexed { idx, part ->
                 DiagramNodeSpec(
-                    id = "fb_1",
-                    label = "Anatomy & Etiology",
-                    sublabel = chapterTitle,
+                    id = "sp_${idx + 1}",
+                    label = "Part ${part.label}",
+                    sublabel = part.text.take(44),
                     groupOrLayer = subjectName,
+                    role = when (idx % 4) {
+                        0 -> "ANATOMY"
+                        1 -> "PATHOLOGY"
+                        2 -> "CLINICAL"
+                        else -> "TREATMENT"
+                    }
+                )
+            }
+        } else {
+            listOf(
+                DiagramNodeSpec(
+                    id = "sp_1",
+                    label = "Core Concept",
+                    sublabel = shortTopic.take(44),
+                    groupOrLayer = chapterTitle,
                     role = "ANATOMY"
                 ),
                 DiagramNodeSpec(
-                    id = "fb_2",
-                    label = "Pathology & Clinical Features",
-                    sublabel = shortTopic,
-                    groupOrLayer = "Disease Process",
-                    role = "PATHOLOGY"
+                    id = "sp_2",
+                    label = "Key Mechanisms / Criteria",
+                    sublabel = "Exam headings & key terms",
+                    groupOrLayer = subjectName,
+                    role = "CLINICAL"
                 ),
                 DiagramNodeSpec(
-                    id = "fb_3",
-                    label = "Investigations & Management",
-                    sublabel = "Confirmatory diagnosis -> Definitive Rx",
-                    groupOrLayer = "Clinical Plan",
+                    id = "sp_3",
+                    label = "Clinical / Practical Focus",
+                    sublabel = "Applied summary & viva point",
+                    groupOrLayer = "Exam Presentation",
                     role = "TREATMENT"
                 )
-            ),
-            edges = listOf(
-                DiagramEdgeSpec(fromId = "fb_1", toId = "fb_2", arrowLabel = "Triggers"),
-                DiagramEdgeSpec(fromId = "fb_2", toId = "fb_3", arrowLabel = "Workup & Rx")
-            ),
+            )
+        }
+        val edges = nodes.zipWithNext { a, b ->
+            DiagramEdgeSpec(fromId = a.id, toId = b.id, arrowLabel = "Next")
+        }
+
+        return MedicalDiagramSpec(
+            id = "${noteId}_diag_1",
+            title = "Answer Structure Map: ${shortTopic.take(40)}",
+            category = subjectName,
+            caption = "Draw in Exam: Neat schematic aligned strictly to '$shortTopic'. Generate with AI to render a full textbook-labelled diagram.",
+            diagramType = "CLINICAL_ALGORITHM",
+            nodes = nodes,
+            edges = edges,
             legendItems = listOf(
-                "Teal: Baseline structure",
-                "Red: Core lesion / signs",
-                "Purple: Diagnostic & treatment endpoint"
+                "Strictly scoped to assigned question parts",
+                "Zero unrelated chapter topics mixed in"
             ),
             localImagePath = null
         )

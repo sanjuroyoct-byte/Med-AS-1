@@ -51,6 +51,14 @@ enum class NoteGenerationStatus(val label: String) {
     FAILED("Update Failed")
 }
 
+enum class NoteRelevanceStatus(val label: String) {
+    VERIFIED("Verified Question Match"),
+    OFFLINE_BLUEPRINT("Question Blueprint (Generate AI Answer)"),
+    NEEDS_REGENERATION("Needs Regeneration"),
+    FLAGGED_MANUAL_REVIEW("Flagged for Manual Review"),
+    UNIDENTIFIED_QUESTION("Question Unidentified by AI")
+}
+
 enum class PrepPriorityTier(val rank: Int, val label: String) {
     ASRAM_FIRST_INTERNAL(1, "ASRAM 1st Internal"),
     HIGH_YIELD_TM(2, "High-Yield TM (5★+)"),
@@ -288,7 +296,12 @@ data class SmartExamNote(
     val contentVersion: Int = 1,
     val generationStatus: NoteGenerationStatus = NoteGenerationStatus.READY_COMPLETE,
     val lastError: String? = null,
-    val hasVerifiedBackup: Boolean = false
+    val hasVerifiedBackup: Boolean = false,
+    val subjectId: String = "",
+    val syllabusVersion: String = "syllabus_v1",
+    val questionFingerprint: String = "",
+    val relevanceStatus: NoteRelevanceStatus = NoteRelevanceStatus.VERIFIED,
+    val validationNote: String? = null
 )
 
 enum class StudyPlanPeriod(val label: String) {

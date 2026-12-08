@@ -45,6 +45,19 @@ interface NoteAiBackend {
         marksOption: ExamMarksOption
     ): Result<GeneratedSmartNotePayload>
 
+    suspend fun generateNoteWithCorrection(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        correctionFeedback: String
+    ): Result<GeneratedSmartNotePayload> = generateNote(
+        question = question,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        marksOption = marksOption
+    )
+
     suspend fun generateNoteFromPdf(
         question: QuestionItem,
         subjectName: String,
@@ -84,6 +97,20 @@ class FirebaseNoteAiBackend(
         subjectName = subjectName,
         chapterTitle = chapterTitle,
         marksOption = marksOption
+    )
+
+    override suspend fun generateNoteWithCorrection(
+        question: QuestionItem,
+        subjectName: String,
+        chapterTitle: String,
+        marksOption: ExamMarksOption,
+        correctionFeedback: String
+    ): Result<GeneratedSmartNotePayload> = generator.generateSmartExamNote(
+        question = question,
+        subjectName = subjectName,
+        chapterTitle = chapterTitle,
+        marksOption = marksOption,
+        correctionFeedback = correctionFeedback
     )
 
     override suspend fun generateNoteFromPdf(
@@ -214,7 +241,16 @@ class NotePreparationManager(
             subjectName = subjectName,
             chapterTitle = chapterTitle,
             marksOption = marksOption,
-            isExplicitUpdate = isExplicitUpdate
+            isExplicitUpdate = isExplicitUpdate,
+            correctiveRetryCall = { feedback ->
+                aiBackend.generateNoteWithCorrection(
+                    question = question,
+                    subjectName = subjectName,
+                    chapterTitle = chapterTitle,
+                    marksOption = marksOption,
+                    correctionFeedback = feedback
+                )
+            }
         ) {
             aiBackend.generateNote(
                 question = question,
@@ -294,6 +330,7 @@ class NotePreparationManager(
         chapterTitle: String,
         marksOption: ExamMarksOption,
         isExplicitUpdate: Boolean,
+        correctiveRetryCall: (suspend (String) -> Result<GeneratedSmartNotePayload>)? = null,
         generatorCall: suspend () -> Result<GeneratedSmartNotePayload>
     ): Result<SmartExamNote> {
         val key = keyFor(question.id, marksOption.marks)
@@ -316,15 +353,18 @@ class NotePreparationManager(
         }
 
         try {
+            val spec = QuestionContentValidator.parseQuestion(question)
             val existing = withContext(ioDispatcher) {
                 dao.getSmartNoteSync(question.id, marksOption.marks)
             }
 
-            // Do not auto-regenerate complete verified notes unless explicitly requested
+            // Do not auto-regenerate complete verified notes unless explicitly requested,
+            // PROVIDED the existing cached note still passes question-identity & relevance validation!
             if (!isExplicitUpdate &&
                 existing != null &&
                 existing.generationStatus == NoteGenerationStatus.READY_COMPLETE.name &&
-                existing.isVerified
+                existing.isVerified &&
+                QuestionContentValidator.validateNoteAgainstQuestion(question, existing.toDomain(json)).isValid
             ) {
                 return Result.success(existing.toDomain(json))
             }
@@ -332,7 +372,9 @@ class NotePreparationManager(
             // Preserve previous verified snapshot before replacing content
             val previousBackupJson = when {
                 existing == null -> null
-                existing.isVerified && existing.generationStatus == NoteGenerationStatus.READY_COMPLETE.name -> {
+                existing.isVerified &&
+                    existing.generationStatus == NoteGenerationStatus.READY_COMPLETE.name &&
+                    QuestionContentValidator.validateNoteAgainstQuestion(question, existing.toDomain(json)).isValid -> {
                     encodeSnapshot(existing)
                 }
                 else -> existing.verifiedBackupJson
@@ -340,7 +382,7 @@ class NotePreparationManager(
 
             val generatedResult = generatorCall()
 
-            val generated = generatedResult.getOrElse { err ->
+            var generated = generatedResult.getOrElse { err ->
                 if (err is CancellationException) throw err
                 val errMsg = err.message ?: "Unable to complete note generation."
                 withContext(ioDispatcher) {
@@ -359,6 +401,63 @@ class NotePreparationManager(
                     }
                 }
                 return Result.failure(err)
+            }
+
+            // Pre-save relevance & subpart validation (NEVER silently save unrelated or unidentifiable content!)
+            var validation = QuestionContentValidator.validatePayloadAgainstQuestion(question, generated)
+            if (validation.status == com.example.domain.model.NoteRelevanceStatus.UNIDENTIFIED_QUESTION) {
+                val issueMsg = "AI could not confidently identify this question: ${validation.diagnosticSummary}"
+                withContext(ioDispatcher) {
+                    if (existing != null) {
+                        dao.upsertSmartNote(
+                            existing.copy(
+                                lastError = issueMsg,
+                                validationNote = issueMsg
+                            )
+                        )
+                    }
+                }
+                return Result.failure(IllegalStateException(issueMsg))
+            }
+
+            if (!validation.isValid && correctiveRetryCall != null) {
+                val retryRes = correctiveRetryCall(validation.diagnosticSummary)
+                val retryPayload = retryRes.getOrNull()
+                if (retryPayload != null) {
+                    val retryValidation = QuestionContentValidator.validatePayloadAgainstQuestion(question, retryPayload)
+                    if (retryValidation.isValid) {
+                        generated = retryPayload
+                        validation = retryValidation
+                    } else {
+                        validation = retryValidation
+                    }
+                }
+            }
+
+            if (!validation.isValid) {
+                val mismatchErr = IllegalStateException(
+                    "Relevance validation flagged this response for manual review (not saved): ${validation.diagnosticSummary}"
+                )
+                withContext(ioDispatcher) {
+                    if (existing != null) {
+                        dao.upsertSmartNote(
+                            existing.copy(
+                                lastError = mismatchErr.message,
+                                validationNote = validation.diagnosticSummary
+                            )
+                        )
+                    }
+                    dao.getQueueItemSync(question.id, marksOption.marks)?.let { qItem ->
+                        dao.updateQueueItemStatus(
+                            id = qItem.id,
+                            status = PrepQueueStatus.FAILED.name,
+                            attemptCount = qItem.attemptCount + 1,
+                            lastError = mismatchErr.message,
+                            updatedAtEpochMs = System.currentTimeMillis()
+                        )
+                    }
+                }
+                return Result.failure(mismatchErr)
             }
 
             if (generated.examSections.isEmpty() || generated.level1Understand.isBlank()) {
@@ -418,7 +517,12 @@ class NotePreparationManager(
                 contentVersion = nextVersion,
                 generationStatus = NoteGenerationStatus.READY_COMPLETE.name,
                 lastError = null,
-                verifiedBackupJson = previousBackupJson
+                verifiedBackupJson = previousBackupJson,
+                subjectId = question.subjectId,
+                syllabusVersion = spec.syllabusVersion,
+                questionFingerprint = spec.questionFingerprint,
+                relevanceStatus = com.example.domain.model.NoteRelevanceStatus.VERIFIED.name,
+                validationNote = validation.diagnosticSummary
             )
 
             withContext(ioDispatcher) {
@@ -741,6 +845,10 @@ class NotePreparationManager(
         val statusEnum = runCatching { NoteGenerationStatus.valueOf(generationStatus) }
             .getOrDefault(NoteGenerationStatus.READY_COMPLETE)
 
+        val relevanceEnum = runCatching {
+            com.example.domain.model.NoteRelevanceStatus.valueOf(relevanceStatus)
+        }.getOrDefault(com.example.domain.model.NoteRelevanceStatus.VERIFIED)
+
         return SmartExamNote(
             id = id,
             questionId = questionId,
@@ -760,7 +868,12 @@ class NotePreparationManager(
             contentVersion = contentVersion,
             generationStatus = statusEnum,
             lastError = lastError,
-            hasVerifiedBackup = !verifiedBackupJson.isNullOrBlank()
+            hasVerifiedBackup = !verifiedBackupJson.isNullOrBlank(),
+            subjectId = subjectId,
+            syllabusVersion = syllabusVersion,
+            questionFingerprint = questionFingerprint,
+            relevanceStatus = relevanceEnum,
+            validationNote = validationNote
         )
     }
 }

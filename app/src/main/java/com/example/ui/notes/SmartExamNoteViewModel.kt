@@ -42,6 +42,7 @@ data class LargePdfSelectionState(
 
 data class SmartNoteScreenData(
     val question: QuestionItem,
+    val parsedQuestion: com.example.data.notes.ParsedQuestionSpec,
     val subject: Subject?,
     val chapter: Chapter?,
     val selectedMarks: ExamMarksOption,
@@ -123,8 +124,14 @@ class SmartExamNoteViewModel(
                     val bgProgress = values[4] as com.example.domain.model.BackgroundPrepProgress
                     val controls = values[5] as GenerationControlsState
 
+                    val parsedSpec = com.example.data.notes.QuestionContentValidator.parseQuestion(question)
                     val cachedMarks = allNotes
-                        .filter { it.generationStatus == NoteGenerationStatus.READY_COMPLETE }
+                        .filter { note ->
+                            note.questionId == question.id &&
+                                note.generationStatus == NoteGenerationStatus.READY_COMPLETE &&
+                                note.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED &&
+                                com.example.data.notes.QuestionContentValidator.validateNoteAgainstQuestion(question, note).isValid
+                        }
                         .map { it.marks }
                         .toSet()
                     val (resolvedNote, isCustomOrPersisted) = repository.resolveInstantSmartNote(
@@ -141,6 +148,7 @@ class SmartExamNoteViewModel(
                     UiState.Success(
                         SmartNoteScreenData(
                             question = question,
+                            parsedQuestion = parsedSpec,
                             subject = subject,
                             chapter = chapter,
                             selectedMarks = controls.selectedMarks,
@@ -183,7 +191,8 @@ class SmartExamNoteViewModel(
 
         val isExplicitUpdate = currentData.activeNote != null &&
             !currentData.isInbuiltFallback &&
-            currentData.activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE
+            currentData.activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE &&
+            currentData.activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED
 
         viewModelScope.launch {
             _controls.update { it.copy(isGeneratingNote = true, noteError = null, statusNotice = null) }
@@ -192,7 +201,7 @@ class SmartExamNoteViewModel(
                 subjectName = currentData.subject?.name ?: "MBBS",
                 chapterTitle = currentData.chapter?.title ?: "Syllabus",
                 marksOption = currentData.selectedMarks,
-                isExplicitUpdate = isExplicitUpdate
+                isExplicitUpdate = true
             )
             result
                 .onSuccess { updated ->
@@ -201,9 +210,9 @@ class SmartExamNoteViewModel(
                             isGeneratingNote = false,
                             noteError = null,
                             statusNotice = if (isExplicitUpdate) {
-                                "Updated to v${updated.contentVersion} (previous verified snapshot saved)."
+                                "Regenerated & relevance-verified v${updated.contentVersion} for ${currentData.question.id} (previous verified snapshot saved)."
                             } else {
-                                "Notes generated and saved locally for offline study."
+                                "Generated & verified exact ${currentData.selectedMarks.label} answer for ${currentData.question.id} (saved offline)."
                             }
                         )
                     }

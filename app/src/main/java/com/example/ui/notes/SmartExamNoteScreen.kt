@@ -195,11 +195,20 @@ fun SmartExamNoteScreen(
                                     }
                                 }
                                 Text(
-                                    text = "${data.selectedMarks.label}: ${data.selectedMarks.formatLabel} • All formats ready offline",
+                                    text = "${data.selectedMarks.label}: ${data.selectedMarks.formatLabel} • Question ID: ${data.parsedQuestion.questionId}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
+                        }
+
+                        // Item 2: Visible Question & Subparts Preview before Generation / Regeneration
+                        item(key = "question_generation_preview") {
+                            QuestionGenerationPreviewCard(
+                                data = data,
+                                activeNote = activeNote,
+                                onGenerateOrRegenerate = viewModel::generateSmartNote
+                            )
                         }
 
                         if (data.isInspectingPdf) {
@@ -519,6 +528,7 @@ private fun computeDiagramsHeaderIndex(
     var count = 0
     count += 1 // question_header
     count += 1 // marks_selector
+    count += 1 // question_generation_preview
     if (data.isInspectingPdf) count += 1
     if (data.isGeneratingNote) count += 1
     if (data.statusNotice != null) count += 1
@@ -577,16 +587,30 @@ private fun QuestionHeaderCard(
                     )
                 }
                 if (activeNote != null) {
+                    val badgeText = when {
+                        activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.OFFLINE_BLUEPRINT ->
+                            "Subpart Blueprint"
+                        activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.NEEDS_REGENERATION ||
+                            activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.FLAGGED_MANUAL_REVIEW ||
+                            activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.UNIDENTIFIED_QUESTION ->
+                            activeNote.relevanceStatus.label
+                        data.isInbuiltFallback -> "Verified Seed"
+                        activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE ->
+                            "Verified AI v${activeNote.contentVersion}"
+                        else -> "Inbuilt Offline"
+                    }
                     StatusBadge(
-                        text = if (data.isInbuiltFallback) {
-                            "Inbuilt Offline"
-                        } else if (activeNote.generationStatus == NoteGenerationStatus.READY_COMPLETE) {
-                            "Saved Offline v${activeNote.contentVersion}"
+                        text = badgeText,
+                        containerColor = if (activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED) {
+                            MaterialTheme.colorScheme.tertiaryContainer
                         } else {
-                            "Inbuilt Offline"
+                            MaterialTheme.colorScheme.secondaryContainer
                         },
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        contentColor = if (activeNote.relevanceStatus == com.example.domain.model.NoteRelevanceStatus.VERIFIED) {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        }
                     )
                 }
             }

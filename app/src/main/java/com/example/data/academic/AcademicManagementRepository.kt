@@ -1194,7 +1194,8 @@ class AcademicManagementRepository(
             questions = questions,
             answers = locked.answers,
             generalUploadedSheets = locked.uploadedSheets,
-            subjectName = locked.subjectName
+            subjectName = locked.subjectName,
+            submissionId = locked.id
         )
 
         val nextVersion = if (!aiReport.pendingOnlineAi) {
@@ -1246,7 +1247,8 @@ class AcademicManagementRepository(
             questions = questions,
             answers = current.answers,
             generalUploadedSheets = current.uploadedSheets,
-            subjectName = current.subjectName
+            subjectName = current.subjectName,
+            submissionId = current.id
         )
         val nextVersion = if (!aiReport.pendingOnlineAi) {
             recordEvaluationVersion(
@@ -1869,6 +1871,19 @@ class AcademicManagementRepository(
                             errors.add("Sync ${missing.receiptCode.ifBlank { missing.id }}: ${err.localizedMessage ?: err.javaClass.simpleName}")
                         }
                 }
+                // Always backfill Firestore sheetBlobs for all submitted student papers (so Admin can view sheets & run AI)
+                val ctx = appContext
+                if (ctx != null) {
+                    localMine.filter { it.status != SubmissionWorkflowStatus.IN_PROGRESS.name }.forEach { entity ->
+                        runCatching {
+                            val dom = entity.toDomain()
+                            if (FirestoreSheetBlobStore.collectUniquePages(dom).isNotEmpty()) {
+                                val res = FirestoreSheetBlobStore.uploadSubmissionSheetBlobs(ctx, firestore, dom, uid)
+                                if (res.uploadedOrVerifiedCount > 0) syncedCount++
+                            }
+                        }
+                    }
+                }
             }
         }.onFailure { err ->
             if (err is CancellationException) throw err
@@ -1905,12 +1920,10 @@ class AcademicManagementRepository(
     suspend fun syncSubmissionToAdminNow(submissionId: String): Result<String> = withContext(Dispatchers.IO) {
         val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
             ?: return@withContext Result.failure(IllegalArgumentException("Submission not found locally."))
-        if (db == null) {
-            return@withContext Result.failure(IllegalStateException("Cloud database is not initialized."))
-        }
-        if (auth?.currentUser == null) {
-            return@withContext Result.failure(IllegalStateException("Please sign in with your student account to sync with Admin Portal."))
-        }
+        val firestore = db
+            ?: return@withContext Result.failure(IllegalStateException("Cloud database is not initialized."))
+        val signedUid = auth?.currentUser?.uid
+            ?: return@withContext Result.failure(IllegalStateException("Please sign in with your student account to sync with Admin Portal."))
         return@withContext runCatching {
             if (current.assessmentKind == AssessmentKind.DAILY_THEORY_TEST) {
                 dao.getDailyTestByIdSync(current.assessmentId)?.toDomain()?.let { test ->
@@ -1918,7 +1931,22 @@ class AcademicManagementRepository(
                 }
             }
             pushSubmissionToCloudOrThrow(current)
-            "Submission ${current.receiptCode.ifBlank { current.id }} synced to Admin Portal for AI evaluation & review."
+            val ctx = appContext
+            val blobRes = if (ctx != null) {
+                FirestoreSheetBlobStore.uploadSubmissionSheetBlobs(ctx, firestore, current, signedUid)
+            } else {
+                SheetBlobSyncResult(0, 0, 0)
+            }
+            if (blobRes.totalSheets > 0 && blobRes.uploadedOrVerifiedCount == 0) {
+                val detail = blobRes.lastError ?: "Local sheet files not found on this device"
+                throw IllegalStateException("Submission metadata synced, but handwritten sheets could not upload: $detail")
+            }
+            val code = current.receiptCode.ifBlank { current.id }
+            if (blobRes.totalSheets > 0) {
+                "Submission $code & ${blobRes.uploadedOrVerifiedCount}/${blobRes.totalSheets} handwritten sheet(s) synced to Admin Portal!"
+            } else {
+                "Submission $code synced to Admin Portal for AI evaluation & review."
+            }
         }
     }
 
@@ -2450,10 +2478,22 @@ class AcademicManagementRepository(
             } else {
                 // Already synced in Firestore at AI_EVALUATED_PROVISIONAL / EVALUATED_APPROVED / PUBLISHED
                 dao.markSubmissionSynced(submission.id)
+                val ctx = appContext
+                if (ctx != null && signedUid == effectiveStudentUid) {
+                    runCatching {
+                        FirestoreSheetBlobStore.uploadSubmissionSheetBlobs(ctx, firestore, readySub, effectiveStudentUid)
+                    }
+                }
                 return
             }
         }
         dao.markSubmissionSynced(submission.id)
+        val ctx = appContext
+        if (ctx != null && signedUid == effectiveStudentUid) {
+            runCatching {
+                FirestoreSheetBlobStore.uploadSubmissionSheetBlobs(ctx, firestore, readySub, effectiveStudentUid)
+            }
+        }
     }
 
     private suspend fun pushAuditLogToCloud(log: AcademicAuditLogEntity): Boolean {
