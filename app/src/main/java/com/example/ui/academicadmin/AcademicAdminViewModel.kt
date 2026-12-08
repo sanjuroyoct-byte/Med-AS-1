@@ -368,10 +368,13 @@ class AcademicAdminViewModel(
             isBusy.value = false
             busyLabel.value = ""
             res.onSuccess { sub ->
-                statusMessage.value = if (sub.aiEvaluation?.pendingOnlineAi == true) {
-                    "AI service offline — manual evaluation available."
+                if (sub.aiEvaluation?.pendingOnlineAi == true) {
+                    val detail = sub.aiEvaluation.overallSummary.takeIf { it.isNotBlank() }
+                        ?: "AI evaluation could not complete — manual evaluation available."
+                    errorMessage.value = detail
                 } else {
-                    "Provisional AI marks updated: ${sub.aiProvisionalMarks ?: 0.0} / ${sub.maxMarks}."
+                    statusMessage.value =
+                        "Provisional AI marks updated: ${sub.aiProvisionalMarks ?: 0.0} / ${sub.maxMarks}."
                 }
             }.onFailure { err ->
                 errorMessage.value = err.localizedMessage ?: "AI re-evaluation failed."

@@ -238,6 +238,24 @@ fun AdminEvaluationReviewScreen(
                             )
                         }
                     }
+                    if (sub.aiEvaluation?.pendingOnlineAi == true) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
+                                Text(
+                                    text = sub.aiEvaluation.overallSummary.ifBlank {
+                                        "Online AI evaluation did not complete. Tap 'Run AI Eval' to retry or enter marks manually."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
                     if (sub.aiEvaluation?.unreadableImageWarning == true) {
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,

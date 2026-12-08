@@ -82,8 +82,6 @@ class PracticalVivaAiGenerator {
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = vivaSchema
-                temperature = 0.25f
-                maxOutputTokens = 4096
                 thinkingConfig = thinkingConfig {
                     thinkingLevel = level
                 }
@@ -95,7 +93,7 @@ class PracticalVivaAiGenerator {
     }
 
     private val fallbackModel by lazy {
-        createModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+        createModel(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.MINIMAL)
     }
 
     private fun isTransientFailure(e: Exception): Boolean {
@@ -154,13 +152,13 @@ Keep language direct, practical, and exam-ready.
                 withTimeout(VIVA_PRIMARY_TIMEOUT_MS) { streamJson(primaryModel) }
             } catch (e: TimeoutCancellationException) {
                 currentCoroutineContext().ensureActive()
-                Log.w(VIVA_TAG, "Primary Viva model timed out; failing over to gemini-3.5-flash-lite", e)
+                Log.w(VIVA_TAG, "Primary Viva model timed out; failing over to gemini-3.1-flash-lite", e)
                 withTimeout(VIVA_FALLBACK_TIMEOUT_MS) { streamJson(fallbackModel) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (!isTransientFailure(e)) throw e
-                Log.w(VIVA_TAG, "Primary Viva model hit transient failure; failing over to gemini-3.5-flash-lite", e)
+                Log.w(VIVA_TAG, "Primary Viva model hit transient failure; failing over to gemini-3.1-flash-lite", e)
                 withTimeout(VIVA_FALLBACK_TIMEOUT_MS) { streamJson(fallbackModel) }
             }
 

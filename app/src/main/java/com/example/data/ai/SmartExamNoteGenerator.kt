@@ -204,7 +204,7 @@ class SmartExamNoteGenerator(
     }
 
     private val fallbackNoteModel by lazy {
-        createStructuredNoteModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+        createStructuredNoteModel(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.MINIMAL)
     }
 
     private val diagramImageModel by lazy {
@@ -255,7 +255,7 @@ class SmartExamNoteGenerator(
             withTimeout(PRIMARY_TIMEOUT_MS) { streamFrom(primaryNoteModel) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary note model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over to gemini-3.5-flash-lite", e)
+            Log.w(TAG, "Primary note model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over to gemini-3.1-flash-lite", e)
             withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
         } catch (e: CancellationException) {
             throw e
@@ -263,7 +263,7 @@ class SmartExamNoteGenerator(
             if (!isTransientAiFailure(e)) {
                 throw e
             }
-            Log.w(TAG, "Primary note model hit transient failure; failing over to gemini-3.5-flash-lite", e)
+            Log.w(TAG, "Primary note model hit transient failure; failing over to gemini-3.1-flash-lite", e)
             withTimeout(FALLBACK_TIMEOUT_MS) { streamFrom(fallbackNoteModel) }
         }
     }

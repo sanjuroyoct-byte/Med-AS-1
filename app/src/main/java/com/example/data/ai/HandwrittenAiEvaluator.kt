@@ -124,8 +124,15 @@ class HandwrittenAiEvaluator(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Primary handwriting evaluator failed; trying fallback model", e)
-                streamFeedback(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL, input = input)
+                Log.w(TAG, "Primary handwriting evaluator failed; trying gemini-3.1-flash-lite", e)
+                try {
+                    streamFeedback(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.MINIMAL, input = input)
+                } catch (e2: CancellationException) {
+                    throw e2
+                } catch (e2: Exception) {
+                    Log.w(TAG, "Secondary handwriting evaluator failed; trying gemini-2.5-flash", e2)
+                    streamFeedback(modelName = "gemini-2.5-flash", level = null, input = input)
+                }
             } finally {
                 loadedImages.forEach { if (!it.isRecycled) it.recycle() }
             }
@@ -157,7 +164,7 @@ class HandwrittenAiEvaluator(
 
     private suspend fun streamFeedback(
         modelName: String,
-        level: ThinkingLevel,
+        level: ThinkingLevel?,
         input: com.google.firebase.ai.type.Content
     ): String {
         val model = Firebase.ai.generativeModel(
@@ -165,11 +172,12 @@ class HandwrittenAiEvaluator(
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = schema
-                maxOutputTokens = 6144
-                thinkingConfig = thinkingConfig { thinkingLevel = level }
+                if (level != null) {
+                    thinkingConfig = thinkingConfig { thinkingLevel = level }
+                }
             }
         )
-        return withTimeout(45_000L) {
+        return withTimeout(60_000L) {
             val sb = StringBuilder()
             model.generateContentStream(input).collect { chunk ->
                 chunk.text?.let { sb.append(it) }

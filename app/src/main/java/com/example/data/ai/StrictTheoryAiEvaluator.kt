@@ -23,14 +23,17 @@ import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 import kotlin.math.roundToInt
@@ -152,7 +155,8 @@ class StrictTheoryAiEvaluator(
                                     "maxMarks" to Schema.double(),
                                     "awardedMarks" to Schema.double(),
                                     "justification" to Schema.string()
-                                )
+                                ),
+                                optionalProperties = listOf("justification")
                             )
                         ),
                         "correctPoints" to Schema.array(items = Schema.string()),
@@ -171,10 +175,29 @@ class StrictTheoryAiEvaluator(
                         "needsClearerImage" to Schema.boolean(),
                         "uncertainJudgments" to Schema.array(items = Schema.string()),
                         "medicalTerminologyNote" to Schema.string()
+                    ),
+                    optionalProperties = listOf(
+                        "rubricBreakdown",
+                        "correctPoints",
+                        "equivalentWordingAccepted",
+                        "missingPoints",
+                        "incorrectStatements",
+                        "contradictions",
+                        "irrelevantContent",
+                        "deductionExplanation",
+                        "modelAnswer",
+                        "textbookReference",
+                        "improvementSuggestions",
+                        "extractedHandwrittenText",
+                        "unreadableFlags",
+                        "needsClearerImage",
+                        "uncertainJudgments",
+                        "medicalTerminologyNote"
                     )
                 )
             )
-        )
+        ),
+        optionalProperties = listOf("pageOrderVerified", "unreadableImageWarning")
     )
 
     suspend fun generateDailyTheoryQuestions(
@@ -223,7 +246,7 @@ class StrictTheoryAiEvaluator(
                 input = content(role = "user") { text(prompt) },
                 primaryThinking = ThinkingLevel.LOW
             )
-            val parsed = json.decodeFromString(GeneratedQuestionSetDto.serializer(), raw)
+            val parsed = json.decodeFromString(GeneratedQuestionSetDto.serializer(), extractJsonObject(raw))
             parsed.questions.take(safeCount).mapIndexed { index, dto ->
                 val fallbackTopic = topics[index % topics.size]
                 val targetMarks = marksDistribution.getOrElse(index) { dto.maxMarks.coerceIn(2, 20) }
@@ -309,7 +332,7 @@ class StrictTheoryAiEvaluator(
                 input = content(role = "user") { text(prompt) },
                 primaryThinking = ThinkingLevel.LOW
             )
-            val parsed = json.decodeFromString(GeneratedQuestionSetDto.serializer(), raw)
+            val parsed = json.decodeFromString(GeneratedQuestionSetDto.serializer(), extractJsonObject(raw))
             parsed.questions.take(safeCount).mapIndexed { index, dto ->
                 val targetMarks = marksDistribution.getOrElse(index) { dto.maxMarks.coerceIn(2, 25) }
                 val type = TheoryQuestionType.fromRaw(dto.questionType)
@@ -392,7 +415,7 @@ class StrictTheoryAiEvaluator(
         }.distinctBy { "${it.pageOrder}|${it.localUri}|${it.fileName}" }
             .sortedBy { it.pageOrder }
 
-        val loadedImages = mutableListOf<Pair<String, Bitmap>>()
+        val loadedJpegs = mutableListOf<Pair<String, ByteArray>>()
         val loadedPdfs = mutableListOf<Pair<String, ByteArray>>()
         var extractedPageCount = 0
 
@@ -402,6 +425,7 @@ class StrictTheoryAiEvaluator(
                 page.fileName.endsWith(".pdf", ignoreCase = true)
             var loaded = false
 
+            // Tier 1: Local device URI (same phone where student uploaded the sheet)
             if (appContext != null && page.localUri.isNotBlank()) {
                 val uri = Uri.parse(page.localUri)
                 if (isPdf) {
@@ -412,10 +436,13 @@ class StrictTheoryAiEvaluator(
                         val bmps = extracted.getOrDefault(emptyList())
                         if (bmps.isNotEmpty()) {
                             bmps.forEachIndexed { idx, bmp ->
-                                loadedImages.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to bmp)
-                                extractedPageCount++
+                                bitmapToCompressedJpeg(bmp)?.let { jpeg ->
+                                    loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to jpeg)
+                                    extractedPageCount++
+                                }
+                                if (!bmp.isRecycled) bmp.recycle()
                             }
-                            loaded = true
+                            loaded = extractedPageCount > 0
                         }
                     }
                     if (!loaded) {
@@ -431,19 +458,17 @@ class StrictTheoryAiEvaluator(
                         }
                     }
                 } else {
-                    decodeScaledBitmap(appContext, uri)?.let { bmp ->
-                        loadedImages.add("Sheet #${page.pageOrder} (${page.fileName})" to bmp)
+                    decodeCompressedJpegFromUri(appContext, uri)?.let { jpeg ->
+                        loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName})" to jpeg)
                         extractedPageCount++
                         loaded = true
                     }
                 }
             }
 
-            // Cross-device fallback: when Admin runs AI Evaluation on another phone, fetch sheet from cloud downloadUrl
-            if (!loaded && page.downloadUrl.startsWith("https://")) {
-                val remoteBytes = runCatching {
-                    URL(page.downloadUrl).openStream().use { it.readBytes() }
-                }.getOrNull()
+            // Tier 2 & 3: Cross-device cloud fetch (HTTPS downloadUrl, then Firebase Storage storagePath)
+            if (!loaded) {
+                val remoteBytes = fetchRemoteSheetBytes(page)
                 if (remoteBytes != null && remoteBytes.isNotEmpty() && remoteBytes.size <= 12 * 1024 * 1024) {
                     if (isPdf) {
                         var extractedFromTemp = false
@@ -459,8 +484,11 @@ class StrictTheoryAiEvaluator(
                                     val bmps = res.getOrDefault(emptyList())
                                     if (bmps.isNotEmpty()) {
                                         bmps.forEachIndexed { idx, bmp ->
-                                            loadedImages.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to bmp)
-                                            extractedPageCount++
+                                            bitmapToCompressedJpeg(bmp)?.let { jpeg ->
+                                                loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName} - PDF p.${idx + 1})" to jpeg)
+                                                extractedPageCount++
+                                            }
+                                            if (!bmp.isRecycled) bmp.recycle()
                                         }
                                         extractedFromTemp = true
                                     }
@@ -474,8 +502,8 @@ class StrictTheoryAiEvaluator(
                             extractedPageCount++
                         }
                     } else {
-                        decodeScaledBitmapFromBytes(remoteBytes)?.let { bmp ->
-                            loadedImages.add("Sheet #${page.pageOrder} (${page.fileName})" to bmp)
+                        decodeCompressedJpegFromBytes(remoteBytes)?.let { jpeg ->
+                            loadedJpegs.add("Sheet #${page.pageOrder} (${page.fileName})" to jpeg)
                             extractedPageCount++
                         }
                     }
@@ -483,17 +511,47 @@ class StrictTheoryAiEvaluator(
             }
         }
 
+        val hasAnyTypedAnswer = answers.any { it.typedAnswer.isNotBlank() }
+        if (allPages.isNotEmpty() && loadedJpegs.isEmpty() && loadedPdfs.isEmpty() && !hasAnyTypedAnswer) {
+            return@withContext AssessmentAiEvaluationReport(
+                isProvisional = true,
+                evaluationEngineNote = "Handwritten sheets (${allPages.size}) are not yet available in cloud storage for this device.",
+                evaluatedAtEpochMs = System.currentTimeMillis(),
+                totalMaxMarks = totalMax,
+                totalAiMarks = 0.0,
+                overallSummary = "Uploaded handwritten sheets (${allPages.size} file(s)) could not be downloaded from cloud storage yet. Ask the student to tap 'Send to Admin Portal Now' on their phone, then tap 'Run AI Eval' again.",
+                pageOrderVerified = true,
+                extractedPagesCount = 0,
+                unreadableImageWarning = true,
+                pendingOnlineAi = true,
+                questionEvaluations = questions.map { q ->
+                    QuestionAiEvaluation(
+                        questionId = q.id,
+                        questionText = q.questionText,
+                        maxMarks = q.maxMarks.toDouble(),
+                        aiMarksAwarded = 0.0,
+                        rubricBreakdown = q.rubric.map { r ->
+                            RubricComponentScore(r.title, r.maxMarks, 0.0, "Awaiting cloud sheet upload")
+                        },
+                        modelAnswer = q.modelAnswer,
+                        textbookReference = q.textbookReference.ifBlank { defaultTextbookForSubject(q.subjectName) },
+                        uncertainJudgments = listOf("Uploaded handwritten sheet files were not reachable from cloud storage; do not treat 0 as a graded score.")
+                    )
+                }
+            )
+        }
+
         val prompt = buildStrictEvaluationPrompt(
             questions = questions,
             answerMap = answerMap,
             subjectName = subjectName,
-            sheetLabels = loadedImages.map { it.first } + loadedPdfs.map { it.first }
+            sheetLabels = loadedJpegs.map { it.first } + loadedPdfs.map { it.first }
         )
 
         val input = content(role = "user") {
-            loadedImages.forEach { (label, bmp) ->
+            loadedJpegs.forEach { (label, jpegBytes) ->
                 text("HANDWRITTEN ANSWER PAGE — $label:")
-                image(bmp)
+                inlineData(jpegBytes, "image/jpeg")
             }
             loadedPdfs.forEach { (label, pdfBytes) ->
                 text("HANDWRITTEN ANSWER PDF — $label:")
@@ -508,7 +566,7 @@ class StrictTheoryAiEvaluator(
                 input = input,
                 primaryThinking = ThinkingLevel.LOW
             )
-            val dto = json.decodeFromString(EvaluationReportDto.serializer(), rawJson)
+            val dto = json.decodeFromString(EvaluationReportDto.serializer(), extractJsonObject(rawJson))
             val dtoById = dto.questionEvaluations.associateBy { it.questionId }
 
             val evaluatedQuestions = questions.mapIndexed { idx, q ->
@@ -598,15 +656,16 @@ class StrictTheoryAiEvaluator(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Online AI theory evaluation unavailable; marking submission pending AI review", e)
-            // Never fabricate fake AI marks when offline or service fails
+            val reason = formatAiFailureReason(e)
+            Log.w(TAG, "Online AI theory evaluation failed: $reason", e)
+            // Never fabricate fake AI marks when AI fails
             AssessmentAiEvaluationReport(
                 isProvisional = true,
-                evaluationEngineNote = "Online AI evaluation is currently pending (network/AI service unavailable). Administrator can trigger 'Run AI Evaluation' when online or evaluate manually.",
+                evaluationEngineNote = "Online AI evaluation did not complete ($reason). Administrator can retry 'Run AI Eval' or evaluate manually.",
                 evaluatedAtEpochMs = System.currentTimeMillis(),
                 totalMaxMarks = totalMax,
                 totalAiMarks = 0.0,
-                overallSummary = "Submission securely recorded. Automatic AI evaluation could not complete right now (${e.localizedMessage ?: "offline"}). Re-run AI evaluation from the Administrator Review Console.",
+                overallSummary = "AI evaluation failed: $reason. Tap 'Run AI Eval' to retry or enter marks manually.",
                 pageOrderVerified = true,
                 extractedPagesCount = extractedPageCount,
                 unreadableImageWarning = false,
@@ -622,12 +681,10 @@ class StrictTheoryAiEvaluator(
                         },
                         modelAnswer = q.modelAnswer,
                         textbookReference = q.textbookReference.ifBlank { defaultTextbookForSubject(q.subjectName) },
-                        uncertainJudgments = listOf("Online AI evaluation did not execute; do not treat 0 as a graded score.")
+                        uncertainJudgments = listOf("Online AI evaluation did not execute ($reason); do not treat 0 as a graded score.")
                     )
                 }
             )
-        } finally {
-            loadedImages.forEach { (_, bmp) -> if (!bmp.isRecycled) bmp.recycle() }
         }
     }
 
@@ -691,76 +748,193 @@ class StrictTheoryAiEvaluator(
             }
             appendLine()
         }
-        appendLine("Return JSON matching the exact schema with questionEvaluations containing an entry for EVERY questionId listed above.")
+        appendLine("Return ONLY valid JSON with keys: overallSummary, pageOrderVerified, unreadableImageWarning, questionEvaluations (array of objects with questionId, aiMarksAwarded, rubricBreakdown[{criterionTitle,maxMarks,awardedMarks,justification}], correctPoints, equivalentWordingAccepted, missingPoints, incorrectStatements, contradictions, irrelevantContent, detailedExplanation, deductionExplanation, modelAnswer, textbookReference, improvementSuggestions, extractedHandwrittenText, unreadableFlags, needsClearerImage, uncertainJudgments, medicalTerminologyNote) — one entry for EVERY questionId listed above. Keep explanations concise and complete so the JSON is never truncated.")
     }
+
+    private data class ModelAttempt(
+        val modelName: String,
+        val thinkingLevel: ThinkingLevel?,
+        val useSchema: Boolean,
+        val timeoutMs: Long
+    )
 
     private suspend fun callAiJson(
         schema: Schema,
         input: Content,
         primaryThinking: ThinkingLevel
     ): String {
-        return try {
-            streamModelJson("gemini-4-hydrogen", primaryThinking, schema, input)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Primary model gemini-4-hydrogen failed; falling back to gemini-3.5-flash-lite", e)
+        val attempts = listOf(
+            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = true, timeoutMs = 90_000L),
+            ModelAttempt("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, useSchema = true, timeoutMs = 75_000L),
+            ModelAttempt("gemini-2.5-flash", null, useSchema = true, timeoutMs = 75_000L),
+            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = false, timeoutMs = 90_000L),
+            ModelAttempt("gemini-2.5-flash", null, useSchema = false, timeoutMs = 75_000L)
+        )
+        val errors = mutableListOf<String>()
+        var lastException: Exception? = null
+        for (attempt in attempts) {
             try {
-                streamModelJson("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL, schema, input)
-            } catch (e2: CancellationException) {
-                throw e2
-            } catch (e2: Exception) {
-                Log.w(TAG, "Secondary model gemini-3.5-flash-lite failed; falling back to gemini-3.1-flash-lite", e2)
-                streamModelJson("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, schema, input)
+                val raw = streamModelJson(
+                    modelName = attempt.modelName,
+                    level = attempt.thinkingLevel,
+                    schema = if (attempt.useSchema) schema else null,
+                    input = input,
+                    timeoutMs = attempt.timeoutMs
+                )
+                val cleaned = extractJsonObject(raw)
+                if (cleaned.isNotBlank() && cleaned.startsWith("{") && cleaned.endsWith("}")) {
+                    return cleaned
+                }
+                throw IllegalStateException("Empty or incomplete JSON returned by ${attempt.modelName}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastException = e
+                val msg = e.localizedMessage?.replace("\n", " ")?.take(140) ?: e::class.simpleName.orEmpty()
+                errors.add("${attempt.modelName}${if (!attempt.useSchema) "(plain)" else ""}: $msg")
+                Log.w(TAG, "AI attempt failed (${attempt.modelName}, schema=${attempt.useSchema}): $msg", e)
             }
         }
+        throw IllegalStateException(
+            errors.firstOrNull() ?: lastException?.localizedMessage ?: "All Gemini AI evaluation attempts failed",
+            lastException
+        )
     }
 
     private suspend fun streamModelJson(
         modelName: String,
-        level: ThinkingLevel,
-        schema: Schema,
-        input: Content
+        level: ThinkingLevel?,
+        schema: Schema?,
+        input: Content,
+        timeoutMs: Long
     ): String {
         val model = Firebase.ai.generativeModel(
             modelName = modelName,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
-                responseSchema = schema
-                maxOutputTokens = 8192
-                thinkingConfig = thinkingConfig { thinkingLevel = level }
+                if (schema != null) {
+                    responseSchema = schema
+                }
+                if (level != null) {
+                    thinkingConfig = thinkingConfig { thinkingLevel = level }
+                }
             }
         )
-        return withTimeout(60_000L) {
+        return withTimeout(timeoutMs) {
             val sb = StringBuilder()
-            model.generateContentStream(input).collect { chunk ->
-                chunk.text?.let { sb.append(it) }
+            try {
+                model.generateContentStream(input).collect { chunk ->
+                    chunk.text?.let { sb.append(it) }
+                }
+            } catch (streamErr: CancellationException) {
+                throw streamErr
+            } catch (streamErr: Exception) {
+                if (sb.isNotEmpty()) return@withTimeout sb.toString()
+                // Fallback to unary generateContent if streaming transport fails on mobile carrier
+                val unary = model.generateContent(input)
+                return@withTimeout unary.text.orEmpty()
             }
-            sb.toString()
+            val result = sb.toString().trim()
+            if (result.isNotBlank()) result else model.generateContent(input).text.orEmpty()
         }
     }
 
-    private fun decodeScaledBitmap(context: Context, uri: Uri): Bitmap? {
+    private fun extractJsonObject(raw: String): String {
+        val trimmed = raw.trim()
+            .removePrefix("```json")
+            .removePrefix("```JSON")
+            .removePrefix("```")
+            .removeSuffix("```")
+            .trim()
+        val start = trimmed.indexOf('{')
+        val end = trimmed.lastIndexOf('}')
+        return if (start >= 0 && end > start) {
+            trimmed.substring(start, end + 1)
+        } else {
+            trimmed
+        }
+    }
+
+    private fun formatAiFailureReason(e: Exception): String {
+        val raw = e.localizedMessage?.replace("\n", " ")?.trim().orEmpty()
+        val lower = raw.lowercase()
+        return when {
+            "app check" in lower || "attestation" in lower ->
+                "Firebase App Check rejected request (${raw.take(120)})"
+            "unknownhost" in lower || "unable to resolve host" in lower || "network is unreachable" in lower ->
+                "No internet connection"
+            "timed out" in lower || "timeout" in lower ->
+                "AI request timed out while analyzing sheets"
+            "quota" in lower || "429" in lower || "resource_exhausted" in lower ->
+                "AI quota busy — please retry in 30 seconds"
+            "403" in lower || "permission_denied" in lower || "api has not been used" in lower ->
+                "Firebase AI API access denied (${raw.take(140)})"
+            "404" in lower || "not found" in lower ->
+                "AI model unavailable (${raw.take(120)})"
+            raw.isNotBlank() -> raw.take(160)
+            else -> e::class.simpleName ?: "Unknown AI error"
+        }
+    }
+
+    private suspend fun fetchRemoteSheetBytes(page: UploadedSheetPage): ByteArray? {
+        if (page.downloadUrl.startsWith("https://")) {
+            val viaUrl = runCatching {
+                val conn = (URL(page.downloadUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    instanceFollowRedirects = true
+                }
+                try {
+                    conn.inputStream.use { it.readBytes() }
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrNull()
+            if (viaUrl != null && viaUrl.isNotEmpty()) return viaUrl
+        }
+        if (page.storagePath.isNotBlank()) {
+            val viaStorage = runCatching {
+                FirebaseStorage.getInstance().reference
+                    .child(page.storagePath)
+                    .getBytes(12L * 1024L * 1024L)
+                    .await()
+            }.getOrNull()
+            if (viaStorage != null && viaStorage.isNotEmpty()) return viaStorage
+        }
+        return null
+    }
+
+    private fun decodeCompressedJpegFromUri(context: Context, uri: Uri): ByteArray? {
         return runCatching {
             val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-            decodeScaledBitmapFromBytes(rawBytes)
+            decodeCompressedJpegFromBytes(rawBytes)
         }.getOrNull()
     }
 
-    private fun decodeScaledBitmapFromBytes(rawBytes: ByteArray): Bitmap? {
+    private fun decodeCompressedJpegFromBytes(rawBytes: ByteArray): ByteArray? {
         return runCatching {
             val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, opts)
             if (opts.outWidth <= 0 || opts.outHeight <= 0) return null
             var sample = 1
-            while (opts.outWidth / sample > 1400 || opts.outHeight / sample > 1400) {
+            while (opts.outWidth / sample > 1280 || opts.outHeight / sample > 1280) {
                 sample *= 2
             }
             val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-            BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts)?.also { bmp ->
-                val out = ByteArrayOutputStream()
-                bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+            val bmp = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size, decodeOpts) ?: return null
+            try {
+                bitmapToCompressedJpeg(bmp)
+            } finally {
+                if (!bmp.isRecycled) bmp.recycle()
             }
+        }.getOrNull()
+    }
+
+    private fun bitmapToCompressedJpeg(bmp: Bitmap): ByteArray? {
+        return runCatching {
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 80, out)
+            out.toByteArray().takeIf { it.isNotEmpty() }
         }.getOrNull()
     }
 
