@@ -48,8 +48,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.data.pdf.LargePdfPageExtractor
 import com.example.domain.model.ExamNoteSection
@@ -390,12 +394,59 @@ internal fun LevelNarrativeCard(
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Text(
-                text = body,
+                text = formatExamRichText(body, autoBoldLeadingLabel = false),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
+}
+
+internal fun formatExamRichText(
+    raw: String,
+    autoBoldLeadingLabel: Boolean = true
+): AnnotatedString = buildAnnotatedString {
+    val text = raw.trim()
+    if (text.isEmpty()) return@buildAnnotatedString
+
+    if (text.contains("**")) {
+        var idx = 0
+        while (idx < text.length) {
+            val open = text.indexOf("**", idx)
+            if (open < 0) {
+                append(text.substring(idx))
+                break
+            }
+            if (open > idx) {
+                append(text.substring(idx, open))
+            }
+            val close = text.indexOf("**", open + 2)
+            if (close < 0) {
+                append(text.substring(open + 2))
+                break
+            }
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                append(text.substring(open + 2, close))
+            }
+            idx = close + 2
+        }
+        return@buildAnnotatedString
+    }
+
+    if (autoBoldLeadingLabel) {
+        val colonIdx = text.indexOf(':')
+        if (colonIdx in 3..72 && colonIdx + 1 < text.length) {
+            val prefix = text.substring(0, colonIdx + 1)
+            if (!prefix.contains('\n')) {
+                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                    append(prefix)
+                }
+                append(text.substring(colonIdx + 1))
+                return@buildAnnotatedString
+            }
+        }
+    }
+    append(text)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -422,7 +473,7 @@ internal fun ExamSectionCard(section: ExamNoteSection) {
             )
             if (section.summary.isNotBlank()) {
                 Text(
-                    text = section.summary,
+                    text = formatExamRichText(section.summary, autoBoldLeadingLabel = true),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -439,7 +490,7 @@ internal fun ExamSectionCard(section: ExamNoteSection) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = bullet,
+                        text = formatExamRichText(bullet, autoBoldLeadingLabel = true),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
