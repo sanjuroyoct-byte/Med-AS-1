@@ -257,20 +257,45 @@ class SmartExamNoteGenerator(
         promptText: String? = null,
         multimodalInput: com.google.firebase.ai.type.Content? = null
     ): String {
+        ensureAppCheckReadyForAi(context, forceRefresh = false)
+
         suspend fun streamFrom(model: GenerativeModel): String {
             val buffer = StringBuilder()
-            val flow = if (multimodalInput != null) {
-                model.generateContentStream(multimodalInput)
-            } else {
-                model.generateContentStream(promptText.orEmpty())
-            }
-            flow.collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    buffer.append(delta)
+            try {
+                val flow = if (multimodalInput != null) {
+                    model.generateContentStream(multimodalInput)
+                } else {
+                    model.generateContentStream(promptText.orEmpty())
                 }
+                flow.collect { chunk ->
+                    val delta = chunk.text
+                    if (!delta.isNullOrEmpty()) {
+                        buffer.append(delta)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (streamErr: Exception) {
+                if (buffer.isNotEmpty()) return buffer.toString()
+                val msg = streamErr.message.orEmpty().lowercase()
+                if ("app check" in msg || "403" in msg || "404" in msg || "400" in msg) {
+                    throw streamErr
+                }
+                val unary = if (multimodalInput != null) {
+                    model.generateContent(multimodalInput)
+                } else {
+                    model.generateContent(promptText.orEmpty())
+                }
+                return unary.text.orEmpty()
             }
-            return buffer.toString()
+            val collected = buffer.toString()
+            if (collected.isNotBlank()) return collected
+            val unary = if (multimodalInput != null) {
+                model.generateContent(multimodalInput)
+            } else {
+                model.generateContent(promptText.orEmpty())
+            }
+            return unary.text.orEmpty()
         }
 
         val models = listOf(
@@ -279,6 +304,7 @@ class SmartExamNoteGenerator(
             "gemini-2.5-flash" to Pair(tertiaryNoteModel, FALLBACK_TIMEOUT_MS)
         )
         var lastError: Exception? = null
+        var appCheckRetried = false
         for ((index, entry) in models.withIndex()) {
             val (modelLabel, modelAndTimeout) = entry
             val (model, timeoutMs) = modelAndTimeout
@@ -293,11 +319,27 @@ class SmartExamNoteGenerator(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                val msg = e.message.orEmpty().lowercase()
+                if ("app check" in msg && !appCheckRetried) {
+                    appCheckRetried = true
+                    Log.w(TAG, "App Check rejected $modelLabel; forcing fresh App Check token refresh and retrying once.")
+                    ensureAppCheckReadyForAi(context, forceRefresh = true)
+                    try {
+                        val retryOut = withTimeout(timeoutMs) { streamFrom(model) }
+                        if (retryOut.isNotBlank()) return retryOut
+                    } catch (retryErr: CancellationException) {
+                        throw retryErr
+                    } catch (retryErr: Exception) {
+                        throw IllegalStateException(
+                            enrichAppCheckErrorMessage(retryErr.localizedMessage ?: e.localizedMessage),
+                            retryErr
+                        )
+                    }
+                }
                 lastError = e
                 val hasMoreModels = index < models.lastIndex
                 if (!hasMoreModels || !isTransientAiFailure(e)) {
                     if (!hasMoreModels) throw e
-                    val msg = e.message.orEmpty().lowercase()
                     val isModelNotFound = "not found" in msg || "404" in msg || "unsupported" in msg
                     if (!isModelNotFound) throw e
                 }
@@ -343,7 +385,9 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "Smart note generation failed", e)
             Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "Failed to generate Smart Exam Note via Firebase AI Logic."
+                    enrichAppCheckErrorMessage(
+                        e.localizedMessage ?: "Failed to generate Smart Exam Note via Firebase AI Logic."
+                    )
                 )
             )
         }
@@ -401,7 +445,9 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "PDF Smart note generation failed", e)
             Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the uploaded PDF."
+                    enrichAppCheckErrorMessage(
+                        e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the uploaded PDF."
+                    )
                 )
             )
         }
@@ -453,7 +499,9 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "Large PDF page synthesis failed", e)
             Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the selected PDF pages."
+                    enrichAppCheckErrorMessage(
+                        e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the selected PDF pages."
+                    )
                 )
             )
         }
@@ -468,6 +516,7 @@ class SmartExamNoteGenerator(
             IllegalStateException("Android context unavailable to save diagram illustration.")
         )
         return try {
+            ensureAppCheckReadyForAi(appContext, forceRefresh = false)
             val labelsList = diagramSpec.nodes.joinToString(", ") { it.label }
             val prompt = buildString {
                 appendLine("Create a clean, textbook-grade, colourful MBBS medical educational illustration for:")
@@ -500,7 +549,9 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "Diagram image generation failed", e)
             Result.failure(
                 IllegalStateException(
-                    e.localizedMessage ?: "Failed to generate medical illustration."
+                    enrichAppCheckErrorMessage(
+                        e.localizedMessage ?: "Failed to generate medical illustration."
+                    )
                 )
             )
         }

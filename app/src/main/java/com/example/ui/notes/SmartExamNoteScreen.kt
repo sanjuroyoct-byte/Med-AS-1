@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.model.ExamMarksOption
@@ -353,12 +354,15 @@ fun SmartExamNoteScreen(
                                                     text = {
                                                         Text(
                                                             text = when (level) {
-                                                                ExplanationLevel.UNDERSTAND -> "1. Understand"
-                                                                ExplanationLevel.LEARN -> "2. Learn"
-                                                                ExplanationLevel.WRITE_IN_EXAM -> "3. Exam"
+                                                                ExplanationLevel.UNDERSTAND -> "Understand"
+                                                                ExplanationLevel.LEARN -> "Learn"
+                                                                ExplanationLevel.WRITE_IN_EXAM -> "Exam"
                                                             },
+                                                            style = MaterialTheme.typography.labelMedium,
                                                             fontWeight = if (data.selectedLevel == level) FontWeight.SemiBold else FontWeight.Normal,
-                                                            maxLines = 1
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                            overflow = TextOverflow.Ellipsis
                                                         )
                                                     },
                                                     modifier = Modifier.testTag("level_tab_${level.level}")

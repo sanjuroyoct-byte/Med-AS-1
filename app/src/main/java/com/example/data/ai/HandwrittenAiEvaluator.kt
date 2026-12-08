@@ -157,7 +157,11 @@ class HandwrittenAiEvaluator(
         } catch (e: Exception) {
             Log.e(TAG, "Handwriting AI feedback failed", e)
             Result.failure(
-                IllegalStateException(e.localizedMessage ?: "Failed to evaluate handwritten answer via Firebase AI Logic.")
+                IllegalStateException(
+                    enrichAppCheckErrorMessage(
+                        e.localizedMessage ?: "Failed to evaluate handwritten answer via Firebase AI Logic."
+                    )
+                )
             )
         }
     }
@@ -167,6 +171,7 @@ class HandwrittenAiEvaluator(
         level: ThinkingLevel?,
         input: com.google.firebase.ai.type.Content
     ): String {
+        ensureAppCheckReadyForAi(context, forceRefresh = false)
         val model = Firebase.ai.generativeModel(
             modelName = modelName,
             generationConfig = generationConfig {

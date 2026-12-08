@@ -218,6 +218,7 @@ class SyllabusImportParser(
         }
 
         return try {
+            com.example.data.ai.ensureAppCheckReadyForAi(context, forceRefresh = false)
             val prompt = buildString {
                 appendLine("You are extracting an official Indian medical college ($defaultSubjectName) ${docType.label}.")
                 appendLine("CRITICAL INTEGRITY RULES:")
@@ -231,7 +232,6 @@ class SyllabusImportParser(
                 generationConfig = generationConfig {
                     responseMimeType = "application/json"
                     responseSchema = extractionSchema
-                    maxOutputTokens = 8192
                     thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
                 }
             )

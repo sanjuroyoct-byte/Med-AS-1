@@ -192,7 +192,11 @@ Keep language direct, practical, and exam-ready.
             throw c
         } catch (t: Throwable) {
             Log.e(VIVA_TAG, "Viva generation failed", t)
-            Result.failure(IllegalStateException(t.message ?: "Unable to generate Viva station right now."))
+            Result.failure(
+                IllegalStateException(
+                    enrichAppCheckErrorMessage(t.message ?: "Unable to generate Viva station right now.")
+                )
+            )
         }
     }
 }

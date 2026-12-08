@@ -300,6 +300,8 @@ class AiNotesStudioEngine(
         multimodalInput: Content? = null,
         promptText: String? = null
     ): Pair<String, String> {
+        com.example.data.ai.ensureAppCheckReadyForAi(context, forceRefresh = false)
+
         suspend fun stream(model: GenerativeModel): String {
             val sb = StringBuilder()
             val flow = if (multimodalInput != null) {
@@ -326,6 +328,20 @@ class AiNotesStudioEngine(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (e.message.orEmpty().contains("app check", ignoreCase = true)) {
+                com.example.data.ai.ensureAppCheckReadyForAi(context, forceRefresh = true)
+                return try {
+                    val retryOut = withTimeout(PRIMARY_TIMEOUT_MS) { stream(primary) }
+                    retryOut to PRIMARY_FREE_MODEL
+                } catch (retryErr: CancellationException) {
+                    throw retryErr
+                } catch (retryErr: Exception) {
+                    throw IllegalStateException(
+                        com.example.data.ai.enrichAppCheckErrorMessage(retryErr.localizedMessage ?: e.localizedMessage),
+                        retryErr
+                    )
+                }
+            }
             if (!isTransientFailure(e)) throw e
             Log.w(TAG, "$PRIMARY_FREE_MODEL hit transient error; falling back to $FALLBACK_FREE_MODEL", e)
             val fallback = createModel(FALLBACK_FREE_MODEL, ThinkingLevel.MINIMAL, schema)

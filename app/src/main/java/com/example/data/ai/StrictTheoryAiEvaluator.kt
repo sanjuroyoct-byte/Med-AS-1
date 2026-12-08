@@ -810,6 +810,7 @@ class StrictTheoryAiEvaluator(
         input: Content,
         primaryThinking: ThinkingLevel
     ): String {
+        ensureAppCheckReadyForAi(context, forceRefresh = false)
         val attempts = listOf(
             ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = true, timeoutMs = 90_000L),
             ModelAttempt("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, useSchema = true, timeoutMs = 75_000L),
@@ -819,6 +820,7 @@ class StrictTheoryAiEvaluator(
         )
         val errors = mutableListOf<String>()
         var lastException: Exception? = null
+        var appCheckRefreshed = false
         for (attempt in attempts) {
             try {
                 val raw = streamModelJson(
@@ -836,10 +838,38 @@ class StrictTheoryAiEvaluator(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                val lowerMsg = e.localizedMessage.orEmpty().lowercase()
+                if ("app check" in lowerMsg && !appCheckRefreshed) {
+                    appCheckRefreshed = true
+                    Log.w(TAG, "App Check rejected ${attempt.modelName}; forcing token refresh and retrying.")
+                    ensureAppCheckReadyForAi(context, forceRefresh = true)
+                    try {
+                        val retryRaw = streamModelJson(
+                            modelName = attempt.modelName,
+                            level = attempt.thinkingLevel,
+                            schema = if (attempt.useSchema) schema else null,
+                            input = input,
+                            timeoutMs = attempt.timeoutMs
+                        )
+                        val retryClean = extractJsonObject(retryRaw)
+                        if (retryClean.isNotBlank() && retryClean.startsWith("{") && retryClean.endsWith("}")) {
+                            return retryClean
+                        }
+                    } catch (retryErr: CancellationException) {
+                        throw retryErr
+                    } catch (retryErr: Exception) {
+                        throw IllegalStateException(
+                            enrichAppCheckErrorMessage(retryErr.localizedMessage ?: e.localizedMessage),
+                            retryErr
+                        )
+                    }
+                }
                 lastException = e
-                val msg = e.localizedMessage?.replace("\n", " ")?.take(140) ?: e::class.simpleName.orEmpty()
+                val msg = enrichAppCheckErrorMessage(e.localizedMessage)?.replace("\n", " ")?.take(180)
+                    ?: e::class.simpleName.orEmpty()
                 errors.add("${attempt.modelName}${if (!attempt.useSchema) "(plain)" else ""}: $msg")
                 Log.w(TAG, "AI attempt failed (${attempt.modelName}, schema=${attempt.useSchema}): $msg", e)
+                if ("app check" in lowerMsg) break
             }
         }
         throw IllegalStateException(
@@ -907,7 +937,7 @@ class StrictTheoryAiEvaluator(
         val lower = raw.lowercase()
         return when {
             "app check" in lower || "attestation" in lower ->
-                "Firebase App Check rejected request (${raw.take(120)})"
+                "Firebase App Check rejected request (${enrichAppCheckErrorMessage(raw).take(200)})"
             "unknownhost" in lower || "unable to resolve host" in lower || "network is unreachable" in lower ->
                 "No internet connection"
             "timed out" in lower || "timeout" in lower ->
