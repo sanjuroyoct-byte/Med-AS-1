@@ -159,7 +159,9 @@ class AcademicAdminViewModel(
         val dailyAttempts = core.submissions.count { it.assessmentKind == AssessmentKind.DAILY_THEORY_TEST }
         val formalAttempts = core.submissions.count { it.assessmentKind == AssessmentKind.FORMAL_EXAM }
         val pendingAi = core.submissions.count {
-            it.status == SubmissionWorkflowStatus.SUBMITTED || it.status == SubmissionWorkflowStatus.UNDER_EVALUATION
+            it.status == SubmissionWorkflowStatus.SUBMITTED ||
+                it.status == SubmissionWorkflowStatus.UNDER_EVALUATION ||
+                it.status == SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION
         }
         val provisionalAwaiting = core.submissions.count {
             it.status == SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL || it.status == SubmissionWorkflowStatus.EVALUATED_APPROVED

@@ -210,9 +210,31 @@ class DailyTheoryTestViewModel(
             isBusy.value = false
             busyLabel.value = ""
             res.onSuccess { sub ->
-                statusMessage.value = "Submitted! Receipt: ${sub.receiptCode}. Sent to Administrator for review & publication."
+                val cloudRes = repo.syncSubmissionToAdminNow(sub.id)
+                cloudRes.onSuccess {
+                    statusMessage.value = "Submitted! Receipt: ${sub.receiptCode}. Sent to Administrator Portal for AI evaluation & review."
+                }.onFailure { syncErr ->
+                    errorMessage.value = "Saved locally (${sub.receiptCode}), but cloud delivery needs retry: ${syncErr.localizedMessage ?: "check network"}"
+                }
             }.onFailure { err ->
                 errorMessage.value = err.localizedMessage ?: "Submission failed."
+            }
+        }
+    }
+
+    fun syncSubmissionToAdminNow() {
+        val subId = uiState.value.currentSubmission?.id ?: return
+        viewModelScope.launch {
+            isBusy.value = true
+            busyLabel.value = "Syncing submission to Administrator Portal..."
+            clearMessages()
+            val res = repo.syncSubmissionToAdminNow(subId)
+            isBusy.value = false
+            busyLabel.value = ""
+            res.onSuccess { msg ->
+                statusMessage.value = msg
+            }.onFailure { err ->
+                errorMessage.value = err.localizedMessage ?: "Could not sync submission to Admin Portal."
             }
         }
     }

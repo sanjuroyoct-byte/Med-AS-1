@@ -1739,35 +1739,40 @@ class AcademicManagementRepository(
         val firestore = db ?: return@withContext Result.success(0)
         val uid = auth?.currentUser?.uid ?: return@withContext Result.success(0)
         var syncedCount = 0
+        val errors = mutableListOf<String>()
 
-        try {
-            // 1. Push unsynced local records first
-            dao.getAllScheduleTopicsSync().filter { !it.synced }.forEach { entity ->
-                if (pushScheduleTopicToCloud(entity.toDomain())) syncedCount++
+        // 1. Push unsynced local records first (each item isolated so one error never blocks submissions)
+        dao.getAllScheduleTopicsSync().filter { !it.synced }.forEach { entity ->
+            if (pushScheduleTopicToCloud(entity.toDomain())) syncedCount++
+        }
+        if (isAdmin) {
+            dao.getAllDailyTestsSync().filter { !it.synced }.forEach { entity ->
+                if (pushDailyTestToCloud(entity.toDomain())) syncedCount++
             }
-            if (isAdmin) {
-                dao.getAllDailyTestsSync().filter { !it.synced }.forEach { entity ->
+            dao.getAllFormalExamsSync().filter { !it.synced }.forEach { entity ->
+                if (pushFormalExamToCloud(entity.toDomain())) syncedCount++
+            }
+        } else {
+            dao.getAllDailyTestsSync()
+                .filter { !it.synced && it.configuredByAdminUid == "auto_schedule_engine" }
+                .forEach { entity ->
                     if (pushDailyTestToCloud(entity.toDomain())) syncedCount++
                 }
-                dao.getAllFormalExamsSync().filter { !it.synced }.forEach { entity ->
-                    if (pushFormalExamToCloud(entity.toDomain())) syncedCount++
+        }
+        dao.getUnsyncedSubmissionsSync().forEach { entity ->
+            runCatching { pushSubmissionToCloudOrThrow(entity.toDomain()) }
+                .onSuccess { syncedCount++ }
+                .onFailure { err ->
+                    Log.w(TAG, "Push submission ${entity.id} failed: ${err.message}")
+                    errors.add("Upload submission ${entity.receiptCode.ifBlank { entity.id }}: ${err.localizedMessage ?: err.javaClass.simpleName}")
                 }
-            } else {
-                // Students also sync auto-generated daily theory papers so Admin can view questions & run AI evaluation
-                dao.getAllDailyTestsSync()
-                    .filter { !it.synced && it.configuredByAdminUid == "auto_schedule_engine" }
-                    .forEach { entity ->
-                        if (pushDailyTestToCloud(entity.toDomain())) syncedCount++
-                    }
-            }
-            dao.getUnsyncedSubmissionsSync().forEach { entity ->
-                if (pushSubmissionToCloud(entity.toDomain())) syncedCount++
-            }
-            dao.getUnsyncedAuditLogsSync().forEach { entity ->
-                if (pushAuditLogToCloud(entity)) syncedCount++
-            }
+        }
+        dao.getUnsyncedAuditLogsSync().forEach { entity ->
+            if (pushAuditLogToCloud(entity)) syncedCount++
+        }
 
-            // 2. Pull Daily Academic Schedules
+        // 2. Pull Daily Academic Schedules
+        runCatching {
             val scheduleDocs = if (isAdmin) {
                 firestore.collection("academicSchedules").get().await().documents
             } else {
@@ -1785,16 +1790,34 @@ class AcademicManagementRepository(
                         syncedCount++
                     }
                 }
+        }.onFailure { err ->
+            if (err is CancellationException) throw err
+            Log.w(TAG, "Pull academicSchedules failed: ${err.message}")
+        }
 
-            // 3. Pull Daily Theory Tests
+        // 3. Pull Daily Theory Tests & self-heal any local student auto-generated tests missing in cloud
+        runCatching {
             val testDocs = firestore.collection("dailyTheoryTests").get().await().documents
+            val remoteTestIds = testDocs.map { it.id }.toSet()
             testDocs.mapNotNull { doc -> parseDailyTestFromDoc(doc.id, doc.data) }
                 .forEach { remote ->
                     dao.upsertDailyTest(remote.copy(synced = true).toEntity())
                     syncedCount++
                 }
+            if (!isAdmin) {
+                dao.getAllDailyTestsSync()
+                    .filter { it.id !in remoteTestIds && it.configuredByAdminUid == "auto_schedule_engine" }
+                    .forEach { missing ->
+                        if (pushDailyTestToCloud(missing.toDomain())) syncedCount++
+                    }
+            }
+        }.onFailure { err ->
+            if (err is CancellationException) throw err
+            Log.w(TAG, "Pull dailyTheoryTests failed: ${err.message}")
+        }
 
-            // 4. Pull Formal Examinations
+        // 4. Pull Formal Examinations
+        runCatching {
             val examDocs = if (isAdmin) {
                 firestore.collection("formalExaminations").get().await().documents
             } else {
@@ -1810,8 +1833,13 @@ class AcademicManagementRepository(
                         syncedCount++
                     }
                 }
+        }.onFailure { err ->
+            if (err is CancellationException) throw err
+            Log.w(TAG, "Pull formalExaminations failed: ${err.message}")
+        }
 
-            // 5. Pull Assessment Submissions
+        // 5. Pull Assessment Submissions & self-heal any local student submissions missing in Firestore
+        runCatching {
             val subDocs = if (isAdmin) {
                 firestore.collection("assessmentSubmissions").get().await().documents
             } else {
@@ -1819,32 +1847,78 @@ class AcademicManagementRepository(
                     .whereEqualTo("studentUid", uid)
                     .get().await().documents
             }
+            val remoteSubIds = subDocs.map { it.id }.toSet()
             subDocs.mapNotNull { doc -> parseSubmissionFromDoc(doc.id, doc.data) }
                 .forEach { remote ->
                     val local = dao.getSubmissionByIdSync(remote.id)
-                    // Prefer published/admin-reviewed remote or newer status progression
                     if (local == null || remote.isPublishedToStudent || remote.status.ordinal >= SubmissionWorkflowStatus.fromRaw(local.status).ordinal) {
                         dao.upsertSubmission(remote.copy(synced = true).toEntity())
                         syncedCount++
                     }
                 }
+            // Self-healing reconciliation: if a student submission exists locally but is missing in Firestore, push it now!
+            if (!isAdmin) {
+                val localMine = dao.getAllSubmissionsSync().filter {
+                    it.studentUid == uid || it.studentUid == "local_student"
+                }
+                localMine.filter { it.id !in remoteSubIds }.forEach { missing ->
+                    runCatching { pushSubmissionToCloudOrThrow(missing.toDomain()) }
+                        .onSuccess { syncedCount++ }
+                        .onFailure { err ->
+                            Log.w(TAG, "Self-heal push submission ${missing.id} failed: ${err.message}")
+                            errors.add("Sync ${missing.receiptCode.ifBlank { missing.id }}: ${err.localizedMessage ?: err.javaClass.simpleName}")
+                        }
+                }
+            }
+        }.onFailure { err ->
+            if (err is CancellationException) throw err
+            Log.w(TAG, "Pull assessmentSubmissions failed: ${err.message}")
+            errors.add("Submissions sync: ${err.localizedMessage ?: err.javaClass.simpleName}")
+        }
 
-            // 6. Pull Audit Logs (Admin only)
-            if (isAdmin) {
+        // 6. Pull Audit Logs (Admin only)
+        if (isAdmin) {
+            runCatching {
                 val logDocs = firestore.collection("academicAuditLogs").get().await().documents
                 logDocs.mapNotNull { doc -> parseAuditLogFromDoc(doc.id, doc.data) }
                     .forEach { remote ->
                         dao.insertAuditLog(remote)
                         syncedCount++
                     }
+            }.onFailure { err ->
+                if (err is CancellationException) throw err
+                Log.w(TAG, "Pull academicAuditLogs failed: ${err.message}")
             }
+        }
 
+        if (errors.isNotEmpty() && syncedCount == 0) {
+            Result.failure(IllegalStateException(errors.first()))
+        } else {
             Result.success(syncedCount)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Academic cloud sync skipped or partial: ${e.message}")
-            Result.failure(e)
+        }
+    }
+
+    /**
+     * Explicit student-triggered sync to push a submitted Daily Theory Test / Formal Exam
+     * and its question paper immediately to Firestore for Admin AI evaluation & review.
+     */
+    suspend fun syncSubmissionToAdminNow(submissionId: String): Result<String> = withContext(Dispatchers.IO) {
+        val current = dao.getSubmissionByIdSync(submissionId)?.toDomain()
+            ?: return@withContext Result.failure(IllegalArgumentException("Submission not found locally."))
+        if (db == null) {
+            return@withContext Result.failure(IllegalStateException("Cloud database is not initialized."))
+        }
+        if (auth?.currentUser == null) {
+            return@withContext Result.failure(IllegalStateException("Please sign in with your student account to sync with Admin Portal."))
+        }
+        return@withContext runCatching {
+            if (current.assessmentKind == AssessmentKind.DAILY_THEORY_TEST) {
+                dao.getDailyTestByIdSync(current.assessmentId)?.toDomain()?.let { test ->
+                    pushDailyTestToCloud(test)
+                }
+            }
+            pushSubmissionToCloudOrThrow(current)
+            "Submission ${current.receiptCode.ifBlank { current.id }} synced to Admin Portal for AI evaluation & review."
         }
     }
 
@@ -2229,53 +2303,119 @@ class AcademicManagementRepository(
     }
 
     private suspend fun pushSubmissionToCloud(submission: AssessmentSubmission): Boolean {
-        val firestore = db ?: return false
-        val signedUid = auth?.currentUser?.uid ?: return false
         return runCatching {
-            val ref = firestore.collection("assessmentSubmissions").document(submission.id)
-            val remoteSnap = runCatching { ref.get().await() }.getOrNull()
-            val exists = remoteSnap?.exists() == true
-            val remoteStatus = remoteSnap?.getString("status")
+            pushSubmissionToCloudOrThrow(submission)
+            true
+        }.getOrElse {
+            Log.w(TAG, "Deferred submission sync for ${submission.id}: ${it.message}")
+            false
+        }
+    }
 
-            // If creating a new submission or updating an IN_PROGRESS draft, ensure handwritten sheets have Storage downloadUrls
-            val readySub = if (!exists || remoteStatus == SubmissionWorkflowStatus.IN_PROGRESS.name) {
-                val uploaded = ensureSubmissionSheetsUploaded(submission)
-                if (uploaded != submission) {
-                    dao.upsertSubmission(uploaded.toEntity())
-                }
-                uploaded
-            } else {
-                submission
-            }
+    private suspend fun pushSubmissionToCloudOrThrow(submission: AssessmentSubmission) {
+        val firestore = db ?: throw IllegalStateException("Cloud database unavailable.")
+        val signedUid = auth?.currentUser?.uid ?: throw IllegalStateException("Not signed in to Firebase.")
+        val ref = firestore.collection("assessmentSubmissions").document(submission.id)
+        val remoteSnap = runCatching { ref.get().await() }.getOrNull()
+        val exists = remoteSnap?.exists() == true
+        val remoteStatus = remoteSnap?.getString("status")
 
-            val effectiveStudentUid = if (readySub.studentUid == "local_student" || readySub.studentUid.isBlank()) {
-                signedUid
-            } else {
-                readySub.studentUid
+        // If creating a new submission or updating an IN_PROGRESS draft, ensure handwritten sheets have Storage downloadUrls
+        val readySub = if (!exists || remoteStatus == SubmissionWorkflowStatus.IN_PROGRESS.name) {
+            val uploaded = ensureSubmissionSheetsUploaded(submission)
+            if (uploaded != submission) {
+                dao.upsertSubmission(uploaded.toEntity())
             }
+            uploaded
+        } else {
+            submission
+        }
 
-            val aiEvalMap = readySub.aiEvaluation?.let {
-                mapOf("json" to json.encodeToString(AssessmentAiEvaluationReport.serializer(), it))
-            }
-            val adminReviewMap = readySub.adminReview?.let {
-                mapOf("json" to json.encodeToString(AdminEvaluationReview.serializer(), it))
-            }
+        val effectiveStudentUid = if (readySub.studentUid == "local_student" || readySub.studentUid.isBlank()) {
+            signedUid
+        } else {
+            readySub.studentUid
+        }
 
-            if (!exists) {
-                // Create submission document (Student owns the submission)
-                val createData = mutableMapOf<String, Any?>(
-                    "assessmentKind" to readySub.assessmentKind.name,
-                    "assessmentId" to readySub.assessmentId.take(128),
-                    "assessmentTitle" to readySub.assessmentTitle.take(200).ifBlank { "MBBS Assessment" },
-                    "subjectName" to readySub.subjectName.take(100).ifBlank { "MBBS Theory" },
-                    "scheduledDateEpochDay" to readySub.scheduledDateEpochDay.coerceAtLeast(0L),
-                    "studentUid" to effectiveStudentUid.take(128),
-                    "studentName" to readySub.studentName.take(100).ifBlank { "MBBS Student" },
-                    "attemptNumber" to readySub.attemptNumber.coerceIn(1, 50),
+        val safeAiMarks = readySub.aiProvisionalMarks?.takeIf { it.isFinite() }
+        val safeFinalMarks = readySub.finalApprovedMarks?.takeIf { it.isFinite() }
+        val aiEvalMap = readySub.aiEvaluation?.let {
+            mapOf("json" to json.encodeToString(AssessmentAiEvaluationReport.serializer(), it))
+        }
+        val adminReviewMap = readySub.adminReview?.let {
+            mapOf("json" to json.encodeToString(AdminEvaluationReview.serializer(), it))
+        }
+
+        if (!exists) {
+            val createStatus = when (readySub.status) {
+                SubmissionWorkflowStatus.IN_PROGRESS,
+                SubmissionWorkflowStatus.SUBMITTED,
+                SubmissionWorkflowStatus.UNDER_EVALUATION,
+                SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL -> readySub.status.name
+                else -> SubmissionWorkflowStatus.SUBMITTED.name
+            }
+            val createData = mutableMapOf<String, Any?>(
+                "assessmentKind" to readySub.assessmentKind.name,
+                "assessmentId" to readySub.assessmentId.take(128),
+                "assessmentTitle" to readySub.assessmentTitle.take(200).ifBlank { "MBBS Assessment" },
+                "subjectName" to readySub.subjectName.take(100).ifBlank { "MBBS Theory" },
+                "scheduledDateEpochDay" to readySub.scheduledDateEpochDay.coerceAtLeast(0L),
+                "studentUid" to effectiveStudentUid.take(128),
+                "studentName" to readySub.studentName.take(100).ifBlank { "MBBS Student" },
+                "attemptNumber" to readySub.attemptNumber.coerceIn(1, 50),
+                "status" to createStatus,
+                "startedAtEpochMs" to readySub.startedAtEpochMs.coerceAtLeast(0L),
+                "submittedAtEpochMs" to readySub.submittedAtEpochMs,
+                "receiptCode" to readySub.receiptCode.take(64),
+                "answers" to readySub.answers.take(60).map { ans ->
+                    mapOf(
+                        "questionId" to ans.questionId,
+                        "typedAnswer" to ans.typedAnswer,
+                        "lastSavedAtEpochMs" to ans.lastSavedAtEpochMs,
+                        "attachedPages" to ans.attachedPages.map { it.toMap() }
+                    )
+                },
+                "uploadedSheets" to readySub.uploadedSheets.take(60).map { it.toMap() },
+                "aiEvaluation" to aiEvalMap,
+                "adminReview" to null,
+                "maxMarks" to readySub.maxMarks.coerceIn(1, 500),
+                "aiProvisionalMarks" to safeAiMarks,
+                "finalApprovedMarks" to null,
+                "isPublishedToStudent" to false,
+                "originalSubmissionChecksum" to readySub.originalSubmissionChecksum.take(128),
+                "evaluationVersion" to readySub.evaluationVersion,
+                "publishedAtEpochMs" to null,
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            ref.set(createData).await()
+        } else {
+            val isAdminReviewUpdate = signedUid != effectiveStudentUid ||
+                readySub.adminReview != null ||
+                readySub.isPublishedToStudent ||
+                readySub.status in listOf(
+                    SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION,
+                    SubmissionWorkflowStatus.EVALUATED_APPROVED,
+                    SubmissionWorkflowStatus.PUBLISHED
+                )
+
+            if (isAdminReviewUpdate) {
+                // Tier 1 (Admin review / AI re-run / publish): strictly touch only admin-allowed fields
+                val adminPatch = mutableMapOf<String, Any?>(
                     "status" to readySub.status.name,
-                    "startedAtEpochMs" to readySub.startedAtEpochMs.coerceAtLeast(0L),
-                    "submittedAtEpochMs" to readySub.submittedAtEpochMs,
-                    "receiptCode" to readySub.receiptCode.take(64),
+                    "aiEvaluation" to aiEvalMap,
+                    "adminReview" to adminReviewMap,
+                    "evaluationVersion" to readySub.evaluationVersion,
+                    "publishedAtEpochMs" to readySub.publishedAtEpochMs,
+                    "aiProvisionalMarks" to safeAiMarks,
+                    "finalApprovedMarks" to safeFinalMarks,
+                    "isPublishedToStudent" to readySub.isPublishedToStudent,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                ref.update(adminPatch).await()
+            } else if (remoteStatus == SubmissionWorkflowStatus.IN_PROGRESS.name) {
+                // Tier 2 (Student updating IN_PROGRESS draft or finalizing SUBMITTED)
+                val studentPatch = mutableMapOf<String, Any?>(
                     "answers" to readySub.answers.take(60).map { ans ->
                         mapOf(
                             "questionId" to ans.questionId,
@@ -2285,85 +2425,35 @@ class AcademicManagementRepository(
                         )
                     },
                     "uploadedSheets" to readySub.uploadedSheets.take(60).map { it.toMap() },
-                    "aiEvaluation" to aiEvalMap,
-                    "adminReview" to adminReviewMap,
-                    "maxMarks" to readySub.maxMarks.coerceIn(1, 500),
-                    "aiProvisionalMarks" to readySub.aiProvisionalMarks,
-                    "finalApprovedMarks" to readySub.finalApprovedMarks,
-                    "isPublishedToStudent" to readySub.isPublishedToStudent,
                     "originalSubmissionChecksum" to readySub.originalSubmissionChecksum.take(128),
+                    "status" to readySub.status.name,
+                    "submittedAtEpochMs" to readySub.submittedAtEpochMs,
+                    "receiptCode" to readySub.receiptCode.take(64),
+                    "aiEvaluation" to aiEvalMap,
+                    "aiProvisionalMarks" to safeAiMarks,
                     "evaluationVersion" to readySub.evaluationVersion,
-                    "publishedAtEpochMs" to readySub.publishedAtEpochMs,
-                    "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
-                ref.set(createData).await()
+                ref.update(studentPatch).await()
+            } else if (remoteStatus == SubmissionWorkflowStatus.SUBMITTED.name ||
+                remoteStatus == SubmissionWorkflowStatus.UNDER_EVALUATION.name
+            ) {
+                // Tier 3 (Student client attaching AI provisional result after submit): never touch answers/sheets
+                val aiPatch = mutableMapOf<String, Any?>(
+                    "status" to readySub.status.name,
+                    "aiEvaluation" to aiEvalMap,
+                    "aiProvisionalMarks" to safeAiMarks,
+                    "evaluationVersion" to readySub.evaluationVersion,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                ref.update(aiPatch).await()
             } else {
-                val isAdminReviewUpdate = signedUid != effectiveStudentUid ||
-                    readySub.adminReview != null ||
-                    readySub.isPublishedToStudent ||
-                    readySub.status in listOf(
-                        SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION,
-                        SubmissionWorkflowStatus.EVALUATED_APPROVED,
-                        SubmissionWorkflowStatus.PUBLISHED
-                    )
-
-                if (isAdminReviewUpdate) {
-                    // Tier 1 (Admin review / AI re-run / publish): strictly touch only admin-allowed fields
-                    val adminPatch = mutableMapOf<String, Any?>(
-                        "status" to readySub.status.name,
-                        "aiEvaluation" to aiEvalMap,
-                        "adminReview" to adminReviewMap,
-                        "evaluationVersion" to readySub.evaluationVersion,
-                        "publishedAtEpochMs" to readySub.publishedAtEpochMs,
-                        "aiProvisionalMarks" to readySub.aiProvisionalMarks,
-                        "finalApprovedMarks" to readySub.finalApprovedMarks,
-                        "isPublishedToStudent" to readySub.isPublishedToStudent,
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
-                    ref.update(adminPatch).await()
-                } else if (remoteStatus == SubmissionWorkflowStatus.SUBMITTED.name ||
-                    remoteStatus == SubmissionWorkflowStatus.UNDER_EVALUATION.name
-                ) {
-                    // Tier 3 (Student client attaching AI provisional result after submit): never touch answers/sheets
-                    val aiPatch = mutableMapOf<String, Any?>(
-                        "status" to readySub.status.name,
-                        "aiEvaluation" to aiEvalMap,
-                        "aiProvisionalMarks" to readySub.aiProvisionalMarks,
-                        "evaluationVersion" to readySub.evaluationVersion,
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
-                    ref.update(aiPatch).await()
-                } else {
-                    // Tier 2 (Student updating IN_PROGRESS draft or finalizing SUBMITTED)
-                    val studentPatch = mutableMapOf<String, Any?>(
-                        "answers" to readySub.answers.take(60).map { ans ->
-                            mapOf(
-                                "questionId" to ans.questionId,
-                                "typedAnswer" to ans.typedAnswer,
-                                "lastSavedAtEpochMs" to ans.lastSavedAtEpochMs,
-                                "attachedPages" to ans.attachedPages.map { it.toMap() }
-                            )
-                        },
-                        "uploadedSheets" to readySub.uploadedSheets.take(60).map { it.toMap() },
-                        "originalSubmissionChecksum" to readySub.originalSubmissionChecksum.take(128),
-                        "status" to readySub.status.name,
-                        "submittedAtEpochMs" to readySub.submittedAtEpochMs,
-                        "receiptCode" to readySub.receiptCode.take(64),
-                        "aiEvaluation" to aiEvalMap,
-                        "aiProvisionalMarks" to readySub.aiProvisionalMarks,
-                        "evaluationVersion" to readySub.evaluationVersion,
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
-                    ref.update(studentPatch).await()
-                }
+                // Already synced in Firestore at AI_EVALUATED_PROVISIONAL / EVALUATED_APPROVED / PUBLISHED
+                dao.markSubmissionSynced(submission.id)
+                return
             }
-            dao.markSubmissionSynced(submission.id)
-            true
-        }.getOrElse {
-            Log.w(TAG, "Deferred submission sync for ${submission.id}: ${it.message}")
-            false
         }
+        dao.markSubmissionSynced(submission.id)
     }
 
     private suspend fun pushAuditLogToCloud(log: AcademicAuditLogEntity): Boolean {

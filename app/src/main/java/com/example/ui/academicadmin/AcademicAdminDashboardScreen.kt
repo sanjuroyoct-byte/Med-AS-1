@@ -509,6 +509,7 @@ fun AcademicAdminDashboardScreen(
                                 SubmissionWorkflowStatus.SUBMITTED,
                                 SubmissionWorkflowStatus.UNDER_EVALUATION,
                                 SubmissionWorkflowStatus.AI_EVALUATED_PROVISIONAL,
+                                SubmissionWorkflowStatus.REJECTED_FOR_REVALUATION,
                                 SubmissionWorkflowStatus.EVALUATED_APPROVED
                             )
                         }
@@ -548,6 +549,13 @@ fun AcademicAdminDashboardScreen(
                             item {
                                 MedAsSurfaceCard {
                                     Text("No submissions match this filter.", style = MaterialTheme.typography.bodyMedium)
+                                    OutlinedButton(
+                                        onClick = { viewModel.syncNow() },
+                                        enabled = !state.isBusy,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Sync Student Submissions Now")
+                                    }
                                 }
                             }
                         } else {

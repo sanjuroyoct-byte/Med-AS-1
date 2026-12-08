@@ -445,6 +445,73 @@ fun DailyTheoryTestScreen(
                         onOpenFullPostTestReview = onOpenPostTestReview
                     )
                 }
+                item {
+                    MedAsSurfaceCard(
+                        containerColor = if (activeSub.synced) {
+                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.25f)
+                        } else {
+                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
+                        },
+                        borderColor = if (activeSub.synced) {
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                        } else {
+                            MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                        }
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (activeSub.synced) Icons.Filled.CheckCircle else Icons.Filled.Send,
+                                contentDescription = null,
+                                tint = if (activeSub.synced) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (activeSub.synced) {
+                                        "Delivered to Admin Portal"
+                                    } else {
+                                        "Pending Cloud Delivery to Admin Portal"
+                                    },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = if (activeSub.synced) {
+                                        "Your test paper and answers are synced for AI evaluation and Administrator review."
+                                    } else {
+                                        "Tap below to upload this submission immediately to the Admin Portal for AI evaluation."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (activeSub.synced) {
+                            OutlinedButton(
+                                onClick = { viewModel.syncSubmissionToAdminNow() },
+                                enabled = !state.isBusy,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Re-Sync with Admin Portal")
+                            }
+                        } else {
+                            Button(
+                                onClick = { viewModel.syncSubmissionToAdminNow() },
+                                enabled = !state.isBusy,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Send to Admin Portal Now")
+                            }
+                        }
+                    }
+                }
                 if (state.adminAccess.isAdmin) {
                     item {
                         OutlinedButton(

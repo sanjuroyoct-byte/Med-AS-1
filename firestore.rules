@@ -88,6 +88,7 @@ service cloud.firestore {
     function isParentOnlyAccount() {
       return isSignedIn() &&
              !isActiveAdmin() &&
+             !exists(/databases/$(database)/documents/student_profiles/$(request.auth.uid)) &&
              exists(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/parent_profiles/$(request.auth.uid)).data.role == 'PARENT';
     }
@@ -1696,7 +1697,14 @@ service cloud.firestore {
       allow list: if isActiveAdmin() || (isSignedIn() && existing().studentUid == request.auth.uid);
 
       allow create: if isValidId(studentUid) &&
-                       (isActiveAdmin() || (isSignedIn() && request.auth.uid == studentUid)) &&
+                       (
+                         isActiveAdmin() ||
+                         (
+                           isSignedIn() &&
+                           request.auth.uid == studentUid &&
+                           !exists(/databases/$(database)/documents/parent_profiles/$(request.auth.uid))
+                         )
+                       ) &&
                        incoming().keys().hasAll(['studentUid', 'studentCode', 'fullName', 'email', 'academicYear', 'active', 'createdAt', 'updatedAt']) &&
                        incoming().keys().hasOnly(['studentUid', 'studentCode', 'fullName', 'email', 'academicYear', 'collegeName', 'active', 'createdAt', 'updatedAt']) &&
                        isValidStudentProfile(incoming(), studentUid) &&
