@@ -9,6 +9,15 @@ data object OnboardingRoute
 data object HomeRoute
 
 @Serializable
+data object LearnWorkspaceRoute
+
+@Serializable
+data object ExamsWorkspaceRoute
+
+@Serializable
+data object ProgressWorkspaceRoute
+
+@Serializable
 data object SyllabusRoute
 
 @Serializable

@@ -2,6 +2,9 @@
     <string name="app_name">MED SIGN</string>
     <string name="app_tagline">MBBS Academic Learning, Testing &amp; Exam Platform</string>
     <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_exams">Exams</string>
+    <string name="nav_progress">Progress</string>
     <string name="nav_syllabus">Syllabus</string>
     <string name="nav_coverage">Q-Bank</string>
     <string name="nav_study">Study</string>

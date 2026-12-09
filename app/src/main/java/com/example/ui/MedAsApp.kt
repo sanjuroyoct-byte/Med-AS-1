@@ -21,11 +21,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -90,12 +92,16 @@ import com.example.ui.college.CollegeExamPrepViewModel
 import com.example.ui.components.MedAsSplashView
 import com.example.ui.coverage.CoverageScreen
 import com.example.ui.coverage.CoverageViewModel
+import com.example.ui.home.ExamsWorkspaceScreen
 import com.example.ui.home.HomeScreen
 import com.example.ui.home.HomeViewModel
+import com.example.ui.home.LearnWorkspaceScreen
+import com.example.ui.home.ProgressWorkspaceScreen
 import com.example.data.academic.AcademicDateUtils
 import com.example.ui.navigation.AcademicAdminDashboardRoute
 import com.example.ui.navigation.AdminNotesStudioRoute
 import com.example.ui.navigation.AdminParentManagementRoute
+import com.example.ui.navigation.AdminVisualStudioRoute
 import com.example.ui.navigation.AnalyticsRoute
 import com.example.ui.navigation.ChapterDetailRoute
 import com.example.ui.navigation.ClinicalCasesRoute
@@ -103,8 +109,10 @@ import com.example.ui.navigation.CollegeExamPrepRoute
 import com.example.ui.navigation.CoverageRoute
 import com.example.ui.navigation.DailyScheduleRoute
 import com.example.ui.navigation.DailyTheoryTestRoute
+import com.example.ui.navigation.ExamsWorkspaceRoute
 import com.example.ui.navigation.FormalExamCentreRoute
 import com.example.ui.navigation.HomeRoute
+import com.example.ui.navigation.LearnWorkspaceRoute
 import com.example.ui.navigation.MedSignAdminRoute
 import com.example.ui.navigation.MedicalSpottersRoute
 import com.example.ui.navigation.MyWrittenAnswersRoute
@@ -114,6 +122,7 @@ import com.example.ui.navigation.OnboardingRoute
 import com.example.ui.navigation.ParentPortalRoute
 import com.example.ui.navigation.PharmacologyRoute
 import com.example.ui.navigation.PostTestReviewRoute
+import com.example.ui.navigation.ProgressWorkspaceRoute
 import com.example.ui.navigation.QuestionBankRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
@@ -123,6 +132,7 @@ import com.example.ui.navigation.StudentTopicStudyRoute
 import com.example.ui.navigation.StudyHubRoute
 import com.example.ui.navigation.SubjectDetailRoute
 import com.example.ui.navigation.SyllabusRoute
+import com.example.ui.navigation.VisualLearningStudioRoute
 import com.example.ui.navigation.WrittenAnswerResultRoute
 import com.example.ui.notes.SmartExamNoteScreen
 import com.example.ui.notes.SmartExamNoteViewModel
@@ -409,41 +419,33 @@ fun MedAsApp(container: AppContainer) {
                 testTag = "nav_home"
             ),
             TopLevelDestination(
-                labelRes = R.string.nav_syllabus,
+                labelRes = R.string.nav_learn,
                 selectedIcon = Icons.AutoMirrored.Filled.MenuBook,
                 unselectedIcon = Icons.AutoMirrored.Outlined.MenuBook,
-                route = SyllabusRoute,
-                testTag = "nav_syllabus"
+                route = LearnWorkspaceRoute,
+                testTag = "nav_learn"
             ),
             TopLevelDestination(
-                labelRes = R.string.nav_coverage,
+                labelRes = R.string.nav_exams,
+                selectedIcon = Icons.Filled.Assignment,
+                unselectedIcon = Icons.Outlined.Assignment,
+                route = ExamsWorkspaceRoute,
+                testTag = "nav_exams"
+            ),
+            TopLevelDestination(
+                labelRes = R.string.nav_progress,
                 selectedIcon = Icons.Filled.Analytics,
                 unselectedIcon = Icons.Outlined.Analytics,
-                route = CoverageRoute,
-                testTag = "nav_coverage"
-            ),
-            TopLevelDestination(
-                labelRes = R.string.nav_study,
-                selectedIcon = Icons.Filled.AutoStories,
-                unselectedIcon = Icons.Outlined.AutoStories,
-                route = StudyHubRoute(),
-                testTag = "nav_study"
-            ),
-            TopLevelDestination(
-                labelRes = R.string.nav_settings,
-                selectedIcon = Icons.Filled.Settings,
-                unselectedIcon = Icons.Outlined.Settings,
-                route = SettingsRoute,
-                testTag = "nav_settings"
+                route = ProgressWorkspaceRoute,
+                testTag = "nav_progress"
             )
         )
 
         val showTopLevelChrome = currentDestination?.let { dest ->
             dest.hasRoute<HomeRoute>() ||
-                dest.hasRoute<SyllabusRoute>() ||
-                dest.hasRoute<CoverageRoute>() ||
-                dest.hasRoute<StudyHubRoute>() ||
-                dest.hasRoute<SettingsRoute>()
+                dest.hasRoute<LearnWorkspaceRoute>() ||
+                dest.hasRoute<ExamsWorkspaceRoute>() ||
+                dest.hasRoute<ProgressWorkspaceRoute>()
         } ?: false
 
         val startDestination: Any = when {
@@ -484,10 +486,9 @@ fun MedAsApp(container: AppContainer) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
                                     is HomeRoute -> currentDestination.hasRoute<HomeRoute>()
-                                    is SyllabusRoute -> currentDestination.hasRoute<SyllabusRoute>()
-                                    is CoverageRoute -> currentDestination.hasRoute<CoverageRoute>()
-                                    is StudyHubRoute -> currentDestination.hasRoute<StudyHubRoute>()
-                                    is SettingsRoute -> currentDestination.hasRoute<SettingsRoute>()
+                                    is LearnWorkspaceRoute -> currentDestination.hasRoute<LearnWorkspaceRoute>()
+                                    is ExamsWorkspaceRoute -> currentDestination.hasRoute<ExamsWorkspaceRoute>()
+                                    is ProgressWorkspaceRoute -> currentDestination.hasRoute<ProgressWorkspaceRoute>()
                                     else -> false
                                 }
                                 NavigationBarItem(
@@ -544,10 +545,9 @@ fun MedAsApp(container: AppContainer) {
                             topLevelDestinations.forEach { item ->
                                 val selected = when (item.route) {
                                     is HomeRoute -> currentDestination.hasRoute<HomeRoute>()
-                                    is SyllabusRoute -> currentDestination.hasRoute<SyllabusRoute>()
-                                    is CoverageRoute -> currentDestination.hasRoute<CoverageRoute>()
-                                    is StudyHubRoute -> currentDestination.hasRoute<StudyHubRoute>()
-                                    is SettingsRoute -> currentDestination.hasRoute<SettingsRoute>()
+                                    is LearnWorkspaceRoute -> currentDestination.hasRoute<LearnWorkspaceRoute>()
+                                    is ExamsWorkspaceRoute -> currentDestination.hasRoute<ExamsWorkspaceRoute>()
+                                    is ProgressWorkspaceRoute -> currentDestination.hasRoute<ProgressWorkspaceRoute>()
                                     else -> false
                                 }
                                 NavigationRailItem(
@@ -621,8 +621,8 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenSubject = { subjectId ->
                                     navController.navigate(SubjectDetailRoute(subjectId))
                                 },
-                                onNavigateToSyllabus = { navigateTopLevel(SyllabusRoute) },
-                                onNavigateToCoverage = { navigateTopLevel(CoverageRoute) },
+                                onNavigateToSyllabus = { navController.navigate(SyllabusRoute) },
+                                onNavigateToCoverage = { navController.navigate(CoverageRoute) },
                                 onOpenQuestionBank = { subjectId, highYieldOnly ->
                                     navController.navigate(
                                         QuestionBankRoute(
@@ -634,7 +634,7 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenStudyHub = { tabName ->
                                     navController.navigate(StudyHubRoute(initialTab = tabName))
                                 },
-                                onNavigateToSettings = { navigateTopLevel(SettingsRoute) },
+                                onNavigateToSettings = { navController.navigate(SettingsRoute) },
                                 onOpenCollegeExamPrep = {
                                     navController.navigate(CollegeExamPrepRoute())
                                 },
@@ -697,34 +697,143 @@ fun MedAsApp(container: AppContainer) {
                             )
                         }
 
+                        composable<LearnWorkspaceRoute> {
+                            LearnWorkspaceScreen(
+                                onOpenVisualLearningStudio = {
+                                    navController.navigate(VisualLearningStudioRoute())
+                                },
+                                onOpenSyllabus = {
+                                    navController.navigate(SyllabusRoute)
+                                },
+                                onOpenApprovedNotes = {
+                                    navController.navigate(StudentTopicStudyRoute())
+                                },
+                                onOpenQuestionBank = {
+                                    navController.navigate(CoverageRoute)
+                                },
+                                onOpenOfflineDownloads = {
+                                    navController.navigate(OfflineDownloadsRoute)
+                                },
+                                onOpenNeetPg = {
+                                    navController.navigate(NeetPgRoute)
+                                },
+                                onOpenClinicalCases = {
+                                    navController.navigate(ClinicalCasesRoute)
+                                },
+                                onOpenSpotters = {
+                                    navController.navigate(MedicalSpottersRoute)
+                                },
+                                onOpenPharmacology = {
+                                    navController.navigate(PharmacologyRoute)
+                                }
+                            )
+                        }
+
+                        composable<ExamsWorkspaceRoute> {
+                            ExamsWorkspaceScreen(
+                                onOpenDailyTheoryTest = {
+                                    navController.navigate(DailyTheoryTestRoute(AcademicDateUtils.todayEpochDay()))
+                                },
+                                onOpenPostTestReview = {
+                                    navController.navigate(PostTestReviewRoute())
+                                },
+                                onOpenFormalExamCentre = {
+                                    navController.navigate(FormalExamCentreRoute)
+                                },
+                                onOpenDailySchedule = {
+                                    navController.navigate(DailyScheduleRoute)
+                                },
+                                onOpenCollegeExamPrep = {
+                                    navController.navigate(CollegeExamPrepRoute())
+                                },
+                                onOpenMyWrittenAnswers = {
+                                    navController.navigate(MyWrittenAnswersRoute())
+                                }
+                            )
+                        }
+
+                        composable<ProgressWorkspaceRoute> {
+                            val vm: HomeViewModel = viewModel(
+                                factory = HomeViewModel.Factory(
+                                    repository = repository,
+                                    dao = container.database.medAsDao(),
+                                    learningDao = container.database.learningDao(),
+                                    networkMonitor = container.networkConnectivityMonitor
+                                )
+                            )
+                            ProgressWorkspaceScreen(
+                                viewModel = vm,
+                                onOpenAnalytics = {
+                                    navController.navigate(AnalyticsRoute)
+                                },
+                                onOpenStudyHub = { tabName ->
+                                    navController.navigate(StudyHubRoute(initialTab = tabName))
+                                },
+                                onOpenGuardianSharing = {
+                                    navController.navigate(StudentGuardianSharingRoute)
+                                },
+                                onOpenSettings = {
+                                    navController.navigate(SettingsRoute)
+                                },
+                                onOpenAcademicAdmin = if (adminAccess.isAdmin) {
+                                    { navController.navigate(AcademicAdminDashboardRoute) }
+                                } else null,
+                                onOpenAdminVisualStudio = if (adminAccess.isAdmin) {
+                                    { navController.navigate(AdminVisualStudioRoute) }
+                                } else null,
+                                onOpenAdminNotesStudio = if (adminAccess.isAdmin) {
+                                    { navController.navigate(AdminNotesStudioRoute) }
+                                } else null,
+                                onOpenMedSignAdmin = if (adminAccess.isAdmin) {
+                                    { navController.navigate(MedSignAdminRoute) }
+                                } else null
+                            )
+                        }
+
                         composable<SyllabusRoute> {
                             val vm: SyllabusViewModel = viewModel(
                                 factory = SyllabusViewModel.Factory(repository)
                             )
-                            SyllabusScreen(
-                                viewModel = vm,
-                                onOpenSubject = { subjectId ->
-                                    navController.navigate(SubjectDetailRoute(subjectId))
-                                }
-                            )
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                com.example.ui.components.MedAsTopAppBar(
+                                    title = "MBBS Syllabus",
+                                    subtitle = "Subjects, chapters & coverage",
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                                SyllabusScreen(
+                                    viewModel = vm,
+                                    onOpenSubject = { subjectId ->
+                                        navController.navigate(SubjectDetailRoute(subjectId))
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
 
                         composable<CoverageRoute> {
                             val vm: CoverageViewModel = viewModel(
                                 factory = CoverageViewModel.Factory(repository)
                             )
-                            CoverageScreen(
-                                viewModel = vm,
-                                onOpenQuestionBank = { subjectId, highYieldOnly, sourceTab ->
-                                    navController.navigate(
-                                        QuestionBankRoute(
-                                            subjectId = subjectId,
-                                            initialHighYieldOnly = highYieldOnly,
-                                            initialSourceTab = sourceTab
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                com.example.ui.components.MedAsTopAppBar(
+                                    title = "TM Question Bank",
+                                    subtitle = "High-yield university coverage",
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                                CoverageScreen(
+                                    viewModel = vm,
+                                    onOpenQuestionBank = { subjectId, highYieldOnly, sourceTab ->
+                                        navController.navigate(
+                                            QuestionBankRoute(
+                                                subjectId = subjectId,
+                                                initialHighYieldOnly = highYieldOnly,
+                                                initialSourceTab = sourceTab
+                                            )
                                         )
-                                    )
-                                }
-                            )
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
 
                         composable<SubjectDetailRoute> { backStackEntry ->
@@ -837,57 +946,73 @@ fun MedAsApp(container: AppContainer) {
                                     repository = repository
                                 )
                             )
-                            StudyHubScreen(
-                                viewModel = vm,
-                                onOpenQuestion = { qId ->
-                                    navController.navigate(QuestionDetailRoute(qId))
-                                },
-                                onOpenSmartNote = { qId, marks ->
-                                    navController.navigate(
-                                        SmartExamNoteRoute(
-                                            questionId = qId,
-                                            initialMarks = marks
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                com.example.ui.components.MedAsTopAppBar(
+                                    title = "Planner & Flashcards",
+                                    subtitle = "Active recall & saved revision book",
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                                StudyHubScreen(
+                                    viewModel = vm,
+                                    onOpenQuestion = { qId ->
+                                        navController.navigate(QuestionDetailRoute(qId))
+                                    },
+                                    onOpenSmartNote = { qId, marks ->
+                                        navController.navigate(
+                                            SmartExamNoteRoute(
+                                                questionId = qId,
+                                                initialMarks = marks
+                                            )
                                         )
-                                    )
-                                }
-                            )
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
 
                         composable<SettingsRoute> {
                             val vm: SettingsViewModel = viewModel(
                                 factory = SettingsViewModel.Factory(repository)
                             )
-                            SettingsScreen(
-                                viewModel = vm,
-                                cloudSyncViewModel = cloudSyncViewModel,
-                                signedInEmail = activeUser.email,
-                                signedInDisplayName = activeUser.displayName,
-                                adminAccess = adminAccess,
-                                onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
-                                onOpenAcademicAdmin = {
-                                    rolePrefs.edit().putString("role_${activeUser.uid}", MedAsUserRole.ADMIN.name).apply()
-                                    pendingSelectedRole = MedAsUserRole.ADMIN
-                                    navController.navigate(AcademicAdminDashboardRoute) {
-                                        popUpTo(0) { inclusive = true }
-                                        launchSingleTop = true
-                                    }
-                                },
-                                onOpenGuardianSharing = { navController.navigate(StudentGuardianSharingRoute) },
-                                onOpenAdminParentManagement = { navController.navigate(AdminParentManagementRoute) },
-                                onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
-                                onSignOut = {
-                                    rolePrefs.edit().remove("role_${activeUser.uid}").apply()
-                                    manualSignOutRequested = true
-                                    pendingSelectedRole = null
-                                    cloudSyncViewModel.signOut(credentialManager = credentialManager)
-                                },
-                                onReopenOnboarding = {
-                                    navController.navigate(OnboardingRoute) {
-                                        popUpTo<HomeRoute> { inclusive = true }
-                                        launchSingleTop = true
-                                    }
-                                }
-                            )
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                com.example.ui.components.MedAsTopAppBar(
+                                    title = "Settings",
+                                    subtitle = "Theme, MBBS year, cloud sync & account",
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                                SettingsScreen(
+                                    viewModel = vm,
+                                    cloudSyncViewModel = cloudSyncViewModel,
+                                    signedInEmail = activeUser.email,
+                                    signedInDisplayName = activeUser.displayName,
+                                    adminAccess = adminAccess,
+                                    onOpenMedSignAdmin = { navController.navigate(MedSignAdminRoute) },
+                                    onOpenAcademicAdmin = {
+                                        rolePrefs.edit().putString("role_${activeUser.uid}", MedAsUserRole.ADMIN.name).apply()
+                                        pendingSelectedRole = MedAsUserRole.ADMIN
+                                        navController.navigate(AcademicAdminDashboardRoute) {
+                                            popUpTo(0) { inclusive = true }
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    onOpenGuardianSharing = { navController.navigate(StudentGuardianSharingRoute) },
+                                    onOpenAdminParentManagement = { navController.navigate(AdminParentManagementRoute) },
+                                    onOpenCollegeExamPrep = { navController.navigate(CollegeExamPrepRoute()) },
+                                    onSignOut = {
+                                        rolePrefs.edit().remove("role_${activeUser.uid}").apply()
+                                        manualSignOutRequested = true
+                                        pendingSelectedRole = null
+                                        cloudSyncViewModel.signOut(credentialManager = credentialManager)
+                                    },
+                                    onReopenOnboarding = {
+                                        navController.navigate(OnboardingRoute) {
+                                            popUpTo<HomeRoute> { inclusive = true }
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
 
                         composable<CollegeExamPrepRoute> { backStackEntry ->

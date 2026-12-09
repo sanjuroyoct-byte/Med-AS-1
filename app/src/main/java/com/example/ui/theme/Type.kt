@@ -6,120 +6,118 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Classic Editorial Medical Typography:
-// - Display & Primary Page Headlines use timeless classic Serif for academic authority.
-// - UI Titles, Cards, Body copy, and Labels use Android's native high-DPI SansSerif
-//   which renders true crisp Normal / Medium / SemiBold / Bold weight hierarchy (unlike single-weight static TTFs).
-// - Zero monospace clutter on UI badges, metadata, or captions.
+// Flagship Swiss / Modern Medical Typography:
+// Cohesive, razor-sharp Sans-Serif across display, headers, body, and metadata
+// with crisp weight contrast, subtle tight tracking on large headings, and airy line heights.
 
-val EditorialSerifFamily: FontFamily = FontFamily.Serif
+val EditorialSerifFamily: FontFamily = FontFamily.SansSerif
 val PlusJakartaSansFamily: FontFamily = FontFamily.SansSerif
 val InterFamily: FontFamily = FontFamily.SansSerif
 val JetBrainsMonoFamily: FontFamily = FontFamily.Monospace
 
 val MedASTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = EditorialSerifFamily,
+        fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.4).sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.6).sp,
         fontFeatureSettings = "tnum"
     ),
     displayMedium = TextStyle(
-        fontFamily = EditorialSerifFamily,
+        fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 35.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 27.sp,
+        lineHeight = 33.sp,
+        letterSpacing = (-0.45).sp,
         fontFeatureSettings = "tnum"
     ),
     headlineLarge = TextStyle(
-        fontFamily = EditorialSerifFamily,
+        fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 25.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.2).sp,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.35).sp,
         fontFeatureSettings = "tnum"
     ),
     headlineMedium = TextStyle(
-        fontFamily = EditorialSerifFamily,
+        fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 21.sp,
-        lineHeight = 28.sp,
-        letterSpacing = (-0.15).sp
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.25).sp
     ),
     headlineSmall = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        lineHeight = 25.sp,
-        letterSpacing = (-0.1).sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.2).sp,
         fontFeatureSettings = "tnum"
     ),
     titleLarge = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-        letterSpacing = (-0.1).sp,
+        fontSize = 17.5.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.15).sp,
         fontFeatureSettings = "tnum"
     ),
     titleMedium = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.sp
+        fontSize = 15.5.sp,
+        lineHeight = 21.sp,
+        letterSpacing = (-0.05).sp
     ),
     titleSmall = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.05.sp
+        lineHeight = 19.sp,
+        letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 15.5.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.05.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 21.5.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.05.sp
     ),
     bodySmall = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 19.sp,
-        letterSpacing = 0.1.sp
+        fontSize = 12.5.sp,
+        lineHeight = 18.5.sp,
+        letterSpacing = 0.05.sp
     ),
     labelLarge = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
+        fontSize = 13.5.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.05.sp
     ),
     labelMedium = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.5.sp,
-        lineHeight = 17.sp,
-        letterSpacing = 0.15.sp
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.1.sp
     ),
     labelSmall = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.5.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.2.sp,
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
+        letterSpacing = 0.15.sp,
         fontFeatureSettings = "tnum"
     )
 )
