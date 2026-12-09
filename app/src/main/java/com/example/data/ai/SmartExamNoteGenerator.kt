@@ -689,7 +689,7 @@ class SmartExamNoteGenerator(
             val s = subjectName.lowercase()
             return when {
                 "psm" in s || "spm" in s || "community" in s || "preventive" in s ->
-                    "Park's Textbook of Preventive and Social Medicine (latest edition) & WHO / NMC CBME standards"
+                    "Park's Textbook of Preventive and Social Medicine (28th Edition) & WHO / NMC CBME standards"
                 "ent" in s || "oto" in s || "ear" in s ->
                     "P.L. Dhingra & Shruti Dhingra's Diseases of Ear, Nose and Throat & Scott-Brown's"
                 "ophth" in s || "eye" in s ->
@@ -765,7 +765,7 @@ class SmartExamNoteGenerator(
                 appendLine("6. LEVEL 2 (level2Learn): Complete conceptual, textbook, and clinical correlation covering underlying theories, classifications, assessment criteria, mnemonics, and reasoning specifically for THIS question.")
                 appendLine("7. LEVEL 3 (examSections — Indian MBBS University Distinction Answer Script):")
                 appendLine("   - Answer EVERY subpart (e.g., Part A, Part B, Part C) in the EXACT order asked using clear numbered headings matching each subpart (and split heavy 'write in detail' subparts across 2–3 consecutive numbered sections when covering 4+ concepts or 6+ dimensions so nothing is crammed into 1-line bullets).")
-                appendLine("   - DEFINITIONS: Always quote the exact verbatim textbook/WHO definition WITH year plus any landmark modern update/operational expansion (e.g., WHO 1948 definition + 1986 Ottawa Charter operational update 'ability to lead a socially and economically productive life' for Health).")
+                appendLine("   - DEFINITIONS: Always quote the exact verbatim latest-edition Indian textbook/WHO definition without paraphrasing or using outdated editions — e.g., for PSM Epidemiology use Park's PSM (28th Ed.): \"The study of the occurrence and distribution of health-related events, states, and processes in specified populations, including the study of the determinants influencing such processes, and the application of this knowledge to control relevant health problems.\"; for Health use WHO 1948 verbatim + 1986 Ottawa Charter operational update.")
                 appendLine("   - FULL-MARKS EXPANSION FOR 'WRITE IN DETAIL' / 10M / 15M QUESTIONS: NEVER give 1-line condensed definitions. Format each point as 'Concept / Sub-item: Full 2–4 sentence textbook explanation' that explicitly names textbook theories/authors (e.g., Germ theory of disease, Dubos' ecological equilibrium, Intersectoral coordination), objective signs/assessment criteria (e.g., normal vitals/anthropometry/skin/sleep for Physical health; absence of internal conflict & reality testing for Mental health), limitations/criticism, clinical examples, and standard additional/non-medical sub-categories examiners look for.")
                 appendLine("   - CLINICAL / SURGICAL / PHARMACOLOGICAL QUESTIONS: Include exact anatomical boundaries, etiologic agents, pathogenesis cascade, cardinal signs/eponyms, gold-standard investigations with findings, stepwise medical/surgical management with first-line drug regimens & doses, and key complications.")
                 appendLine("   - Populate 'keyTerms' with 3–6 high-yield examiner buzzwords, named authors, criteria, or eponyms per section that students must underline in the answer booklet.")

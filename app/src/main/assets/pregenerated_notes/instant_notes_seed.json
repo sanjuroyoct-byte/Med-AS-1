@@ -1,5 +1,5 @@
 {
-  "contentVersion": 1,
+  "contentVersion": 3,
   "notes": [
     {
       "questionId": "tm_ophth_1e_q_25",
@@ -974,17 +974,18 @@
       "generationStatus": "READY_COMPLETE",
       "isVerified": true,
       "level1Understand": "Epidemiology studies who gets diseases, when, where, and why in populations. Case-Control and Cohort studies are the two big observational ways to prove what causes a disease: Case-Control starts backward from sick patients ('Cases') vs healthy people ('Controls') and looks back for past exposures; Cohort starts forward with Exposed vs Unexposed healthy people and watches who develops disease over time.",
-      "level2Learn": "Defined by John M. Last (1988), epidemiology underpins descriptive, analytical, and experimental designs. Case-Control studies proceed from Effect to Cause, yielding Odds Ratio (OR), ideal for rare diseases with long latency. Cohort studies proceed from Cause to Effect (prospective, retrospective, or combined), measuring Relative Risk (RR), Attributable Risk (AR), and Population Attributable Risk (PAR).",
+      "level2Learn": "As defined in Park's Textbook of Preventive and Social Medicine (28th Edition), epidemiology is \"the study of the occurrence and distribution of health-related events, states, and processes in specified populations, including the study of the determinants influencing such processes, and the application of this knowledge to control relevant health problems.\" It underpins descriptive, analytical, and experimental designs. Case-Control studies proceed from Effect to Cause, yielding Odds Ratio (OR), ideal for rare diseases with long latency. Cohort studies proceed from Cause to Effect (prospective, retrospective, or combined), measuring Relative Risk (RR), Attributable Risk (AR), and Population Attributable Risk (PAR).",
       "examSections": [
         {
           "heading": "Definition & Classification of Studies",
-          "summary": "John M. Last definition & systematic classification.",
+          "summary": "Exact Park's PSM (28th Edition) verbatim definition of Epidemiology & systematic classification of epidemiological studies.",
           "bulletPoints": [
-            "Definition (John M. Last): The study of the distribution and determinants of health-related states or events in specified populations, and the application of this study to the control of health problems.",
+            "Definition (Park's PSM, 28th Ed. — exact exam verbatim): \"The study of the occurrence and distribution of health-related events, states, and processes in specified populations, including the study of the determinants influencing such processes, and the application of this knowledge to control relevant health problems.\"",
+            "Key Components (Park's PSM, 28th Ed.): (1) Study — surveillance, observation, screening, hypothesis testing, analytic research, experiments, and prediction; (2) Distribution — analysis by time, place (or space), and population; (3) Determinants — geophysical, biological, behavioural, social, cultural, economic, and political factors influencing health; (4) Application to control — promote, protect, and restore health and advance scientific knowledge.",
             "Observational Studies: (a) Descriptive (case series, cross-sectional/longitudinal); (b) Analytical — Ecological, Cross-sectional, Case-Control, Cohort.",
             "Experimental / Intervention Studies: Randomized Controlled Trials (RCTs), Field trials, Community trials."
           ],
-          "keyTerms": ["Distribution & Determinants", "Observational vs Experimental"]
+          "keyTerms": ["Occurrence & Distribution", "Health-related events, states, and processes", "Determinants", "Specified populations", "Control relevant health problems"]
         },
         {
           "heading": "Case-Control Study (Effect -> Cause)",

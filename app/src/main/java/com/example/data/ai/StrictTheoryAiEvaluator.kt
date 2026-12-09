@@ -809,7 +809,7 @@ class StrictTheoryAiEvaluator(
         appendLine("9. Apply strict subject-specific MBBS standards:")
         appendLine("   - Anatomy / Physiology / Biochemistry: Gray's/BD Chaurasia, Guyton/GK Pal, Vasudevan/Harper — anatomical relations, physiological mechanisms, biochemical pathways & rate-limiting enzymes.")
         appendLine("   - Pathology / Pharmacology / Microbiology: Robbins/Harsh Mohan, KD Tripathi, Apurba Sastry — pathogenesis, microscopy/gross morphology, drug mechanisms/ADR/contraindications, lab diagnosis.")
-        appendLine("   - PSM / Community Medicine: Park's Textbook of Preventive and Social Medicine, exact epidemiological definitions/formulas, levels of prevention, Indian National Health Programmes.")
+        appendLine("   - PSM / Community Medicine: Park's Textbook of Preventive and Social Medicine (28th Ed.), exact verbatim textbook epidemiological definitions (e.g., Epidemiology: \"The study of the occurrence and distribution of health-related events, states, and processes in specified populations, including the study of the determinants influencing such processes, and the application of this knowledge to control relevant health problems.\"), formulas, levels of prevention, and Indian National Health Programmes.")
         appendLine("   - FMT / Forensic Medicine & Toxicology: Reddy / Bardale, exact Indian legal provisions (BNS/IPC, BNSS/CrPC, BSA/IEA, POCSO, NDPS, MTP Act), medicolegal accuracy and autopsy/toxicology signs.")
         appendLine("   - Ophthalmology: Khurana, anatomical precision, slit-lamp/fundus clinical signs, differential diagnosis, medical & surgical management.")
         appendLine("   - ENT / Otorhinolaryngology: Dhingra, anatomical relations, audiometry/tuning-fork interpretation, staging, surgical & medical management.")
@@ -1180,7 +1180,7 @@ class StrictTheoryAiEvaluator(
         val lower = subjectName.lowercase()
         return when {
             "psm" in lower || "spm" in lower || "community" in lower ->
-                "Park's Textbook of Preventive and Social Medicine (Latest Edition)"
+                "Park's Textbook of Preventive and Social Medicine (28th Edition)"
             "fmt" in lower || "forensic" in lower ->
                 "K.S. Narayan Reddy / Rajesh Bardale — Forensic Medicine & Toxicology (with BNS/BNSS/BSA & IPC provisions)"
             "ophth" in lower ->

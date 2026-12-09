@@ -25,7 +25,7 @@ enum class VisualSubjectTrack(
         subjectId = "subj_psm",
         shortLabel = "PSM",
         fullTitle = "Community Medicine / PSM",
-        textbookRef = "Park's Textbook of Preventive and Social Medicine"
+        textbookRef = "Park's Textbook of Preventive and Social Medicine (28th Ed.)"
     ),
     FMT(
         subjectId = "subj_fmt_y3",

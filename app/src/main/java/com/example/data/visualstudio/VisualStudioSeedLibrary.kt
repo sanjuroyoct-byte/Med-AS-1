@@ -882,7 +882,7 @@ object VisualStudioSeedLibrary {
         recallQuestions = listOf(
             VisualRecallQuestion("psm_pr1", "How does Primordial prevention differ from Primary prevention?", "Primordial prevents the emergence of risk factors themselves (e.g., discouraging smoking uptake in children); Primary acts when risk factors are already present before disease starts.", "Think risk factor presence")
         ),
-        textbookReference = "K. Park — Park's Textbook of Preventive and Social Medicine (27th Ed.), Ch. 2: Concept of Health & Disease",
+        textbookReference = "K. Park — Park's Textbook of Preventive and Social Medicine (28th Ed.), Ch. 2: Concept of Health & Disease",
         workflowStatus = VisualWorkflowStatus.APPROVED_PUBLISHED,
         hasUnverifiedDiagrams = false,
         isCuratedSeed = true
@@ -1035,7 +1035,7 @@ object VisualStudioSeedLibrary {
         recallQuestions = listOf(
             VisualRecallQuestion("cc_r1", "Which three UIP vaccines are excluded from the 28-day Open Vial Policy?", "BCG, Measles/MR, and Japanese Encephalitis (JE) — all reconstituted vaccines must be discarded within 4 hours of reconstitution.", "Reconstituted live vaccines")
         ),
-        textbookReference = "K. Park — Park's Textbook of Preventive and Social Medicine (27th Ed.), Immunization & Cold Chain",
+        textbookReference = "K. Park — Park's Textbook of Preventive and Social Medicine (28th Ed.), Immunization & Cold Chain",
         workflowStatus = VisualWorkflowStatus.APPROVED_PUBLISHED,
         hasUnverifiedDiagrams = false,
         isCuratedSeed = true

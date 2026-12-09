@@ -97,12 +97,17 @@ class PreGeneratedNotesSeeder(
         if (!rawSeedJson.isNullOrBlank()) {
             val bundle = parseSeedAssetJson(rawSeedJson)
             val entitiesToInsert = mutableListOf<SmartExamNoteEntity>()
+            val entitiesToRefresh = mutableListOf<SmartExamNoteEntity>()
 
             for (dto in bundle.notes) {
                 val question = questionsById[dto.questionId] ?: continue
                 val existing = dao.getSmartNoteSync(dto.questionId, dto.marks)
-                if (existing != null) {
-                    // Preserve any user-verified or newer note already saved locally
+                val isOutdatedPreGeneratedSeed = existing != null &&
+                    existing.contentVersion < bundle.contentVersion &&
+                    existing.validationNote.orEmpty().contains("pre-generated seed", ignoreCase = true)
+
+                if (existing != null && !isOutdatedPreGeneratedSeed) {
+                    // Preserve any user-verified, custom AI/PDF, or already up-to-date note saved locally
                     if (existing.isVerified || existing.contentVersion >= bundle.contentVersion) {
                         continue
                     }
@@ -166,7 +171,11 @@ class PreGeneratedNotesSeeder(
                     relevanceStatus = com.example.domain.model.NoteRelevanceStatus.VERIFIED.name,
                     validationNote = "Exact question-ID verified pre-generated seed."
                 )
-                entitiesToInsert.add(entity)
+                if (isOutdatedPreGeneratedSeed) {
+                    entitiesToRefresh.add(entity)
+                } else {
+                    entitiesToInsert.add(entity)
+                }
 
                 if (statusEnum == NoteGenerationStatus.READY_COMPLETE && question.answerStatus == AnswerStatus.PENDING.name) {
                     dao.updateQuestionAnswerStatus(
@@ -178,6 +187,9 @@ class PreGeneratedNotesSeeder(
 
             if (entitiesToInsert.isNotEmpty()) {
                 dao.insertSmartNotesIgnore(entitiesToInsert)
+            }
+            entitiesToRefresh.forEach { updatedSeed ->
+                dao.upsertSmartNote(updatedSeed)
             }
         }
 
