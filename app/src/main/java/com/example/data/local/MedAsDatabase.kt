@@ -58,9 +58,11 @@ import kotlinx.coroutines.launch
         StudioFlashcardEntity::class,
         StudentTopicMaterialProgressEntity::class,
         EvaluationVersionEntity::class,
-        MistakeNotebookEntryEntity::class
+        MistakeNotebookEntryEntity::class,
+        com.example.data.visualstudio.VisualStudioPackageEntity::class,
+        com.example.data.visualstudio.VisualStudioProgressEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -70,6 +72,7 @@ abstract class MedAsDatabase : RoomDatabase() {
     abstract fun parentLinkingDao(): ParentLinkingDao
     abstract fun aiNotesStudioDao(): AiNotesStudioDao
     abstract fun postTestReviewDao(): PostTestReviewDao
+    abstract fun visualStudioDao(): com.example.data.visualstudio.VisualStudioDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -1128,6 +1131,53 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `visual_studio_packages` (
+                        `package_id` TEXT NOT NULL,
+                        `subject_id` TEXT NOT NULL,
+                        `subject_name` TEXT NOT NULL,
+                        `chapter_id` TEXT NOT NULL,
+                        `chapter_title` TEXT NOT NULL,
+                        `topic_id` TEXT NOT NULL,
+                        `topic_title` TEXT NOT NULL,
+                        `linked_question_id` TEXT NOT NULL DEFAULT '',
+                        `linked_question_text` TEXT NOT NULL DEFAULT '',
+                        `payload_json` TEXT NOT NULL,
+                        `workflow_status` TEXT NOT NULL DEFAULT 'NEEDS_REVIEW',
+                        `has_unverified_diagrams` INTEGER NOT NULL DEFAULT 0,
+                        `is_curated_seed` INTEGER NOT NULL DEFAULT 0,
+                        `version_number` INTEGER NOT NULL DEFAULT 1,
+                        `updated_at_epoch_ms` INTEGER NOT NULL DEFAULT 0,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`package_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_visual_studio_packages_subject_id` ON `visual_studio_packages` (`subject_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_visual_studio_packages_chapter_id` ON `visual_studio_packages` (`chapter_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_visual_studio_packages_workflow_status` ON `visual_studio_packages` (`workflow_status`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_visual_studio_packages_updated_at_epoch_ms` ON `visual_studio_packages` (`updated_at_epoch_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `visual_studio_progress` (
+                        `package_id` TEXT NOT NULL,
+                        `student_uid` TEXT NOT NULL,
+                        `mastered_flashcard_ids_json` TEXT NOT NULL DEFAULT '[]',
+                        `completed_recall_ids_json` TEXT NOT NULL DEFAULT '[]',
+                        `is_topic_completed` INTEGER NOT NULL DEFAULT 0,
+                        `last_studied_at_epoch_ms` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`package_id`, `student_uid`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_visual_studio_progress_student_uid` ON `visual_studio_progress` (`student_uid`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -1157,7 +1207,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_10_11,
                     MIGRATION_11_12,
                     MIGRATION_12_13,
-                    MIGRATION_13_14
+                    MIGRATION_13_14,
+                    MIGRATION_14_15
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {

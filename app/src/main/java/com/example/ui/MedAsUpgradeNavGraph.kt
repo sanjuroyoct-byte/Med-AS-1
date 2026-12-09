@@ -56,8 +56,13 @@ import com.example.ui.posttest.PostTestReviewScreen
 import com.example.ui.posttest.PostTestReviewViewModel
 import com.example.ui.schedule.DailyScheduleScreen
 import com.example.ui.schedule.DailyScheduleViewModel
+import com.example.ui.navigation.AdminVisualStudioRoute
+import com.example.ui.navigation.VisualLearningStudioRoute
 import com.example.ui.spotters.MedicalSpottersScreen
 import com.example.ui.spotters.MedicalSpottersViewModel
+import com.example.ui.visualstudio.AdminVisualStudioScreen
+import com.example.ui.visualstudio.VisualLearningStudioScreen
+import com.example.ui.visualstudio.VisualLearningStudioViewModel
 
 fun NavGraphBuilder.addUpgradeFeatureRoutes(
     navController: NavHostController,
@@ -251,6 +256,9 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             onOpenAiNotesStudio = {
                 navController.navigate(AdminNotesStudioRoute)
             },
+            onOpenVisualLearningStudioAdmin = {
+                navController.navigate(AdminVisualStudioRoute)
+            },
             onOpenMedSignCollegeAdmin = onOpenMedSignCollegeAdmin,
             isStandaloneAdminSession = isStandaloneAdminSession,
             onSwitchToStudentView = onSwitchToStudentView,
@@ -400,6 +408,46 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
         PostTestReviewScreen(
             viewModel = vm,
             onBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<VisualLearningStudioRoute> { backStackEntry ->
+        val route: VisualLearningStudioRoute = backStackEntry.toRoute()
+        val vm: VisualLearningStudioViewModel = viewModel(
+            key = "visual_learning_studio_${route.initialSubjectId ?: "all"}_${route.initialPackageId ?: "catalog"}_$activeUserUid",
+            factory = VisualLearningStudioViewModel.Factory(
+                currentUid = activeUserUid,
+                initialSubjectId = route.initialSubjectId,
+                initialPackageId = route.initialPackageId,
+                isAdminMode = false,
+                repository = container.visualStudioRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        VisualLearningStudioScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() },
+            onOpenAdminVisualStudio = {
+                navController.navigate(AdminVisualStudioRoute)
+            }
+        )
+    }
+
+    composable<AdminVisualStudioRoute> {
+        val vm: VisualLearningStudioViewModel = viewModel(
+            key = "admin_visual_studio_$activeUserUid",
+            factory = VisualLearningStudioViewModel.Factory(
+                currentUid = activeUserUid,
+                initialSubjectId = null,
+                initialPackageId = null,
+                isAdminMode = true,
+                repository = container.visualStudioRepository,
+                collegeRepo = container.collegeExamRepository
+            )
+        )
+        AdminVisualStudioScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
         )
     }
 }

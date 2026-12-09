@@ -686,6 +686,12 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenPostTestReview = {
                                     navController.navigate(PostTestReviewRoute())
                                 },
+                                onOpenVisualLearningStudio = {
+                                    navController.navigate(com.example.ui.navigation.VisualLearningStudioRoute())
+                                },
+                                onOpenAdminVisualStudio = if (adminAccess.isAdmin) {
+                                    { navController.navigate(com.example.ui.navigation.AdminVisualStudioRoute) }
+                                } else null,
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )

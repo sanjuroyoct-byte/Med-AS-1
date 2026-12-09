@@ -112,5 +112,22 @@ service firebase.storage {
                       request.resource.contentType.matches('image/.*|application/pdf|text/.*');
       allow delete: if isActiveAdmin();
     }
+
+    // Visual Learning Studio — Admin-uploaded verified educational diagrams (PNG, JPG, WebP, SVG)
+    match /visualLearningStudio/{packageId}/diagrams/{fileName} {
+      allow read: if isSignedIn() && (
+        isActiveAdmin() ||
+        (
+          firestore.exists(/databases/(default)/documents/visual_learning_studio/$(packageId)) &&
+          firestore.get(/databases/(default)/documents/visual_learning_studio/$(packageId)).data.workflowStatus == 'APPROVED_PUBLISHED'
+        )
+      );
+      allow write: if isActiveAdmin() &&
+                      request.resource != null &&
+                      request.resource.size <= 10 * 1024 * 1024 &&
+                      request.resource.contentType.matches('image/.*');
+      allow delete: if isActiveAdmin();
+    }
   }
 }
+

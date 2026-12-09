@@ -2305,6 +2305,29 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+
+    // 23. Visual Learning Studio Packages (3rd MBBS Visual Notes, Verified SVG Diagrams & Approval Workflow)
+    // Admins can create, edit labels, upload verified diagrams, approve, publish, withdraw, and delete.
+    // Students can read APPROVED_PUBLISHED packages cleanly across devices.
+    match /visual_learning_studio/{packageId} {
+      allow get, list: if isSignedIn() && (
+        isActiveAdmin() ||
+        resource.data.workflowStatus == 'APPROVED_PUBLISHED'
+      );
+
+      allow create, update: if isValidId(packageId) &&
+                               isActiveAdmin() &&
+                               incoming().packageId == packageId &&
+                               incoming().subjectId is string && incoming().subjectId.size() >= 1 && incoming().subjectId.size() <= 80 &&
+                               incoming().subjectName is string && incoming().subjectName.size() >= 1 && incoming().subjectName.size() <= 120 &&
+                               incoming().chapterTitle is string && incoming().chapterTitle.size() >= 1 && incoming().chapterTitle.size() <= 200 &&
+                               incoming().topicTitle is string && incoming().topicTitle.size() >= 1 && incoming().topicTitle.size() <= 300 &&
+                               incoming().workflowStatus in ['AI_DRAFT', 'NEEDS_REVIEW', 'APPROVED_PUBLISHED', 'WITHDRAWN'] &&
+                               incoming().versionNumber is int && incoming().versionNumber >= 1;
+
+      allow delete: if isValidId(packageId) && isActiveAdmin();
+    }
   }
 }
+
 

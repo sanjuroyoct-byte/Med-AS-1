@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Publish
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -85,6 +86,7 @@ fun AcademicAdminDashboardScreen(
     onOpenEvaluationReview: (String) -> Unit,
     onOpenParentManagement: () -> Unit = {},
     onOpenAiNotesStudio: () -> Unit = {},
+    onOpenVisualLearningStudioAdmin: () -> Unit = {},
     onOpenMedSignCollegeAdmin: () -> Unit = {},
     isStandaloneAdminSession: Boolean = false,
     onSwitchToStudentView: (() -> Unit)? = null,
@@ -254,6 +256,14 @@ fun AcademicAdminDashboardScreen(
                                     Icon(Icons.Filled.Publish, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("AI Notes Studio • Exam Notes & Instant Flashcards")
+                                }
+                                Button(
+                                    onClick = onOpenVisualLearningStudioAdmin,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(Icons.Filled.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Visual Learning Studio • Diagrams & Approval")
                                 }
                                 OutlinedButton(
                                     onClick = onOpenMedSignCollegeAdmin,

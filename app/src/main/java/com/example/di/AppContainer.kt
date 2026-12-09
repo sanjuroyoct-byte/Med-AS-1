@@ -148,6 +148,19 @@ class AppContainer(context: Context) {
         )
     }
 
+    val visualStudioAiGenerator: com.example.data.visualstudio.VisualStudioAiGenerator by lazy {
+        com.example.data.visualstudio.VisualStudioAiGenerator(appContext)
+    }
+
+    val visualStudioRepository: com.example.data.visualstudio.VisualStudioRepository by lazy {
+        com.example.data.visualstudio.VisualStudioRepository(
+            context = appContext,
+            dao = database.visualStudioDao(),
+            syllabusDao = database.medAsDao(),
+            aiGenerator = visualStudioAiGenerator
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

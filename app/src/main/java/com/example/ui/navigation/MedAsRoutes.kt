@@ -128,4 +128,14 @@ data class PostTestReviewRoute(
     val parentUid: String? = null
 )
 
+@Serializable
+data class VisualLearningStudioRoute(
+    val initialSubjectId: String? = null,
+    val initialPackageId: String? = null
+)
+
+@Serializable
+data object AdminVisualStudioRoute
+
+
 

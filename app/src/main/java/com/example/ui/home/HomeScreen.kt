@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -83,6 +84,8 @@ fun HomeScreen(
     onOpenApprovedNotesStudio: () -> Unit = {},
     onOpenAdminNotesStudio: (() -> Unit)? = null,
     onOpenPostTestReview: () -> Unit = {},
+    onOpenVisualLearningStudio: () -> Unit = {},
+    onOpenAdminVisualStudio: (() -> Unit)? = null,
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -240,6 +243,31 @@ fun HomeScreen(
 
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                ModuleActionCard(
+                                    title = "Visual Learning Studio",
+                                    subtitle = "3rd MBBS diagrams, flowcharts, tables & recall",
+                                    icon = Icons.Filled.Visibility,
+                                    accentColor = extColors.chartTeal,
+                                    onClick = onOpenVisualLearningStudio,
+                                    testTag = "home_visual_learning_studio_card",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (onOpenAdminVisualStudio != null) {
+                                    ModuleActionCard(
+                                        title = "Visual Studio (Admin)",
+                                        subtitle = "Upload verified diagrams & edit labels",
+                                        icon = Icons.Filled.AdminPanelSettings,
+                                        accentColor = extColors.chartAmber,
+                                        onClick = onOpenAdminVisualStudio,
+                                        testTag = "home_admin_visual_studio_card",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
