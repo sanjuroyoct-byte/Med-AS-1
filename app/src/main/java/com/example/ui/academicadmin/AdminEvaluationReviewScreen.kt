@@ -58,6 +58,7 @@ import com.example.domain.model.AdminQuestionMarkOverride
 import com.example.domain.model.AssessmentQuestion
 import com.example.ui.components.AnswerPaperSheetViewer
 import com.example.ui.components.AnswerPaperViewMode
+import com.example.ui.components.FullMarksModelAnswerCard
 import com.example.ui.components.MedAsSurfaceCard
 import com.example.ui.components.MedAsTopAppBar
 import com.example.ui.components.formatMarks
@@ -433,8 +434,20 @@ fun AdminEvaluationReviewScreen(
                         }
                         val modelAns = qAi.modelAnswer.ifBlank { q.modelAnswer }
                         if (modelAns.isNotBlank()) {
-                            Text("Model Answer: $modelAns", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            FullMarksModelAnswerCard(
+                                modelAnswer = modelAns,
+                                maxMarks = q.maxMarks,
+                                textbookReference = qAi.textbookReference.ifBlank { q.textbookReference },
+                                showAdminRegenerateHint = true
+                            )
                         }
+                    } else if (q.modelAnswer.isNotBlank()) {
+                        FullMarksModelAnswerCard(
+                            modelAnswer = q.modelAnswer,
+                            maxMarks = q.maxMarks,
+                            textbookReference = q.textbookReference,
+                            showAdminRegenerateHint = true
+                        )
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

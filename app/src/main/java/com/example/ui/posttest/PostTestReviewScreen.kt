@@ -90,6 +90,7 @@ import com.example.domain.model.PostTestReviewBundle
 import com.example.domain.model.QuestionAiEvaluation
 import com.example.ui.components.AnswerPaperSheetViewer
 import com.example.ui.components.AnswerPaperViewMode
+import com.example.ui.components.FullMarksModelAnswerCard
 import com.example.ui.components.MedAsSurfaceCard
 import com.example.ui.components.formatMarks
 
@@ -899,20 +900,12 @@ private fun DetailedQuestionEvaluationCard(
 
             val modelAns = aiEval.modelAnswer.ifBlank { question.modelAnswer }
             if (modelAns.isNotBlank()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                    Text("Structured MBBS Model Answer", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
-                Text(text = modelAns, style = MaterialTheme.typography.bodySmall)
-                val ref = aiEval.textbookReference.ifBlank { question.textbookReference }
-                if (ref.isNotBlank()) {
-                    Text(
-                        text = "Standard Reference: $ref",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                FullMarksModelAnswerCard(
+                    modelAnswer = modelAns,
+                    maxMarks = question.maxMarks,
+                    textbookReference = aiEval.textbookReference.ifBlank { question.textbookReference },
+                    showAdminRegenerateHint = false
+                )
             }
 
             if (aiEval.improvementSuggestions.isNotEmpty()) {
@@ -1106,16 +1099,12 @@ private fun MistakeNotebookTab(
                     )
                 }
                 if (entry.modelAnswer.isNotBlank()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            Text("Model Answer", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Text(entry.modelAnswer, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
+                    FullMarksModelAnswerCard(
+                        modelAnswer = entry.modelAnswer,
+                        maxMarks = entry.maxMarks.toInt(),
+                        textbookReference = entry.textbookReference,
+                        showAdminRegenerateHint = false
+                    )
                 }
 
                 if (entry.personalRevisionNotes.isNotBlank()) {

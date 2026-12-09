@@ -103,6 +103,18 @@ private data class EvaluationReportDto(
     val questionEvaluations: List<EvaluatedQuestionDto> = emptyList()
 )
 
+@Serializable
+private data class FullMarksModelAnswerItemDto(
+    val questionId: String = "",
+    val modelAnswer: String = "",
+    val textbookReference: String = ""
+)
+
+@Serializable
+private data class FullMarksModelAnswerBatchDto(
+    val answers: List<FullMarksModelAnswerItemDto> = emptyList()
+)
+
 class StrictTheoryAiEvaluator(
     private val context: Context?
 ) {
@@ -168,8 +180,12 @@ class StrictTheoryAiEvaluator(
                         "irrelevantContent" to Schema.array(items = Schema.string()),
                         "detailedExplanation" to Schema.string(),
                         "deductionExplanation" to Schema.string(),
-                        "modelAnswer" to Schema.string(),
-                        "textbookReference" to Schema.string(),
+                        "modelAnswer" to Schema.string(
+                            description = "Complete, proper, full-marks Indian MBBS university exam answer for this exact question calibrated to maxMarks, structured with numbered headings and bold key medical terms (NEVER a generic framework or placeholder outline)."
+                        ),
+                        "textbookReference" to Schema.string(
+                            description = "Exact Indian MBBS standard textbook name, edition/chapter or clinical guideline reference."
+                        ),
                         "improvementSuggestions" to Schema.array(items = Schema.string()),
                         "extractedHandwrittenText" to Schema.string(),
                         "unreadableFlags" to Schema.array(items = Schema.string()),
@@ -186,8 +202,6 @@ class StrictTheoryAiEvaluator(
                         "contradictions",
                         "irrelevantContent",
                         "deductionExplanation",
-                        "modelAnswer",
-                        "textbookReference",
                         "improvementSuggestions",
                         "extractedHandwrittenText",
                         "unreadableFlags",
@@ -231,7 +245,7 @@ class StrictTheoryAiEvaluator(
             appendLine("- Allowed questionType values (use exact enum names): ${safeTypes.joinToString(", ") { it.name }}")
             appendLine("- Assess conceptual understanding, clinical application, clinical reasoning, and factual medical knowledge.")
             appendLine("- For each question, provide an explicit marking rubric whose criterion maxMarks sum EXACTLY to that question's maxMarks.")
-            appendLine("- Ground model answers and textbookReference in standard Indian MBBS textbooks (Park for PSM/Community Medicine, Reddy/Bardale for FMT with Indian legal provisions BNS/BNSS/BSA/IPC, Khurana for Ophthalmology, Dhingra for ENT).")
+            appendLine("- Ground modelAnswer and textbookReference in standard Indian MBBS textbooks (Park for PSM/Community Medicine, Reddy/Bardale for FMT with Indian legal provisions BNS/BNSS/BSA/IPC, Khurana for Ophthalmology, Dhingra for ENT). Write the actual full-marks university answer with real medical facts, headings, and key points — never a placeholder outline.")
             if (previouslyAskedStems.isNotEmpty()) {
                 appendLine()
                 appendLine("AVOID REPEATING THESE PREVIOUSLY ASKED QUESTION STEMS:")
@@ -653,6 +667,13 @@ class StrictTheoryAiEvaluator(
                         }
                     }
 
+                    val aiModelAns = match.modelAnswer.trim()
+                    val resolvedModelAns = when {
+                        aiModelAns.isNotBlank() && !isPlaceholderModelAnswer(aiModelAns) -> aiModelAns
+                        q.modelAnswer.isNotBlank() && !isPlaceholderModelAnswer(q.modelAnswer) -> q.modelAnswer.trim()
+                        else -> aiModelAns
+                    }
+
                     val awarded = roundHalf(match.aiMarksAwarded.coerceIn(0.0, qMax))
                     QuestionAiEvaluation(
                         questionId = q.id,
@@ -668,7 +689,7 @@ class StrictTheoryAiEvaluator(
                         irrelevantContent = match.irrelevantContent.map { it.trim() }.filter { it.isNotBlank() },
                         detailedExplanation = match.detailedExplanation.trim().ifBlank { match.deductionExplanation.trim() },
                         deductionExplanation = match.deductionExplanation.trim(),
-                        modelAnswer = match.modelAnswer.trim().ifBlank { q.modelAnswer },
+                        modelAnswer = resolvedModelAns,
                         textbookReference = match.textbookReference.trim().ifBlank {
                             q.textbookReference.ifBlank { defaultTextbookForSubject(q.subjectName) }
                         },
@@ -682,8 +703,37 @@ class StrictTheoryAiEvaluator(
                 }
             }
 
-            val totalAwarded = roundHalf(evaluatedQuestions.sumOf { it.aiMarksAwarded }.coerceIn(0.0, totalMax))
-            val anyUnreadable = dto.unreadableImageWarning || evaluatedQuestions.any { it.needsClearerImage || it.unreadableFlags.isNotEmpty() }
+            // Guarantee every question has an actual full-marks university model answer (never a placeholder stub)
+            val questionById = questions.associateBy { it.id }
+            val needsFullModelAnswer = evaluatedQuestions.filter { qe ->
+                val qMaxInt = qe.maxMarks.roundToInt()
+                isPlaceholderModelAnswer(qe.modelAnswer) || (qMaxInt >= 5 && qe.modelAnswer.length < 180)
+            }.mapNotNull { questionById[it.questionId] }
+
+            val finalEvaluatedQuestions = if (needsFullModelAnswer.isNotEmpty()) {
+                val backfilled = generateFullMarksModelAnswers(
+                    questions = needsFullModelAnswer,
+                    subjectName = subjectName
+                )
+                evaluatedQuestions.map { qe ->
+                    val upgraded = backfilled[qe.questionId]
+                    if (upgraded != null && upgraded.first.isNotBlank() && !isPlaceholderModelAnswer(upgraded.first)) {
+                        qe.copy(
+                            modelAnswer = upgraded.first,
+                            textbookReference = upgraded.second.ifBlank { qe.textbookReference }
+                        )
+                    } else if (qe.modelAnswer.isBlank()) {
+                        qe.copy(modelAnswer = questionById[qe.questionId]?.modelAnswer.orEmpty())
+                    } else {
+                        qe
+                    }
+                }
+            } else {
+                evaluatedQuestions
+            }
+
+            val totalAwarded = roundHalf(finalEvaluatedQuestions.sumOf { it.aiMarksAwarded }.coerceIn(0.0, totalMax))
+            val anyUnreadable = dto.unreadableImageWarning || finalEvaluatedQuestions.any { it.needsClearerImage || it.unreadableFlags.isNotEmpty() }
 
             AssessmentAiEvaluationReport(
                 isProvisional = true,
@@ -698,7 +748,7 @@ class StrictTheoryAiEvaluator(
                 extractedPagesCount = extractedPageCount,
                 unreadableImageWarning = anyUnreadable,
                 pendingOnlineAi = false,
-                questionEvaluations = evaluatedQuestions
+                questionEvaluations = finalEvaluatedQuestions
             )
         } catch (e: CancellationException) {
             throw e
@@ -752,7 +802,10 @@ class StrictTheoryAiEvaluator(
         appendLine("5. Award marks transparently per rubric component (0.5 mark increments). Sum of rubric marks must align with aiMarksAwarded <= maxMarks.")
         appendLine("6. Provide both a clear detailedExplanation (why marks were awarded and where clinical reasoning succeeded or broke down) AND an explicit deductionExplanation detailing every mark deduction.")
         appendLine("7. Check medical terminology precision and note errors in medicalTerminologyNote.")
-        appendLine("8. Provide a crisp, structured, exam-ready modelAnswer, textbookReference, and actionable improvementSuggestions for every question.")
+        appendLine("8. MANDATORY FULL-MARKS MODEL ANSWER (CRITICAL FOR STUDENT & ADMIN REVIEW): For EVERY question (even if the student left it blank or scored partially), write a COMPLETE, PROPER, DISTINCTION-LEVEL Indian MBBS university exam answer in modelAnswer that would earn FULL marks (${questions.joinToString("/") { "${it.maxMarks}M" }}):")
+        appendLine("   - Answer EVERY subpart/heading asked in the exact order asked, using clear numbered headings (e.g., 1. Definition & Synonyms, 2. Etiology & Pathogenesis, 3. Clinical Features & Examination Signs, 4. Investigations / Diagnostic Criteria, 5. Step-wise Management [Medical, Surgical, Pediatric vs Adult as applicable], 6. Complications & Prognosis) with **bold** textbook terms, exact diagnostic thresholds/stages/dosages/classifications, and concise bullet points.")
+        appendLine("   - Calibrate depth to maxMarks: for 10–15 Mark LAQs provide comprehensive full-marks depth across all subparts (at least 220–400 words of crisp, exam-ready structured content); for 5 Mark SAQs provide complete structured points (120–220 words); for 2–3 Mark VSAQs provide exact textbook definition and all scoring enumerations.")
+        appendLine("   - STRICTLY FORBIDDEN: NEVER output generic templates, meta-instructions, or 'Model Answer Framework (...)' stubs. Write the ACTUAL authoritative medical answer ready for a student to study and reproduce for full marks, plus exact textbookReference and actionable improvementSuggestions.")
         appendLine("9. Apply strict subject-specific MBBS standards:")
         appendLine("   - Anatomy / Physiology / Biochemistry: Gray's/BD Chaurasia, Guyton/GK Pal, Vasudevan/Harper — anatomical relations, physiological mechanisms, biochemical pathways & rate-limiting enzymes.")
         appendLine("   - Pathology / Pharmacology / Microbiology: Robbins/Harsh Mohan, KD Tripathi, Apurba Sastry — pathogenesis, microscopy/gross morphology, drug mechanisms/ADR/contraindications, lab diagnosis.")
@@ -762,7 +815,7 @@ class StrictTheoryAiEvaluator(
         appendLine("   - ENT / Otorhinolaryngology: Dhingra, anatomical relations, audiometry/tuning-fork interpretation, staging, surgical & medical management.")
         appendLine("   - General Medicine / Surgery / OBG / Paediatrics: Harrison/Davidson, Bailey & Love/SRB, Dutta, Ghai — clinical staging, diagnostic criteria, first-line management, complications.")
         appendLine("10. HANDWRITTEN SHEET DISCIPLINE: Preserve page order strictly. Detect question boundaries/numbers across pages. Transcribe student's handwriting faithfully into extractedHandwrittenText using [UNREADABLE] for illegible words. NEVER guess or invent missing words. If handwriting/image is blurry, cropped, or illegible, add exact descriptions in unreadableFlags, set needsClearerImage=true, and flag in uncertainJudgments.")
-        appendLine("11. If a student left a question blank in both typed and handwritten sheets, award 0.0 and state clearly that no answer was provided.")
+        appendLine("11. If a student left a question blank in both typed and handwritten sheets, award 0.0 and state clearly that no answer was provided — STILL include the complete full-marks modelAnswer so the student can learn the correct answer.")
         appendLine("12. Do NOT claim perfect accuracy. Whenever partial credit or handwriting ambiguity exists, document it honestly in uncertainJudgments for Administrator review.")
         appendLine()
         appendLine("ASSESSMENT SUBJECT: $subjectName")
@@ -785,8 +838,8 @@ class StrictTheoryAiEvaluator(
                     appendLine("  * ${r.title} (${r.maxMarks} marks)$pts")
                 }
             }
-            if (q.modelAnswer.isNotBlank()) {
-                appendLine("Reference Key / Model Answer: ${q.modelAnswer.take(1500)}")
+            if (q.modelAnswer.isNotBlank() && !isPlaceholderModelAnswer(q.modelAnswer)) {
+                appendLine("Reference Key / Model Answer: ${q.modelAnswer.take(2000)}")
             }
             val typed = ans?.typedAnswer?.trim().orEmpty()
             appendLine("Student Typed Answer: ${if (typed.isBlank()) "[NONE — check uploaded handwritten sheets if any]" else typed.take(5000)}")
@@ -795,7 +848,7 @@ class StrictTheoryAiEvaluator(
             }
             appendLine()
         }
-        appendLine("Return ONLY valid JSON with keys: overallSummary, pageOrderVerified, unreadableImageWarning, questionEvaluations (array of objects with questionId, aiMarksAwarded, rubricBreakdown[{criterionTitle,maxMarks,awardedMarks,justification}], correctPoints, equivalentWordingAccepted, missingPoints, incorrectStatements, contradictions, irrelevantContent, detailedExplanation, deductionExplanation, modelAnswer, textbookReference, improvementSuggestions, extractedHandwrittenText, unreadableFlags, needsClearerImage, uncertainJudgments, medicalTerminologyNote) — one entry for EVERY questionId listed above. Keep explanations concise and complete so the JSON is never truncated.")
+        appendLine("Return ONLY valid JSON with keys: overallSummary, pageOrderVerified, unreadableImageWarning, questionEvaluations (array of objects with questionId, aiMarksAwarded, rubricBreakdown[{criterionTitle,maxMarks,awardedMarks,justification}], correctPoints, equivalentWordingAccepted, missingPoints, incorrectStatements, contradictions, irrelevantContent, detailedExplanation, deductionExplanation, modelAnswer, textbookReference, improvementSuggestions, extractedHandwrittenText, unreadableFlags, needsClearerImage, uncertainJudgments, medicalTerminologyNote) — one entry for EVERY questionId listed above. Ensure valid complete JSON with a thorough, proper full-marks textbook modelAnswer for EVERY question.")
     }
 
     private data class ModelAttempt(
@@ -812,11 +865,11 @@ class StrictTheoryAiEvaluator(
     ): String {
         ensureAppCheckReadyForAi(context, forceRefresh = false)
         val attempts = listOf(
-            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = true, timeoutMs = 90_000L),
-            ModelAttempt("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, useSchema = true, timeoutMs = 75_000L),
-            ModelAttempt("gemini-2.5-flash", null, useSchema = true, timeoutMs = 75_000L),
-            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = false, timeoutMs = 90_000L),
-            ModelAttempt("gemini-2.5-flash", null, useSchema = false, timeoutMs = 75_000L)
+            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = true, timeoutMs = 120_000L),
+            ModelAttempt("gemini-3.1-flash-lite", ThinkingLevel.MINIMAL, useSchema = true, timeoutMs = 90_000L),
+            ModelAttempt("gemini-2.5-flash", null, useSchema = true, timeoutMs = 90_000L),
+            ModelAttempt("gemini-4-hydrogen", primaryThinking, useSchema = false, timeoutMs = 120_000L),
+            ModelAttempt("gemini-2.5-flash", null, useSchema = false, timeoutMs = 90_000L)
         )
         val errors = mutableListOf<String>()
         var lastException: Exception? = null
@@ -1136,6 +1189,75 @@ class StrictTheoryAiEvaluator(
                 "P.L. Dhingra & Shruti Dhingra — Diseases of Ear, Nose and Throat"
             else -> "Standard NMC-Recommended Indian MBBS Textbook"
         }
+    }
+
+    private val fullMarksModelAnswerSchema = Schema.obj(
+        properties = mapOf(
+            "answers" to Schema.array(
+                items = Schema.obj(
+                    properties = mapOf(
+                        "questionId" to Schema.string(),
+                        "modelAnswer" to Schema.string(
+                            description = "Complete, proper, full-marks Indian MBBS university exam answer for this exact question calibrated to maxMarks, with numbered headings and bold medical terminology."
+                        ),
+                        "textbookReference" to Schema.string()
+                    )
+                )
+            )
+        )
+    )
+
+    internal fun isPlaceholderModelAnswer(text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isBlank()) return true
+        val lower = trimmed.lowercase()
+        return lower.startsWith("model answer framework") ||
+            lower.contains("definition & classification using exact textbook terminology") ||
+            lower.contains("etiopathogenesis / epidemiology / medicolegal basis as applicable")
+    }
+
+    private suspend fun generateFullMarksModelAnswers(
+        questions: List<AssessmentQuestion>,
+        subjectName: String
+    ): Map<String, Pair<String, String>> {
+        if (questions.isEmpty()) return emptyMap()
+        val prompt = buildString {
+            appendLine("YOU ARE A SENIOR INDIAN MBBS UNIVERSITY EXAMINER (NMC / CBME STANDARD).")
+            appendLine("Write the COMPLETE, PROPER, DISTINCTION-LEVEL FULL-MARKS UNIVERSITY MODEL ANSWER for each question below so a student can read it and learn exactly what to write to score FULL marks.")
+            appendLine("Subject: $subjectName")
+            appendLine("STRICT RULES:")
+            appendLine("1. Answer EVERY subpart and heading asked in the exact order asked.")
+            appendLine("2. Use clean numbered section headings (e.g., 1. Definition & Synonyms, 2. Etiology & Pathogenesis, 3. Clinical Features & Examination Signs, 4. Investigations & Diagnostic Criteria, 5. Step-wise Management [Medical, Surgical, Pediatric vs Adult as applicable], 6. Complications & Prognosis) with **bold** key textbook terms and high-yield bullet points.")
+            appendLine("3. Calibrate depth to maxMarks: 10–15 Marks LAQ = comprehensive full-marks answer (250–450 words); 5 Marks SAQ = complete structured answer (130–220 words); 2–3 Marks VSAQ = exact definition + all scoring points.")
+            appendLine("4. NEVER output meta-outlines, generic templates, or 'Model Answer Framework (...)' placeholders. Write real, accurate, textbook-grounded Indian MBBS medical content.")
+            appendLine()
+            questions.forEachIndexed { index, q ->
+                appendLine("QUESTION ${index + 1} [questionId: ${q.id}] | Max Marks: ${q.maxMarks} | Subject: ${q.subjectName} | Topic: ${q.topicTitle}")
+                appendLine("Question Text: ${q.questionText}")
+                if (q.rubric.isNotEmpty()) {
+                    appendLine("Rubric Expectations: ${q.rubric.joinToString("; ") { "${it.title} (${it.maxMarks}M)" }}")
+                }
+                appendLine()
+            }
+            appendLine("Return ONLY valid JSON with key 'answers' (array of {questionId, modelAnswer, textbookReference}), one entry for every questionId above.")
+        }
+
+        return runCatching {
+            val raw = callAiJson(
+                schema = fullMarksModelAnswerSchema,
+                input = content(role = "user") { text(prompt) },
+                primaryThinking = ThinkingLevel.LOW
+            )
+            val parsed = json.decodeFromString(
+                FullMarksModelAnswerBatchDto.serializer(),
+                extractJsonObject(raw)
+            )
+            parsed.answers.associate { item ->
+                item.questionId to (item.modelAnswer.trim() to item.textbookReference.trim())
+            }
+        }.onFailure { err ->
+            Log.w(TAG, "Full-marks model answer backfill failed: ${err.localizedMessage}", err)
+        }.getOrDefault(emptyMap())
     }
 
     private fun roundHalf(value: Double): Double = (value * 2.0).roundToInt() / 2.0

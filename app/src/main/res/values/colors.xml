@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="medas_navy">#FF13315C</color>
-    <color name="medas_navy_dark">#FF0B2545</color>
-    <color name="medas_teal">#FF0D7377</color>
-    <color name="medas_bg_light">#FFF7F9FC</color>
-    <color name="medas_bg_dark">#FF0B1220</color>
-    <color name="black">#FF0F172A</color>
+    <color name="medas_navy">#FF1B365D</color>
+    <color name="medas_navy_dark">#FF0E1F38</color>
+    <color name="medas_teal">#FF1D6A5B</color>
+    <color name="medas_bg_light">#FFFAF9F6</color>
+    <color name="medas_bg_dark">#FF111317</color>
+    <color name="black">#FF171A21</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

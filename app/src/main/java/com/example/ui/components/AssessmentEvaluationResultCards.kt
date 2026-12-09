@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.MenuBook
@@ -24,10 +29,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.academic.AcademicDateUtils
 import com.example.domain.model.AssessmentQuestion
 import com.example.domain.model.AssessmentSubmission
@@ -390,20 +404,215 @@ private fun PublishedQuestionFeedbackCard(
             }
             val modelAns = aiEval.modelAnswer.ifBlank { question.modelAnswer }
             if (modelAns.isNotBlank()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                    Text("Model Answer", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
-                Text(text = modelAns, style = MaterialTheme.typography.bodySmall)
-                val ref = aiEval.textbookReference.ifBlank { question.textbookReference }
-                if (ref.isNotBlank()) {
-                    Text(
-                        text = "Reference: $ref",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                FullMarksModelAnswerCard(
+                    modelAnswer = modelAns,
+                    maxMarks = question.maxMarks,
+                    textbookReference = aiEval.textbookReference.ifBlank { question.textbookReference },
+                    showAdminRegenerateHint = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FullMarksModelAnswerCard(
+    modelAnswer: String,
+    maxMarks: Int = 0,
+    textbookReference: String = "",
+    showAdminRegenerateHint: Boolean = false,
+    initiallyExpanded: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val cleanAnswer = modelAnswer.trim()
+    if (cleanAnswer.isBlank()) return
+
+    var expanded by rememberSaveable(cleanAnswer.hashCode()) { mutableStateOf(initiallyExpanded) }
+    val lower = cleanAnswer.lowercase()
+    val isLegacyPlaceholder = lower.startsWith("model answer framework") ||
+        lower.contains("definition & classification using exact textbook terminology")
+
+    val headerTitle = if (maxMarks > 0) {
+        "Full-Marks Model Answer ($maxMarks Marks)"
+    } else {
+        "Full-Marks Model Answer"
+    }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.MenuBook,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
                     )
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = headerTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "Exam-ready answer to score full marks",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    contentDescription = if (expanded) "Collapse model answer" else "Expand model answer",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    val lines = cleanAnswer.lines()
+                    lines.forEachIndexed { idx, rawLine ->
+                        val line = rawLine.trim()
+                        if (line.isBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                        } else {
+                            val isHeading = isModelAnswerHeadingLine(line)
+                            val isBullet = line.startsWith("- ") || line.startsWith("• ") || line.startsWith("* ")
+                            when {
+                                isHeading -> {
+                                    if (idx > 0) Spacer(modifier = Modifier.height(3.dp))
+                                    Text(
+                                        text = formatModelAnswerRichText(
+                                            line.removePrefix("### ").removePrefix("## ").removePrefix("# ").trim()
+                                        ),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                isBullet -> {
+                                    val body = line.drop(2).trim()
+                                    Row(
+                                        modifier = Modifier.padding(start = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "•",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = formatModelAnswerRichText(body),
+                                            style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                                else -> {
+                                    Text(
+                                        text = formatModelAnswerRichText(line),
+                                        style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (isLegacyPlaceholder && showAdminRegenerateHint) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Legacy outline detected from an earlier evaluation. Tap 'Run AI Eval' above to generate the complete full-marks MBBS university answer.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
+
+                    if (textbookReference.isNotBlank()) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                        Text(
+                            text = "Standard Reference: $textbookReference",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val NUMBERED_HEADING_REGEX = Regex("""^(?:\d+[\.\)]\s+|[A-F]\)\s+|Part\s+[A-F]\b|#{1,3}\s+).*""")
+private val BOLD_MARKER_REGEX = Regex("""\*\*(.+?)\*\*""")
+
+private fun isModelAnswerHeadingLine(line: String): Boolean {
+    if (line.startsWith("#")) return true
+    if (NUMBERED_HEADING_REGEX.matches(line) && line.length <= 110) return true
+    if (line.startsWith("**") && line.endsWith("**") && line.length <= 100) return true
+    return false
+}
+
+private fun formatModelAnswerRichText(raw: String): AnnotatedString {
+    val text = raw.trim()
+    return buildAnnotatedString {
+        var cursor = 0
+        val boldMatches = BOLD_MARKER_REGEX.findAll(text).toList()
+        if (boldMatches.isNotEmpty()) {
+            for (match in boldMatches) {
+                if (match.range.first > cursor) {
+                    append(text.substring(cursor, match.range.first))
+                }
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(match.groupValues[1])
+                }
+                cursor = match.range.last + 1
+            }
+            if (cursor < text.length) {
+                append(text.substring(cursor))
+            }
+        } else {
+            val colonIdx = text.indexOf(':')
+            if (colonIdx in 2..46 && !text.startsWith("http")) {
+                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+                    append(text.substring(0, colonIdx + 1))
+                }
+                append(text.substring(colonIdx + 1))
+            } else {
+                append(text)
             }
         }
     }
@@ -415,7 +624,7 @@ private fun BulletFeedbackBlock(
     items: List<String>,
     isWarning: Boolean
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelMedium,
@@ -425,7 +634,7 @@ private fun BulletFeedbackBlock(
         items.forEach { item ->
             Text(
                 text = "• $item",
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 19.sp)
             )
         }
     }
