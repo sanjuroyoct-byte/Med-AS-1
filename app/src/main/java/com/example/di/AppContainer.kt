@@ -161,6 +161,13 @@ class AppContainer(context: Context) {
         )
     }
 
+    val questionChecklistRepository: com.example.data.checklist.QuestionChecklistRepository by lazy {
+        com.example.data.checklist.QuestionChecklistRepository(
+            context = appContext,
+            dao = database.questionChecklistDao()
+        )
+    }
+
     private companion object {
         const val TAG = "AppContainer"
     }

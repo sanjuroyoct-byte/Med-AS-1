@@ -124,6 +124,7 @@ import com.example.ui.navigation.PharmacologyRoute
 import com.example.ui.navigation.PostTestReviewRoute
 import com.example.ui.navigation.ProgressWorkspaceRoute
 import com.example.ui.navigation.QuestionBankRoute
+import com.example.ui.navigation.QuestionChecklistRoute
 import com.example.ui.navigation.QuestionDetailRoute
 import com.example.ui.navigation.SettingsRoute
 import com.example.ui.navigation.SmartExamNoteRoute
@@ -401,6 +402,11 @@ fun MedAsApp(container: AppContainer) {
                     launch {
                         container.parentDailyReviewRepository
                             .observeCloudReviewsRealtime(actorUid = activeUser.uid, isAdmin = adminAccess.isAdmin)
+                            .collect {}
+                    }
+                    launch {
+                        container.questionChecklistRepository
+                            .observeCloudRealtime(studentUid = activeUser.uid)
                             .collect {}
                     }
                 }
@@ -692,6 +698,9 @@ fun MedAsApp(container: AppContainer) {
                                 onOpenAdminVisualStudio = if (adminAccess.isAdmin) {
                                     { navController.navigate(com.example.ui.navigation.AdminVisualStudioRoute) }
                                 } else null,
+                                onOpenQuestionChecklist = {
+                                    navController.navigate(QuestionChecklistRoute)
+                                },
                                 isSyncing = syncSummary.isSyncing,
                                 onManualSync = { cloudSyncViewModel.syncNow() }
                             )
@@ -701,6 +710,9 @@ fun MedAsApp(container: AppContainer) {
                             LearnWorkspaceScreen(
                                 onOpenVisualLearningStudio = {
                                     navController.navigate(VisualLearningStudioRoute())
+                                },
+                                onOpenQuestionChecklist = {
+                                    navController.navigate(QuestionChecklistRoute)
                                 },
                                 onOpenSyllabus = {
                                     navController.navigate(SyllabusRoute)

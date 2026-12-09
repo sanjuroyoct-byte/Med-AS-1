@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Biotech
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FactCheck
@@ -71,6 +72,7 @@ import com.example.ui.theme.LocalMedAsColors
 @Composable
 fun LearnWorkspaceScreen(
     onOpenVisualLearningStudio: () -> Unit,
+    onOpenQuestionChecklist: () -> Unit = {},
     onOpenSyllabus: () -> Unit,
     onOpenApprovedNotes: () -> Unit,
     onOpenQuestionBank: () -> Unit,
@@ -111,6 +113,19 @@ fun LearnWorkspaceScreen(
                     accentColor = ext.chartTeal,
                     onClick = onOpenVisualLearningStudio,
                     testTag = "learn_visual_studio_hero"
+                )
+            }
+
+            // TIMES MEDICO Question Preparation Checklist
+            item {
+                FeaturedWorkspaceHeroCard(
+                    badge = "TIMES MEDICO • 360 QUESTIONS",
+                    title = "Question Preparation Checklist",
+                    subtitle = "Tick & revise every LAQ, SAQ and VSAQ across ENT, PSM, Ophthalmology & FMT with permanent Firebase cloud sync.",
+                    icon = Icons.Filled.Checklist,
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    onClick = onOpenQuestionChecklist,
+                    testTag = "learn_question_checklist_hero"
                 )
             }
 

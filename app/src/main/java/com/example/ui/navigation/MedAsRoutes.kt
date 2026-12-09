@@ -146,5 +146,8 @@ data class VisualLearningStudioRoute(
 @Serializable
 data object AdminVisualStudioRoute
 
+@Serializable
+data object QuestionChecklistRoute
+
 
 

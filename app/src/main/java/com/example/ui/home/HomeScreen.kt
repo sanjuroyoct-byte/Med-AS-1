@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.FilterChip
@@ -77,6 +78,7 @@ fun HomeScreen(
     onOpenPostTestReview: () -> Unit = {},
     onOpenVisualLearningStudio: () -> Unit = {},
     onOpenAdminVisualStudio: (() -> Unit)? = null,
+    onOpenQuestionChecklist: () -> Unit = {},
     isSyncing: Boolean = false,
     onManualSync: () -> Unit = {},
     modifier: Modifier = Modifier
@@ -245,6 +247,15 @@ fun HomeScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
+                            ModuleActionCard(
+                                title = "Question Preparation Checklist",
+                                subtitle = "TIMES MEDICO 360-question tracker (ENT, PSM, Ophthalmology & FMT) synced to Firebase",
+                                icon = Icons.Filled.Checklist,
+                                accentColor = MaterialTheme.colorScheme.primary,
+                                onClick = onOpenQuestionChecklist,
+                                testTag = "home_question_checklist_card",
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 

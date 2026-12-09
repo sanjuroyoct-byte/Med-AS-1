@@ -2327,6 +2327,24 @@ service cloud.firestore {
 
       allow delete: if isValidId(packageId) && isActiveAdmin();
     }
+
+    // 24. Question Preparation Checklist Progress (Per-Student Permanent Checkbox Sync across Sessions/Devices)
+    // Only the signed-in student can read/write their own checklist progress document.
+    match /question_checklist_progress/{studentUid} {
+      allow get, list: if isSignedIn() && (
+        request.auth.uid == studentUid ||
+        isActiveAdmin()
+      );
+
+      allow create, update: if isSignedIn() &&
+                               request.auth.uid == studentUid &&
+                               incoming().studentUid == studentUid &&
+                               incoming().completedMap is map &&
+                               incoming().updatedAtEpochMs is int &&
+                               incoming().updatedAtEpochMs >= 0;
+
+      allow delete: if false;
+    }
   }
 }
 

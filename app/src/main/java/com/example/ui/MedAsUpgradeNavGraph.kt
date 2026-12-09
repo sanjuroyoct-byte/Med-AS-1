@@ -56,7 +56,10 @@ import com.example.ui.posttest.PostTestReviewScreen
 import com.example.ui.posttest.PostTestReviewViewModel
 import com.example.ui.schedule.DailyScheduleScreen
 import com.example.ui.schedule.DailyScheduleViewModel
+import com.example.ui.checklist.QuestionChecklistScreen
+import com.example.ui.checklist.QuestionChecklistViewModel
 import com.example.ui.navigation.AdminVisualStudioRoute
+import com.example.ui.navigation.QuestionChecklistRoute
 import com.example.ui.navigation.VisualLearningStudioRoute
 import com.example.ui.spotters.MedicalSpottersScreen
 import com.example.ui.spotters.MedicalSpottersViewModel
@@ -446,6 +449,20 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             )
         )
         AdminVisualStudioScreen(
+            viewModel = vm,
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+
+    composable<QuestionChecklistRoute> {
+        val vm: QuestionChecklistViewModel = viewModel(
+            key = "question_checklist_$activeUserUid",
+            factory = QuestionChecklistViewModel.Factory(
+                studentUid = activeUserUid,
+                repository = container.questionChecklistRepository
+            )
+        )
+        QuestionChecklistScreen(
             viewModel = vm,
             onNavigateBack = { navController.popBackStack() }
         )

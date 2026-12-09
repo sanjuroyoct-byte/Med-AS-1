@@ -60,9 +60,10 @@ import kotlinx.coroutines.launch
         EvaluationVersionEntity::class,
         MistakeNotebookEntryEntity::class,
         com.example.data.visualstudio.VisualStudioPackageEntity::class,
-        com.example.data.visualstudio.VisualStudioProgressEntity::class
+        com.example.data.visualstudio.VisualStudioProgressEntity::class,
+        com.example.data.checklist.QuestionChecklistProgressEntity::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 abstract class MedAsDatabase : RoomDatabase() {
@@ -73,6 +74,7 @@ abstract class MedAsDatabase : RoomDatabase() {
     abstract fun aiNotesStudioDao(): AiNotesStudioDao
     abstract fun postTestReviewDao(): PostTestReviewDao
     abstract fun visualStudioDao(): com.example.data.visualstudio.VisualStudioDao
+    abstract fun questionChecklistDao(): com.example.data.checklist.QuestionChecklistDao
 
     companion object {
         private const val TAG = "MedAsDatabase"
@@ -1178,6 +1180,25 @@ abstract class MedAsDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `question_checklist_progress` (
+                        `student_uid` TEXT NOT NULL,
+                        `question_id` TEXT NOT NULL,
+                        `is_completed` INTEGER NOT NULL,
+                        `updated_at_epoch_ms` INTEGER NOT NULL,
+                        `synced` INTEGER NOT NULL DEFAULT 0,
+                        PRIMARY KEY(`student_uid`, `question_id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_question_checklist_progress_student_uid` ON `question_checklist_progress` (`student_uid`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_question_checklist_progress_student_uid_is_completed` ON `question_checklist_progress` (`student_uid`, `is_completed`)")
+            }
+        }
+
         fun getInstance(context: Context): MedAsDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: buildDatabase(context.applicationContext).also { INSTANCE = it }
@@ -1208,7 +1229,8 @@ abstract class MedAsDatabase : RoomDatabase() {
                     MIGRATION_11_12,
                     MIGRATION_12_13,
                     MIGRATION_13_14,
-                    MIGRATION_14_15
+                    MIGRATION_14_15,
+                    MIGRATION_15_16
                 )
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
