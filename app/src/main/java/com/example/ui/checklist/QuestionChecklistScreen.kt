@@ -158,6 +158,7 @@ fun QuestionChecklistScreen(
                     OverallProgressHeroCard(
                         stats = state.overallStats,
                         syncStatus = state.syncStatus,
+                        autoSyncNotice = state.autoSyncNotice,
                         onSyncNow = { viewModel.syncNow() }
                     )
                 }
@@ -419,6 +420,7 @@ fun QuestionChecklistScreen(
 private fun OverallProgressHeroCard(
     stats: ChecklistProgressStats,
     syncStatus: ChecklistSyncStatus,
+    autoSyncNotice: String?,
     onSyncNow: () -> Unit
 ) {
     val ext = LocalMedAsColors.current
@@ -521,6 +523,34 @@ private fun OverallProgressHeroCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        if (!autoSyncNotice.isNullOrBlank()) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = ext.chartTeal.copy(alpha = 0.12f)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = ext.chartTeal,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = autoSyncNotice,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ext.chartTeal
+                    )
+                }
+            }
         }
     }
 }

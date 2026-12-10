@@ -202,13 +202,15 @@ class SmartExamNoteGenerator(
 
     private fun createStructuredNoteModel(
         modelName: String,
-        level: ThinkingLevel?
+        level: ThinkingLevel?,
+        maxTokens: Int = 16384
     ): GenerativeModel =
         Firebase.ai.generativeModel(
             modelName = modelName,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = noteSchema
+                maxOutputTokens = maxTokens
                 if (level != null) {
                     thinkingConfig = thinkingConfig {
                         thinkingLevel = level
@@ -218,19 +220,19 @@ class SmartExamNoteGenerator(
         )
 
     private val primaryNoteModel by lazy {
-        createStructuredNoteModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+        createStructuredNoteModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW, maxTokens = 16384)
     }
 
     private val primaryLaqNoteModel by lazy {
-        createStructuredNoteModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.MEDIUM)
+        createStructuredNoteModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.MEDIUM, maxTokens = 16384)
     }
 
     private val fallbackNoteModel by lazy {
-        createStructuredNoteModel(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.LOW)
+        createStructuredNoteModel(modelName = "gemini-3.1-flash-lite", level = ThinkingLevel.LOW, maxTokens = 16384)
     }
 
     private val tertiaryNoteModel by lazy {
-        createStructuredNoteModel(modelName = "gemini-2.5-flash", level = null)
+        createStructuredNoteModel(modelName = "gemini-2.5-flash", level = null, maxTokens = 8192)
     }
 
     private val diagramImageModel by lazy {
@@ -257,12 +259,52 @@ class SmartExamNoteGenerator(
         return false
     }
 
+    private fun isValidCompleteNoteJson(raw: String): Boolean {
+        if (raw.isBlank()) return false
+        return runCatching {
+            val parsed = parseSmartNotePayload(raw)
+            !parsed.questionIdentifiedConfidently || parsed.examSections.isNotEmpty()
+        }.getOrDefault(false)
+    }
+
+    private fun isTruncatedOrParseFailure(e: Exception): Boolean {
+        val msg = e.message.orEmpty().lowercase()
+        return e is kotlinx.serialization.SerializationException ||
+            "unexpected eof" in msg ||
+            "had 'eof'" in msg ||
+            "expected end of" in msg ||
+            "json input" in msg ||
+            "truncated" in msg
+    }
+
+    private fun formatUserFacingNoteError(e: Exception): String {
+        if (isTruncatedOrParseFailure(e)) {
+            return "The AI answer stream was interrupted before finishing. Please tap Retry to generate the complete note."
+        }
+        val raw = e.localizedMessage.orEmpty()
+        if (raw.contains("JSON input:", ignoreCase = true) || raw.contains("at path: $.", ignoreCase = true)) {
+            return "The AI answer stream was interrupted before finishing. Please tap Retry to generate the complete note."
+        }
+        return enrichAppCheckErrorMessage(
+            raw.ifBlank { "Failed to generate Smart Exam Note via Firebase AI Logic." }
+        )
+    }
+
     private suspend fun generateStructuredNoteJson(
         promptText: String? = null,
         multimodalInput: com.google.firebase.ai.type.Content? = null,
         isLongEssay: Boolean = false
     ): String {
         ensureAppCheckReadyForAi(context, forceRefresh = false)
+
+        suspend fun fetchUnary(model: GenerativeModel): String {
+            val unary = if (multimodalInput != null) {
+                model.generateContent(multimodalInput)
+            } else {
+                model.generateContent(promptText.orEmpty())
+            }
+            return unary.text.orEmpty()
+        }
 
         suspend fun streamFrom(model: GenerativeModel): String {
             val buffer = StringBuilder()
@@ -281,26 +323,19 @@ class SmartExamNoteGenerator(
             } catch (e: CancellationException) {
                 throw e
             } catch (streamErr: Exception) {
-                if (buffer.isNotEmpty()) return buffer.toString()
+                val partial = buffer.toString()
+                if (isValidCompleteNoteJson(partial)) return partial
                 val msg = streamErr.message.orEmpty().lowercase()
                 if ("app check" in msg || "403" in msg || "404" in msg || "400" in msg) {
                     throw streamErr
                 }
-                val unary = if (multimodalInput != null) {
-                    model.generateContent(multimodalInput)
-                } else {
-                    model.generateContent(promptText.orEmpty())
-                }
-                return unary.text.orEmpty()
+                Log.w(TAG, "Stream interrupted with incomplete JSON (${partial.length} chars); retrying unary request.", streamErr)
+                return fetchUnary(model)
             }
             val collected = buffer.toString()
-            if (collected.isNotBlank()) return collected
-            val unary = if (multimodalInput != null) {
-                model.generateContent(multimodalInput)
-            } else {
-                model.generateContent(promptText.orEmpty())
-            }
-            return unary.text.orEmpty()
+            if (isValidCompleteNoteJson(collected)) return collected
+            Log.w(TAG, "Stream completed with incomplete/empty JSON (${collected.length} chars); retrying unary request.")
+            return fetchUnary(model)
         }
 
         val primary = if (isLongEssay) primaryLaqNoteModel else primaryNoteModel
@@ -317,8 +352,12 @@ class SmartExamNoteGenerator(
             val (model, timeoutMs) = modelAndTimeout
             try {
                 val out = withTimeout(timeoutMs) { streamFrom(model) }
-                if (out.isNotBlank()) return out
-                lastError = IllegalStateException("$modelLabel returned empty response.")
+                if (isValidCompleteNoteJson(out)) return out
+                val truncatedErr = IllegalStateException(
+                    "$modelLabel returned truncated or incomplete JSON (${out.length} chars)."
+                )
+                lastError = truncatedErr
+                Log.w(TAG, "Note model $modelLabel returned incomplete JSON; failing over to next model.")
             } catch (e: TimeoutCancellationException) {
                 currentCoroutineContext().ensureActive()
                 lastError = e
@@ -333,19 +372,19 @@ class SmartExamNoteGenerator(
                     ensureAppCheckReadyForAi(context, forceRefresh = true)
                     try {
                         val retryOut = withTimeout(timeoutMs) { streamFrom(model) }
-                        if (retryOut.isNotBlank()) return retryOut
+                        if (isValidCompleteNoteJson(retryOut)) return retryOut
                     } catch (retryErr: CancellationException) {
                         throw retryErr
                     } catch (retryErr: Exception) {
                         throw IllegalStateException(
-                            enrichAppCheckErrorMessage(retryErr.localizedMessage ?: e.localizedMessage),
+                            formatUserFacingNoteError(retryErr),
                             retryErr
                         )
                     }
                 }
                 lastError = e
                 val hasMoreModels = index < models.lastIndex
-                if (!hasMoreModels || !isTransientAiFailure(e)) {
+                if (!hasMoreModels || (!isTransientAiFailure(e) && !isTruncatedOrParseFailure(e))) {
                     if (!hasMoreModels) throw e
                     val isModelNotFound = "not found" in msg || "404" in msg || "unsupported" in msg
                     if (!isModelNotFound) throw e
@@ -447,9 +486,7 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "Smart note generation failed", e)
             Result.failure(
                 IllegalStateException(
-                    enrichAppCheckErrorMessage(
-                        e.localizedMessage ?: "Failed to generate Smart Exam Note via Firebase AI Logic."
-                    )
+                    formatUserFacingNoteError(e)
                 )
             )
         }
@@ -508,9 +545,7 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "PDF Smart note generation failed", e)
             Result.failure(
                 IllegalStateException(
-                    enrichAppCheckErrorMessage(
-                        e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the uploaded PDF."
-                    )
+                    formatUserFacingNoteError(e)
                 )
             )
         }
@@ -563,9 +598,7 @@ class SmartExamNoteGenerator(
             Log.e(TAG, "Large PDF page synthesis failed", e)
             Result.failure(
                 IllegalStateException(
-                    enrichAppCheckErrorMessage(
-                        e.localizedMessage ?: "Failed to synthesize Smart Exam Note from the selected PDF pages."
-                    )
+                    formatUserFacingNoteError(e)
                 )
             )
         }

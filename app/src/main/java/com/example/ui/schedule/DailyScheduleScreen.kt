@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -77,6 +78,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.academic.AcademicDateUtils
+import com.example.domain.checklist.ChecklistPriority
+import com.example.domain.checklist.QuestionChecklistBank
 import com.example.domain.model.DailyScheduleTopic
 import com.example.domain.model.NextDayScheduleGateEvaluation
 import com.example.domain.model.ScheduleTopicStatus
@@ -1025,8 +1028,66 @@ private fun AdminTopicEditorDialog(
     onSaveManual: (String, String, String, String, Int, Boolean, String) -> Unit,
     onAssignTmQuestions: (List<TmScheduleQuestionItem>, Int, Boolean, String) -> Unit
 ) {
-    // Default to TM Question Bank picker when creating a new schedule topic; Manual tab when editing an existing one
-    var useTmPicker by remember(existing) { mutableStateOf(existing == null) }
+    // Default to 1st Internal Checklist (360 Qs) when creating a new schedule topic; Manual tab when editing an existing one
+    var pickerMode by remember(existing) { mutableStateOf(if (existing == null) "CHECKLIST" else "MANUAL") }
+    val usePicker = pickerMode != "MANUAL"
+
+    // Convert exact 360-question TIMES MEDICO Checklist into selectable picker items with 1-to-1 checklistQuestionId link
+    val checklistPickerItems = remember {
+        QuestionChecklistBank.subjects.flatMap { subj ->
+            val mappedSubjectId = when (subj.id) {
+                "ent_ear" -> "subj_ent"
+                "psm" -> "subj_psm"
+                "ophthalmology" -> "subj_ophth"
+                "fmt" -> "subj_fmt_y3"
+                else -> subj.id
+            }
+            val mappedSubjectName = when (subj.id) {
+                "ent_ear" -> "ENT – EAR"
+                "psm" -> "PSM (Community Medicine)"
+                "ophthalmology" -> "Ophthalmology"
+                "fmt" -> "FMT (Forensic Medicine)"
+                else -> subj.shortTitle
+            }
+            val shortCode = when (subj.id) {
+                "ent_ear" -> "ENT"
+                "psm" -> "PSM"
+                "ophthalmology" -> "OPHT"
+                "fmt" -> "FMT"
+                else -> subj.shortTitle.take(4).uppercase()
+            }
+            subj.subtopics.flatMap { sub ->
+                val subLabel = "${sub.code}. ${sub.title}"
+                sub.questions.map { q ->
+                    val stars = when (q.priority) {
+                        ChecklistPriority.MOST_REPEATED -> 5
+                        ChecklistPriority.LESS_COMMON -> 3
+                        ChecklistPriority.HAS_SCOPE -> 1
+                        ChecklistPriority.MINOR_TOPIC -> 0
+                    }
+                    TmScheduleQuestionItem(
+                        questionId = "chk_${q.id}",
+                        subjectId = mappedSubjectId,
+                        subjectName = mappedSubjectName,
+                        subjectShortCode = shortCode,
+                        chapterId = sub.id,
+                        chapterTitle = subLabel,
+                        questionText = q.text,
+                        questionType = q.type.code,
+                        starCount = stars,
+                        originalStarMark = q.priority.badgeText,
+                        marksHint = q.type.code,
+                        sourcePage = 0,
+                        checklistQuestionId = q.id
+                    )
+                }
+            }
+        }
+    }
+
+    val activeSourceQuestions = remember(pickerMode, checklistPickerItems, tmQuestions) {
+        if (pickerMode == "CHECKLIST") checklistPickerItems else tmQuestions
+    }
 
     // Manual / Custom editor state
     var subject by remember { mutableStateOf(existing?.subjectName ?: "PSM (Community Medicine)") }
@@ -1037,10 +1098,10 @@ private fun AdminTopicEditorDialog(
     var mandatory by remember { mutableStateOf(existing?.isMandatory ?: true) }
     var reason by remember { mutableStateOf(if (existing == null) "Assigned daily academic topic" else "Updated topic details") }
 
-    // TM Question Bank browser state
-    val tmSubjects = remember(tmQuestions) {
+    // Question Bank browser state (shared across Internal Checklist & Full TM Book)
+    val tmSubjects = remember(activeSourceQuestions) {
         val preferredOrder = listOf("subj_psm", "subj_ent", "subj_ophth", "subj_fmt_y3")
-        tmQuestions.groupBy { it.subjectId }
+        activeSourceQuestions.groupBy { it.subjectId }
             .entries
             .sortedWith(
                 compareBy<Map.Entry<String, List<TmScheduleQuestionItem>>> { entry ->
@@ -1065,8 +1126,8 @@ private fun AdminTopicEditorDialog(
     var searchQuery by remember { mutableStateOf("") }
     var selectedQuestionIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    val subjectQuestions = remember(tmQuestions, selectedSubjectId) {
-        if (selectedSubjectId == "ALL") tmQuestions else tmQuestions.filter { it.subjectId == selectedSubjectId }
+    val subjectQuestions = remember(activeSourceQuestions, selectedSubjectId) {
+        if (selectedSubjectId == "ALL") activeSourceQuestions else activeSourceQuestions.filter { it.subjectId == selectedSubjectId }
     }
     val chaptersForSubject = remember(subjectQuestions) {
         subjectQuestions.map { it.chapterTitle }.distinct()
@@ -1095,8 +1156,11 @@ private fun AdminTopicEditorDialog(
         }
     }
 
-    val selectedTmItems = remember(tmQuestions, selectedQuestionIds) {
-        tmQuestions.filter { it.questionId in selectedQuestionIds }
+    val allCombinedPickerItems = remember(checklistPickerItems, tmQuestions) {
+        checklistPickerItems + tmQuestions
+    }
+    val selectedTmItems = remember(allCombinedPickerItems, selectedQuestionIds) {
+        allCombinedPickerItems.filter { it.questionId in selectedQuestionIds }
     }
 
     val quickSubjects = listOf("PSM (Community Medicine)", "ENT", "Ophthalmology", "FMT (Forensic Medicine)")
@@ -1115,35 +1179,46 @@ private fun AdminTopicEditorDialog(
                     fontWeight = FontWeight.Bold
                 )
                 if (existing == null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = useTmPicker,
-                            onClick = { useTmPicker = true },
-                            label = { Text("TM Question Bank (${tmQuestions.size})") }
-                        )
-                        FilterChip(
-                            selected = !useTmPicker,
-                            onClick = {
-                                if (selectedTmItems.size == 1) {
-                                    val pick = selectedTmItems.first()
-                                    subject = pick.subjectName
-                                    chapter = pick.chapterTitle
-                                    val lines = pick.questionText.lines().map { it.trim() }.filter { it.isNotBlank() }
-                                    topicTitle = lines.firstOrNull().orEmpty().take(285)
-                                    subtopics = lines.drop(1).joinToString(", ")
-                                }
-                                useTmPicker = false
-                            },
-                            label = { Text("Manual / Custom") }
-                        )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(
+                                selected = pickerMode == "CHECKLIST",
+                                onClick = { pickerMode = "CHECKLIST" },
+                                label = { Text("Internal Checklist (${checklistPickerItems.size})") }
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = pickerMode == "FULL_TM",
+                                onClick = { pickerMode = "FULL_TM" },
+                                label = { Text("Full TM Book (${tmQuestions.size})") }
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = pickerMode == "MANUAL",
+                                onClick = {
+                                    if (selectedTmItems.size == 1) {
+                                        val pick = selectedTmItems.first()
+                                        subject = pick.subjectName
+                                        chapter = pick.chapterTitle
+                                        val lines = pick.questionText.lines().map { it.trim() }.filter { it.isNotBlank() }
+                                        topicTitle = lines.firstOrNull().orEmpty().take(285)
+                                        subtopics = lines.drop(1).joinToString(", ")
+                                    }
+                                    pickerMode = "MANUAL"
+                                },
+                                label = { Text("Manual") }
+                            )
+                        }
                     }
                 }
             }
         },
         text = {
-            if (useTmPicker) {
+            if (usePicker) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (isLoadingTmBank && tmQuestions.isEmpty()) {
+                    if (pickerMode == "FULL_TM" && isLoadingTmBank && tmQuestions.isEmpty()) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1155,7 +1230,7 @@ private fun AdminTopicEditorDialog(
                             Spacer(Modifier.width(10.dp))
                             Text("Loading Times Medico Question Banks...", style = MaterialTheme.typography.bodySmall)
                         }
-                    } else if (tmQuestions.isEmpty()) {
+                    } else if (activeSourceQuestions.isEmpty()) {
                         Text(
                             text = "No TM Question Bank items loaded yet. Switch to Manual / Custom or reopen once Q-Bank import finishes.",
                             style = MaterialTheme.typography.bodySmall,
@@ -1486,7 +1561,7 @@ private fun AdminTopicEditorDialog(
             }
         },
         confirmButton = {
-            if (useTmPicker) {
+            if (usePicker) {
                 Button(
                     onClick = {
                         onAssignTmQuestions(
@@ -1500,9 +1575,9 @@ private fun AdminTopicEditorDialog(
                 ) {
                     Text(
                         if (selectedTmItems.size <= 1) {
-                            "Assign TM Topic"
+                            "Assign Topic"
                         } else {
-                            "Assign ${selectedTmItems.size} TM Topics"
+                            "Assign ${selectedTmItems.size} Topics"
                         }
                     )
                 }

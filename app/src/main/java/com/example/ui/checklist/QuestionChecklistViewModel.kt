@@ -3,15 +3,19 @@ package com.example.ui.checklist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.academic.AcademicManagementRepository
 import com.example.data.checklist.ChecklistSyncStatus
 import com.example.data.checklist.QuestionChecklistRepository
 import com.example.domain.checklist.ChecklistQuestionItem
 import com.example.domain.checklist.ChecklistSubject
 import com.example.domain.checklist.QuestionChecklistBank
+import com.example.domain.checklist.QuestionChecklistMatcher
+import com.example.domain.model.ScheduleTopicStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -73,7 +77,8 @@ data class QuestionChecklistUiState(
     val activeFilter: ChecklistFilter = ChecklistFilter.ALL,
     val searchQuery: String = "",
     val expandedSubtopicIds: Set<String> = setOf("ent_a"),
-    val syncStatus: ChecklistSyncStatus = ChecklistSyncStatus.IDLE
+    val syncStatus: ChecklistSyncStatus = ChecklistSyncStatus.IDLE,
+    val autoSyncNotice: String? = null
 ) {
     val overallStats: ChecklistProgressStats
         get() = QuestionChecklistAnalytics.computeStats(
@@ -112,17 +117,20 @@ private data class ChecklistControlsState(
 
 class QuestionChecklistViewModel(
     private val studentUid: String,
-    private val repository: QuestionChecklistRepository
+    private val repository: QuestionChecklistRepository,
+    private val academicRepo: AcademicManagementRepository? = null
 ) : ViewModel() {
 
     private val controls = MutableStateFlow(ChecklistControlsState())
     private val syncStatusState = MutableStateFlow(ChecklistSyncStatus.SYNCING)
+    private val autoSyncNoticeState = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<QuestionChecklistUiState> = combine(
         repository.observeCompletedQuestionIds(studentUid),
         controls,
-        syncStatusState
-    ) { completedIds, ctrl, sync ->
+        syncStatusState,
+        autoSyncNoticeState
+    ) { completedIds, ctrl, sync, notice ->
         QuestionChecklistUiState(
             subjects = QuestionChecklistBank.subjects,
             completedIds = completedIds,
@@ -130,7 +138,8 @@ class QuestionChecklistViewModel(
             activeFilter = ctrl.activeFilter,
             searchQuery = ctrl.searchQuery,
             expandedSubtopicIds = ctrl.expandedSubtopicIds,
-            syncStatus = sync
+            syncStatus = sync,
+            autoSyncNotice = notice
         )
     }.stateIn(
         scope = viewModelScope,
@@ -155,6 +164,44 @@ class QuestionChecklistViewModel(
                 completed = completed
             )
             syncStatusState.value = result
+
+            // Auto-sync matching Daily Schedule topics when ticked or unticked in Checklist
+            val scheduleRepo = academicRepo
+            val question = QuestionChecklistBank.allQuestions.firstOrNull { it.id == questionId }
+            if (scheduleRepo != null && question != null) {
+                val allScheduled = runCatching {
+                    scheduleRepo.observeAllScheduleTopics().first()
+                }.getOrDefault(emptyList())
+                val matchedTopics = QuestionChecklistMatcher.findMatchingScheduleTopics(question, allScheduled)
+                var updatedScheduleCount = 0
+                for (topic in matchedTopics) {
+                    val targetStatus = if (completed) ScheduleTopicStatus.COMPLETED else ScheduleTopicStatus.NOT_STARTED
+                    if (topic.status != targetStatus) {
+                        val res = runCatching {
+                            scheduleRepo.updateTopicStatus(
+                                topicId = topic.id,
+                                newStatus = targetStatus,
+                                reason = if (completed) {
+                                    "Auto-synced from Question Preparation Checklist"
+                                } else {
+                                    "Unticked for revision in Question Preparation Checklist"
+                                },
+                                actorUid = studentUid,
+                                isAdmin = false
+                            )
+                        }.getOrNull()
+                        if (res?.isSuccess == true) {
+                            updatedScheduleCount++
+                        }
+                    }
+                }
+                autoSyncNoticeState.value = if (updatedScheduleCount > 0) {
+                    val action = if (completed) "Completed" else "Pending"
+                    "Auto-synced $updatedScheduleCount matching Daily Schedule topic(s) to $action"
+                } else {
+                    null
+                }
+            }
         }
     }
 
@@ -239,13 +286,15 @@ class QuestionChecklistViewModel(
 
     class Factory(
         private val studentUid: String,
-        private val repository: QuestionChecklistRepository
+        private val repository: QuestionChecklistRepository,
+        private val academicRepo: AcademicManagementRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return QuestionChecklistViewModel(
                 studentUid = studentUid,
-                repository = repository
+                repository = repository,
+                academicRepo = academicRepo
             ) as T
         }
     }

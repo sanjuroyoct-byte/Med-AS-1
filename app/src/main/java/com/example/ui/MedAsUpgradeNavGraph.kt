@@ -168,7 +168,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
                 reviewRepo = container.parentDailyReviewRepository,
                 notesStudioRepo = container.aiNotesStudioRepository,
                 syllabusRepo = repository,
-                medAsDao = dao
+                medAsDao = dao,
+                checklistRepo = container.questionChecklistRepository
             )
         )
         DailyScheduleScreen(
@@ -459,7 +460,8 @@ fun NavGraphBuilder.addUpgradeFeatureRoutes(
             key = "question_checklist_$activeUserUid",
             factory = QuestionChecklistViewModel.Factory(
                 studentUid = activeUserUid,
-                repository = container.questionChecklistRepository
+                repository = container.questionChecklistRepository,
+                academicRepo = container.academicManagementRepository
             )
         )
         QuestionChecklistScreen(

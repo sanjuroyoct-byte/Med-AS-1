@@ -369,6 +369,7 @@ class VisualStudioAiGenerator(
             modelName = attempt.modelName,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
+                maxOutputTokens = if (attempt.modelName.contains("2.5")) 8192 else 16384
                 if (attempt.useSchema) {
                     responseSchema = visualStudioSchema
                 }
@@ -386,11 +387,18 @@ class VisualStudioAiGenerator(
             } catch (streamErr: CancellationException) {
                 throw streamErr
             } catch (streamErr: Exception) {
-                if (sb.isNotEmpty()) return@withTimeout sb.toString()
+                val partial = sb.toString().trim()
+                val partialValid = partial.isNotBlank() && runCatching {
+                    json.parseToJsonElement(extractJsonObject(partial))
+                }.isSuccess
+                if (partialValid) return@withTimeout partial
                 return@withTimeout model.generateContent(input).text.orEmpty()
             }
             val result = sb.toString().trim()
-            if (result.isNotBlank()) result else model.generateContent(input).text.orEmpty()
+            val resultValid = result.isNotBlank() && runCatching {
+                json.parseToJsonElement(extractJsonObject(result))
+            }.isSuccess
+            if (resultValid) result else model.generateContent(input).text.orEmpty()
         }
     }
 

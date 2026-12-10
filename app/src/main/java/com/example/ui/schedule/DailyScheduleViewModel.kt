@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.academic.AcademicDateUtils
 import com.example.data.academic.AcademicManagementRepository
+import com.example.data.checklist.QuestionChecklistRepository
 import com.example.data.college.CollegeExamRepository
 import com.example.data.local.MedAsDao
 import com.example.data.notesstudio.AiNotesStudioRepository
 import com.example.data.parent.ParentDailyReviewRepository
 import com.example.data.repository.SyllabusRepository
+import com.example.domain.checklist.QuestionChecklistMatcher
 import com.example.domain.model.AcademicAuditLogItem
 import com.example.domain.model.AdminAccessState
 import com.example.domain.model.DailyScheduleTopic
@@ -46,7 +48,8 @@ data class TmScheduleQuestionItem(
     val starCount: Int,
     val originalStarMark: String,
     val marksHint: String? = null,
-    val sourcePage: Int = 0
+    val sourcePage: Int = 0,
+    val checklistQuestionId: String? = null
 )
 
 data class DailyScheduleUiState(
@@ -95,7 +98,8 @@ class DailyScheduleViewModel(
     private val reviewRepo: ParentDailyReviewRepository,
     private val notesStudioRepo: AiNotesStudioRepository,
     private val syllabusRepo: SyllabusRepository? = null,
-    private val medAsDao: MedAsDao? = null
+    private val medAsDao: MedAsDao? = null,
+    private val checklistRepo: QuestionChecklistRepository? = null
 ) : ViewModel() {
 
     private val selectedEpochDay = MutableStateFlow(AcademicDateUtils.todayEpochDay())
@@ -350,7 +354,31 @@ class DailyScheduleViewModel(
             )
             isBusy.value = false
             res.onSuccess { updated ->
-                statusMessage.value = "Topic updated to ${updated.status.label} (audit recorded)."
+                var syncedChecklistCount = 0
+                if (checklistRepo != null &&
+                    (updated.status == ScheduleTopicStatus.COMPLETED ||
+                        updated.status == ScheduleTopicStatus.NOT_STARTED ||
+                        updated.status == ScheduleTopicStatus.IN_PROGRESS)
+                ) {
+                    val matchedChecklist = QuestionChecklistMatcher.findMatchingChecklistItems(updated)
+                    val markCompleted = updated.status == ScheduleTopicStatus.COMPLETED
+                    matchedChecklist.forEach { item ->
+                        runCatching {
+                            checklistRepo.setQuestionCompleted(
+                                studentUid = currentUid,
+                                questionId = item.id,
+                                completed = markCompleted
+                            )
+                            syncedChecklistCount++
+                        }
+                    }
+                }
+                statusMessage.value = if (syncedChecklistCount > 0) {
+                    val verb = if (updated.status == ScheduleTopicStatus.COMPLETED) "ticked" else "unticked"
+                    "Topic updated to ${updated.status.label} • Auto-$verb $syncedChecklistCount matching question(s) in Checklist."
+                } else {
+                    "Topic updated to ${updated.status.label} (audit recorded)."
+                }
             }.onFailure { err ->
                 errorMessage.value = err.localizedMessage ?: "Failed to update topic status."
             }
@@ -462,7 +490,10 @@ class DailyScheduleViewModel(
                         append(item.marksHint)
                     }
                 }
-                val subtopics = (listOf(priorityBadge) + extraSubParts).take(20)
+                val checklistTag = item.checklistQuestionId?.takeIf { it.isNotBlank() }?.let {
+                    listOf(QuestionChecklistMatcher.formatChecklistTag(it))
+                }.orEmpty()
+                val subtopics = (listOf(priorityBadge) + checklistTag + extraSubParts).take(20)
                 val topic = DailyScheduleTopic(
                     id = "",
                     scheduledDateEpochDay = epochDay,
@@ -574,11 +605,20 @@ class DailyScheduleViewModel(
         private val reviewRepo: ParentDailyReviewRepository,
         private val notesStudioRepo: AiNotesStudioRepository,
         private val syllabusRepo: SyllabusRepository? = null,
-        private val medAsDao: MedAsDao? = null
+        private val medAsDao: MedAsDao? = null,
+        private val checklistRepo: QuestionChecklistRepository? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DailyScheduleViewModel(repo, collegeRepo, reviewRepo, notesStudioRepo, syllabusRepo, medAsDao) as T
+            return DailyScheduleViewModel(
+                repo,
+                collegeRepo,
+                reviewRepo,
+                notesStudioRepo,
+                syllabusRepo,
+                medAsDao,
+                checklistRepo
+            ) as T
         }
     }
 }

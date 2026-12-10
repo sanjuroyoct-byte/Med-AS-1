@@ -3,6 +3,8 @@ package com.example
 import com.example.domain.checklist.ChecklistPriority
 import com.example.domain.checklist.ChecklistQuestionType
 import com.example.domain.checklist.QuestionChecklistBank
+import com.example.domain.checklist.QuestionChecklistMatcher
+import com.example.domain.model.DailyScheduleTopic
 import com.example.ui.checklist.ChecklistFilter
 import com.example.ui.checklist.QuestionChecklistAnalytics
 import org.junit.Assert.assertEquals
@@ -140,5 +142,75 @@ class QuestionChecklistTest {
         )
         assertEquals(1, searchMatches.size)
         assertEquals("Gradenigo's syndrome.", searchMatches.first().text)
+    }
+
+    @Test
+    fun twoWayAutoSyncMatcherLinksScheduleTopicsAndChecklistAccurately() {
+        // 1. Exact 1-to-1 link via Checklist ID tag
+        val exactTaggedTopic = DailyScheduleTopic(
+            id = "sched_1",
+            scheduledDateEpochDay = 20500L,
+            subjectId = "subj_ent",
+            subjectName = "ENT – EAR",
+            chapterTitle = "B. External Ear, Eustachian Tube, Middle Ear, COM and Complications",
+            topicTitle = "ASOM: aetiopathogenesis (routes, predisposing factors), features, management.",
+            subtopics = listOf("TM LAQ ([5])", QuestionChecklistMatcher.formatChecklistTag("ent_b_laq_1"))
+        )
+        val exactMatches = QuestionChecklistMatcher.findMatchingChecklistItems(exactTaggedTopic)
+        assertEquals(1, exactMatches.size)
+        assertEquals("ent_b_laq_1", exactMatches.first().id)
+
+        // Reverse match from Checklist item back to Daily Schedule topic
+        val reverseMatches = QuestionChecklistMatcher.findMatchingScheduleTopics(
+            question = exactMatches.first(),
+            topics = listOf(exactTaggedTopic)
+        )
+        assertEquals(1, reverseMatches.size)
+        assertEquals("sched_1", reverseMatches.first().id)
+
+        // 2. Smart medical keyword match for Full TM Book assigned topic (multi-line PDF format)
+        val psmTmTopic = DailyScheduleTopic(
+            id = "sched_2",
+            scheduledDateEpochDay = 20500L,
+            subjectId = "subj_psm",
+            subjectName = "PSM (Community Medicine)",
+            chapterTitle = "Principles of Epidemiology & Epidemiological Methods",
+            topicTitle = "A) Define EPIDEMIOLOGY",
+            subtopics = listOf(
+                "TM LAQ (*******)",
+                "B) Classify epidemiological studies.",
+                "C) Describe in detail about CASE CONTROL STUDY – steps, advantages, disadvantages and examples",
+                "D) Describe in detail about COHORT STUDY- steps, advantages, disadvantages and examples."
+            )
+        )
+        val psmMatches = QuestionChecklistMatcher.findMatchingChecklistItems(psmTmTopic)
+        assertTrue(psmMatches.isNotEmpty())
+        assertTrue(psmMatches.first().text.contains("case-control study", ignoreCase = true))
+
+        // 3. Single-term topic match (Fluorosis in PSM) and NO cross-subject match
+        val fluorosisTopic = DailyScheduleTopic(
+            id = "sched_3",
+            scheduledDateEpochDay = 20500L,
+            subjectId = "subj_psm",
+            subjectName = "PSM (Community Medicine)",
+            chapterTitle = "Nutrition and Health",
+            topicTitle = "Fluorosis and its prevention",
+            subtopics = emptyList()
+        )
+        val fluorosisMatches = QuestionChecklistMatcher.findMatchingChecklistItems(fluorosisTopic)
+        assertEquals(1, fluorosisMatches.size)
+        assertEquals("Fluorosis.", fluorosisMatches.first().text)
+
+        // 4. Unrelated topic not in 360-question list must NOT produce a false match
+        val unrelatedTopic = DailyScheduleTopic(
+            id = "sched_4",
+            scheduledDateEpochDay = 20500L,
+            subjectId = "subj_psm",
+            subjectName = "PSM (Community Medicine)",
+            chapterTitle = "Concept of Health & Disease",
+            topicTitle = "A) Define HEALTH B) Changing concepts of health C) Dimensions of health",
+            subtopics = emptyList()
+        )
+        assertTrue(QuestionChecklistMatcher.findMatchingChecklistItems(unrelatedTopic).isEmpty())
     }
 }
